@@ -3,6 +3,9 @@ import { generateNKeysBetween } from 'fractional-indexing';
 import type { Profile } from '@/features/auth/types';
 import type { Day, Member, Place, Stop, Trip } from '@/features/planning/domain/types';
 
+import type { BudgetCategory, Expense, Settlement, Share } from '@/features/money/domain/types';
+
+import { createMoney } from './money';
 import { places } from './places';
 
 export type MemberRecord = Omit<Member, 'name'> & { guestName?: string };
@@ -14,6 +17,10 @@ export type Tables = {
   days: Record<string, Day>;
   places: Record<string, Place>;
   stops: Record<string, Stop>;
+  expenses: Record<string, Expense>;
+  shares: Record<string, Share>;
+  settlements: Record<string, Settlement>;
+  budgets: Record<string, BudgetCategory>;
 };
 
 export const demoUserId = 'user-jane';
@@ -141,6 +148,8 @@ export function createSeed(today = new Date()): Tables {
     expectedCost,
   }));
 
+  const money = createMoney((day) => shift(today, day - 2));
+
   return {
     profiles: byId(profiles),
     trips: byId(trips),
@@ -148,5 +157,9 @@ export function createSeed(today = new Date()): Tables {
     days: byId(days),
     places: byId(places),
     stops: byId(stops),
+    expenses: byId(money.expenses),
+    shares: byId(money.shares),
+    settlements: byId(money.settlements),
+    budgets: byId(money.budgets),
   };
 }

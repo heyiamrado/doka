@@ -24,6 +24,7 @@ import {
   type DokaPose,
   type TextTone,
 } from '@/ui';
+import { MoneyGallery } from '@/screens/money/gallery';
 
 const friends = [
   { name: 'Jane Traveler' },
@@ -37,8 +38,8 @@ const tones: TextTone[] = ['default', 'muted', 'primary', 'success', 'warning', 
 const categories = [
   { value: 'food', label: 'Food' },
   { value: 'transport', label: 'Transport' },
-  { value: 'lodging', label: 'Lodging' },
-  { value: 'fun', label: 'Activities' },
+  { value: 'stay', label: 'Stay' },
+  { value: 'tickets', label: 'Tickets' },
 ];
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
@@ -138,6 +139,10 @@ export default function GalleryScreen() {
           value={period}
           onChange={setPeriod}
         />
+      </Section>
+
+      <Section title="Money">
+        <MoneyGallery />
       </Section>
 
       <Section title="Cards & rows">

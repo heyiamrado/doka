@@ -1,6 +1,6 @@
 # Progress
 
-Current checkpoint: **CP05** (CP00–CP04 waiting for an on-device check)
+Current checkpoint: **CP06** (CP00–CP05 waiting for an on-device check)
 
 Tick a checkpoint only when every acceptance criterion in its file passes and the Definition of Done (doc 09) holds. Add a short note (date, anything surprising, follow-ups).
 
@@ -13,7 +13,7 @@ Order is **frontend first**, and Phase A is **UI/UX only** on demo data. See [AD
 | 02 | [Local data layer & mock auth](./checkpoints/CP02-local-data-and-mock-auth.md) | A | 🟨 | Built and unit-tested; needs the sign-in / restart / reset check on the phone |
 | 03 | [Trips & members (UI)](./checkpoints/CP03-trips-and-members.md) | A | 🟨 | Built; web-previewed light/dark, viewer mode, long flows; needs the phone check |
 | 04 | [Itinerary & places (UI)](./checkpoints/CP04-itinerary-and-places.md) | A | 🟨 | Built; web-previewed (drag, add, remove + undo, dark, viewer); map + Expo Go need the phone check |
-| 05 | [Money UI](./checkpoints/CP05-money-ui.md) | A | ⬜ | |
+| 05 | [Money UI](./checkpoints/CP05-money-ui.md) | A | 🟨 | Built; web-previewed in the gallery (light / dark); keypad + VoiceOver / TalkBack need the phone check |
 | 06 | [Expenses & split (UI)](./checkpoints/CP06-expenses-and-split.md) | A | ⬜ | |
 | 07 | [Budget (UI)](./checkpoints/CP07-budget-dashboard.md) | A | ⬜ | |
 | 08 | [Journey map (UI)](./checkpoints/CP08-journey-map.md) | A | ⬜ | |
@@ -31,6 +31,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done
 
 ## Log
 
+- 2026-12-14 — CP05: `MoneyText` (compact / signed), `MoneyInput` with keypad sheet and `CurrencySheet` (search, recent), `CategoryChips` + six chunky `CategoryIcon`s, money section in the dev gallery. `src/domain/amount-entry.ts` keypad logic; `formatMoney` pins digits, KHR = 0 digits. Money types in `src/features/money`; Tokyo seed gains expenses, shares, a settlement and budget rows (DB v3). Shared `kvStorage`; persisted recent currencies. Category keys aligned to food / transport / stay / tickets / shopping / other. 45 unit tests.
 - 2026-12-14 — CP04: Plan tab (day strip, timeline with numbered rail, drag to reorder, list / map toggle, Doka empty day), Add stop modal (city search, category chips, stop form), Stop sheet (edit, move day, remove with Undo toast). `RouteMap` adapter (`react-native-maps`, SVG on web), `toast` / `Toaster`, `DateField` time mode. Itinerary repository: places, add / update / move / remove / restore / reorder with `fractional-indexing`; 60 demo places in Tokyo, Paris, Bali (+ Paris stops); local DB schema v2 reseeds. Dropped `sonner-native` (startup crash with the worklets plugin). 34 unit tests.
 - 2026-12-14 — CP03: Trips home (segments, active hero card, compact cards, FAB, skeleton / empty / error), 5-step New trip modal, trip header in the sections bar, trip settings (info, status, invite with copy/share, members & roles, add guest, delete), `/join` + `/join/<code>`, dev "Preview as viewer". Trip repository gained create / update / status / remove / join / guests / roles; seed adds a joinable Seoul trip (code SEOUL1). New `Pill`, `DateField`, `src/domain/money.ts` (format / parse minor units), `src/lib/dates.ts` (date-fns). Fixes: `ListRow` no longer wraps content in a disabled Pressable (child controls were disabled), Doka gradient ids are unique, segment labels shrink to fit. Tab bar animation simplified to one consistent 250 ms fade + grow (user request). 25 unit tests.
 - 2026-12-14 — Preparing screen after sign in / register (prefetch profile + trips, min 1.6 s); backpack is a `hasPack` prop: on for sign in, off for register.

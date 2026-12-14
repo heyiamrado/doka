@@ -218,6 +218,10 @@ Import everything from `@/ui`. Built in CP01 unless noted.
 | `Skeleton` | Pulsing placeholder, respects reduced motion |
 | `RouteMap` | Day route map: numbered pins + dashed line, fits to points (`react-native-maps`; SVG sketch on web) |
 | `Toaster`, `toast` | Bottom toast with an optional action such as Undo |
+| `MoneyText` | Integer minor units → `Intl.NumberFormat` with the narrow symbol; `compact` ($1.2M) and `signed` (+ green / − red) variants; tabular digits |
+| `MoneyInput`, `Keypad` | Big amount + currency pill; tapping the amount opens a keypad sheet (60 pt keys, decimal key hidden for 0-digit currencies, long-press delete clears, haptic per key); text never becomes a float |
+| `CurrencySheet` | Native page sheet: search by code, name or country; recent currencies (last 5) on top |
+| `CategoryChips`, `CategoryIcon` | Expense categories with chunky 2.4-stroke icons, sky fill when selected (`src/screens/money`) |
 | `Pill` | Small status / role label (`primary`, `neutral`, `success`, `warning`) |
 | `DateField` | Labelled date or time row (`mode`): native compact picker on iOS, Material dialog on Android |
 | `Doka` | Animated mascot in a pose, decorative (`accessible={false}`) |

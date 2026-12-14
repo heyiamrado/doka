@@ -43,14 +43,16 @@ Computed on the client from cached queries (fast, works offline). No server-side
 
 ## Default categories
 
-| key | label | icon |
+| key | label | icon (chunky SVG, `src/screens/money/category-icon.tsx`) |
 |-----|-------|------|
-| lodging | Lodging | bed |
-| transport | Transport | tram |
-| food | Food & drink | fork.knife |
-| activities | Activities | ticket |
+| food | Food | bowl with chopsticks |
+| transport | Transport | bus |
+| stay | Stay | bed |
+| tickets | Tickets | ticket |
 | shopping | Shopping | bag |
-| other | Other | ellipsis |
+| other | Other | sparkle |
+
+The same six keys are the expense categories, so budget rows and expenses line up one to one.
 
 Users can rename or add categories; `key` is immutable after creation.
 

@@ -1,4 +1,4 @@
-import { moneyText, parseMoney } from './money';
+import { currencySymbol, formatMoney, moneyText, parseMoney } from './money';
 
 describe('parseMoney', () => {
   it('reads minor units without floats', () => {
@@ -16,5 +16,25 @@ describe('parseMoney', () => {
   it('round-trips through moneyText', () => {
     expect(moneyText(150005, 'USD')).toBe('1500.05');
     expect(moneyText(3000, 'JPY')).toBe('3000');
+  });
+});
+
+describe('formatMoney', () => {
+  it('uses the right digits per currency', () => {
+    expect(formatMoney(123456, 'USD')).toBe('$1,234.56');
+    expect(formatMoney(123456, 'JPY')).toBe('¥123,456');
+    expect(formatMoney(40000, 'KHR')).toBe('៛40,000');
+  });
+
+  it('signs and compacts', () => {
+    expect(formatMoney(1250, 'USD', { signed: true })).toBe('+$12.50');
+    expect(formatMoney(-1250, 'USD', { signed: true })).toBe('-$12.50');
+    expect(formatMoney(0, 'USD', { signed: true })).toBe('$0.00');
+    expect(formatMoney(123456789, 'USD', { compact: true })).toBe('$1.2M');
+  });
+
+  it('finds the symbol', () => {
+    expect(currencySymbol('EUR')).toBe('€');
+    expect(currencySymbol('KHR')).toBe('៛');
   });
 });

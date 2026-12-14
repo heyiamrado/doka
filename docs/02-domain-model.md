@@ -57,7 +57,7 @@ erDiagram
 | `Day` | id, trip_id, date, index, title | Generated from date range |
 | `Place` | id, provider, provider_id, name, location (geography point), category, radius_m | Cached from place provider; shared across trips |
 | `Stop` | id, day_id, place_id, position, planned_time, duration_min, notes, expected_cost_minor, category | `position` is fractional index string for cheap reorder |
-| `BudgetCategory` | id, trip_id, key, label, limit_minor | Defaults: lodging, transport, food, activities, shopping, other |
+| `BudgetCategory` | id, trip_id, key, label, limit_minor | Defaults: food, transport, stay, tickets, shopping, other (same keys as expense categories) |
 | `Expense` | id, trip_id, title, category, amount_minor, currency, fx_rate, base_amount_minor, paid_by_member_id, stop_id?, spent_at, receipt_path?, split_method | Aggregate root for Finance |
 | `ExpenseShare` | expense_id, member_id, share_minor, raw_value | raw_value keeps the %, shares or exact input |
 | `Settlement` | id, trip_id, from_member_id, to_member_id, amount_minor, settled_at | |
