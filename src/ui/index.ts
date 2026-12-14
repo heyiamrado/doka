@@ -35,6 +35,7 @@ export { TabIcon, type TabIconName } from './tab-icon';
 export { Text, type TextTone } from './text';
 export { TextField } from './text-field';
 export { Busy } from './busy';
+export { Loader } from './loader';
 export { toast, Toaster } from './toast';
 export * from './theme';
 export { Shine } from './shine';

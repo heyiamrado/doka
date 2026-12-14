@@ -8,7 +8,8 @@ import type { RouteMapProps } from './types';
 export type { MapPoint, RouteMapProps } from './types';
 
 const size = 1000;
-const inset = 120;
+const inset = 240;
+const short = (label: string) => (label.length > 18 ? `${label.slice(0, 17)}…` : label);
 
 export function RouteMap({ points, here, onSelect }: RouteMapProps) {
   const { colors } = useTheme();
@@ -38,6 +39,33 @@ export function RouteMap({ points, here, onSelect }: RouteMapProps) {
           strokeDasharray="24 24"
         />
         {spots.map((spot) => (
+          <G key={`${spot.id}-name`} pointerEvents="none">
+            <SvgText
+              x={spot.x}
+              y={spot.y + 100}
+              fontSize={38}
+              fontWeight="800"
+              fill={colors.surface}
+              stroke={colors.surface}
+              strokeWidth={14}
+              strokeLinejoin="round"
+              textAnchor="middle"
+            >
+              {short(spot.label)}
+            </SvgText>
+            <SvgText
+              x={spot.x}
+              y={spot.y + 100}
+              fontSize={38}
+              fontWeight="800"
+              fill={colors.text}
+              textAnchor="middle"
+            >
+              {short(spot.label)}
+            </SvgText>
+          </G>
+        ))}
+        {spots.map((spot) => (
           <G key={spot.id} onPress={() => onSelect?.(spot.id)}>
             <Circle
               cx={spot.x}
@@ -56,16 +84,6 @@ export function RouteMap({ points, here, onSelect }: RouteMapProps) {
               textAnchor="middle"
             >
               {spot.mark ?? numbers.get(spot.id)}
-            </SvgText>
-            <SvgText
-              x={spot.x}
-              y={spot.y + 96}
-              fontSize={34}
-              fontWeight="700"
-              fill={colors.text}
-              textAnchor="middle"
-            >
-              {spot.label}
             </SvgText>
           </G>
         ))}

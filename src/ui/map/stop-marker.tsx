@@ -7,9 +7,11 @@ import type { MapPoint } from './types';
 import { useDrawn } from './use-drawn';
 
 const dot = 30;
-const chip = 22;
+const chip = 28;
 const gap = 4;
-const height = dot + gap + chip;
+const pad = 6;
+const height = pad + dot + gap + chip + pad;
+const center = pad + dot / 2;
 
 export function StopMarker({ point, mark }: { point: MapPoint; mark: string }) {
   const { colors } = useTheme();
@@ -18,8 +20,8 @@ export function StopMarker({ point, mark }: { point: MapPoint; mark: string }) {
     <Marker
       identifier={point.id}
       coordinate={{ latitude: point.lat, longitude: point.lng }}
-      anchor={{ x: 0.5, y: dot / 2 / height }}
-      centerOffset={{ x: 0, y: height / 2 - dot / 2 }}
+      anchor={{ x: 0.5, y: center / height }}
+      centerOffset={{ x: 0, y: height / 2 - center }}
       accessibilityLabel={point.label}
       tracksViewChanges={!isDrawn}
     >
@@ -34,8 +36,8 @@ export function StopMarker({ point, mark }: { point: MapPoint; mark: string }) {
             {mark}
           </Text>
         </View>
-        <View style={[styles.chip, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-          <Text variant="caption" numberOfLines={1} style={styles.bold}>
+        <View style={[styles.chip, { backgroundColor: colors.surface, borderColor: colors.primary }]}>
+          <Text variant="callout" numberOfLines={1} style={[styles.name, { color: colors.text }]}>
             {point.label}
           </Text>
         </View>
@@ -47,6 +49,7 @@ export function StopMarker({ point, mark }: { point: MapPoint; mark: string }) {
 const styles = StyleSheet.create({
   stack: {
     height,
+    padding: pad,
     alignItems: 'center',
     gap,
   },
@@ -61,11 +64,15 @@ const styles = StyleSheet.create({
   },
   chip: {
     height: chip,
-    maxWidth: 140,
-    paddingHorizontal: space.sm,
+    maxWidth: 170,
+    paddingHorizontal: space.md - 4,
     borderRadius: radius.pill,
-    borderWidth: StyleSheet.hairlineWidth,
+    borderWidth: 1.5,
     justifyContent: 'center',
+    boxShadow: '0 1px 4px rgba(15, 23, 42, 0.25)',
+  },
+  name: {
+    fontWeight: '700',
   },
   bold: {
     fontWeight: '700',
