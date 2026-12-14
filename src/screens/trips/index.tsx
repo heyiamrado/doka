@@ -1,7 +1,15 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
-import Animated, { FadeIn } from 'react-native-reanimated';
+import { useRef, useState, type ComponentRef } from 'react';
+import {
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+  useWindowDimensions,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { tripGroup, useTrips, type TripGroup } from '@/features/planning';
 import {
@@ -9,7 +17,6 @@ import {
   EmptyState,
   Icon,
   IconButton,
-  Screen,
   SegmentedControl,
   Skeleton,
   Text,
@@ -76,55 +83,102 @@ function NewTripButton() {
   );
 }
 
-export function Trips() {
+function Page({ group, width }: { group: TripGroup; width: number }) {
   const trips = useTrips();
-  const all = trips.data ?? [];
-  const hasActive = all.some((trip) => tripGroup(trip) === 'active');
-  const [picked, setPicked] = useState<TripGroup | null>(null);
-  const group = picked ?? (hasActive ? 'active' : 'upcoming');
-  const shown = all.filter((trip) => tripGroup(trip) === group);
+  const shown = (trips.data ?? []).filter((trip) => tripGroup(trip) === group);
   const ordered = group === 'past' ? [...shown].reverse() : shown;
 
   return (
-    <View style={styles.screen}>
-      <Screen
-        title="Trips"
-        action={
+    <ScrollView style={{ width }} contentContainerStyle={styles.page} accessibilityLabel={`${group} trips`}>
+      {trips.isPending ? <Loading /> : null}
+      {trips.isError ? (
+        <EmptyState
+          title="Couldn’t load your trips"
+          message="Check your connection and try again."
+          pose="oops"
+        >
+          <Button title="Try again" variant="secondary" onPress={() => trips.refetch()} />
+        </EmptyState>
+      ) : null}
+      {trips.isSuccess && ordered.length === 0 ? (
+        <EmptyState title={empty[group].title} message={empty[group].message} pose={empty[group].pose}>
+          <Button title="Plan a trip" onPress={() => router.push('/trip/new')} />
+        </EmptyState>
+      ) : null}
+      {ordered.map((trip) =>
+        group === 'active' ? (
+          <ActiveCard key={trip.id} trip={trip} />
+        ) : (
+          <TripCard key={trip.id} trip={trip} />
+        ),
+      )}
+    </ScrollView>
+  );
+}
+
+export function Trips() {
+  const { colors } = useTheme();
+  const { width } = useWindowDimensions();
+  const trips = useTrips();
+  const hasActive = (trips.data ?? []).some((trip) => tripGroup(trip) === 'active');
+  const [picked, setPicked] = useState<TripGroup | null>(null);
+  const group = picked ?? (hasActive ? 'active' : 'upcoming');
+  const index = segments.findIndex((segment) => segment.value === group);
+  const pager = useRef<ComponentRef<typeof ScrollView>>(null);
+  const target = useRef<number | null>(null);
+
+  const pick = (value: TripGroup) => {
+    const next = segments.findIndex((segment) => segment.value === value);
+    target.current = next;
+    setPicked(value);
+    pager.current?.scrollTo({ x: next * width, animated: true });
+  };
+
+  const onScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const page = Math.round(event.nativeEvent.contentOffset.x / width);
+    if (target.current !== null) {
+      if (page === target.current) target.current = null;
+      return;
+    }
+    const value = segments[page]?.value;
+    if (value && value !== group) setPicked(value);
+  };
+
+  return (
+    <View style={[styles.screen, { backgroundColor: colors.bg }]}>
+      <SafeAreaView edges={['top']} style={styles.header}>
+        <View style={styles.titleRow}>
+          <Text variant="display" accessibilityRole="header" style={styles.title}>
+            Trips
+          </Text>
           <IconButton
             icon={{ ios: 'ticket', android: 'confirmation_number' }}
             label="Join a trip with a code"
             onPress={() => router.push('/join')}
           />
-        }
-      >
-        <SegmentedControl options={segments} value={group} onChange={setPicked} />
-        {trips.isPending ? <Loading /> : null}
-        {trips.isError ? (
-          <EmptyState
-            title="Couldn’t load your trips"
-            message="Check your connection and try again."
-            pose="oops"
-          >
-            <Button title="Try again" variant="secondary" onPress={() => trips.refetch()} />
-          </EmptyState>
-        ) : null}
-        {trips.isSuccess && ordered.length === 0 ? (
-          <EmptyState title={empty[group].title} message={empty[group].message} pose={empty[group].pose}>
-            <Button title="Plan a trip" onPress={() => router.push('/trip/new')} />
-          </EmptyState>
-        ) : null}
-        {trips.isSuccess && ordered.length > 0 ? (
-          <Animated.View key={group} entering={FadeIn.duration(200)} style={styles.list}>
-            {ordered.map((trip) =>
-              group === 'active' ? (
-                <ActiveCard key={trip.id} trip={trip} />
-              ) : (
-                <TripCard key={trip.id} trip={trip} />
-              ),
-            )}
-          </Animated.View>
-        ) : null}
-      </Screen>
+        </View>
+        <SegmentedControl options={segments} value={group} onChange={pick} />
+      </SafeAreaView>
+      {trips.isPending ? (
+        <View style={styles.page}>
+          <Loading />
+        </View>
+      ) : (
+        <ScrollView
+          ref={pager}
+          horizontal
+          pagingEnabled
+          showsHorizontalScrollIndicator={false}
+          onLayout={() => pager.current?.scrollTo({ x: index * width, animated: false })}
+          onScroll={onScroll}
+          scrollEventThrottle={32}
+          style={styles.screen}
+        >
+          {segments.map((segment) => (
+            <Page key={segment.value} group={segment.value} width={width} />
+          ))}
+        </ScrollView>
+      )}
       <NewTripButton />
     </View>
   );
@@ -135,6 +189,26 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   list: {
+    gap: space.md,
+  },
+  header: {
+    paddingHorizontal: space.lg,
+    paddingTop: space.lg,
+    paddingBottom: space.md,
+    gap: space.lg,
+  },
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.sm,
+  },
+  title: {
+    flex: 1,
+  },
+  page: {
+    padding: space.lg,
+    paddingTop: 0,
+    paddingBottom: 140,
     gap: space.md,
   },
   fab: {

@@ -54,18 +54,18 @@ const profiles: Profile[] = [
 ];
 
 const plan: [trip: string, day: number, placeId: string, time: string, expectedCost: number][] = [
-  ['tokyo', 1, 'place-sensoji', '09:00', 0],
-  ['tokyo', 1, 'place-skytree', '11:30', 3100],
-  ['tokyo', 1, 'place-ueno', '15:00', 0],
-  ['tokyo', 2, 'place-tsukiji', '08:30', 4000],
-  ['tokyo', 2, 'place-teamlab', '11:00', 3800],
-  ['tokyo', 2, 'place-tower', '17:30', 1200],
-  ['tokyo', 3, 'place-meiji', '09:30', 0],
-  ['tokyo', 3, 'place-takeshita', '11:30', 5000],
-  ['tokyo', 3, 'place-shibuya', '18:00', 0],
-  ['tokyo', 4, 'place-akiba', '10:00', 8000],
-  ['tokyo', 4, 'place-gyoen', '14:00', 500],
-  ['tokyo', 5, 'place-omoide', '19:00', 3500],
+  ['kampot', 1, 'place-durian', '09:00', 0],
+  ['kampot', 1, 'place-oldmarket', '11:30', 1500],
+  ['kampot', 1, 'place-museum', '15:00', 300],
+  ['kampot', 2, 'place-bridge', '08:30', 0],
+  ['kampot', 2, 'place-epicarts', '11:00', 1200],
+  ['kampot', 2, 'place-riverside', '17:30', 800],
+  ['kampot', 3, 'place-bokor', '09:30', 0],
+  ['kampot', 3, 'place-sampovpram', '11:30', 0],
+  ['kampot', 3, 'place-popokvil', '14:00', 500],
+  ['kampot', 4, 'place-saltfields', '09:00', 1000],
+  ['kampot', 4, 'place-plantation', '13:00', 1500],
+  ['kampot', 5, 'place-crabmarket', '12:00', 2500],
   ['paris', 1, 'place-louvre', '09:30', 2200],
   ['paris', 1, 'place-tuileries', '13:00', 0],
   ['paris', 1, 'place-angelina', '15:30', 1800],
@@ -76,15 +76,15 @@ const plan: [trip: string, day: number, placeId: string, time: string, expectedC
 export function createSeed(today = new Date()): Tables {
   const trips: Trip[] = [
     {
-      id: 'trip-tokyo',
-      name: 'Tokyo 2027',
-      destination: 'Tokyo, Japan',
+      id: 'trip-kampot',
+      name: 'Kampot by the river',
+      destination: 'Kampot, Cambodia',
       startDate: shift(today, -1),
       endDate: shift(today, 3),
-      currency: 'JPY',
+      currency: 'USD',
       status: 'active',
-      inviteCode: 'TKY27A',
-      budget: 300000,
+      inviteCode: 'KPT27A',
+      budget: 150000,
       createdBy: demoUserId,
     },
     {
@@ -125,9 +125,9 @@ export function createSeed(today = new Date()): Tables {
   ];
 
   const members: MemberRecord[] = [
-    { id: 'member-tokyo-jane', tripId: 'trip-tokyo', userId: demoUserId, role: 'owner' },
-    { id: 'member-tokyo-dara', tripId: 'trip-tokyo', userId: 'user-dara', role: 'editor' },
-    { id: 'member-tokyo-mina', tripId: 'trip-tokyo', userId: 'user-mina', role: 'editor' },
+    { id: 'member-kampot-jane', tripId: 'trip-kampot', userId: demoUserId, role: 'owner' },
+    { id: 'member-kampot-dara', tripId: 'trip-kampot', userId: 'user-dara', role: 'editor' },
+    { id: 'member-kampot-mina', tripId: 'trip-kampot', userId: 'user-mina', role: 'editor' },
     { id: 'member-paris-jane', tripId: 'trip-paris', userId: demoUserId, role: 'owner' },
     { id: 'member-paris-leo', tripId: 'trip-paris', guestName: 'Leo', role: 'editor' },
     { id: 'member-bali-jane', tripId: 'trip-bali', userId: demoUserId, role: 'owner' },
@@ -137,17 +137,17 @@ export function createSeed(today = new Date()): Tables {
   ];
 
   const days = [
-    ...tripDays('trip-tokyo', today, -1, 5),
+    ...tripDays('trip-kampot', today, -1, 5),
     ...tripDays('trip-paris', today, 60, 6),
     ...tripDays('trip-bali', today, -90, 4),
     ...tripDays('trip-seoul', today, 30, 4),
   ];
 
   const visits: Record<string, Visit> = {
-    'stop-tokyo-1': 'arrived',
-    'stop-tokyo-2': 'arrived',
-    'stop-tokyo-3': 'skipped',
-    'stop-tokyo-4': 'arrived',
+    'stop-kampot-1': 'arrived',
+    'stop-kampot-2': 'arrived',
+    'stop-kampot-3': 'skipped',
+    'stop-kampot-4': 'arrived',
   };
   const positions = generateNKeysBetween(null, null, plan.length);
   const stops: Stop[] = plan.map(([trip, day, placeId, time, expectedCost], index) => ({

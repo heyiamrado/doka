@@ -41,7 +41,7 @@ export function PlacePicker({ city, places, planned, onPick }: Props) {
     return (
       <EmptyState
         title={`No places for ${city} yet`}
-        message="Demo places cover Tokyo, Paris and Bali. Real search arrives with the backend."
+        message="Demo places cover Kampot, Paris and Bali. Real search arrives with the backend."
         pose="shy"
       />
     );

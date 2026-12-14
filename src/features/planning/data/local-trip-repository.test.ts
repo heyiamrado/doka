@@ -17,11 +17,14 @@ const input = {
 describe('localTrips', () => {
   it('lists the user trips by start date', async () => {
     const trips = await localTrips.list(demoUserId);
-    expect(trips.map((trip) => trip.id)).toEqual(['trip-bali', 'trip-tokyo', 'trip-paris']);
+    expect(trips.map((trip) => trip.id)).toEqual(['trip-bali', 'trip-kampot', 'trip-paris']);
   });
 
   it('lists only trips the user belongs to', async () => {
-    expect((await localTrips.list('user-mina')).map((trip) => trip.id)).toEqual(['trip-tokyo', 'trip-seoul']);
+    expect((await localTrips.list('user-mina')).map((trip) => trip.id)).toEqual([
+      'trip-kampot',
+      'trip-seoul',
+    ]);
   });
 
   it('throws not-found for an unknown trip', async () => {
@@ -42,8 +45,8 @@ describe('localTrips', () => {
   });
 
   it('keeps days that have stops when the range shrinks', async () => {
-    await localTrips.update('trip-tokyo', { endDate: db.getState().trips['trip-tokyo']!.startDate });
-    const days = await localItinerary.days('trip-tokyo');
+    await localTrips.update('trip-kampot', { endDate: db.getState().trips['trip-kampot']!.startDate });
+    const days = await localItinerary.days('trip-kampot');
     expect(days).toHaveLength(5);
   });
 
@@ -56,18 +59,18 @@ describe('localTrips', () => {
   });
 
   it('removes a trip and everything in it', async () => {
-    await localTrips.remove('trip-tokyo');
+    await localTrips.remove('trip-kampot');
     expect(await localTrips.list(demoUserId)).toHaveLength(2);
-    expect(await localItinerary.stops('trip-tokyo')).toHaveLength(0);
+    expect(await localItinerary.stops('trip-kampot')).toHaveLength(0);
   });
 });
 
 describe('localItinerary', () => {
   it('returns days in date order and stops in position order', async () => {
-    const days = await localItinerary.days('trip-tokyo');
-    const stops = await localItinerary.stops('trip-tokyo');
+    const days = await localItinerary.days('trip-kampot');
+    const stops = await localItinerary.stops('trip-kampot');
     expect(days.map((day) => day.date)).toEqual([...days.map((day) => day.date)].sort());
-    expect(stops[0]?.placeId).toBe('place-sensoji');
+    expect(stops[0]?.placeId).toBe('place-durian');
     expect(stops).toHaveLength(12);
   });
 });

@@ -31,6 +31,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done
 
 ## Log
 
+- 2026-12-14 — Demo: active trip is now Kampot, Cambodia (USD, riel expenses, 20 Kampot places, day 1 walk in town), local DB v9. Trips: active card is animated glass (gradient, drifting orbs, sheen, light sweep; static with Reduce Motion); swipe left / right between Upcoming, Active and Past.
 - 2026-12-14 — CP10: check-in sheet (today's plan + nearby, one-line reasons), success moment (haptic, Doka cheer, `PointsBurst`, breakdown, trip total), Explore tab (map + quick check-in), Dev teleport, check-ins split live routes and mark stops arrived. Tested guard, points rules, check-in repository. DB v8. 88 unit tests.
 - 2026-12-14 — CP09: `photos` table (v7) shared by journey and Plan moments; photo markers with clustering, grid and camera button in the journey sheet, leg detail (moving time, avg speed, photos, spend), full-screen viewer with `react-native-zoom-toolkit` (swipe, pinch, pull to close, caption, delete + Undo). Tested `legFor`, `clusterPhotos`, photo repository. 78 unit tests.
 - 2026-12-14 — CP08: Journey tab (map + gorhom sheet, day strip, Start / Pause / Resume / End day, recording banner, stats, legs list), simulated walk with dotted pause gaps and reload resume, seeded finished Tokyo day with check-in flags, location rationale and denied screens. Tested session machine, `splitLegs`, journey repository, units. DB v6; new doc 11 Frontend data model.

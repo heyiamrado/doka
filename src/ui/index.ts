@@ -15,6 +15,7 @@ export { MoneyText } from './money-text';
 export { Pill } from './pill';
 export { JourneyMap, RouteMap, type JourneyLine, type LatLng, type MapPoint } from './map';
 export { Doka, type DokaPose } from './doka';
+export { Glass } from './glass';
 export { PointsBurst } from './points-burst';
 export { ProgressBar } from './progress-bar';
 export { Screen } from './screen';

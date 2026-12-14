@@ -3,10 +3,12 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { useMembers, type Trip } from '@/features/planning';
 import { dayCount, dayOfTrip, formatRange } from '@/lib/dates';
-import { AvatarStack, Button, Doka, Text, radius, shadow, space, useTheme } from '@/ui';
+import { AvatarStack, Button, Doka, Glass, Text, glass, radius, shadow, space, useTheme } from '@/ui';
 
 export function ActiveCard({ trip }: { trip: Trip }) {
-  const { colors } = useTheme();
+  const { scheme } = useTheme();
+  const tone = glass[scheme];
+  const ink = { color: tone.ink };
   const members = useMembers(trip.id).data ?? [];
   const total = dayCount(trip.startDate, trip.endDate);
   const day = Math.min(Math.max(dayOfTrip(trip.startDate), 1), total);
@@ -16,20 +18,21 @@ export function ActiveCard({ trip }: { trip: Trip }) {
       accessibilityRole="button"
       accessibilityLabel={`${trip.name}, day ${day} of ${total}`}
       onPress={() => router.push(`/trip/${trip.id}/plan`)}
-      style={[styles.card, { backgroundColor: colors.primary, boxShadow: shadow.raised }]}
+      style={[styles.card, { borderColor: tone.edge, boxShadow: shadow.raised }]}
     >
+      <Glass />
       <View style={styles.top}>
         <View style={styles.heading}>
-          <Text variant="caption" tone="onPrimary" style={styles.kicker}>
+          <Text variant="caption" style={[styles.kicker, ink]}>
             TRIP IN PROGRESS
           </Text>
-          <Text variant="title" tone="onPrimary" numberOfLines={2}>
+          <Text variant="title" numberOfLines={2} style={ink}>
             {trip.name}
           </Text>
-          <Text variant="callout" tone="onPrimary" numberOfLines={1} style={styles.soft}>
+          <Text variant="callout" numberOfLines={1} style={[styles.soft, ink]}>
             {trip.destination}
           </Text>
-          <Text variant="caption" tone="onPrimary" style={styles.soft}>
+          <Text variant="caption" style={[styles.soft, ink]}>
             {formatRange(trip.startDate, trip.endDate)}
           </Text>
         </View>
@@ -37,15 +40,13 @@ export function ActiveCard({ trip }: { trip: Trip }) {
       </View>
       <View style={styles.progress}>
         <View style={styles.progressLabel}>
-          <Text variant="headline" tone="onPrimary">
+          <Text variant="headline" style={ink}>
             Day {day} of {total}
           </Text>
           {members.length > 0 ? <AvatarStack people={members} size={26} /> : null}
         </View>
-        <View style={[styles.track, { backgroundColor: colors.sky }]}>
-          <View
-            style={[styles.fill, { width: `${(day / total) * 100}%`, backgroundColor: colors.onPrimary }]}
-          />
+        <View style={[styles.track, { backgroundColor: tone.track }]}>
+          <View style={[styles.fill, { width: `${(day / total) * 100}%`, backgroundColor: tone.ink }]} />
         </View>
       </View>
       <View style={styles.actions}>
@@ -71,6 +72,8 @@ const styles = StyleSheet.create({
     padding: space.lg,
     borderRadius: radius.xl,
     borderCurve: 'continuous',
+    borderWidth: StyleSheet.hairlineWidth * 2,
+    overflow: 'hidden',
     gap: space.lg,
   },
   top: {

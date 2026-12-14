@@ -28,3 +28,6 @@
 
 ## Out of scope
 Supabase, network, real auth (CP12).
+
+## Change after CP10
+- The active demo trip is now "Kampot by the river" (Kampot, Cambodia, USD with riel expenses) instead of Tokyo. See [11 Frontend data model](../11-frontend-data-model.md#demo-seed-srcliblocal-db).

@@ -148,9 +148,9 @@ export default function GalleryScreen() {
       <Section title="Cards & rows">
         <Card>
           <ListRow
-            title="Tokyo 2027"
+            title="Kampot by the river"
             subtitle="Day 3 of 7 · 5 travelers"
-            leading={<Avatar name="Tokyo Trip" />}
+            leading={<Avatar name="Kampot Trip" />}
             trailing={<AvatarStack people={friends} />}
             onPress={() => {}}
           />

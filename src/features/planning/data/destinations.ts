@@ -6,6 +6,7 @@ export const destinations: Destination[] = [
   { city: 'Seoul', country: 'South Korea', currency: 'KRW' },
   { city: 'Bangkok', country: 'Thailand', currency: 'THB' },
   { city: 'Chiang Mai', country: 'Thailand', currency: 'THB' },
+  { city: 'Kampot', country: 'Cambodia', currency: 'USD' },
   { city: 'Siem Reap', country: 'Cambodia', currency: 'USD' },
   { city: 'Phnom Penh', country: 'Cambodia', currency: 'USD' },
   { city: 'Bali', country: 'Indonesia', currency: 'IDR' },

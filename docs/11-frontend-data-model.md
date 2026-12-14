@@ -1,6 +1,6 @@
 # 11 — Frontend Data Model
 
-This file lists every table and field the app stores today, so the Supabase schema ([05](05-database-schema.md)) can be designed from it. The app's own copy is the local DB (`src/lib/local-db`, zustand persisted in expo-sqlite kv-store, schema **v8**). Types live in each feature's `domain/types.ts`.
+This file lists every table and field the app stores today, so the Supabase schema ([05](05-database-schema.md)) can be designed from it. The app's own copy is the local DB (`src/lib/local-db`, zustand persisted in expo-sqlite kv-store, schema **v9**). Types live in each feature's `domain/types.ts`.
 
 **Rule:** any change to a stored type, table, field or device store updates this file in the same change, including a line in the change log at the bottom.
 
@@ -45,8 +45,8 @@ erDiagram
 | Field | Type | Notes | DB column |
 |---|---|---|---|
 | id | string | | `id uuid` |
-| name | string | "Tokyo 2027" | `name text` |
-| destination | string | "Tokyo, Japan" | `destination text` |
+| name | string | "Kampot by the river" | `name text` |
+| destination | string | "Kampot, Cambodia" | `destination text` |
 | startDate / endDate | date | inclusive | `start_date`, `end_date date` |
 | currency | string | trip base currency; all `baseAmount` values use it | `currency char(3)` |
 | status | 'planning' \| 'active' \| 'completed' \| 'archived' | | `status trip_status` |
@@ -191,6 +191,14 @@ The leg of a photo is not stored: the app picks the leg whose time span holds `t
 
 Legs are not stored: the app splits a session's track at its check-ins (`splitLegs`). The backend may cache them later (`legs` in [05](05-database-schema.md)).
 
+## Demo seed (`src/lib/local-db`)
+
+- Active trip `trip-kampot` "Kampot by the river", Kampot, Cambodia, currency **USD**, budget $1,500, yesterday + 4 days, Jane (owner), Dara, Mina.
+- 20 Kampot places (town, Bokor, salt fields, pepper farm, Kep) with real coordinates; 12 stops over 5 days.
+- 8 expenses: USD ones, and riel ones (`currency KHR`, demo rate 4,100 ៛ = $1, `baseAmount` in USD cents) so lists show "$5.00 · ៛20,500".
+- Day 1 walk: riverside hotel → Durian Roundabout → Old Market, then back to the hotel after a gap; check-ins at both.
+- Other trips: Paris (planning), Bali (completed), Seoul (Mina's, joinable with `SEOUL1`).
+
 ## Device-only stores (never synced)
 
 | Store (kv key) | Shape | Use |
@@ -204,6 +212,7 @@ Legs are not stored: the app splits a session's track at its check-ins (`splitLe
 
 ## Change log
 
+- 2026-12-14 — v9: active demo trip moves from Tokyo (JPY) to Kampot, Cambodia (USD with riel expenses); ids `*-tokyo-*` become `*-kampot-*`; Tokyo places replaced by Kampot places. No field changes.
 - 2026-12-14 — v8: `CheckIn.stopId`, `CheckIn.points`, `sessionId` optional (CP10); device store `demo-position`.
 - 2026-12-14 — v7: `photos` table (CP09); `Stop.moments` removed, stop moments are now `photos` rows with `stopId`.
 - 2026-12-14 — v6: `sessions`, `tracks`, `checkIns` tables (CP08 journey); seeded finished Tokyo day 1.

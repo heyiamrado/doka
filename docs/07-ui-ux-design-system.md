@@ -52,8 +52,8 @@ Groups `(auth)` and `(app)` have no layout of their own: every route is a screen
 ## Key screens (wireframe notes)
 
 ### My trips
-- Large title with a "Join with code" icon button, segmented: Upcoming / Active / Past (opens on Active when a trip is running).
-- Active trip as a blue hero card: kicker, name, destination, dates, running Doka with backpack, "Day 2 of 5" with a progress track and member avatars, buttons **Check in** / **+ Expense**.
+- Large title with a "Join with code" icon button, segmented: Upcoming / Active / Past (opens on Active when a trip is running). Title and segments stay fixed; the three lists are side-by-side pages (horizontal `ScrollView` with `pagingEnabled`), so swiping left / right switches the segment and tapping a segment slides to its page. Each page scrolls on its own.
+- Active trip as a glass hero card (`Glass` in `src/ui`): blue gradient, three soft light orbs (white, sun, pink) drifting slowly, a top sheen, a light sweep across the card every ~5 s and a thin light edge; deep navy glass with white text in dark mode. Static with Reduce Motion. Content: kicker, name, destination, dates, running Doka with backpack, "Day 2 of 5" with a progress track and member avatars, buttons **Check in** / **+ Expense**. Colours live in the `glass` theme token.
 - Upcoming / past trips as compact cards: coloured destination stamp (e.g. `PAR`), name, destination, dates · "Starts in 2 months", avatars.
 - Extended FAB "New trip" above the tab bar. Skeletons while loading, Doka empty state per segment, retry on error.
 
@@ -79,7 +79,7 @@ Groups `(auth)` and `(app)` have no layout of their own: every route is a screen
 - Map (`RouteMap` adapter in `src/ui/map`, `react-native-maps`): numbered pins, dashed line in stop order, fits the day; web falls back to an SVG sketch of the same route.
 
 ### Add stop (modal)
-- Step 1: "Places in Tokyo" search (accent-insensitive) + category chips, rows with category tile and "Planned on day 2" when already used. Cities without demo places show a Doka empty state.
+- Step 1: "Places in Kampot" search (accent-insensitive) + category chips, rows with category tile and "Planned on day 2" when already used. Cities without demo places show a Doka empty state.
 - Step 2: place card with Change, then the stop form: day chips, time (native time picker), expected cost in trip currency, notes. New stops default to two hours after the day's last stop. Add → closes with a toast "Ghibli Museum added to day 5".
 
 ### Stop (form sheet)
@@ -130,7 +130,7 @@ Groups `(auth)` and `(app)` have no layout of their own: every route is a screen
 - Toasts: "Route paused while the app was closed", "Day saved. Nice walk!" (Doka `cheer`). End day asks to confirm on phones.
 
 ### Leg (form sheet)
-- Title "Leg 3 · Sun 13". Card: leg colour bar, "Tokyo Skytree → End", "11:10–15:42", Distance / Moving / Avg speed.
+- Title "Leg 3 · Sun 13". Card: leg colour bar, "Kampot Old Market → End", "11:10–15:42", Distance / Moving / Avg speed.
 - Photos grid (or "No photos on this leg."), "Spent on this leg" with total, expense rows and **Add expense**.
 
 ### Photo viewer (full screen)

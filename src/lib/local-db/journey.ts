@@ -19,23 +19,23 @@ export function createJourney(date: string, places: Record<string, Place>, userI
     const place = places[id];
     return { lat: place?.lat ?? 0, lng: place?.lng ?? 0 };
   };
-  const hotel = { lat: 35.7106, lng: 139.7962 };
-  const sessionId = 'session-tokyo-day-1';
+  const hotel = { lat: 10.606, lng: 104.178 };
+  const sessionId = 'session-kampot-day-1';
 
-  const toTemple = stamp(walkPath([hotel, spot('place-sensoji')]), at('08:40'));
-  const toTower = stamp(walkPath([spot('place-sensoji'), spot('place-skytree')]), at('10:50'));
+  const toRoundabout = stamp(walkPath([hotel, spot('place-durian')]), at('08:40'));
+  const toMarket = stamp(walkPath([spot('place-durian'), spot('place-oldmarket')]), at('10:50'));
   const back = stamp(
-    walkPath([spot('place-skytree'), { lat: 35.7135, lng: 139.8001 }, hotel]),
+    walkPath([spot('place-oldmarket'), { lat: 10.6085, lng: 104.1801 }, hotel]),
     at('15:20'),
     true,
   );
-  const track = [...toTemple, ...toTower, ...back];
+  const track = [...toRoundabout, ...toMarket, ...back];
 
   const arrived = (id: string, stopId: string, plannedTime: string, points: TrackPoint[]): CheckIn => {
     const at = new Date(Date.parse(points.at(-1)?.at ?? '') + 5000);
     return {
       id: `check-in-${id}`,
-      tripId: 'trip-tokyo',
+      tripId: 'trip-kampot',
       userId,
       sessionId,
       stopId,
@@ -53,16 +53,16 @@ export function createJourney(date: string, places: Record<string, Place>, userI
 
   const session: DaySession = {
     id: sessionId,
-    tripId: 'trip-tokyo',
+    tripId: 'trip-kampot',
     userId,
-    dayId: 'trip-tokyo-day-1',
+    dayId: 'trip-kampot-day-1',
     status: 'ended',
-    startedAt: toTemple[0]?.at ?? '',
+    startedAt: toRoundabout[0]?.at ?? '',
     endedAt: back.at(-1)?.at,
   };
   const checkIns: CheckIn[] = [
-    arrived('place-sensoji', 'stop-tokyo-1', '09:00', toTemple),
-    arrived('place-skytree', 'stop-tokyo-2', '11:30', toTower),
+    arrived('place-durian', 'stop-kampot-1', '09:00', toRoundabout),
+    arrived('place-oldmarket', 'stop-kampot-2', '11:30', toMarket),
   ];
 
   return { sessions: [session], tracks: { [sessionId]: track }, checkIns };

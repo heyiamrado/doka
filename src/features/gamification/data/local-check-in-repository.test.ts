@@ -4,19 +4,19 @@ import { localCheckIns } from './local-check-in-repository';
 
 beforeEach(() => resetToSeed());
 
-const teamLab = { placeId: 'place-teamlab', lat: 35.6491, lng: 139.7898 };
+const cafe = { placeId: 'place-epicarts', lat: 10.6113, lng: 104.1811 };
 
 describe('localCheckIns', () => {
   it('reads the seeded check-ins with points', async () => {
-    const list = await localCheckIns.checkIns('trip-tokyo');
+    const list = await localCheckIns.checkIns('trip-kampot');
     expect(list).toHaveLength(2);
     expect(list[0]?.points.length).toBeGreaterThan(1);
   });
 
   it('checks in at a planned stop, scores it and marks the stop arrived', async () => {
-    const checkIn = await localCheckIns.checkIn('trip-tokyo', 'user-jane', {
-      ...teamLab,
-      stopId: 'stop-tokyo-5',
+    const checkIn = await localCheckIns.checkIn('trip-kampot', 'user-jane', {
+      ...cafe,
+      stopId: 'stop-kampot-5',
       at: new Date().toISOString(),
     });
     expect(checkIn.points.map((line) => line.key)).toEqual(
@@ -26,15 +26,15 @@ describe('localCheckIns', () => {
 
   it('refuses a check-in that is too far or a repeat', async () => {
     await expect(
-      localCheckIns.checkIn('trip-tokyo', 'user-jane', {
-        ...teamLab,
-        lat: 35.66,
+      localCheckIns.checkIn('trip-kampot', 'user-jane', {
+        ...cafe,
+        lat: 10.62,
         at: new Date().toISOString(),
       }),
     ).rejects.toThrow('too_far');
-    await localCheckIns.checkIn('trip-tokyo', 'user-jane', { ...teamLab, at: new Date().toISOString() });
+    await localCheckIns.checkIn('trip-kampot', 'user-jane', { ...cafe, at: new Date().toISOString() });
     await expect(
-      localCheckIns.checkIn('trip-tokyo', 'user-jane', { ...teamLab, at: new Date().toISOString() }),
+      localCheckIns.checkIn('trip-kampot', 'user-jane', { ...cafe, at: new Date().toISOString() }),
     ).rejects.toThrow('duplicate');
   });
 
