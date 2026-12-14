@@ -221,6 +221,10 @@ Groups `(auth)` and `(app)` have no layout of their own: every route is a screen
 - Level card: sun circle with the level, "Level 2", "120 pts to level 3", progress bar, stats Points · Check-ins · Badges (3/8).
 - Badges grid (4 per row): all eight badges; locked ones greyed with their criteria; tap → badge sheet.
 
+### Profile settings
+- **Home currency** card (chips).
+- **Appearance** card: chips **System · Light · Dark** with "System follows your phone’s light or dark setting." The choice is saved on the phone (`appearance` store) and switches the whole app at once (screens, headers, status bar, maps: OpenFreeMap `liberty` / `dark`).
+
 ### Trip summary (`trip/[tripId]/summary`)
 - Hero: "SO FAR" / "TRIP COMPLETE", name, destination and dates, Doka `cheer`, stats Days · Walked · Check-ins · Points.
 - Spend: small `BudgetRing` with the spent amount, state badge, "of $1,500.00", top 3 categories, **Settle up** when payments are suggested, else "Everyone is square."

@@ -3,12 +3,19 @@ import { Alert, Switch } from 'react-native';
 
 import { useProfile, useSignOut, useUpdateProfile } from '@/features/auth';
 import { currencies } from '@/features/planning';
+import { useAppearance, type Mode } from '@/lib/appearance';
 import { usePreview } from '@/lib/preview';
 import { Progress } from '@/screens/badges/progress';
 import { useResetDemo } from '@/lib/query/use-reset-demo';
 import { Avatar, Button, Card, ChipGroup, ListRow, Screen, Skeleton, Text, useTheme } from '@/ui';
 
 const currencyOptions = currencies.map((code) => ({ label: code, value: code }));
+
+const modes: { label: string; value: Mode }[] = [
+  { label: 'System', value: 'auto' },
+  { label: 'Light', value: 'light' },
+  { label: 'Dark', value: 'dark' },
+];
 
 const links: { label: string; href: Href }[] = [
   { label: 'Join a trip with a code', href: '/join' },
@@ -30,6 +37,8 @@ export default function ProfileScreen() {
   const { colors } = useTheme();
   const isViewer = usePreview((state) => state.isViewer);
   const setViewer = usePreview((state) => state.setViewer);
+  const mode = useAppearance((state) => state.mode);
+  const setMode = useAppearance((state) => state.setMode);
 
   const confirmReset = () =>
     Alert.alert('Reset demo data?', 'All your local changes will be replaced by the demo trips.', [
@@ -57,6 +66,13 @@ export default function ProfileScreen() {
           selected={me ? [me.homeCurrency] : []}
           onChange={([code]) => code && update.mutate({ homeCurrency: code })}
         />
+      </Card>
+      <Card>
+        <Text variant="headline">Appearance</Text>
+        <Text variant="callout" tone="muted">
+          System follows your phone’s light or dark setting.
+        </Text>
+        <ChipGroup options={modes} selected={[mode]} onChange={([value]) => value && setMode(value)} />
       </Card>
       <Card>
         {links.map((link) => (

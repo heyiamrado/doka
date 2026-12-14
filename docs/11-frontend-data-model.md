@@ -244,11 +244,13 @@ Legs are not stored: the app splits a session's track at its check-ins (`splitLe
 | `budget-alerts` | `{ reached: Record<"tripId:category", 'ok' \| 'warning' \| 'over'> }` | show each 80 % / 100 % alert once |
 | `demo-position` | `{ teleport?: { placeId, lat, lng } }` | Dev menu "Teleport to place"; wins over the walk position |
 | `location-access` | `{ access: 'unknown' \| 'granted' \| 'denied' }` | mirrors the real foreground permission (`expo-location`, ADR-0008): `granted`; `denied` only when the system will not ask again (then the app offers Open Settings); else `unknown`. Re-read on launch and every time the app comes back to the foreground |
+| `appearance` | `{ mode: 'auto' \| 'light' \| 'dark' }` | Profile → Appearance; default `auto` follows the phone. Applied app-wide with `Appearance.setColorScheme` (`useApplyAppearance` in the root layout) |
 | gps (memory only) | `{ fix?: { lat, lng, at } }` | latest real position from `watchPositionAsync`; lowest priority after teleport and walk |
 | walk (memory only) | `{ sessionId, live, total, isMoving }` | simulated walk; points flush to `tracks` every 10 |
 
 ## Change log
 
+- 2026-12-14 — New device-only store `appearance` (`mode: 'auto' | 'light' | 'dark'`, default `auto`) for the Profile dark mode choice.
 - 2026-12-14 — Fix: `location-access` re-syncs with the system permission when the app returns from Settings; `denied` means "can't ask again".
 - 2026-12-14 — v13 (reseed): 5 Phnom Penh places (Royal Palace and Wat Phnom featured; Royal Palace photo). Device: real GPS fix store (ADR-0008).
 - 2026-12-14 — v12 (reseed): `Trip.origin` ("Starting from"); Kampot starts from Phnom Penh. Destinations catalogue gained `lat` / `lng` (`nearestCity`).

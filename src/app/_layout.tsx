@@ -12,6 +12,7 @@ import { queryClient } from '@/lib/query/client';
 import { useOpenShare } from '@/screens/share/use-open-share';
 import { TripSettingsButton } from '@/screens/trip-settings-button';
 import { Busy, Toaster, useTheme } from '@/ui';
+import { useApplyAppearance } from '@/lib/appearance';
 import { useGpsWatch } from '@/lib/gps';
 import { useIsSaving } from '@/lib/query/use-is-saving';
 
@@ -38,6 +39,7 @@ export default function RootLayout() {
 
 function Navigator() {
   useGpsWatch();
+  useApplyAppearance();
   const isSaving = useIsSaving();
   const { colors, scheme } = useTheme();
   const session = useSession();
