@@ -28,4 +28,5 @@ export { Text, type TextTone } from './text';
 export { TextField } from './text-field';
 export { toast, Toaster } from './toast';
 export * from './theme';
+export { Shine } from './shine';
 export { StatRow, type Stat } from './stat-row';

@@ -159,10 +159,24 @@ Groups `(auth)` and `(app)` have no layout of their own: every route is a screen
 ### Explore (tab)
 - No active trip: Doka `explore` "No trip on right now".
 - Active trip, top to bottom:
-  - **Featured in Kampot**: a horizontal row (snaps per card) of featured places (`Place.blurb`). Each `FeaturedCard` is 270 × 230, a gradient in the category colour with a large faint place icon, a dark scrim at the bottom, a "★ FEATURED" tag and a "+20 pts" tag (base points), the name (title), the blurb, and either distance + **Check in** or the one-line reason. It looks different from every other card on purpose and always sits first.
+  - **Featured in Kampot** ("Hand-picked highlights for your trip"): featured places (`Place.blurb`) of the trip's destination city, not of where you stand; your position only sets distance and whether **Check in** shows. A horizontal row that snaps per card, always first.
+  - `FeaturedCard` (240 × 300, minimal, tap → place detail): the place photo fills the card (`PlaceBackdrop`: `Place.image`, else a blue-to-navy gradient with the place icon) under a soft top / bottom scrim; a thin 1.5 px gold border; a small "★ Featured" chip (gold text on dark glass) top-left; white name and "Landmark · 20 m" at the bottom. No button, points or shimmer on the card: checking in happens on the detail screen.
   - 220 px map with pins for featured, planned and nearby places and the position dot.
   - "Where are you?" card with Open journey when there is no position.
   - "Today's plan" and "Nearby" lists (same rows as the check-in sheet) with quick **Check in** that opens the success sheet.
+
+### Place detail (`trip/[tripId]/place/[placeId]`, full screen, no header)
+- Opened by tapping a featured card or any Explore row.
+- Top: a 420 px full-bleed photo with a soft scrim, a round dark-glass back button, and a gold-outlined "★ Featured" chip for featured places; the photo credit ("Photo: author · license") sits small at the bottom right.
+- A rounded sheet (28 px top corners) slides over the photo and holds the title: "LANDMARK · KAMPOT" kicker, name (display), blurb (muted).
+- Stats card: Away · Check-in range · You could earn (+45), with the points chips (Landmark visit +20 · First visit +15 · Planned stop +10).
+- "On your plan": every planned day for the place ("Tue, Dec 15 at 09:30 · Planned / Arrived / Skipped"), or "Not on your plan. Check in here and Doka will offer to add it."
+- "Check-ins here": who from the trip checked in, how long ago, points; or "Be the first!".
+- Small map with the pin and your position.
+- Bottom bar: **Check in · +45 pts** (gold for featured, primary otherwise) or the one-line reason.
+
+### Sample pictures
+- `assets/images/places/*.jpg`: eight real photos (Old Bridge Kampot, Bokor church, La Plantation pepper farm, Kep crab market, Eiffel Tower at night, Louvre, Tanah Lot, Tegallalang) from Wikimedia Commons, 1280 px wide, under CC0 / CC BY / CC BY-SA. Authors, licenses and sources are in `assets/images/places/CREDITS.md` and in `src/screens/place/image.ts` (`placePhoto(key) → { source, credit }`); the credit is shown on the detail screen.
 
 ### Teleport (dev)
 - Profile → Dev → "Teleport to place": places grouped by city; tap to stand ~20 m from it; **Clear teleport** goes back to the walk position.
@@ -197,6 +211,9 @@ Groups `(auth)` and `(app)` have no layout of their own: every route is a screen
 ## Design tokens
 
 Located in `src/ui/theme/tokens.ts`.
+
+### Gold
+- `gold` token (`light`, `base`, `deep`, `ink`, `cream`, `night`, `black`, `foil` gradient, `glow`, `sheen`) for featured / premium surfaces only. `Shine` in `src/ui` is the shared light sweep (also used by the glass trip card).
 
 ### Colour
 

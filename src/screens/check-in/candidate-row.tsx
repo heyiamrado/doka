@@ -1,4 +1,4 @@
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import type { Candidate } from '@/features/gamification';
 import { formatDistance } from '@/lib/units';
@@ -12,9 +12,10 @@ type Props = {
   number?: number;
   isBusy: boolean;
   onCheckIn: () => void;
+  onOpen?: () => void;
 };
 
-export function CandidateRow({ candidate, number, isBusy, onCheckIn }: Props) {
+export function CandidateRow({ candidate, number, isBusy, onCheckIn, onOpen }: Props) {
   const { colors } = useTheme();
   const { place, stop, distance, reason } = candidate;
   const block = reasonText(candidate);
@@ -33,7 +34,13 @@ export function CandidateRow({ candidate, number, isBusy, onCheckIn }: Props) {
   const isDone = reason === 'duplicate';
 
   return (
-    <View style={styles.row}>
+    <Pressable
+      accessibilityRole={onOpen ? 'button' : undefined}
+      accessibilityHint={onOpen ? 'Opens place details' : undefined}
+      disabled={!onOpen}
+      onPress={onOpen}
+      style={({ pressed }) => [styles.row, { opacity: pressed ? 0.7 : 1 }]}
+    >
       <PlaceTile category={place.category} size={44} />
       <View style={styles.text}>
         <Text variant="headline" numberOfLines={1}>
@@ -60,7 +67,7 @@ export function CandidateRow({ candidate, number, isBusy, onCheckIn }: Props) {
         ) : null}
       </View>
       {reason ? null : <Button title="Check in" size="sm" loading={isBusy} onPress={onCheckIn} />}
-    </View>
+    </Pressable>
   );
 }
 

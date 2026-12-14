@@ -2,9 +2,9 @@ import * as Haptics from 'expo-haptics';
 import { ActivityIndicator, Pressable, type StyleProp, type ViewStyle } from 'react-native';
 
 import { Text, type TextTone } from './text';
-import { radius, space, touch, useTheme, type Colors } from './theme';
+import { gold, radius, space, touch, useTheme, type Colors } from './theme';
 
-type Variant = 'primary' | 'secondary' | 'ghost' | 'danger';
+type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'gold';
 type Size = 'sm' | 'md' | 'lg';
 
 const look: Record<Variant, { background: keyof Colors | null; tone: TextTone }> = {
@@ -12,6 +12,7 @@ const look: Record<Variant, { background: keyof Colors | null; tone: TextTone }>
   secondary: { background: 'primarySoft', tone: 'primary' },
   ghost: { background: null, tone: 'primary' },
   danger: { background: null, tone: 'danger' },
+  gold: { background: null, tone: 'default' },
 };
 
 const height: Record<Size, number> = { sm: 36, md: touch + 8, lg: touch + 16 };
@@ -60,6 +61,7 @@ export function Button({
           alignItems: 'center',
           justifyContent: 'center',
           backgroundColor: background ? colors[background] : 'transparent',
+          backgroundImage: variant === 'gold' ? gold.foil : undefined,
           opacity: disabled ? 0.45 : 1,
           transform: [{ scale: pressed ? 0.97 : 1 }],
         },
@@ -67,9 +69,15 @@ export function Button({
       ]}
     >
       {loading ? (
-        <ActivityIndicator color={background === 'primary' ? colors.onPrimary : colors.primary} />
+        <ActivityIndicator
+          color={variant === 'gold' ? gold.ink : background === 'primary' ? colors.onPrimary : colors.primary}
+        />
       ) : (
-        <Text variant={size === 'sm' ? 'callout' : 'headline'} tone={tone}>
+        <Text
+          variant={size === 'sm' ? 'callout' : 'headline'}
+          tone={tone}
+          style={variant === 'gold' ? { color: gold.ink, fontWeight: '800' } : undefined}
+        >
           {title}
         </Text>
       )}

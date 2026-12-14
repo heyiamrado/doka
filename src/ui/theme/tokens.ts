@@ -63,6 +63,19 @@ export const glass = {
   },
 };
 
+export const gold = {
+  light: '#FCE7A2',
+  base: '#E8B93E',
+  deep: '#A66F12',
+  ink: '#3A2600',
+  cream: '#FFF6DE',
+  night: '#141A33',
+  black: '#080B16',
+  foil: 'linear-gradient(135deg, #FCE7A2 0%, #E8B93E 30%, #A66F12 55%, #F5D27A 75%, #C68B1C 100%)',
+  glow: 'rgba(232, 185, 62, 0.35)',
+  sheen: 'rgba(255, 236, 170, 0.45)',
+};
+
 export const legColors = ['#2A5CF2', '#FFB020', '#FF6FA8', '#1FC8A0', '#8B5CF6', '#FF7A45'] as const;
 
 export const space = {

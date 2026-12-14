@@ -1,7 +1,7 @@
 export { badgeInfo, badgeKeys, type Badge, type BadgeKey } from './domain/badges';
 export type { Rejection } from './domain/check-in-guard';
 export type { Standing } from './domain/leaderboard';
-export { basePoints, totalPoints } from './domain/points-rules';
+export { basePoints, scoreCheckIn, totalPoints } from './domain/points-rules';
 export {
   useAddToPlan,
   useCandidates,

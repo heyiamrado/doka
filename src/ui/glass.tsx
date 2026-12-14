@@ -5,13 +5,12 @@ import Animated, {
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
-  withDelay,
   withRepeat,
-  withSequence,
   withTiming,
   type SharedValue,
 } from 'react-native-reanimated';
 
+import { Shine } from './shine';
 import { glass, useTheme } from './theme';
 
 const orbs = [
@@ -50,34 +49,14 @@ export function Glass() {
   const tone = glass[scheme];
   const isReduced = useReducedMotion();
   const drift = useSharedValue(0);
-  const shine = useSharedValue(0);
-  const width = useSharedValue(0);
 
   useEffect(() => {
     if (isReduced) return;
     drift.set(withRepeat(withTiming(1, { duration: 6000, easing: Easing.inOut(Easing.sin) }), -1, true));
-    shine.set(
-      withRepeat(
-        withSequence(
-          withTiming(1, { duration: 1600, easing: Easing.inOut(Easing.cubic) }),
-          withDelay(3200, withTiming(0, { duration: 0 })),
-        ),
-        -1,
-      ),
-    );
-  }, [isReduced, drift, shine]);
-
-  const sweep = useAnimatedStyle(() => ({
-    opacity: isReduced ? 0 : 1,
-    transform: [{ translateX: -160 + shine.value * (width.value + 320) }, { rotate: '20deg' }],
-  }));
+  }, [isReduced, drift]);
 
   return (
-    <View
-      style={styles.fill}
-      pointerEvents="none"
-      onLayout={(event) => width.set(event.nativeEvent.layout.width)}
-    >
+    <View style={styles.fill} pointerEvents="none">
       <View
         style={[
           styles.fill,
@@ -93,13 +72,7 @@ export function Glass() {
           { backgroundImage: `linear-gradient(180deg, ${tone.sheen} 0%, transparent 45%)` },
         ]}
       />
-      <Animated.View
-        style={[
-          styles.shine,
-          { backgroundImage: `linear-gradient(90deg, transparent 0%, ${tone.sheen} 50%, transparent 100%)` },
-          sweep,
-        ]}
-      />
+      <Shine color={tone.sheen} />
     </View>
   );
 }
@@ -111,12 +84,5 @@ const styles = StyleSheet.create({
   orb: {
     position: 'absolute',
     borderRadius: 999,
-  },
-  shine: {
-    position: 'absolute',
-    top: -60,
-    bottom: -60,
-    left: 0,
-    width: 90,
   },
 });

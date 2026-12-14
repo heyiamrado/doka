@@ -31,6 +31,8 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done
 
 ## Log
 
+- 2026-12-14 — Explore: minimal featured cards (photo, thin gold border, ★ Featured chip, name, kind · distance); tapping a card or row opens the new Place detail screen (full-bleed photo hero with credit, title sheet, points you could earn, plan days, check-ins here, map, Check in bar). `Place.image` + eight credited Wikimedia Commons photos.
+- 2026-12-14 — Explore: featured cards are gold "golden tickets" (foil edge, navy card, gold shimmer, gold ribbon and Check in button); subtitle "Hand-picked highlights for your trip". New `gold` token, `Shine` (shared with the glass card) and `Button` variant `gold`.
 - 2026-12-14 — Check-ins match the day's plan by place (stop marked Arrived). Unplanned check-ins offer "Add to today's plan at 15:00"; the new stop is arrived and tagged "Added from check-in". Featured places also listed in Nearby (any distance). 97 unit tests.
 - 2026-12-14 — CP11: Points tab (hero, leaderboard, trip badges, check-in timeline), badge sheet with one-time celebration, Profile level + badges grid, Trip summary, Replay (Reanimated player, scrubber, speeds, photo pop-ups), Explore featured places first. Tested badges, levels, leaderboard, badge awarding. DB v10. 95 unit tests.
 - 2026-12-14 — Demo: active trip is now Kampot, Cambodia (USD, riel expenses, 20 Kampot places, day 1 walk in town), local DB v9. Trips: active card is animated glass (gradient, drifting orbs, sheen, light sweep; static with Reduce Motion); swipe left / right between Upcoming, Active and Past.

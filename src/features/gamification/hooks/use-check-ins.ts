@@ -33,7 +33,7 @@ export function useCandidates(tripId: string) {
   const [now] = useState(Date.now);
 
   if (!trip.data || !days.data || !stops.data || !places.data || !checkIns.data) {
-    return { isLoading: true, featured: [], planned: [], nearby: [], position };
+    return { isLoading: true, featured: [], planned: [], nearby: [], position, find: () => undefined };
   }
   const today = days.data.find((day) => day.date === toIso(new Date()));
   const placeById = new Map(places.data.map((place) => [place.id, place]));
@@ -92,7 +92,13 @@ export function useCandidates(tripId: string) {
     .sort(byDistance)
     .slice(0, position ? 12 : 0);
 
-  return { isLoading: false, featured, planned, nearby, position };
+  const find = (placeId: string): Candidate | undefined => {
+    const place = placeById.get(placeId);
+    const stop = stops.data.find((item) => item.dayId === today?.id && item.placeId === placeId);
+    return place ? candidate(place, stop) : undefined;
+  };
+
+  return { isLoading: false, featured, planned, nearby, position, find };
 }
 
 export function useCheckIn(tripId: string) {

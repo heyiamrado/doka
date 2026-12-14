@@ -7,13 +7,15 @@ import { useRunCheckIn } from '@/screens/check-in';
 import { CandidateRow } from '@/screens/check-in/candidate-row';
 import { Button, Card, EmptyState, JourneyMap, Screen, Skeleton, Text, radius, space } from '@/ui';
 
-import { FeaturedCard } from './featured-card';
+import { FeaturedCard, featuredWidth } from './featured-card';
 
 function Nearby({ trip }: { trip: Trip }) {
   const { isLoading, featured, planned, nearby, position } = useCandidates(trip.id);
   const { run, busy } = useRunCheckIn(trip.id, (id) =>
     router.push({ pathname: '/trip/[tripId]/check-in', params: { tripId: trip.id, doneId: id } }),
   );
+  const open = (placeId: string) =>
+    router.push({ pathname: '/trip/[tripId]/place/[placeId]', params: { tripId: trip.id, placeId } });
   const openJourney = () => router.push({ pathname: '/trip/[tripId]/journey', params: { tripId: trip.id } });
 
   if (isLoading) return <Skeleton height={280} />;
@@ -31,6 +33,7 @@ function Nearby({ trip }: { trip: Trip }) {
             candidate={candidate}
             isBusy={busy === candidate.place.id}
             onCheckIn={() => run(candidate)}
+            onOpen={() => open(candidate.place.id)}
           />
         ))}
       </Card>
@@ -40,11 +43,16 @@ function Nearby({ trip }: { trip: Trip }) {
     <>
       {featured.length > 0 ? (
         <View style={styles.section}>
-          <Text variant="headline">Featured in {trip.destination.split(',')[0]}</Text>
+          <View>
+            <Text variant="headline">Featured in {trip.destination.split(',')[0]}</Text>
+            <Text variant="caption" tone="muted">
+              Hand-picked highlights for your trip
+            </Text>
+          </View>
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
-            snapToInterval={270 + space.md}
+            snapToInterval={featuredWidth + space.md}
             decelerationRate="fast"
             contentContainerStyle={styles.featured}
             style={styles.bleed}
@@ -53,8 +61,7 @@ function Nearby({ trip }: { trip: Trip }) {
               <FeaturedCard
                 key={candidate.place.id}
                 candidate={candidate}
-                isBusy={busy === candidate.place.id}
-                onCheckIn={() => run(candidate)}
+                onOpen={() => open(candidate.place.id)}
               />
             ))}
           </ScrollView>

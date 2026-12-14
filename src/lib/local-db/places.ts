@@ -8,10 +8,11 @@ type Row = [
   lng: number,
   radius?: number,
   blurb?: string,
+  image?: string,
 ];
 
 const city = (name: string, rows: Row[]): Place[] =>
-  rows.map(([id, place, category, lat, lng, radius = 150, blurb]) => ({
+  rows.map(([id, place, category, lat, lng, radius = 150, blurb, image]) => ({
     id: `place-${id}`,
     name: place,
     city: name,
@@ -20,6 +21,7 @@ const city = (name: string, rows: Row[]): Place[] =>
     lng,
     radius,
     blurb,
+    image,
   }));
 
 export const places: Place[] = [
@@ -35,6 +37,7 @@ export const places: Place[] = [
       104.1792,
       100,
       'Sunset walks over the Praek Tuek Chhu',
+      'kampot-bridge',
     ],
     ['nightmarket', 'Kampot Night Market', 'food', 10.6092, 104.1797, 120],
     ['epicarts', 'Epic Arts Café', 'food', 10.6113, 104.1811, 60],
@@ -48,6 +51,7 @@ export const places: Place[] = [
       104.3799,
       300,
       'Taste the famous Kampot pepper at the source',
+      'pepper-farm',
     ],
     ['secretlake', 'Secret Lake', 'nature', 10.5646, 104.3567, 400],
     ['chhngok', 'Phnom Chhngok Cave Temple', 'landmark', 10.674, 104.231, 200],
@@ -60,6 +64,7 @@ export const places: Place[] = [
       104.0216,
       400,
       'Misty French-era hill town above the clouds',
+      'bokor-hill',
     ],
     ['sampovpram', 'Wat Sampov Pram', 'viewpoint', 10.6273, 104.0177, 200],
     ['popokvil', 'Popokvil Waterfall', 'nature', 10.6475, 104.048, 300],
@@ -73,13 +78,32 @@ export const places: Place[] = [
       104.315,
       200,
       'Crab with green pepper, straight off the boat',
+      'kep-crab',
     ],
     ['rabbit', 'Koh Tonsay (Rabbit Island)', 'nature', 10.441, 104.315, 500],
     ['newmarket', 'Kampot New Market', 'shopping', 10.6165, 104.1815],
   ]),
   ...city('Paris', [
-    ['eiffel', 'Eiffel Tower', 'landmark', 48.8584, 2.2945, 200, 'The iron lady, best at night'],
-    ['louvre', 'Louvre Museum', 'museum', 48.8606, 2.3376, 250, 'Art from every age under one glass pyramid'],
+    [
+      'eiffel',
+      'Eiffel Tower',
+      'landmark',
+      48.8584,
+      2.2945,
+      200,
+      'The iron lady, best at night',
+      'paris-eiffel',
+    ],
+    [
+      'louvre',
+      'Louvre Museum',
+      'museum',
+      48.8606,
+      2.3376,
+      250,
+      'Art from every age under one glass pyramid',
+      'paris-louvre',
+    ],
     ['orsay', "Musée d'Orsay", 'museum', 48.86, 2.3266],
     ['notredame', 'Notre-Dame de Paris', 'landmark', 48.853, 2.3499],
     ['sacrecoeur', 'Sacré-Cœur', 'viewpoint', 48.8867, 2.3431],
@@ -100,7 +124,16 @@ export const places: Place[] = [
     ['versailles', 'Palace of Versailles', 'landmark', 48.8049, 2.1204, 400],
   ]),
   ...city('Bali', [
-    ['tanahlot', 'Tanah Lot', 'landmark', -8.6212, 115.0868, 200, 'Sea temple on a rock at sunset'],
+    [
+      'tanahlot',
+      'Tanah Lot',
+      'landmark',
+      -8.6212,
+      115.0868,
+      200,
+      'Sea temple on a rock at sunset',
+      'bali-tanahlot',
+    ],
     ['uluwatu', 'Uluwatu Temple', 'viewpoint', -8.8291, 115.0849, 200],
     [
       'tegallalang',
@@ -110,6 +143,7 @@ export const places: Place[] = [
       115.2793,
       400,
       'Green steps of rice fields near Ubud',
+      'bali-terraces',
     ],
     ['monkey', 'Sacred Monkey Forest', 'nature', -8.5188, 115.2586, 250],
     ['ubudpalace', 'Ubud Palace', 'landmark', -8.5069, 115.2625],

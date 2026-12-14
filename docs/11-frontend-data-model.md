@@ -82,6 +82,7 @@ The screen-facing `Member` adds `name`, resolved from the profile or `guestName`
 | lat / lng | number | | `location geography(Point)` |
 | radius | number | check-in radius in metres | `radius_m int` |
 | blurb? | string | one line for featured places; a place with a blurb is **featured** on Explore | `blurb text null`, `is_featured boolean` |
+| image? | string | photo key; Phase A maps it to a bundled photo + credit in `assets/images/places` (`placePhoto`), the backend stores a storage URL and credit | `image_path text null`, `image_credit text null` |
 
 ### stops (`Stop`, planning)
 | Field | Type | Notes | DB column |
@@ -230,6 +231,7 @@ Legs are not stored: the app splits a session's track at its check-ins (`splitLe
 
 ## Change log
 
+- 2026-12-14 — v10 (no reseed needed for old data, reset demo to see pictures): `Place.image` on the 8 featured places, with sample photos (credited).
 - 2026-12-14 — v10 (no reseed): `Stop.source = 'check-in'`; check-ins match the day's stop for the place by themselves; `addToPlan(checkInId)` creates an arrived stop at the check-in time and links it.
 - 2026-12-14 — v10: `badges` table (CP11); `Place.blurb` marks featured places; friends' check-ins seeded for the leaderboard.
 - 2026-12-14 — v9: active demo trip moves from Tokyo (JPY) to Kampot, Cambodia (USD with riel expenses); ids `*-tokyo-*` become `*-kampot-*`; Tokyo places replaced by Kampot places. No field changes.
