@@ -44,7 +44,14 @@ type ArmProps = { x: number; y: number; angle: number; long?: boolean };
 
 export function Arm({ x, y, angle, long }: ArmProps) {
   return (
-    <Ellipse cx={x} cy={y} rx={long ? 17 : 15} ry={long ? 34 : 26} transform={`rotate(${angle} ${x} ${y})`} fill={c.base} />
+    <Ellipse
+      cx={x}
+      cy={y}
+      rx={long ? 17 : 15}
+      ry={long ? 34 : 26}
+      transform={`rotate(${angle} ${x} ${y})`}
+      fill={c.base}
+    />
   );
 }
 
@@ -78,9 +85,20 @@ export function Body() {
         strokeWidth={10}
         strokeLinejoin="round"
       />
-      <Path d="M256 128 C372 128 412 214 412 302 C412 404 346 454 256 454 C166 454 100 404 100 302 C100 214 140 128 256 128 Z" fill="url(#skin)" />
+      <Path
+        d="M256 128 C372 128 412 214 412 302 C412 404 346 454 256 454 C166 454 100 404 100 302 C100 214 140 128 256 128 Z"
+        fill="url(#skin)"
+      />
       <Ellipse cx={256} cy={392} rx={72} ry={52} fill={c.belly} />
-      <Ellipse cx={190} cy={186} rx={40} ry={20} transform="rotate(-28 190 186)" fill={c.white} opacity={0.28} />
+      <Ellipse
+        cx={190}
+        cy={186}
+        rx={40}
+        ry={20}
+        transform="rotate(-28 190 186)"
+        fill={c.white}
+        opacity={0.28}
+      />
       <Ellipse cx={212} cy={456} rx={36} ry={20} fill={c.deep} />
       <Ellipse cx={300} cy={456} rx={36} ry={20} fill={c.deep} />
       <Ellipse cx={160} cy={316} rx={20} ry={11} fill={c.cheek} />
@@ -114,7 +132,13 @@ export function HappyEyes() {
 export function Smile() {
   return (
     <>
-      <Path d="M262 314 L274 314 L268 324 Z" fill={c.white} stroke={c.white} strokeWidth={3} strokeLinejoin="round" />
+      <Path
+        d="M262 314 L274 314 L268 324 Z"
+        fill={c.white}
+        stroke={c.white}
+        strokeWidth={3}
+        strokeLinejoin="round"
+      />
       <Path
         d="M236 310 q10 12 20 0 q10 12 20 0"
         fill="none"
@@ -130,15 +154,35 @@ export function Smile() {
 export function Grin() {
   return (
     <>
-      <Path d="M230 306 h52 q0 36 -26 36 q-26 0 -26 -36 z" fill={c.ink} stroke={c.ink} strokeWidth={6} strokeLinejoin="round" />
+      <Path
+        d="M230 306 h52 q0 36 -26 36 q-26 0 -26 -36 z"
+        fill={c.ink}
+        stroke={c.ink}
+        strokeWidth={6}
+        strokeLinejoin="round"
+      />
       <Path d="M244 332 q12 -12 24 0 q-4 8 -12 8 q-8 0 -12 -8 z" fill={c.cheek} />
-      <Path d="M262 305 L274 305 L268 315 Z" fill={c.white} stroke={c.white} strokeWidth={3} strokeLinejoin="round" />
+      <Path
+        d="M262 305 L274 305 L268 315 Z"
+        fill={c.white}
+        stroke={c.white}
+        strokeWidth={3}
+        strokeLinejoin="round"
+      />
     </>
   );
 }
 
 export function Worried() {
-  return <Path d="M234 320 q11 -10 22 0 q11 10 22 0" fill="none" stroke={c.ink} strokeWidth={8} strokeLinecap="round" />;
+  return (
+    <Path
+      d="M234 320 q11 -10 22 0 q11 10 22 0"
+      fill="none"
+      stroke={c.ink}
+      strokeWidth={8}
+      strokeLinecap="round"
+    />
+  );
 }
 
 const star = (x: number, y: number, s: number) =>
@@ -169,5 +213,7 @@ export function FlagPole() {
 }
 
 export function FlagCloth() {
-  return <Path d="M64 354 L112 372 L64 390 Z" fill={c.sun} stroke={c.sun} strokeWidth={6} strokeLinejoin="round" />;
+  return (
+    <Path d="M64 354 L112 372 L64 390 Z" fill={c.sun} stroke={c.sun} strokeWidth={6} strokeLinejoin="round" />
+  );
 }

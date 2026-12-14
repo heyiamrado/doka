@@ -1,0 +1,13 @@
+export const authKeys = {
+  session: ['session'] as const,
+  profile: (id: string) => ['profile', id] as const,
+};
+
+export const tripKeys = {
+  all: ['trips'] as const,
+  list: () => [...tripKeys.all, 'list'] as const,
+  detail: (id: string) => [...tripKeys.all, id] as const,
+  members: (id: string) => [...tripKeys.detail(id), 'members'] as const,
+  days: (id: string) => [...tripKeys.detail(id), 'days'] as const,
+  stops: (id: string) => [...tripKeys.detail(id), 'stops'] as const,
+};

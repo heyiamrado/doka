@@ -105,9 +105,20 @@ export function Doka({ pose = 'hello', size = 160 }: Props) {
   const rightWing = useSwing(flap, -10, 12);
   const leftWave = useSwing(quick, -22, 16);
   const rightWave = useSwing(quick, 22, -16);
-  const flag = useAnimatedStyle(() => ({ transform: [{ scaleY: interpolate(sway.value, [0, 1], [0.8, 1]) }, { skewY: `${interpolate(sway.value, [0, 1], [-8, 6])}deg` }] }));
-  const sparkle = useAnimatedStyle(() => ({ opacity: interpolate(quick.value, [0, 1], [0.35, 1]), transform: [{ scale: interpolate(quick.value, [0, 1], [0.94, 1.04]) }] }));
-  const drop = useAnimatedStyle(() => ({ opacity: 1 - fall.value, transform: [{ translateY: fall.value * size * 0.05 }] }));
+  const flag = useAnimatedStyle(() => ({
+    transform: [
+      { scaleY: interpolate(sway.value, [0, 1], [0.8, 1]) },
+      { skewY: `${interpolate(sway.value, [0, 1], [-8, 6])}deg` },
+    ],
+  }));
+  const sparkle = useAnimatedStyle(() => ({
+    opacity: interpolate(quick.value, [0, 1], [0.35, 1]),
+    transform: [{ scale: interpolate(quick.value, [0, 1], [0.94, 1.04]) }],
+  }));
+  const drop = useAnimatedStyle(() => ({
+    opacity: 1 - fall.value,
+    transform: [{ translateY: fall.value * size * 0.05 }],
+  }));
 
   const { eyes: eyesArt, mouth, arms } = face[pose];
 

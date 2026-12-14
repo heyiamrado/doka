@@ -22,7 +22,8 @@ export function TabBar({ state, descriptors, navigateToTab }: BottomTabBarProps)
       style={[
         styles.bar,
         { bottom: insets.bottom + tabBarGap, backgroundColor: colors.surface, boxShadow: shadow.sheet },
-      ]}>
+      ]}
+    >
       {state.routes.map((route, index) => {
         const isActive = index === state.index;
         const options = descriptors[route.key]?.options;
@@ -40,10 +41,15 @@ export function TabBar({ state, descriptors, navigateToTab }: BottomTabBarProps)
             accessibilityLabel={title}
             accessibilityState={{ selected: isActive }}
             onPress={press}
-            style={styles.slot}>
+            style={styles.slot}
+          >
             <Animated.View
               layout={springy}
-              style={[styles.item, isActive && { backgroundColor: colors.primary, paddingHorizontal: space.lg }]}>
+              style={[
+                styles.item,
+                isActive && { backgroundColor: colors.primary, paddingHorizontal: space.lg },
+              ]}
+            >
               {options?.tabBarIcon?.({ focused: isActive, color, size: 26 })}
               {isActive ? (
                 <Animated.View entering={FadeIn.duration(180)}>

@@ -19,7 +19,10 @@ function SectionBar({ state, descriptors, navigateToTab }: BottomTabBarProps) {
 
 export default function SectionsLayout() {
   return (
-    <Tabs tabBar={(props) => <SectionBar {...props} />} screenOptions={{ headerShown: false, tabBarPosition: 'top' }}>
+    <Tabs
+      tabBar={(props) => <SectionBar {...props} />}
+      screenOptions={{ headerShown: false, tabBarPosition: 'top' }}
+    >
       <Tabs.Screen name="plan" options={{ title: 'Plan' }} />
       <Tabs.Screen name="budget" options={{ title: 'Budget' }} />
       <Tabs.Screen name="split" options={{ title: 'Split' }} />

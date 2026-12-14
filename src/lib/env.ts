@@ -16,7 +16,9 @@ export function parseEnv(source: EnvSource): Env {
   });
   if (!result.success) {
     const fields = result.error.issues.map((issue) => issue.path.join('.')).join(', ');
-    throw new Error(`Invalid environment configuration: ${fields}. Copy .env.example to .env.local and fill it in.`);
+    throw new Error(
+      `Invalid environment configuration: ${fields}. Copy .env.example to .env.local and fill it in.`,
+    );
   }
   return result.data;
 }

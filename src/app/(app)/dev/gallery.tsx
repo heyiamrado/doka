@@ -25,7 +25,13 @@ import {
   type TextTone,
 } from '@/ui';
 
-const friends = [{ name: 'Jane Traveler' }, { name: 'Sok Dara' }, { name: 'Mina Park' }, { name: 'Leo Chan' }, { name: 'Ana Ruiz' }];
+const friends = [
+  { name: 'Jane Traveler' },
+  { name: 'Sok Dara' },
+  { name: 'Mina Park' },
+  { name: 'Leo Chan' },
+  { name: 'Ana Ruiz' },
+];
 const poses: DokaPose[] = ['hello', 'cheer', 'explore', 'oops', 'mark'];
 const tones: TextTone[] = ['default', 'muted', 'primary', 'success', 'warning', 'danger'];
 const categories = [
@@ -143,7 +149,11 @@ export default function GalleryScreen() {
             trailing={<AvatarStack people={friends} />}
             onPress={() => {}}
           />
-          <ListRow title="Ramen at Ichiran" subtitle="Food · ¥1,980" leading={<Avatar name="Jane Traveler" />} />
+          <ListRow
+            title="Ramen at Ichiran"
+            subtitle="Food · ¥1,980"
+            leading={<Avatar name="Jane Traveler" />}
+          />
         </Card>
         <Card>
           <Text variant="headline">Food budget</Text>

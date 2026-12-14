@@ -29,8 +29,17 @@ export function SegmentedControl<T>({ options, value, onChange }: Props<T>) {
             accessibilityRole="tab"
             accessibilityState={{ selected: isActive }}
             onPress={() => select(option.value)}
-            style={[styles.segment, isActive && { backgroundColor: colors.surface, boxShadow: shadow.raised }]}>
-            <Text variant="callout" tone={isActive ? 'primary' : 'muted'} numberOfLines={1} style={styles.label}>
+            style={[
+              styles.segment,
+              isActive && { backgroundColor: colors.surface, boxShadow: shadow.raised },
+            ]}
+          >
+            <Text
+              variant="callout"
+              tone={isActive ? 'primary' : 'muted'}
+              numberOfLines={1}
+              style={styles.label}
+            >
               {option.label}
             </Text>
           </Pressable>

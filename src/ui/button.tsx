@@ -26,7 +26,15 @@ type Props = {
   style?: StyleProp<ViewStyle>;
 };
 
-export function Button({ title, onPress, variant = 'primary', size = 'md', loading, disabled, style }: Props) {
+export function Button({
+  title,
+  onPress,
+  variant = 'primary',
+  size = 'md',
+  loading,
+  disabled,
+  style,
+}: Props) {
   const { colors } = useTheme();
   const { background, tone } = look[variant];
   const isInactive = disabled || loading;
@@ -56,7 +64,8 @@ export function Button({ title, onPress, variant = 'primary', size = 'md', loadi
           transform: [{ scale: pressed ? 0.97 : 1 }],
         },
         style,
-      ]}>
+      ]}
+    >
       {loading ? (
         <ActivityIndicator color={background === 'primary' ? colors.onPrimary : colors.primary} />
       ) : (

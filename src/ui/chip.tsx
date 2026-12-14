@@ -25,7 +25,8 @@ export function Chip({ label, selected, onPress }: ChipProps) {
       style={({ pressed }) => [
         styles.chip,
         { backgroundColor: selected ? colors.primary : colors.fill, opacity: pressed ? 0.75 : 1 },
-      ]}>
+      ]}
+    >
       <Text variant="callout" tone={selected ? 'onPrimary' : 'default'}>
         {label}
       </Text>

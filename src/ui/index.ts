@@ -14,4 +14,5 @@ export { Skeleton } from './skeleton';
 export { TabBar, tabBarGap, tabBarHeight } from './tab-bar';
 export { TabIcon, type TabIconName } from './tab-icon';
 export { Text, type TextTone } from './text';
+export { TextField } from './text-field';
 export * from './theme';

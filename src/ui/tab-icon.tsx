@@ -15,7 +15,12 @@ type Props = {
 export function TabIcon({ name, color, active, size = 26 }: Props) {
   const { colors } = useTheme();
   const fill = active ? colors.sky : 'none';
-  const stroke = { stroke: color, strokeWidth: 2.4, strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
+  const stroke = {
+    stroke: color,
+    strokeWidth: 2.4,
+    strokeLinecap: 'round',
+    strokeLinejoin: 'round',
+  } as const;
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24">
       {name === 'trips' ? (

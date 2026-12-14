@@ -1,6 +1,6 @@
 # Progress
 
-Current checkpoint: **CP02** (CP00 and CP01 waiting for an on-device check)
+Current checkpoint: **CP03** (CP00–CP02 waiting for an on-device check)
 
 Tick a checkpoint only when every acceptance criterion in its file passes and the Definition of Done (doc 09) holds. Add a short note (date, anything surprising, follow-ups).
 
@@ -10,7 +10,7 @@ Order is **frontend first** — see [ADR-0006](./adr/0006-frontend-first-local-r
 |----|-------|:-----:|:------:|-------|
 | 00 | [Project setup & tooling](./checkpoints/CP00-project-setup.md) | A | 🟨 | Done except opening in Expo Go on the phone |
 | 01 | [Design system & app shell](./checkpoints/CP01-design-system-and-shell.md) | A | 🟨 | Built; needs a look on the phone (light + dark) |
-| 02 | [Local data layer & mock auth](./checkpoints/CP02-local-data-and-mock-auth.md) | A | ⬜ | |
+| 02 | [Local data layer & mock auth](./checkpoints/CP02-local-data-and-mock-auth.md) | A | 🟨 | Built and unit-tested; needs the sign-in / restart / reset check on the phone |
 | 03 | [Trips & members](./checkpoints/CP03-trips-and-members.md) | A | ⬜ | |
 | 04 | [Itinerary & places](./checkpoints/CP04-itinerary-and-places.md) | A | ⬜ | |
 | 05 | [Finance domain core](./checkpoints/CP05-finance-domain-core.md) | A | ⬜ | |
@@ -31,6 +31,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done
 
 ## Log
 
+- 2026-12-14 — CP02: zustand store in `src/lib/local-db` persisted to `expo-sqlite/kv-store`, seed with relative dates (Tokyo is always active: yesterday + 4 days, 12 real stops; Paris in 60 days; Bali 90 days ago). Repositories: auth, profiles, trips, itinerary, picked in `src/lib/repositories.ts`. `AppError` codes. TanStack Query provider, `authKeys` and `tripKeys`. Mock auth with the session in `expo-secure-store`, auth gate via `Stack.Protected`, splash held until the session loads. Sign-in and sign-up forms use react-hook-form + zod with a new `TextField`. Profile tab has home currency, links, reset and sign out. Tables for finance, journey and points are added in their own checkpoints (YAGNI). 15 unit tests.
 - 2026-12-14 — Docs drafted (planning → design → system design → build plan).
 - 2026-12-14 — Plan reordered to frontend first (ADR-0006).
 - 2026-12-14 — Mascot Doka (baby dragon, replaced first draft Pino) + blue palette added (doc 07, `assets/mascot/`, app icon/splash); clean-code and naming rules added (doc 08, CLAUDE.md).

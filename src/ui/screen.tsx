@@ -16,7 +16,10 @@ export function Screen({ title, children }: Props) {
     <ScrollView
       style={{ backgroundColor: colors.bg }}
       contentInsetAdjustmentBehavior="automatic"
-      contentContainerStyle={styles.content}>
+      keyboardShouldPersistTaps="handled"
+      automaticallyAdjustKeyboardInsets
+      contentContainerStyle={styles.content}
+    >
       {title ? (
         <SafeAreaView edges={['top']}>
           <Text variant="display" accessibilityRole="header">

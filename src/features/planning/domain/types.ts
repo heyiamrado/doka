@@ -1,0 +1,52 @@
+export type TripStatus = 'planning' | 'active' | 'completed' | 'archived';
+
+export type Role = 'owner' | 'editor' | 'viewer';
+
+export type PlaceCategory = 'landmark' | 'museum' | 'nature' | 'viewpoint' | 'food' | 'shopping' | 'other';
+
+export type Trip = {
+  id: string;
+  name: string;
+  destination: string;
+  startDate: string;
+  endDate: string;
+  currency: string;
+  status: TripStatus;
+  inviteCode: string;
+  budget?: number;
+  createdBy: string;
+};
+
+export type Member = {
+  id: string;
+  tripId: string;
+  userId?: string;
+  guestName?: string;
+  role: Role;
+};
+
+export type Day = {
+  id: string;
+  tripId: string;
+  date: string;
+};
+
+export type Place = {
+  id: string;
+  name: string;
+  category: PlaceCategory;
+  lat: number;
+  lng: number;
+  radius: number;
+};
+
+export type Stop = {
+  id: string;
+  tripId: string;
+  dayId: string;
+  placeId: string;
+  position: string;
+  time?: string;
+  notes?: string;
+  expectedCost: number;
+};

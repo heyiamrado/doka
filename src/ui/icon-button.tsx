@@ -25,7 +25,8 @@ export function IconButton({ icon, label, onPress, filled }: Props) {
         justifyContent: 'center',
         backgroundColor: filled ? colors.primary : 'transparent',
         opacity: pressed ? 0.6 : 1,
-      })}>
+      })}
+    >
       <Icon name={icon} color={filled ? colors.onPrimary : colors.primary} />
     </Pressable>
   );

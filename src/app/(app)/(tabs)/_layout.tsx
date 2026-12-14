@@ -18,7 +18,8 @@ export default function TabsLayout() {
       screenOptions={{
         headerShown: false,
         sceneStyle: { paddingBottom: insets.bottom + tabBarHeight + tabBarGap },
-      }}>
+      }}
+    >
       <Tabs.Screen name="index" options={{ title: 'Trips', tabBarIcon: icon('trips') }} />
       <Tabs.Screen name="explore" options={{ title: 'Explore', tabBarIcon: icon('explore') }} />
       <Tabs.Screen name="profile" options={{ title: 'Profile', tabBarIcon: icon('profile') }} />

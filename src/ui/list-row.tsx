@@ -20,7 +20,8 @@ export function ListRow({ title, subtitle, leading, trailing, onPress }: Props) 
       accessibilityRole={onPress ? 'button' : undefined}
       disabled={!onPress}
       onPress={onPress}
-      style={({ pressed }) => [styles.row, { opacity: pressed ? 0.6 : 1 }]}>
+      style={({ pressed }) => [styles.row, { opacity: pressed ? 0.6 : 1 }]}
+    >
       {leading}
       <View style={styles.text}>
         <Text variant="headline" numberOfLines={1}>
@@ -33,7 +34,9 @@ export function ListRow({ title, subtitle, leading, trailing, onPress }: Props) 
         ) : null}
       </View>
       {trailing}
-      {onPress ? <Icon name={{ ios: 'chevron.right', android: 'chevron_right' }} size={16} color={colors.textMuted} /> : null}
+      {onPress ? (
+        <Icon name={{ ios: 'chevron.right', android: 'chevron_right' }} size={16} color={colors.textMuted} />
+      ) : null}
     </Pressable>
   );
 }

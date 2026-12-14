@@ -22,7 +22,8 @@ export function Card({ children, style }: Props) {
           boxShadow: shadow.card,
         },
         style,
-      ]}>
+      ]}
+    >
       {children}
     </View>
   );

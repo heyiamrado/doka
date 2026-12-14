@@ -21,7 +21,11 @@ export function Skeleton({ width = '100%', height = 16, round }: Props) {
   const opacity = useSharedValue(1);
 
   useEffect(() => {
-    opacity.value = withRepeat(withTiming(0.45, { duration: motion.slow * 2, reduceMotion: ReduceMotion.System }), -1, true);
+    opacity.value = withRepeat(
+      withTiming(0.45, { duration: motion.slow * 2, reduceMotion: ReduceMotion.System }),
+      -1,
+      true,
+    );
   }, [opacity]);
 
   const pulse = useAnimatedStyle(() => ({ opacity: opacity.value }));

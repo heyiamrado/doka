@@ -1,23 +1,66 @@
-import type { PlaceholderLink } from '@/screens/placeholder';
-import { Placeholder } from '@/screens/placeholder';
+import { router, type Href } from 'expo-router';
+import { Alert } from 'react-native';
 
-const links: PlaceholderLink[] = [
-  { label: 'Welcome screen', href: '/welcome' },
+import { useProfile, useSignOut, useUpdateProfile } from '@/features/auth';
+import { useResetDemo } from '@/lib/query/use-reset-demo';
+import { Avatar, Button, Card, ChipGroup, ListRow, Screen, Skeleton, Text } from '@/ui';
+
+const currencies = ['USD', 'EUR', 'GBP', 'JPY', 'KRW', 'KHR', 'THB', 'IDR'].map((code) => ({
+  label: code,
+  value: code,
+}));
+
+const links: { label: string; href: Href }[] = [
   { label: 'Join a trip with a code', href: '/join/ABC123' },
   { label: 'Sync issues', href: '/sync-issues' },
+  ...(__DEV__ ? [{ label: 'Component gallery', href: '/dev/gallery' as const }] : []),
 ];
 
-const devLinks: PlaceholderLink[] = __DEV__ ? [{ label: 'Component gallery', href: '/dev/gallery' }] : [];
-
 export default function ProfileScreen() {
+  const profile = useProfile();
+  const update = useUpdateProfile();
+  const signOut = useSignOut();
+  const reset = useResetDemo();
+  const me = profile.data;
+
+  const confirmReset = () =>
+    Alert.alert('Reset demo data?', 'All your local changes will be replaced by the demo trips.', [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Reset', style: 'destructive', onPress: () => reset.mutate() },
+    ]);
+
   return (
-    <Placeholder
-      heading="Profile"
-      pose="hello"
-      title="Hi, traveler"
-      message="Your points, badges and settings will live here."
-      checkpoint="CP02"
-      links={[...links, ...devLinks]}
-    />
+    <Screen title="Profile">
+      <Card>
+        {me ? (
+          <ListRow title={me.name} subtitle={me.email} leading={<Avatar name={me.name} size={52} />} />
+        ) : (
+          <Skeleton height={52} />
+        )}
+      </Card>
+      <Card>
+        <Text variant="headline">Home currency</Text>
+        <Text variant="callout" tone="muted">
+          Totals across trips are shown in this currency.
+        </Text>
+        <ChipGroup
+          options={currencies}
+          selected={me ? [me.homeCurrency] : []}
+          onChange={([code]) => code && update.mutate({ homeCurrency: code })}
+        />
+      </Card>
+      <Card>
+        {links.map((link) => (
+          <ListRow key={link.label} title={link.label} onPress={() => router.push(link.href)} />
+        ))}
+      </Card>
+      <Button title="Reset demo data" variant="secondary" loading={reset.isPending} onPress={confirmReset} />
+      <Button
+        title="Sign out"
+        variant="danger"
+        loading={signOut.isPending}
+        onPress={() => signOut.mutate()}
+      />
+    </Screen>
   );
 }

@@ -21,8 +21,11 @@ export function ProgressBar({ ratio, label }: Props) {
       accessibilityRole="progressbar"
       accessibilityLabel={label}
       accessibilityValue={{ min: 0, max: 100, now: Math.round(ratio * 100) }}
-      style={{ height: 8, borderRadius: radius.pill, backgroundColor: colors.fill, overflow: 'hidden' }}>
-      <View style={{ width, height: '100%', borderRadius: radius.pill, backgroundColor: colors[colorFor(ratio)] }} />
+      style={{ height: 8, borderRadius: radius.pill, backgroundColor: colors.fill, overflow: 'hidden' }}
+    >
+      <View
+        style={{ width, height: '100%', borderRadius: radius.pill, backgroundColor: colors[colorFor(ratio)] }}
+      />
     </View>
   );
 }
