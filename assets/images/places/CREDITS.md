@@ -12,3 +12,4 @@ Sample photos for the demo places, from Wikimedia Commons, resized to 1280 px wi
 | paris-louvre.jpg | Ank kumar | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Louvre_(Ank_kumar_Infosys)_05.jpg |
 | bali-tanahlot.jpg | CEphoto, Uwe Aranas | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Tanah-Lot_Bali_Indonesia_Pura-Tanah-Lot-01.jpg |
 | bali-terraces.jpg | Philip Nalangan | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Tegallalang_Rice_Terraces_Bali.jpg |
+| phnompenh-palace.jpg | Nikin Kovilakath | CC BY 3.0 | https://commons.wikimedia.org/wiki/File:Throne_Hall,_Royal_Palace,_Phnom_Penh,_Cambodia.jpg |

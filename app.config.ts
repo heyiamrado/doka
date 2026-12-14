@@ -41,6 +41,13 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     ],
     'expo-sqlite',
     'expo-secure-store',
+    [
+      'expo-location',
+      {
+        locationWhenInUsePermission:
+          'Doka uses your location to show places near you, check you in and draw the route you walk.',
+      },
+    ],
   ],
   experiments: {
     typedRoutes: true,

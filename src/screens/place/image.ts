@@ -32,6 +32,10 @@ const photos: Record<string, Photo> = {
     source: require('../../../assets/images/places/bali-terraces.jpg'),
     credit: 'Philip Nalangan · CC BY 4.0',
   },
+  'phnompenh-palace': {
+    source: require('../../../assets/images/places/phnompenh-palace.jpg'),
+    credit: 'Nikin Kovilakath · CC BY 3.0',
+  },
 };
 
 export const placePhoto = (key?: string) => (key ? photos[key] : undefined);

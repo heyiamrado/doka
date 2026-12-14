@@ -25,6 +25,22 @@ const city = (name: string, rows: Row[]): Place[] =>
   }));
 
 export const places: Place[] = [
+  ...city('Phnom Penh', [
+    [
+      'royalpalace',
+      'Royal Palace',
+      'landmark',
+      11.5636,
+      104.9312,
+      250,
+      'Golden spires of the Throne Hall by the river',
+      'phnompenh-palace',
+    ],
+    ['watphnom', 'Wat Phnom', 'landmark', 11.5761, 104.9231, 150, 'The hilltop temple that named the city'],
+    ['centralmarket', 'Central Market', 'shopping', 11.5697, 104.9211, 150],
+    ['riverside-pp', 'Sisowath Quay', 'viewpoint', 11.5683, 104.9306, 200],
+    ['nationalmuseum', 'National Museum of Cambodia', 'museum', 11.5659, 104.9298, 150],
+  ]),
   ...city('Kampot', [
     ['durian', 'Durian Roundabout', 'landmark', 10.6146, 104.1823, 100],
     ['oldmarket', 'Kampot Old Market', 'shopping', 10.6104, 104.1803],

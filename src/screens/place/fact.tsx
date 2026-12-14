@@ -8,11 +8,11 @@ export function Fact({ icon, label, value }: { icon: ReactNode; label: string; v
   return (
     <View style={styles.row} accessible accessibilityLabel={`${label}: ${value}`}>
       <View style={[styles.badge, { backgroundColor: colors.primarySoft }]}>{icon}</View>
-      <View>
+      <View style={styles.text}>
         <Text variant="caption" tone="muted">
           {label}
         </Text>
-        <Text variant="body" style={styles.value}>
+        <Text variant="body" numberOfLines={1} style={styles.value}>
           {value}
         </Text>
       </View>
@@ -22,6 +22,7 @@ export function Fact({ icon, label, value }: { icon: ReactNode; label: string; v
 
 const styles = StyleSheet.create({
   row: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.md,
@@ -32,6 +33,9 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  text: {
+    flex: 1,
   },
   value: {
     fontWeight: '600',

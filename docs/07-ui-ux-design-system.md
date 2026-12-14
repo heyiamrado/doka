@@ -163,9 +163,9 @@ Groups `(auth)` and `(app)` have no layout of their own: every route is a screen
 ### Explore (tab)
 - No active trip: Doka `explore` "No trip on right now".
 - Active trip: a full-screen **interactive** map (pan, zoom; pins for featured, planned and nearby places and the position dot) with a bottom sheet over it (`@gorhom/bottom-sheet`, like Journey). Snap points: peek (Featured heading, just above the tab bar) · 50 % (opens here) · 92 %. Drag down for the map, up for places. Content clears the floating tab bar. In the sheet, top to bottom:
-  - **Featured in Kampot** ("Hand-picked highlights for your trip"): featured places (`Place.blurb`) of the trip's destination city, not of where you stand; your position only sets distance and whether **Check in** shows. A horizontal row that snaps per card (gesture-handler `ScrollView` so it works inside the sheet).
+  - **Featured in {city}** ("Hand-picked highlights for your trip"): featured places (`Place.blurb`) of the city you are in (closest known place within 30 km, `areaCity`), else of the trip's destination; Nearby uses the same city; your position also sets distance and whether **Check in** shows. A horizontal row that snaps per card (gesture-handler `ScrollView` so it works inside the sheet).
   - `FeaturedCard` (180 × 200, minimal, tap → place detail): the place photo fills the card (`PlaceBackdrop`: `Place.image`, else a blue-to-navy gradient with the place icon) under a soft top / bottom scrim; a thin 1.5 px gold border; a small "★ Featured" chip (gold text on dark glass) top-left; white bold name (callout) and "Landmark · 20 m" at the bottom. No button, points or shimmer on the card: checking in happens on the detail screen.
-  - "Where are you?" card with Open journey when there is no position.
+  - "Where are you?" card when there is no position: "Use my location" asks the real permission; after a no it reads "Open Settings".
   - "Today's plan" and "Nearby" lists (same rows as the check-in sheet) with quick **Check in** that opens the success sheet.
 
 ### Place detail (`trip/[tripId]/place/[placeId]`, full screen, no header)
@@ -173,7 +173,7 @@ Groups `(auth)` and `(app)` have no layout of their own: every route is a screen
 - Top: a 420 px full-bleed photo with a soft scrim; the photo credit ("Photo: author · license") sits small at the bottom right.
 - Scroll: the photo stays full width (no shrink, corners or dim) and moves up at half speed while the content slides over it (parallax); pulling down stretches it (Reanimated scroll handler, UI thread).
 - Fixed top bar over everything: round dark-glass back button; **Star** pill on the right ("Star · 4", turns gold foil "Starred · 5" when on, selection haptic, toast).
-- A rounded sheet (28 px top corners) holds the title: gold-outlined "★ Featured" chip for featured places, name (display), blurb (muted), then two fact lines, each a 36 px soft-blue circle icon + caption label + bold value: the drawn place icon with "Category · Landmark", a map pin with "City · Kampot".
+- A rounded sheet (28 px top corners) holds the title: gold-outlined "★ Featured" chip for featured places, name (display), blurb (muted), then one row with two facts side by side, each a 36 px soft-blue circle icon + caption label + bold value (one line): the drawn place icon with "Category · Landmark", a map pin with "City · Kampot".
 - Stats card (each stat has a 32 px soft-blue circle icon above it: walk, target, star): Away · Check-in range · You could earn (+45), with the points chips (Landmark visit +20 · First visit +15 · Planned stop +10).
 - "On your plan": every planned day for the place ("Tue, Dec 15 at 09:30 · Planned / Arrived / Skipped"), or "Not on your plan. Check in here and Doka will offer to add it."
 - "Check-ins here": who from the trip checked in, how long ago, points; or "Be the first!".

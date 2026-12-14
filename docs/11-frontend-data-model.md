@@ -227,7 +227,7 @@ Legs are not stored: the app splits a session's track at its check-ins (`splitLe
 ## Demo seed (`src/lib/local-db`)
 
 - Active trip `trip-kampot` "Kampot by the river", starting from Phnom Penh, Kampot, Cambodia, currency **USD**, budget $1,500, yesterday + 4 days, Jane (owner), Dara, Mina.
-- 20 Kampot places (town, Bokor, salt fields, pepper farm, Kep) with real coordinates; 12 stops over 5 days.
+- 5 Phnom Penh places (Royal Palace, Wat Phnom featured), 20 Kampot places (town, Bokor, salt fields, pepper farm, Kep) with real coordinates; 12 stops over 5 days.
 - 8 expenses: USD ones, and riel ones (`currency KHR`, demo rate 4,100 ៛ = $1, `baseAmount` in USD cents) so lists show "$5.00 · ៛20,500".
 - Day 1 walk: riverside hotel → Durian Roundabout → Old Market, then back to the hotel after a gap; check-ins at both. Dara (3 check-ins, 135 pts) and Mina (1, 50 pts) also checked in on day 1, so the leaderboard has Dara first and Jane second.
 - Featured places (with a blurb): Old French Bridge, Bokor Hill Station, La Plantation, Kep Crab Market; two each in Paris and Bali.
@@ -243,11 +243,13 @@ Legs are not stored: the app splits a session's track at its check-ins (`splitLe
 | `recent-currencies` | `{ codes: string[] }` | last 5 picked currencies |
 | `budget-alerts` | `{ reached: Record<"tripId:category", 'ok' \| 'warning' \| 'over'> }` | show each 80 % / 100 % alert once |
 | `demo-position` | `{ teleport?: { placeId, lat, lng } }` | Dev menu "Teleport to place"; wins over the walk position |
-| `location-access` | `{ access: 'unknown' \| 'granted' \| 'denied' }` | demo location permission until CP15 uses `expo-location` |
+| `location-access` | `{ access: 'unknown' \| 'granted' \| 'denied' }` | mirrors the real foreground permission (`expo-location`, ADR-0008) |
+| gps (memory only) | `{ fix?: { lat, lng, at } }` | latest real position from `watchPositionAsync`; lowest priority after teleport and walk |
 | walk (memory only) | `{ sessionId, live, total, isMoving }` | simulated walk; points flush to `tracks` every 10 |
 
 ## Change log
 
+- 2026-12-14 — v13 (reseed): 5 Phnom Penh places (Royal Palace and Wat Phnom featured; Royal Palace photo). Device: real GPS fix store (ADR-0008).
 - 2026-12-14 — v12 (reseed): `Trip.origin` ("Starting from"); Kampot starts from Phnom Penh. Destinations catalogue gained `lat` / `lng` (`nearestCity`).
 - 2026-12-14 — v11 (reseed): `Photo.placeId`, `Photo.isPublic` (public moments on the place page); `stars` table; 3 traveler profiles and seeded public moments + stars.
 - 2026-12-14 — v10 (no reseed needed for old data, reset demo to see pictures): `Place.image` on the 8 featured places, with sample photos (credited).

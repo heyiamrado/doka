@@ -9,6 +9,7 @@ import { toIso } from '@/lib/dates';
 import { playerKeys, tripKeys } from '@/lib/query/keys';
 import { repositories } from '@/lib/repositories';
 
+import { areaCity } from '../domain/area';
 import { blockReason, type Rejection } from '../domain/check-in-guard';
 import { totalPoints } from '../domain/points-rules';
 
@@ -33,7 +34,15 @@ export function useCandidates(tripId: string) {
   const [now] = useState(Date.now);
 
   if (!trip.data || !days.data || !stops.data || !places.data || !checkIns.data) {
-    return { isLoading: true, featured: [], planned: [], nearby: [], position, find: () => undefined };
+    return {
+      isLoading: true,
+      city: '',
+      featured: [],
+      planned: [],
+      nearby: [],
+      position,
+      find: () => undefined,
+    };
   }
   const today = days.data.find((day) => day.date === toIso(new Date()));
   const placeById = new Map(places.data.map((place) => [place.id, place]));
@@ -74,7 +83,8 @@ export function useCandidates(tripId: string) {
       return place ? [candidate(place, stop)] : [];
     });
   const plannedIds = new Set(planned.map((item) => item.place.id));
-  const local = places.data.filter((place) => destination.startsWith(place.city));
+  const city = areaCity(places.data, destination, position);
+  const local = places.data.filter((place) => place.city === city);
   const byDistance = (a: Candidate, b: Candidate) => (a.distance ?? 0) - (b.distance ?? 0);
   const featured = local
     .filter((place) => place.blurb)
@@ -98,7 +108,7 @@ export function useCandidates(tripId: string) {
     return place ? candidate(place, stop) : undefined;
   };
 
-  return { isLoading: false, featured, planned, nearby, position, find };
+  return { isLoading: false, city, featured, planned, nearby, position, find };
 }
 
 export function useCheckIn(tripId: string) {

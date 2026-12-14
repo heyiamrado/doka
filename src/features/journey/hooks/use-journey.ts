@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 
 import { useSession } from '@/features/auth';
 import { useDemoPosition } from '@/lib/demo-position';
+import { useGps } from '@/lib/gps';
 import { placeKeys, tripKeys } from '@/lib/query/keys';
 import { repositories } from '@/lib/repositories';
 
@@ -178,8 +179,10 @@ export function usePosition() {
   const teleport = useDemoPosition((state) => state.teleport);
   const head = useWalk((state) => (state.sessionId ? state.live.at(-1) : undefined));
   const sessionId = useWalk((state) => state.sessionId);
+  const fix = useGps((state) => state.fix);
   if (teleport) return { lat: teleport.lat, lng: teleport.lng, at: head?.at, sessionId, isTeleport: true };
   if (head) return { lat: head.lat, lng: head.lng, at: head.at, sessionId, isTeleport: false };
+  if (fix) return { lat: fix.lat, lng: fix.lng, at: fix.at, sessionId, isTeleport: false };
   return undefined;
 }
 

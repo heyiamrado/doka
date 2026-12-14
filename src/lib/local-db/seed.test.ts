@@ -28,10 +28,10 @@ describe('createSeed', () => {
     }
   });
 
-  it('seeds about sixty places across three cities', () => {
+  it('seeds sixty-five places across four cities', () => {
     const cities = Object.values(seed.places).map((place) => place.city);
-    expect(cities).toHaveLength(60);
-    expect(new Set(cities)).toEqual(new Set(['Kampot', 'Paris', 'Bali']));
+    expect(cities).toHaveLength(65);
+    expect(new Set(cities)).toEqual(new Set(['Phnom Penh', 'Kampot', 'Paris', 'Bali']));
   });
 
   it('splits every Kampot expense exactly', () => {

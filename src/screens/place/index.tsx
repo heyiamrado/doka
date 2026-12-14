@@ -312,6 +312,7 @@ const styles = StyleSheet.create({
     gap: space.xs,
   },
   facts: {
+    flexDirection: 'row',
     gap: space.md,
     marginTop: space.md,
   },

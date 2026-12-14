@@ -23,3 +23,4 @@
 ## Consequences
 ## Alternatives considered
 ```
+- [ADR-0008 — Foreground GPS in Phase A](./0008-foreground-gps-in-phase-a.md)

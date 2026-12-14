@@ -16,7 +16,7 @@
 6. "Share my route with group" enforced by RLS.
 
 ## Picked up from Phase A ([ADR-0007](../adr/0007-ui-first-phase-a.md))
-- `expo-location` tracking, filter / simplify / distance / leg building with tests.
+- `expo-location` tracking, filter / simplify / distance / leg building with tests. Foreground position (`useGps`, permission) already exists from Phase A ([ADR-0008](../adr/0008-foreground-gps-in-phase-a.md)); build route recording on top of it.
 - Photo EXIF, compression, storage and upload.
 - Check-in guard, points rules and fixtures, badges, leaderboard and level.
 

@@ -10,6 +10,7 @@ import { useSession } from '@/features/auth';
 import { queryClient } from '@/lib/query/client';
 import { TripSettingsButton } from '@/screens/trip-settings-button';
 import { Toaster, useTheme } from '@/ui';
+import { useGpsWatch } from '@/lib/gps';
 
 const sheet = {
   presentation: 'formSheet' as const,
@@ -31,6 +32,7 @@ export default function RootLayout() {
 }
 
 function Navigator() {
+  useGpsWatch();
   const { colors, scheme } = useTheme();
   const session = useSession();
   const isReady = !session.isPending;

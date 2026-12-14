@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import BottomSheet, { BottomSheetScrollView } from '@gorhom/bottom-sheet';
-import { StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Linking, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -8,6 +8,8 @@ import { useCandidates, type Candidate } from '@/features/gamification';
 import { useTrips, type Trip } from '@/features/planning';
 import { useRunCheckIn } from '@/screens/check-in';
 import { CandidateRow } from '@/screens/check-in/candidate-row';
+import { askLocation } from '@/lib/gps';
+import { useLocationAccess } from '@/lib/location-access';
 import {
   Button,
   Card,
@@ -19,13 +21,14 @@ import {
   space,
   tabBarGap,
   tabBarHeight,
+  toast,
   useTheme,
 } from '@/ui';
 
 import { FeaturedCard, featuredWidth } from './featured-card';
 
 function Nearby({ trip }: { trip: Trip }) {
-  const { isLoading, featured, planned, nearby, position } = useCandidates(trip.id);
+  const { isLoading, city, featured, planned, nearby, position } = useCandidates(trip.id);
   const { run, busy } = useRunCheckIn(trip.id, (id) =>
     router.push({ pathname: '/trip/[tripId]/check-in', params: { tripId: trip.id, doneId: id } }),
   );
@@ -35,8 +38,11 @@ function Nearby({ trip }: { trip: Trip }) {
   const { height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const bar = insets.bottom + tabBarGap + tabBarHeight;
-  const city = trip.destination.split(',')[0];
-  const openJourney = () => router.push({ pathname: '/trip/[tripId]/journey', params: { tripId: trip.id } });
+  const access = useLocationAccess((state) => state.access);
+  const locate = async () => {
+    if (access === 'denied') return Linking.openSettings();
+    if ((await askLocation()) === 'denied') toast('Location is off. You can turn it on in Settings.');
+  };
 
   if (isLoading)
     return (
@@ -114,9 +120,16 @@ function Nearby({ trip }: { trip: Trip }) {
             <Card>
               <Text variant="headline">Where are you?</Text>
               <Text variant="callout" tone="muted">
-                Start your day on the Journey tab so Doka can find places around you.
+                {access === 'denied'
+                  ? 'Location is off for TripWithDoka. Turn it on in Settings to see places around you.'
+                  : 'Share your location so Doka can find places around you.'}
               </Text>
-              <Button title="Open journey" variant="secondary" size="sm" onPress={openJourney} />
+              <Button
+                title={access === 'denied' ? 'Open Settings' : 'Use my location'}
+                variant="secondary"
+                size="sm"
+                onPress={locate}
+              />
             </Card>
           )}
           {list("Today's plan", planned)}

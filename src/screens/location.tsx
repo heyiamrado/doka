@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { Linking, StyleSheet, View } from 'react-native';
 
 import { useStartDay } from '@/features/journey';
+import { askLocation } from '@/lib/gps';
 import { useLocationAccess } from '@/lib/location-access';
 import { Button, Doka, Icon, Screen, Text, space, toast, useTheme, type IconName } from '@/ui';
 
@@ -23,8 +24,8 @@ export function LocationAccess({ tripId, dayId }: { tripId: string; dayId: strin
   const start = useStartDay(tripId);
   const isDenied = access === 'denied';
 
-  const allow = () => {
-    setAccess('granted');
+  const allow = async () => {
+    if ((await askLocation()) === 'denied') return;
     start.mutate(dayId, {
       onSuccess: () => router.back(),
       onError: (error) => toast(error.message || "Couldn't start the day.", { isError: true }),
