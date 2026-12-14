@@ -115,5 +115,8 @@ export const dokaColors = {
   ink: '#0F1B3D',
   cheek: '#FF9EC4',
   sun: '#FFC83D',
+  pack: '#FF7A45',
+  packDeep: '#E8622E',
+  roll: '#FFD3BF',
   white: '#FFFFFF',
 } as const;

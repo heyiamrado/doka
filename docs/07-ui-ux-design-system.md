@@ -138,7 +138,7 @@ Soft and round, Zenly-like: generous radii, pill buttons, chunky bottom sheets, 
 
 ## Sign in & register
 
-One screen with two modes (`src/screens/auth`). Soft blue background, Doka (140) sitting on the edge of a white sheet that holds the form. The "Create an account" / "Sign in" link swaps the form in place; only Doka animates (pose pop: `hello` for sign in, `explore` for register, `shy` while typing a password). Fields have a leading icon, show/hide password, inline errors and hints; server errors show in a banner above the button.
+One screen with two modes (`src/screens/auth`). Soft blue background, Doka (140) sitting on the edge of a white sheet that holds the form. The "Create an account" / "Sign in" link swaps the form in place; only Doka animates: Doka runs off-screen with the backpack (left toward register, right toward sign in), the form swaps while Doka is away, Doka runs back in from the other side and pops into `hello` (sign in) or `explore` (register); `shy` while typing a password. Reduce Motion skips the run. Back returns to welcome even when there is no history; the auth gate redirects signed-out users to `/welcome`. Fields have a leading icon, show/hide password, inline errors and hints; server errors show in a banner above the button.
 
 ## Mascot — Doka
 
@@ -157,6 +157,8 @@ Motion (all loops, stopped automatically when the system Reduce Motion setting i
 | `explore` | Flag flutters |
 | `oops` | Sweat drop slides down and fades |
 | `shy` | Paws over the eyes (used while a password field is focused) |
+| `run` | Backpack on, feet stepping, arms swinging, body bouncing; `facing` flips the direction |
+| `explore` | Also wears the backpack |
 | Any pose change | Quick squash-and-spring pop, so switching screens or states reads as Doka reacting |
 
 | File | Pose | Use it for |

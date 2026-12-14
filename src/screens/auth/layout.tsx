@@ -4,17 +4,17 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Doka, Icon, IconButton, Text, radius, shadow, space, useTheme, type DokaPose } from '@/ui';
+import { Icon, IconButton, Text, radius, shadow, space, useTheme } from '@/ui';
 
 type Props = {
   title: string;
   subtitle: string;
-  pose: DokaPose;
+  mascot: ReactNode;
   children: ReactNode;
   footer: ReactNode;
 };
 
-export function AuthScreen({ title, subtitle, pose, children, footer }: Props) {
+export function AuthScreen({ title, subtitle, mascot, children, footer }: Props) {
   const { colors } = useTheme();
   return (
     <View style={[styles.screen, { backgroundColor: colors.primarySoft }]}>
@@ -22,7 +22,7 @@ export function AuthScreen({ title, subtitle, pose, children, footer }: Props) {
         <IconButton
           icon={{ ios: 'chevron.left', android: 'arrow_back' }}
           label="Back"
-          onPress={() => router.back()}
+          onPress={() => (router.canGoBack() ? router.back() : router.replace('/welcome'))}
         />
       </SafeAreaView>
       <ScrollView
@@ -32,9 +32,7 @@ export function AuthScreen({ title, subtitle, pose, children, footer }: Props) {
         showsVerticalScrollIndicator={false}
         bounces={false}
       >
-        <View style={styles.doka}>
-          <Doka pose={pose} size={140} />
-        </View>
+        <View style={styles.doka}>{mascot}</View>
         <View style={[styles.card, { backgroundColor: colors.surface, boxShadow: shadow.sheet }]}>
           <View style={styles.heading}>
             <Text variant="title" accessibilityRole="header">

@@ -10,20 +10,24 @@ import {
   Drop,
   Eyes,
   FlagCloth,
+  Foot,
   FlagPole,
   Grin,
   HappyEyes,
   LeftWing,
+  Pack,
+  Pant,
   Paws,
   RightWing,
   Shadow,
   Smile,
   Sparkles,
+  Straps,
   Tail,
   Worried,
 } from './parts';
 
-export type DokaPose = 'hello' | 'cheer' | 'explore' | 'oops' | 'mark' | 'shy';
+export type DokaPose = 'hello' | 'cheer' | 'explore' | 'oops' | 'mark' | 'shy' | 'run';
 
 const at = (x: number, y: number) => `${(x / 512) * 100}% ${(y / 512) * 100}%`;
 
@@ -63,6 +67,7 @@ const face = {
       </>
     ),
   },
+  run: { eyes: <Eyes dx={-14} dy={-2} />, mouth: <Pant />, arms: null },
   shy: {
     eyes: <HappyEyes />,
     mouth: <Smile />,
@@ -83,24 +88,33 @@ const face = {
 type Props = {
   pose?: DokaPose;
   size?: number;
+  facing?: 'left' | 'right';
 };
 
-export function Doka({ pose = 'hello', size = 160 }: Props) {
+export function Doka({ pose = 'hello', size = 160, facing = 'left' }: Props) {
   const breathe = useLoop(1800);
   const sway = useLoop(1300);
   const flap = useLoop(700);
   const quick = useLoop(420);
+  const stride = useLoop(200);
   const fall = useLoop(1100, false);
   const blink = useBlink();
   const hop = useHop();
   const pop = usePop(pose);
 
   const isCheer = pose === 'cheer';
+  const isRunning = pose === 'run';
   const waves = pose === 'hello' || isCheer;
+  const hasPack = isRunning || pose === 'explore';
 
   const bob = useAnimatedStyle(() => ({
     transform: [
-      { translateY: (isCheer ? -hop.value * size * 0.07 : 0) + pop.value * size * 0.03 },
+      {
+        translateY:
+          (isCheer ? -hop.value * size * 0.07 : 0) +
+          (isRunning ? -Math.abs(stride.value - 0.5) * size * 0.08 : 0) +
+          pop.value * size * 0.03,
+      },
       { scaleY: 1 + breathe.value * 0.03 - pop.value * 0.14 },
       { scaleX: 1 - breathe.value * 0.015 + pop.value * 0.1 },
     ],
@@ -112,6 +126,14 @@ export function Doka({ pose = 'hello', size = 160 }: Props) {
   const rightWing = useSwing(flap, -10, 12);
   const leftWave = useSwing(quick, -22, 16);
   const rightWave = useSwing(quick, 22, -16);
+  const leftSwing = useSwing(stride, -28, 28);
+  const rightSwing = useSwing(stride, 28, -28);
+  const leftStep = useAnimatedStyle(() => ({
+    transform: [{ translateY: isRunning ? -stride.value * size * 0.06 : 0 }],
+  }));
+  const rightStep = useAnimatedStyle(() => ({
+    transform: [{ translateY: isRunning ? -(1 - stride.value) * size * 0.06 : 0 }],
+  }));
   const flag = useAnimatedStyle(() => ({
     transform: [
       { scaleY: interpolate(sway.value, [0, 1], [0.8, 1]) },
@@ -130,7 +152,10 @@ export function Doka({ pose = 'hello', size = 160 }: Props) {
   const { eyes: eyesArt, mouth, arms } = face[pose];
 
   return (
-    <View style={{ width: size, height: size }} accessible={false}>
+    <View
+      style={{ width: size, height: size, transform: [{ scaleX: facing === 'right' ? -1 : 1 }] }}
+      accessible={false}
+    >
       <Layer style={shadow} origin={at(256, 472)}>
         <Shadow />
       </Layer>
@@ -155,6 +180,16 @@ export function Doka({ pose = 'hello', size = 160 }: Props) {
             <Arm x={416} y={296} angle={40} long />
           </Layer>
         ) : null}
+        {isRunning ? (
+          <>
+            <Layer style={leftSwing} origin={at(110, 300)}>
+              <Arm x={104} y={330} angle={18} long />
+            </Layer>
+            <Layer style={rightSwing} origin={at(402, 300)}>
+              <Arm x={408} y={330} angle={-18} long />
+            </Layer>
+          </>
+        ) : null}
         <Layer style={tail} origin={at(345, 410)}>
           <Tail />
         </Layer>
@@ -164,9 +199,21 @@ export function Doka({ pose = 'hello', size = 160 }: Props) {
         <Layer style={rightWing} origin={at(388, 236)}>
           <RightWing />
         </Layer>
+        {hasPack ? (
+          <Layer>
+            <Pack />
+          </Layer>
+        ) : null}
         <Layer>
           <Body />
           {mouth}
+          {hasPack ? <Straps /> : null}
+        </Layer>
+        <Layer style={leftStep}>
+          <Foot x={212} />
+        </Layer>
+        <Layer style={rightStep}>
+          <Foot x={300} />
         </Layer>
         <Layer style={eyes} origin={at(256, 274)}>
           {eyesArt}

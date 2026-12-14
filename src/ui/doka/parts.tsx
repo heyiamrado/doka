@@ -1,4 +1,4 @@
-import { Circle, Defs, Ellipse, LinearGradient, Path, Stop } from 'react-native-svg';
+import { Circle, Defs, Ellipse, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 
 import { dokaColors as c } from '../theme';
 
@@ -99,8 +99,6 @@ export function Body() {
         fill={c.white}
         opacity={0.28}
       />
-      <Ellipse cx={212} cy={456} rx={36} ry={20} fill={c.deep} />
-      <Ellipse cx={300} cy={456} rx={36} ry={20} fill={c.deep} />
       <Ellipse cx={160} cy={316} rx={20} ry={11} fill={c.cheek} />
       <Ellipse cx={352} cy={316} rx={20} ry={11} fill={c.cheek} />
     </>
@@ -228,5 +226,48 @@ export function Paws() {
       <Circle cx={196} cy={262} r={8} fill={c.white} opacity={0.25} />
       <Circle cx={296} cy={262} r={8} fill={c.white} opacity={0.25} />
     </>
+  );
+}
+
+export function Foot({ x }: { x: number }) {
+  return <Ellipse cx={x} cy={456} rx={36} ry={20} fill={c.deep} />;
+}
+
+export function Pack() {
+  return (
+    <>
+      <Rect x={118} y={132} width={276} height={250} rx={72} fill={c.pack} />
+      <Rect x={150} y={102} width={212} height={58} rx={29} fill={c.roll} />
+      <Path d="M192 102 v58 M320 102 v58" stroke={c.packDeep} strokeWidth={10} />
+    </>
+  );
+}
+
+export function Straps() {
+  return (
+    <>
+      <Path
+        d="M186 164 C142 210 126 262 128 322"
+        fill="none"
+        stroke={c.pack}
+        strokeWidth={16}
+        strokeLinecap="round"
+      />
+      <Path
+        d="M326 164 C370 210 386 262 384 322"
+        fill="none"
+        stroke={c.pack}
+        strokeWidth={16}
+        strokeLinecap="round"
+      />
+      <Circle cx={134} cy={262} r={7} fill={c.sun} />
+      <Circle cx={378} cy={262} r={7} fill={c.sun} />
+    </>
+  );
+}
+
+export function Pant() {
+  return (
+    <Path d="M262 318 q12 30 28 0 z" fill={c.ink} stroke={c.ink} strokeWidth={8} strokeLinejoin="round" />
   );
 }
