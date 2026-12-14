@@ -7,6 +7,8 @@ import { Icon } from '../icon';
 import { IconButton } from '../icon-button';
 import { Text } from '../text';
 import { space, useTheme } from '../theme';
+import { Here } from './here';
+import { PinMarker } from './pin-marker';
 import type { JourneyMapProps, LatLng } from './types';
 
 const toMap = (point: LatLng) => ({ latitude: point.lat, longitude: point.lng });
@@ -41,6 +43,7 @@ export function JourneyMap({
   inset,
   isStatic,
   onPhoto,
+  onPin,
 }: JourneyMapProps) {
   const { colors, scheme } = useTheme();
   const map = useRef<MapView>(null);
@@ -81,15 +84,19 @@ export function JourneyMap({
         onMapReady={fit}
         onPanDrag={() => setPanned(focus)}
       >
-        {pins.map((pin, index) => (
-          <Marker key={pin.id} coordinate={toMap(pin)} title={pin.label} tracksViewChanges={false}>
-            <View style={[styles.pin, { backgroundColor: colors.surface, borderColor: colors.sky }]}>
-              <Text variant="caption" tone="primary" style={styles.bold}>
-                {index + 1}
-              </Text>
-            </View>
-          </Marker>
-        ))}
+        {pins.map((pin, index) =>
+          pin.glyph ? (
+            <PinMarker key={pin.id} pin={pin} onPress={() => onPin?.(pin.id)} />
+          ) : (
+            <Marker key={pin.id} coordinate={toMap(pin)} title={pin.label} tracksViewChanges={false}>
+              <View style={[styles.pin, { backgroundColor: colors.surface, borderColor: colors.sky }]}>
+                <Text variant="caption" tone="primary" style={styles.bold}>
+                  {index + 1}
+                </Text>
+              </View>
+            </Marker>
+          ),
+        )}
         {gaps.map((gap, index) => (
           <Polyline
             key={`gap-${index}`}
@@ -122,10 +129,8 @@ export function JourneyMap({
           <PhotoMarker key={photo.id} photo={photo} onPress={() => onPhoto?.(photo.id)} />
         ))}
         {head ? (
-          <Marker coordinate={toMap(head)} anchor={{ x: 0.5, y: 0.5 }} tracksViewChanges={false}>
-            <View style={[styles.halo, { backgroundColor: colors.primarySoft }]}>
-              <View style={[styles.head, { backgroundColor: colors.primary, borderColor: colors.surface }]} />
-            </View>
+          <Marker coordinate={toMap(head)} anchor={{ x: 0.5, y: 0.5 }} zIndex={3} title="You are here">
+            <Here />
           </Marker>
         ) : null}
       </MapView>
@@ -161,19 +166,6 @@ const styles = StyleSheet.create({
     borderWidth: 3,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  halo: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  head: {
-    width: 18,
-    height: 18,
-    borderRadius: 9,
-    borderWidth: 3,
   },
   photo: {
     width: 40,

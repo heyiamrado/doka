@@ -1,13 +1,16 @@
 import { StyleSheet, View } from 'react-native';
-import Svg, { Circle, ClipPath, Defs, G, Image, Polyline, Text as SvgText } from 'react-native-svg';
+import Svg, { Circle, ClipPath, Defs, G, Image, Path, Polyline, Text as SvgText } from 'react-native-svg';
 
-import { useTheme } from '../theme';
+import { gold, useTheme } from '../theme';
 import type { JourneyMapProps, LatLng } from './types';
 
 const size = 1000;
 const inset = 90;
 
-export function JourneyMap({ lines, gaps, flags, pins, photos, head, onPhoto }: JourneyMapProps) {
+const teardrop = (cx: number, cy: number, r: number) =>
+  `M ${cx} ${cy} C ${cx - r * 0.4} ${cy - r * 0.9} ${cx - r * 1.2} ${cy - r * 1.4} ${cx - r * 1.2} ${cy - r * 2} A ${r * 1.2} ${r * 1.2} 0 1 1 ${cx + r * 1.2} ${cy - r * 2} C ${cx + r * 1.2} ${cy - r * 1.4} ${cx + r * 0.4} ${cy - r * 0.9} ${cx} ${cy} Z`;
+
+export function JourneyMap({ lines, gaps, flags, pins, photos, head, onPhoto, onPin }: JourneyMapProps) {
   const { colors } = useTheme();
   const all = [...lines.flatMap((line) => line.segments.flat()), ...pins, ...(head ? [head] : [])];
   const lats = all.map((point) => point.lat);
@@ -22,28 +25,45 @@ export function JourneyMap({ lines, gaps, flags, pins, photos, head, onPhoto }: 
   return (
     <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.fill }]}>
       <Svg width="100%" height="70%" viewBox={`0 0 ${size} ${size}`} preserveAspectRatio="xMidYMid meet">
-        {pins.map((pin, index) => (
-          <G key={pin.id}>
-            <Circle
-              cx={x(pin)}
-              cy={y(pin)}
-              r={26}
-              fill={colors.surface}
-              stroke={colors.sky}
-              strokeWidth={6}
-            />
-            <SvgText
-              x={x(pin)}
-              y={y(pin) + 10}
-              fontSize={28}
-              fontWeight="800"
-              fill={colors.primary}
-              textAnchor="middle"
-            >
-              {index + 1}
-            </SvgText>
-          </G>
-        ))}
+        {pins.map((pin, index) =>
+          pin.glyph ? (
+            <G key={pin.id} onPress={() => onPin?.(pin.id)}>
+              <Path
+                d={teardrop(x(pin), y(pin), pin.isFeatured ? 30 : 24)}
+                fill={pin.isFeatured ? gold.base : colors.primary}
+                stroke="#ffffff"
+                strokeWidth={6}
+              />
+              <Circle
+                cx={x(pin)}
+                cy={y(pin) - (pin.isFeatured ? 54 : 44)}
+                r={pin.isFeatured ? 11 : 9}
+                fill="#ffffff"
+              />
+            </G>
+          ) : (
+            <G key={pin.id}>
+              <Circle
+                cx={x(pin)}
+                cy={y(pin)}
+                r={26}
+                fill={colors.surface}
+                stroke={colors.sky}
+                strokeWidth={6}
+              />
+              <SvgText
+                x={x(pin)}
+                y={y(pin) + 10}
+                fontSize={28}
+                fontWeight="800"
+                fill={colors.primary}
+                textAnchor="middle"
+              >
+                {index + 1}
+              </SvgText>
+            </G>
+          ),
+        )}
         {gaps.map((gap, index) => (
           <Polyline
             key={`gap-${index}`}
@@ -115,6 +135,7 @@ export function JourneyMap({ lines, gaps, flags, pins, photos, head, onPhoto }: 
         ))}
         {head ? (
           <G>
+            <Circle cx={x(head)} cy={y(head)} r={60} fill={colors.primary} opacity={0.12} />
             <Circle cx={x(head)} cy={y(head)} r={34} fill={colors.primarySoft} />
             <Circle
               cx={x(head)}

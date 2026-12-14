@@ -1,9 +1,13 @@
+import type { ReactNode } from 'react';
+
 export type MapPoint = {
   id: string;
   lat: number;
   lng: number;
   label: string;
   mark?: string;
+  glyph?: ReactNode;
+  isFeatured?: boolean;
 };
 
 export type RouteMapProps = {
@@ -33,4 +37,5 @@ export type JourneyMapProps = {
   inset: number;
   isStatic?: boolean;
   onPhoto?: (id: string) => void;
+  onPin?: (id: string) => void;
 };

@@ -3,7 +3,7 @@ import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
-import { StyleSheet } from 'react-native';
+import { LogBox, StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { useSession } from '@/features/auth';
@@ -11,6 +11,8 @@ import { queryClient } from '@/lib/query/client';
 import { TripSettingsButton } from '@/screens/trip-settings-button';
 import { Toaster, useTheme } from '@/ui';
 import { useGpsWatch } from '@/lib/gps';
+
+LogBox.ignoreLogs(['[Reanimated] Dependencies should only be used on the web']);
 
 const sheet = {
   presentation: 'formSheet' as const,

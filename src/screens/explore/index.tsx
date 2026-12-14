@@ -8,6 +8,7 @@ import { useCandidates, type Candidate } from '@/features/gamification';
 import { useTrips, type Trip } from '@/features/planning';
 import { useRunCheckIn } from '@/screens/check-in';
 import { CandidateRow } from '@/screens/check-in/candidate-row';
+import { PlaceIcon } from '@/screens/stop/place-icon';
 import { askLocation } from '@/lib/gps';
 import { useLocationAccess } from '@/lib/location-access';
 import {
@@ -52,7 +53,8 @@ function Nearby({ trip }: { trip: Trip }) {
     );
 
   const pins = [...featured, ...planned, ...nearby].filter(
-    (item, index, all) => all.findIndex((other) => other.place.id === item.place.id) === index,
+    (item, index, all) =>
+      item.place.city === city && all.findIndex((other) => other.place.id === item.place.id) === index,
   );
   const list = (title: string, items: Candidate[]) =>
     items.length > 0 ? (
@@ -77,7 +79,15 @@ function Nearby({ trip }: { trip: Trip }) {
         gaps={[]}
         flags={[]}
         photos={[]}
-        pins={pins.map(({ place }) => ({ id: place.id, lat: place.lat, lng: place.lng, label: place.name }))}
+        pins={pins.map(({ place }) => ({
+          id: place.id,
+          lat: place.lat,
+          lng: place.lng,
+          label: place.name,
+          isFeatured: !!place.blurb,
+          glyph: <PlaceIcon category={place.category} color="#ffffff" size={place.blurb ? 20 : 16} />,
+        }))}
+        onPin={open}
         head={position}
         focus={`${trip.id}:${position ? 'here' : 'none'}`}
         inset={Math.round(height * 0.5)}

@@ -41,7 +41,7 @@ export function useGpsWatch() {
     let isLive = true;
     let subscription: Location.LocationSubscription | undefined;
     Location.watchPositionAsync(
-      { accuracy: Location.Accuracy.Balanced, distanceInterval: 20 },
+      { accuracy: Location.Accuracy.High, distanceInterval: 5, timeInterval: 3000 },
       ({ coords, timestamp }) =>
         useGps.setState({
           fix: { lat: coords.latitude, lng: coords.longitude, at: new Date(timestamp).toISOString() },

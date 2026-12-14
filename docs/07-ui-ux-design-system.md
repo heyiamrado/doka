@@ -162,7 +162,7 @@ Groups `(auth)` and `(app)` have no layout of their own: every route is a screen
 
 ### Explore (tab)
 - No active trip: Doka `explore` "No trip on right now".
-- Active trip: a full-screen **interactive** map (pan, zoom; pins for featured, planned and nearby places and the position dot) with a bottom sheet over it (`@gorhom/bottom-sheet`, like Journey). Snap points: peek (Featured heading, just above the tab bar) · 50 % (opens here) · 92 %. Drag down for the map, up for places. Content clears the floating tab bar. In the sheet, top to bottom:
+- Active trip: a full-screen **interactive** map (pan, zoom) with pins for the featured, planned and nearby places **of the city you are in** and your position with a bottom sheet over it (`@gorhom/bottom-sheet`, like Journey). Snap points: peek (Featured heading, just above the tab bar) · 50 % (opens here) · 92 %. Drag down for the map, up for places. Content clears the floating tab bar. In the sheet, top to bottom:
   - **Featured in {city}** ("Hand-picked highlights for your trip"): featured places (`Place.blurb`) of the city you are in (closest known place within 30 km, `areaCity`), else of the trip's destination; Nearby uses the same city; your position also sets distance and whether **Check in** shows. A horizontal row that snaps per card (gesture-handler `ScrollView` so it works inside the sheet).
   - `FeaturedCard` (180 × 200, minimal, tap → place detail): the place photo fills the card (`PlaceBackdrop`: `Place.image`, else a blue-to-navy gradient with the place icon) under a soft top / bottom scrim; a thin 1.5 px gold border; a small "★ Featured" chip (gold text on dark glass) top-left; white bold name (callout) and "Landmark · 20 m" at the bottom. No button, points or shimmer on the card: checking in happens on the detail screen.
   - "Where are you?" card when there is no position: "Use my location" asks the real permission; after a no it reads "Open Settings".
@@ -180,6 +180,11 @@ Groups `(auth)` and `(app)` have no layout of their own: every route is a screen
 - Small map with the pin and your position; static (`JourneyMap isStatic`: no pan / zoom / rotate, touches pass through) so the page scrolls over it.
 - "Moments from travelers" (last): 2-column grid of public moment photos, caption and "Lena Hoffmann · 12 days ago" on a bottom shade; empty: "No public moments yet. Share a photo from your stop and switch it to Public."
 - Bottom bar: **Check in · +45 pts** (gold for featured, primary otherwise) or the one-line reason.
+
+### Map markers
+- **You are here** (`Here`): 20 px primary dot with a 3 px white ring and soft shadow, a 34 px `primarySoft` halo, and a primary ring that pulses out to 72 px and fades every 1.8 s (still with Reduce Motion). Always on top.
+- **Place pin** (`PlacePin` in `PinMarker`): a teardrop — round bubble with a 2.5 px white border and the white category icon, and a small tip whose point sits exactly on the place (`anchor` on Android, `centerOffset` on iOS). Normal places 32 px primary; featured 40 px gold foil with a deep-gold tip, drawn above other pins. No drop shadow (Android marker bitmaps clip it). The marker keeps redrawing for 600 ms so the SVG icon is captured, then freezes for performance.
+- Tapping a pin opens the place detail straight away (`onPin`). Web preview draws the same teardrops in SVG with a white dot.
 
 ### Embedded maps
 - A map inside a scrolling screen (place detail) is a static preview: `JourneyMap isStatic` turns off pan, zoom, rotate and pitch and lets touches through, so a swipe that starts on the map scrolls the page. On Android it also uses `liteMode` (a static map image). Full-screen maps (Explore, Journey, Replay) stay interactive.

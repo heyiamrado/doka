@@ -7,7 +7,7 @@
 Testing on a phone in Phnom Penh, Explore showed Kampot places and distances from a pretend position. The product owner asked for the real location now, and for Featured to follow the city you are in.
 
 ## Decision
-- `expo-location` moves from CP15 to Phase A for **foreground** location only: `requestForegroundPermissionsAsync` and `watchPositionAsync` (balanced accuracy, every 20 m) while the app is open.
+- `expo-location` moves from CP15 to Phase A for **foreground** location only: `requestForegroundPermissionsAsync` and `watchPositionAsync` (high accuracy, every 5 m or 3 s) while the app is open.
 - `useGpsWatch` (root layout) writes the latest fix to an in-memory store (`useGps`, never persisted or synced).
 - `usePosition` order: Dev teleport → simulated walk (open day) → real GPS. The teleport stays as a test override.
 - The permission is asked from Explore ("Use my location") and the Journey location screen; `location-access` mirrors the real answer and is re-read whenever the app becomes active (so turning location on in Settings works straight away); `denied` only when the system will not show the prompt again.
