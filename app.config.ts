@@ -24,6 +24,9 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       monochromeImage: './assets/images/android-icon-monochrome.png',
     },
     predictiveBackGestureEnabled: false,
+    config: {
+      googleMaps: { apiKey: process.env.GOOGLE_MAPS_ANDROID_KEY },
+    },
   },
   web: {
     output: 'static',

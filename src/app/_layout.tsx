@@ -74,7 +74,7 @@ function Navigator() {
           contentStyle: { backgroundColor: colors.bg },
         }}
       >
-        <Stack.Protected guard={isSignedIn} redirectTo="/welcome">
+        <Stack.Protected guard={isSignedIn} redirectTo="(auth)/welcome">
           <Stack.Screen name="(app)/(tabs)" options={{ headerShown: false }} />
           <Stack.Screen name="(app)/trip/new" options={{ presentation: 'modal', title: 'New trip' }} />
           <Stack.Screen
@@ -123,7 +123,7 @@ function Navigator() {
           <Stack.Screen name="(app)/dev/gallery" options={{ title: 'Gallery' }} />
           <Stack.Screen name="(app)/dev/teleport" options={{ title: 'Teleport' }} />
         </Stack.Protected>
-        <Stack.Protected guard={!isSignedIn} redirectTo="/">
+        <Stack.Protected guard={!isSignedIn} redirectTo="(app)/(tabs)">
           <Stack.Screen name="(auth)/welcome" options={{ headerShown: false }} />
           <Stack.Screen name="(auth)/sign-in" options={{ headerShown: false }} />
           <Stack.Screen name="(auth)/sign-up" options={{ headerShown: false }} />

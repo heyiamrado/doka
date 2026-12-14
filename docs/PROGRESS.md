@@ -31,6 +31,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done
 
 ## Log
 
+- 2026-12-14 — First run of our own Android build: map screens crashed ("API key not found"); `app.config.ts` now reads `GOOGLE_MAPS_ANDROID_KEY` from `.env.local`. `Stack.Protected` redirects use route names (`(auth)/welcome`, `(app)/(tabs)`) instead of links, fixing the Expo Router deprecation warning.
 - 2026-12-14 — Linked EAS project `@heyiamrado/trip-with-doka` (`owner`, `extra.eas.projectId` in `app.config.ts`).
 - 2026-12-14 — Added `eas.json`: `development` (dev client, internal APK), `preview` (internal APK), `production` profiles.
 - 2026-12-14 — Share a bank screenshot into the app → Add expense with receipt, amount, currency and payee prefilled (`expo-share-intent`, on-device `expo-text-extractor`, `readReceipt`, `/share`, ADR-0010); preview moves to a development build (`android:dev` / `ios:dev` / `start:dev`). New trip: "Starting from" is its own step with **Pick on the map** (centre-pin `SpotMap`).
