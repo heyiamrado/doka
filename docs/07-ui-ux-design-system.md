@@ -158,7 +158,7 @@ Groups `(auth)` and `(app)` have no layout of their own: every route is a screen
 - Opened from the Journey tab (**Check in** on today's day of an active trip) and from Explore.
 
 ### Starting from (trip origin)
-- New trip, Where step: under the destination, a "Starting from" field (house icon). By default it **is your current location** (`Draft.isHere`): the field fills itself as soon as a position arrives, named by reverse geocoding (`usePlaceName`, expo-location, "Tuol Kouk, Phnom Penh"; falls back to the nearest known city). The first chip shows the state: "📍 Tuol Kouk, Phnom Penh" (selected), "📍 Finding you…" (permission given, waiting for a fix), "📍 Use my current location" (asks permission, then selects), "📍 Turn on location" (denied → Settings). Typing or picking a city chip switches to that city; tapping the 📍 chip switches back. Saved as `Trip.origin` (name + exact lat/lng). Review shows a "Starting from" row. Trip settings shows it read-only.
+- New trip has its own **Starting from** step (step 2 of 6, Doka `run`, "Starting from? Where you set off: here, a city or a spot on the map."), after Where. A "Starting from" field (house icon). By default it **is your current location** (`Draft.isHere`): the field fills itself as soon as a position arrives, named by reverse geocoding (`usePlaceName`, expo-location, "Tuol Kouk, Phnom Penh"; falls back to the nearest known city). The first chip shows the state: "📍 Tuol Kouk, Phnom Penh" (selected), "📍 Finding you…" (permission given, waiting for a fix), "📍 Use my current location" (asks permission, then selects), "📍 Turn on location" (denied → Settings). Next chip **🗺️ Pick on the map** opens a full-screen map (`SpotPicker` + `SpotMap`): a fixed gold house pin in the centre, drag the map under it, the card below names the spot live (reverse geocoding) and **Start here** saves it. It opens on the current start, else your position, else the destination. Typing or picking a city chip switches to that city; tapping the 📍 chip switches back. Saved as `Trip.origin` (name + exact lat/lng). Review shows a "Starting from" row. Trip settings shows it read-only.
 - Plan, Day 1 only: a dashed card above the first stop — house icon, "Starting from", **Phnom Penh**, "≈ 133 km to Durian Roundabout" (straight-line). The route map adds a dark ⌂ start pin; stop numbers stay 1, 2, 3 (`MapPoint.mark`).
 
 ### Explore (tab)
@@ -371,3 +371,10 @@ Every list screen defines all three. Copy examples:
 ### Saving (Busy)
 - Any save, update or delete (every TanStack mutation) shows the same full-screen loader as sign-up's "Doka is preparing" (`Loader`): light blue (`primarySoft`) screen, Doka running with her pack (180 px) on the moving sky-blue road, title "Doka is saving" and a line that loops every 1.2 s ("Packing it up…", "Flying it over…", "Writing it down…", "Almost there…"). Covers iOS sheets too (`FullWindowOverlay`). Appears at once and stays at least 0.9 s so it never flickers. Reduce Motion stops the road.
 - Instant, optimistic actions opt out with `meta: { quiet: true }`: reorder stops, star a place, mark a badge seen.
+
+
+### Share a bank receipt (ADR-0010)
+- In the bank app, share the payment screenshot → pick **TripWithDoka** (dev build only).
+- `/share` ("Add receipt"): full-screen Doka loader "Doka is reading" while the text is read on the phone.
+- One trip in progress → goes straight to its **Add expense** with the receipt attached and amount, currency and note (payee) filled in when found; check and Save.
+- Several or none in progress → receipt thumbnail, the amount found (or "Amount not found") and payee, then "Add it to which trip?" (in-progress and upcoming trips). No trips → "No trip to add it to".

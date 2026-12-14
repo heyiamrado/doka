@@ -3,6 +3,7 @@ export { stopCategory, type BudgetLine, type BudgetState, type BudgetSummary } f
 export type { BudgetInput } from './data/money-repository';
 export { useBudget } from './hooks/use-budget';
 export { checkSplit, type SplitInput } from './domain/split';
+export { readReceipt, type ReceiptGuess } from './domain/receipt';
 export {
   expenseCategories,
   type BudgetCategory,

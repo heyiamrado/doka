@@ -253,6 +253,7 @@ Legs are not stored: the app splits a session's track at its check-ins (`splitLe
 - 2026-12-14 — v13 (reseed): 5 Phnom Penh places (Royal Palace and Wat Phnom featured; Royal Palace photo). Device: real GPS fix store (ADR-0008).
 - 2026-12-14 — v12 (reseed): `Trip.origin` ("Starting from"); Kampot starts from Phnom Penh. Destinations catalogue gained `lat` / `lng` (`nearestCity`).
 - 2026-12-14 — no version bump: `Trip.origin` from "my location" now stores the exact GPS point and a reverse-geocoded name instead of the nearest city's.
+- 2026-12-14 — no version bump: `Expense.receipt` can now come from a bank screenshot shared into the app (still a local file URI); amount, currency and title may be prefilled from it (ADR-0010). `Trip.origin` can be a spot picked on the map (exact point + reverse-geocoded name).
 - 2026-12-14 — v11 (reseed): `Photo.placeId`, `Photo.isPublic` (public moments on the place page); `stars` table; 3 traveler profiles and seeded public moments + stars.
 - 2026-12-14 — v10 (no reseed needed for old data, reset demo to see pictures): `Place.image` on the 8 featured places, with sample photos (credited).
 - 2026-12-14 — v10 (no reseed): `Stop.source = 'check-in'`; check-ins match the day's stop for the place by themselves; `addToPlan(checkInId)` creates an arrived stop at the check-in time and links it.

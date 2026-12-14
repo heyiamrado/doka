@@ -11,10 +11,11 @@ import { dayCount, toIso } from '@/lib/dates';
 import { parseMoney } from '@/domain/money';
 import { Button, Doka, ProgressBar, Text, space, useTheme, type DokaPose } from '@/ui';
 
-import { Money, Review, When, Where, Who, startOf, useHere, type Draft } from './steps';
+import { From, Money, Review, When, Where, Who, startOf, useHere, type Draft } from './steps';
 
 const steps: { title: string; subtitle: string; pose: DokaPose }[] = [
   { title: 'Where to?', subtitle: 'Pick a city or type your own.', pose: 'explore' },
+  { title: 'Starting from?', subtitle: 'Where you set off: here, a city or a spot on the map.', pose: 'run' },
   { title: 'When are you going?', subtitle: 'Doka will make a page for every day.', pose: 'hello' },
   { title: 'Money matters', subtitle: 'Choose the currency you’ll spend in.', pose: 'mark' },
   { title: 'Who’s coming?', subtitle: 'Add friends now or invite them later.', pose: 'cheer' },
@@ -50,6 +51,7 @@ export function NewTrip() {
 
   const isValid = [
     draft.destination.trim().length > 0,
+    true,
     days >= 1 && days <= 90,
     draft.budget === '' || budget !== undefined,
     true,
@@ -102,10 +104,11 @@ export function NewTrip() {
         </View>
         <Animated.View key={step} entering={Entering.duration(220)} style={styles.step}>
           {step === 0 ? <Where draft={draft} change={change} /> : null}
-          {step === 1 ? <When draft={draft} change={change} /> : null}
-          {step === 2 ? <Money draft={draft} change={change} /> : null}
-          {step === 3 ? <Who draft={draft} change={change} /> : null}
-          {step === 4 ? <Review draft={draft} change={change} goTo={goTo} /> : null}
+          {step === 1 ? <From draft={draft} change={change} /> : null}
+          {step === 2 ? <When draft={draft} change={change} /> : null}
+          {step === 3 ? <Money draft={draft} change={change} /> : null}
+          {step === 4 ? <Who draft={draft} change={change} /> : null}
+          {step === 5 ? <Review draft={draft} change={change} goTo={goTo} /> : null}
         </Animated.View>
         {create.isError ? <Text tone="danger">Couldn’t create the trip. Please try again.</Text> : null}
       </ScrollView>

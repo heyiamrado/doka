@@ -4,6 +4,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { StyleSheet } from 'react-native';
+import { ShareIntentProvider } from 'expo-share-intent';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { useSession } from '@/features/auth';
@@ -24,11 +25,13 @@ SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
   return (
-    <GestureHandlerRootView style={styles.root}>
-      <QueryClientProvider client={queryClient}>
-        <Navigator />
-      </QueryClientProvider>
-    </GestureHandlerRootView>
+    <ShareIntentProvider>
+      <GestureHandlerRootView style={styles.root}>
+        <QueryClientProvider client={queryClient}>
+          <Navigator />
+        </QueryClientProvider>
+      </GestureHandlerRootView>
+    </ShareIntentProvider>
   );
 }
 
@@ -92,6 +95,7 @@ function Navigator() {
             options={{ presentation: 'modal', title: 'Add expense' }}
           />
           <Stack.Screen name="(app)/trip/[tripId]/expense/[expenseId]" options={{ title: 'Expense' }} />
+          <Stack.Screen name="(app)/share" options={{ title: 'Add receipt' }} />
           <Stack.Screen name="(app)/trip/[tripId]/settle" options={sheet} />
           <Stack.Screen
             name="(app)/trip/[tripId]/budget-edit"

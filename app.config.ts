@@ -48,6 +48,14 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
           'Doka uses your location to show places near you, check you in and draw the route you walk.',
       },
     ],
+    'expo-dev-client',
+    [
+      'expo-share-intent',
+      {
+        iosActivationRules: { NSExtensionActivationSupportsImageWithMaxCount: 1 },
+        androidIntentFilters: ['image/*'],
+      },
+    ],
   ],
   experiments: {
     typedRoutes: true,

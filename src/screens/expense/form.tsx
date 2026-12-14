@@ -31,7 +31,10 @@ type Props = {
   meId?: string;
   expense?: Expense;
   shares?: Share[];
+  draft?: Draft;
 };
+
+export type Draft = { receipt?: string; amount?: number; currency?: string; title?: string };
 
 const startValues = (expense?: Expense, shares: Share[] = []) =>
   Object.fromEntries(
@@ -79,19 +82,19 @@ const defaultDate = (trip: Trip) => {
   return now < start ? start : now;
 };
 
-export function ExpenseForm({ trip, stops, members, meId, expense, shares }: Props) {
+export function ExpenseForm({ trip, stops, members, meId, expense, shares, draft }: Props) {
   const save = useSaveExpense(trip.id);
   const everyone = members.map((member) => member.id);
-  const [amount, setAmount] = useState(expense?.amount ?? 0);
-  const [currency, setCurrency] = useState(expense?.currency ?? trip.currency);
-  const [title, setTitle] = useState(expense?.title ?? '');
+  const [amount, setAmount] = useState(expense?.amount ?? draft?.amount ?? 0);
+  const [currency, setCurrency] = useState(expense?.currency ?? draft?.currency ?? trip.currency);
+  const [title, setTitle] = useState(expense?.title ?? draft?.title ?? '');
   const [category, setCategory] = useState<ExpenseCategory>(expense?.category ?? 'food');
   const [paidBy, setPaidBy] = useState(expense?.paidBy ?? meId ?? everyone[0] ?? '');
   const [date, setDate] = useState(expense ? new Date(expense.spentAt) : defaultDate(trip));
   const [method, setMethod] = useState<SplitMethod>(expense?.splitMethod ?? 'equal');
   const [included, setIncluded] = useState(shares?.map((share) => share.memberId) ?? everyone);
   const [values, setValues] = useState<Record<string, string>>(startValues(expense, shares));
-  const [receipt, setReceipt] = useState(expense?.receipt);
+  const [receipt, setReceipt] = useState(expense?.receipt ?? draft?.receipt);
   const [stopId, setStopId] = useState(expense?.stopId);
   const dayStops = stops.filter((stop) => stop.date === format(date, 'yyyy-MM-dd'));
 

@@ -22,6 +22,7 @@ export {
   type RouteMapProps,
 } from './map';
 export { MapButton } from './map/map-button';
+export { SpotMap } from './map/spot-map';
 export { Doka, type DokaPose } from './doka';
 export { Glass } from './glass';
 export { Medal } from './medal';

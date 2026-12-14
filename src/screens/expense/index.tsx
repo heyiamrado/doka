@@ -12,9 +12,15 @@ import {
 } from '@/features/planning';
 import { EmptyState, Screen, Skeleton } from '@/ui';
 
-import { ExpenseForm } from './form';
+import { ExpenseForm, type Draft } from './form';
 
-export function ExpenseSheet({ tripId, expenseId }: { tripId: string; expenseId?: string }) {
+type Props = {
+  tripId: string;
+  expenseId?: string;
+  draft?: Draft;
+};
+
+export function ExpenseSheet({ tripId, expenseId, draft }: Props) {
   const trip = useTrip(tripId);
   const members = useMembers(tripId);
   const me = useMyMember(tripId);
@@ -69,6 +75,7 @@ export function ExpenseSheet({ tripId, expenseId }: { tripId: string; expenseId?
         meId={me?.id}
         expense={expense.data}
         shares={expenseId ? shares.data.filter((share) => share.expenseId === expenseId) : undefined}
+        draft={draft}
       />
     </>
   );

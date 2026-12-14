@@ -31,6 +31,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done
 
 ## Log
 
+- 2026-12-14 — Share a bank screenshot into the app → Add expense with receipt, amount, currency and payee prefilled (`expo-share-intent`, on-device `expo-text-extractor`, `readReceipt`, `/share`, ADR-0010); preview moves to a development build (`android:dev` / `ios:dev` / `start:dev`). New trip: "Starting from" is its own step with **Pick on the map** (centre-pin `SpotMap`).
 - 2026-12-14 — New trip "Starting from" defaults to your current location (fills in when the GPS fix arrives, named by reverse geocoding), with a chip to ask permission or open Settings.
 - 2026-12-14 — Plan page decluttered: two-line day tiles, one-line day summary, no time column (time joins the cost line), no category / status / check-in text (icon and dot say it), spend as "X of Y" text, round ✓ / ✕ buttons instead of "Made it?" chips, no long-press hint.
 - 2026-12-14 — Plan map line follows roads via public OSRM (`features/routing`, `useRoad`, ADR-0009); falls back to the dashed straight line.

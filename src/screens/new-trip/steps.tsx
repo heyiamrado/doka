@@ -6,6 +6,7 @@ import { useProfile } from '@/features/auth';
 import { usePosition } from '@/features/journey';
 import { currencies, nearestCity, searchDestinations, type Origin } from '@/features/planning';
 import { dayCount, toIso } from '@/lib/dates';
+import { SpotPicker } from './spot-picker';
 import { usePlaceName } from '@/lib/geocode';
 import { askLocation } from '@/lib/gps';
 import { useLocationAccess } from '@/lib/location-access';
@@ -56,7 +57,6 @@ export function Where({ draft, change }: StepProps) {
           );
         })}
       </View>
-      <From draft={draft} change={change} />
     </>
   );
 }
@@ -86,8 +86,13 @@ function HereChip({ here, isSelected, onPick }: { here?: Origin; isSelected: boo
   );
 }
 
-function From({ draft, change }: StepProps) {
+export function From({ draft, change }: StepProps) {
   const here = useHere();
+  const [isPicking, setPicking] = useState(false);
+  const start =
+    startOf(draft, here) ??
+    searchDestinations(draft.destination)[0] ??
+    nearestCity({ lat: 11.5564, lng: 104.9282 });
   const value = draft.isHere ? (here?.name ?? '') : draft.from;
   return (
     <View style={styles.block}>
@@ -101,6 +106,7 @@ function From({ draft, change }: StepProps) {
       />
       <View style={styles.chips}>
         <HereChip here={here} isSelected={draft.isHere} onPick={() => change({ isHere: true })} />
+        <Chip label="🗺️ Pick on the map" onPress={() => setPicking(true)} />
         {searchDestinations(draft.isHere ? '' : draft.from).map((item) => (
           <Chip
             key={item.city}
@@ -116,6 +122,16 @@ function From({ draft, change }: StepProps) {
           />
         ))}
       </View>
+      {isPicking ? (
+        <SpotPicker
+          start={start}
+          onClose={() => setPicking(false)}
+          onPick={(origin) => {
+            setPicking(false);
+            change({ from: origin.name, origin, isHere: false });
+          }}
+        />
+      ) : null}
     </View>
   );
 }
@@ -232,23 +248,23 @@ export function Review({ draft, change, goTo }: StepProps & { goTo: (step: numbe
       />
       <Card>
         <ListRow title="Where" subtitle={draft.destination} onPress={() => goTo(0)} />
-        <ListRow title="Starting from" subtitle={start?.name ?? 'Not set'} onPress={() => goTo(0)} />
+        <ListRow title="Starting from" subtitle={start?.name ?? 'Not set'} onPress={() => goTo(1)} />
         <ListRow
           title="When"
           subtitle={`${format(draft.start, 'MMM d')} – ${format(draft.end, 'MMM d, yyyy')}`}
-          onPress={() => goTo(1)}
+          onPress={() => goTo(2)}
         />
         <ListRow
           title="Budget"
           subtitle={
             budget === undefined ? `No budget · ${draft.currency}` : formatMoney(budget, draft.currency)
           }
-          onPress={() => goTo(2)}
+          onPress={() => goTo(3)}
         />
         <ListRow
           title="Travelers"
           subtitle={draft.guests.length === 0 ? 'Just you' : `You + ${draft.guests.join(', ')}`}
-          onPress={() => goTo(3)}
+          onPress={() => goTo(4)}
         />
       </Card>
     </>

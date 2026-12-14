@@ -2,7 +2,22 @@ import { useLocalSearchParams } from 'expo-router';
 
 import { ExpenseSheet } from '@/screens/expense';
 
+type Params = {
+  tripId: string;
+  expenseId?: string;
+  receipt?: string;
+  amount?: string;
+  currency?: string;
+  title?: string;
+};
+
 export default function NewExpenseScreen() {
-  const { tripId, expenseId } = useLocalSearchParams<{ tripId: string; expenseId?: string }>();
-  return <ExpenseSheet tripId={tripId} expenseId={expenseId} />;
+  const { tripId, expenseId, receipt, amount, currency, title } = useLocalSearchParams<Params>();
+  return (
+    <ExpenseSheet
+      tripId={tripId}
+      expenseId={expenseId}
+      draft={{ receipt, amount: amount ? Number(amount) : undefined, currency, title }}
+    />
+  );
 }
