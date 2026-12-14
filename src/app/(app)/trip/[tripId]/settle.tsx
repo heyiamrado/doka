@@ -1,13 +1,8 @@
-import { Placeholder } from '@/screens/placeholder';
+import { useLocalSearchParams } from 'expo-router';
+
+import { Settle } from '@/screens/settle';
 
 export default function SettleScreen() {
-  return (
-    <Placeholder
-      heading="Settle up"
-      pose="cheer"
-      title="All square soon"
-      message="The fewest payments to settle the group."
-      checkpoint="CP06"
-    />
-  );
+  const { tripId } = useLocalSearchParams<{ tripId: string }>();
+  return <Settle tripId={tripId} />;
 }

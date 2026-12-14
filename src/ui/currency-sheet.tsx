@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Modal, Pressable, SectionList, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { commonCurrencies } from '@/domain/currencies';
 import { currencySymbol } from '@/domain/money';
 import { useRecentCurrencies } from '@/lib/recent-currencies';
 
@@ -42,13 +43,15 @@ export function CurrencySheet({ visible, value, onSelect, onClose }: Props) {
   const matches = all.filter((item) =>
     [item.code, item.currency, ...item.countries].some((text) => plain(text).includes(wanted)),
   );
-  const recentItems = recent.flatMap((code) => byCode.get(code) ?? []);
+  const pick = (codes: string[]) => codes.flatMap((code) => byCode.get(code) ?? []);
+  const recentItems = pick(recent.filter((code) => !commonCurrencies.includes(code)));
   const sections = [
+    ...(wanted === '' ? [{ title: 'Common', data: pick(commonCurrencies) }] : []),
     ...(wanted === '' && recentItems.length > 0 ? [{ title: 'Recent', data: recentItems }] : []),
     { title: wanted === '' ? 'All currencies' : 'Results', data: matches },
   ];
 
-  const pick = (code: string) => {
+  const choose = (code: string) => {
     Haptics.selectionAsync();
     remember(code);
     onSelect(code);
@@ -100,7 +103,7 @@ export function CurrencySheet({ visible, value, onSelect, onClose }: Props) {
                 accessibilityRole="button"
                 accessibilityState={{ selected: isSelected }}
                 accessibilityLabel={`${item.code}, ${item.currency}`}
-                onPress={() => pick(item.code)}
+                onPress={() => choose(item.code)}
                 style={({ pressed }) => [
                   styles.row,
                   {

@@ -16,4 +16,5 @@ export const tripKeys = {
   members: (id: string) => [...tripKeys.detail(id), 'members'] as const,
   days: (id: string) => [...tripKeys.detail(id), 'days'] as const,
   stops: (id: string) => [...tripKeys.detail(id), 'stops'] as const,
+  money: (id: string) => [...tripKeys.detail(id), 'money'] as const,
 };

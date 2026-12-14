@@ -83,7 +83,10 @@ function Navigator() {
             options={{ presentation: 'modal', title: 'Add stop' }}
           />
           <Stack.Screen name="(app)/trip/[tripId]/stop/[stopId]" options={sheet} />
-          <Stack.Screen name="(app)/trip/[tripId]/expense/new" options={sheet} />
+          <Stack.Screen
+            name="(app)/trip/[tripId]/expense/new"
+            options={{ presentation: 'modal', title: 'Add expense' }}
+          />
           <Stack.Screen name="(app)/trip/[tripId]/expense/[expenseId]" options={{ title: 'Expense' }} />
           <Stack.Screen name="(app)/trip/[tripId]/settle" options={sheet} />
           <Stack.Screen name="(app)/trip/[tripId]/leg/[legId]" options={sheet} />

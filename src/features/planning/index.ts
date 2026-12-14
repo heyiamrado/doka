@@ -31,6 +31,7 @@ export {
   useIsOwner,
   useJoinTrip,
   useMembers,
+  useMyMember,
   useRemoveMember,
   useSetRole,
   useSetTripStatus,

@@ -20,6 +20,7 @@ type Props = {
   currency: string;
   onChange: (value: number) => void;
   onCurrencyChange?: (code: string) => void;
+  autoOpen?: boolean;
 };
 
 function CurrencyPill({ currency, onPress }: { currency: string; onPress?: () => void }) {
@@ -62,11 +63,11 @@ function Amount({ text, currency }: { text: string; currency: string }) {
   );
 }
 
-export function MoneyInput({ label, value, currency, onChange, onCurrencyChange }: Props) {
+export function MoneyInput({ label, value, currency, onChange, onCurrencyChange, autoOpen }: Props) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const [text, setText] = useState(value ? moneyText(value, currency) : '');
-  const [isKeypad, setKeypad] = useState(false);
+  const [isKeypad, setKeypad] = useState(!!autoOpen);
   const [isCurrency, setCurrency] = useState(false);
 
   const update = (next: string, code = currency) => {

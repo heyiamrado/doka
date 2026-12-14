@@ -22,6 +22,13 @@
 - [ ] Every state (empty, loading, error) is designed.
 - [ ] Checked on the phone in Expo Go, light and dark mode.
 
+## Build notes
+- Split, balance and settle-up maths exist in a small, tested form now (`src/features/money/domain/split.ts`, `balances.ts`): largest-remainder allocation, balances, greedy transfers. The repository (`local-money-repository.ts`) plays the server: it validates the split, converts with fixed demo rates (`src/lib/local-db/rates.ts`) and allocates shares on the base amount. CP14 adds half-even FX, live rates and server validation.
+- The add / edit expense screen is a modal (`expense/new`, `?expenseId=` to edit); expense detail is a pushed screen; settle up stays a form sheet.
+- Delete has no confirmation; Undo restores the expense with its shares.
+- Fixed: switching trip sections lost the `tripId` param (only the first tab worked); the section bar now navigates to `/trip/<id>/<section>`.
+- Currency order everywhere: USD, then KHR (user request).
+
 ## Later (backend phase)
 - Exact split allocation, balance and settle-up maths with tests, and server-side validation (CP14).
 - Offline outbox for expenses (CP14).

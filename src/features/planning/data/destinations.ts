@@ -20,7 +20,7 @@ export const destinations: Destination[] = [
   { city: 'Sydney', country: 'Australia', currency: 'AUD' },
 ];
 
-export const currencies = ['USD', 'EUR', 'GBP', 'JPY', 'KRW', 'THB', 'KHR', 'IDR', 'SGD', 'VND', 'AUD'];
+export { currencies } from '@/domain/currencies';
 
 export const searchDestinations = (query: string) => {
   const wanted = query.trim().toLowerCase();

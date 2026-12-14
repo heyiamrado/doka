@@ -42,6 +42,11 @@ export function useCanEdit(tripId: string) {
   return !isViewer && (role === 'owner' || role === 'editor');
 }
 
+export function useMyMember(tripId: string) {
+  const userId = useUserId();
+  return useMembers(tripId).data?.find((member) => member.userId === userId);
+}
+
 export function useIsOwner(tripId: string) {
   const userId = useUserId();
   const members = useMembers(tripId).data ?? [];

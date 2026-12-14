@@ -35,7 +35,7 @@ src/app/
 │  │  ├─ settings.tsx               Trip info, members, invite, status, delete
 │  │  ├─ stop/[stopId].tsx          Stop detail (form sheet)
 │  │  ├─ stop/new.tsx               Place search → add stop (modal)
-│  │  ├─ expense/new.tsx            Add expense (form sheet)
+│  │  ├─ expense/new.tsx            Add / edit expense (modal, ?expenseId= to edit)
 │  │  ├─ expense/[expenseId].tsx    Expense detail / edit
 │  │  ├─ settle.tsx                 Settle-up suggestions (form sheet)
 │  │  ├─ leg/[legId].tsx            Leg detail: stats + photos (form sheet)
@@ -91,16 +91,22 @@ Groups `(auth)` and `(app)` have no layout of their own: every route is a screen
 - Tap a category → filtered expense list.
 
 ### Trip → Split
-- "You are owed $42.10" / "You owe $18.00" summary card.
-- Member balance list (avatar, name, signed amount).
-- "Settle up" → suggested transfers with "Mark paid".
-- Expense feed grouped by day, sync state badge on pending items.
+- Summary card: "You are owed ¥53,820" (green, Doka `cheer`) / "You owe" (red, `shy`) / "You're all square" (`hello`), group total and count, **Settle up** when payments are suggested.
+- Balances card: avatar, name ("(you)"), signed amount.
+- Feed grouped by day ("Monday, Dec 14 · ¥33,500"): category tile, title, "Mina Park paid · split 3 ways", base amount (+ original amount when in another currency). Tap → expense detail.
+- Extended "+ Expense" button (editors). Empty trip: Doka `explore` "No spending yet" + Add expense. Skeletons while loading, retry on error.
 
-### Add expense (form sheet)
-- Big amount keypad first (auto-focus), currency pill (defaults to last used / local currency from location).
-- Title, category chips, paid by (default me), split with (member chips, default all), split method segmented control → dynamic editor.
-- Optional: link to stop, receipt photo.
-- Live preview "Each pays $12.50", validation message if not summing.
+### Add / edit expense (modal)
+- Keypad opens straight away (`MoneyInput autoOpen`) with the trip currency; the pill switches currency (Common: USD, KHR; recent; all).
+- "What for?" (optional, falls back to the category name), category chips (wrap, default Food), Paid by avatar chips (default you), Split segmented control Equal / Exact / % / Shares with a member list (checkboxes for equal, a field per person otherwise) and a live line: "Each pays ¥1,000", "¥300 left to assign", "20% left to assign", "1 share = ¥750". Switching to % or Shares pre-fills an even split.
+- Date, receipt (Take photo / Choose photo → thumbnail with remove), **Add expense**. Equal split = amount → Done → Add expense.
+- Other currencies convert at fixed demo rates until live FX (CP14); shares are allocated on the converted amount.
+
+### Expense detail
+- Category tile, title, base amount (and "$40.00 at the demo rate"), "Shopping · Mina Park paid · Mon, Dec 14", split list per person, receipt photo, Edit / Delete expense (Undo toast).
+
+### Settle up (form sheet)
+- Doka `mark` → `cheer` after each payment; "2 payments even out the group." Each suggestion: payer → receiver avatars, amount, **Mark paid**. "Payments made" history. Nothing owed: "Everyone is square" with Doka cheering.
 
 ### Trip → Journey
 - Full-screen map. Bottom sheet with snap points (peek / half / full):

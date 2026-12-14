@@ -1,3 +1,5 @@
+import type { SplitInput } from './split';
+
 export type ExpenseCategory = 'food' | 'transport' | 'stay' | 'tickets' | 'shopping' | 'other';
 
 export const expenseCategories: ExpenseCategory[] = [
@@ -22,6 +24,7 @@ export type Expense = {
   baseAmount: number;
   paidBy: string;
   stopId?: string;
+  receipt?: string;
   spentAt: string;
   splitMethod: SplitMethod;
 };
@@ -48,4 +51,15 @@ export type BudgetCategory = {
   tripId: string;
   category: ExpenseCategory;
   limit: number;
+};
+
+export type ExpenseInput = {
+  title: string;
+  category: ExpenseCategory;
+  amount: number;
+  currency: string;
+  paidBy: string;
+  spentAt: string;
+  split: SplitInput;
+  receipt?: string;
 };

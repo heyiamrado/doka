@@ -1,5 +1,5 @@
 import * as Haptics from 'expo-haptics';
-import { Pressable, ScrollView, StyleSheet } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { expenseCategories, type ExpenseCategory } from '@/features/money';
 import { Text, radius, space, touch, useTheme } from '@/ui';
@@ -23,13 +23,7 @@ type Props = {
 export function CategoryChips({ value, onChange }: Props) {
   const { colors } = useTheme();
   return (
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      style={styles.scroll}
-      contentContainerStyle={styles.row}
-      accessibilityRole="radiogroup"
-    >
+    <View style={styles.row} accessibilityRole="radiogroup">
       {expenseCategories.map((category) => {
         const isActive = category === value;
         return (
@@ -58,15 +52,14 @@ export function CategoryChips({ value, onChange }: Props) {
           </Pressable>
         );
       })}
-    </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  scroll: {
-    flexGrow: 0,
-  },
   row: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: space.sm,
   },
   chip: {

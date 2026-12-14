@@ -1,4 +1,4 @@
-import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { router, Stack, useLocalSearchParams, type Href } from 'expo-router';
 import { Tabs, type BottomTabBarProps } from 'expo-router/js-tabs';
 import { StyleSheet, View } from 'react-native';
 
@@ -6,7 +6,7 @@ import { useTrip } from '@/features/planning';
 import { TripHeader } from '@/screens/trip-header';
 import { Button, EmptyState, SegmentedControl, space, useTheme } from '@/ui';
 
-function SectionBar({ state, descriptors, navigateToTab, tripId }: BottomTabBarProps & { tripId: string }) {
+function SectionBar({ state, descriptors, tripId }: BottomTabBarProps & { tripId: string }) {
   const { colors } = useTheme();
   const options = state.routes.map((route) => ({
     value: route.key,
@@ -16,7 +16,14 @@ function SectionBar({ state, descriptors, navigateToTab, tripId }: BottomTabBarP
   return (
     <View style={[styles.bar, { backgroundColor: colors.bg }]}>
       <TripHeader tripId={tripId} />
-      <SegmentedControl options={options} value={active} onChange={navigateToTab} />
+      <SegmentedControl
+        options={options}
+        value={active}
+        onChange={(key) => {
+          const name = state.routes.find((route) => route.key === key)?.name;
+          if (name) router.navigate(`/trip/${tripId}/${name}` as Href);
+        }}
+      />
     </View>
   );
 }
