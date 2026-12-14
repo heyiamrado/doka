@@ -52,9 +52,20 @@ Groups `(auth)` and `(app)` have no layout of their own: every route is a screen
 ## Key screens (wireframe notes)
 
 ### My trips
-- Large title, segmented: Upcoming / Active / Past.
-- Active trip pinned as a hero card: cover photo, "Day 3 of 7", today's spend vs plan, big buttons **Check in** / **+ Expense**.
-- FAB "New trip".
+- Large title with a "Join with code" icon button, segmented: Upcoming / Active / Past (opens on Active when a trip is running).
+- Active trip as a blue hero card: kicker, name, destination, dates, running Doka with backpack, "Day 2 of 5" with a progress track and member avatars, buttons **Check in** / **+ Expense**.
+- Upcoming / past trips as compact cards: coloured destination stamp (e.g. `PAR`), name, destination, dates · "Starts in 2 months", avatars.
+- Extended FAB "New trip" above the tab bar. Skeletons while loading, Doka empty state per segment, retry on error.
+
+### New trip (modal)
+- Five steps with a progress bar and a Doka pose each: Where (destination field + popular destination chips, sets currency) → When (start / end `DateField`, day count) → Money (currency chips, optional budget) → Who (add guests by name) → Review (trip name, tappable summary rows). Footer Back / Next, Next disabled until the step is valid; content slides in the direction of travel. Create opens the new trip.
+
+### Trip header & settings
+- Trip screen title is the trip name; above the section control: destination, dates, status pill, member avatars (tap → settings).
+- Settings: editable info (name, destination, dates, currency, budget, Save), status with the next action (Start / Complete / Archive / Restore), invite card (big code, Copy, Share), travelers with role pills (owner can toggle viewer / editor or remove), add guest, Delete trip (owner, confirmation). Viewers see read-only rows and no actions.
+
+### Join trip
+- `/join` and `/join/<code>`: code field with Paste, live trip preview (stamp, dates, avatars), Join / Open trip / Sign in to join.
 
 ### Trip → Plan
 - Horizontal day chips (sticky), list of stops per day with time, place name, category icon, expected cost.
@@ -194,8 +205,10 @@ Import everything from `@/ui`. Built in CP01 unless noted.
 | `ProgressBar` | Ratio → primary / warning (≥ 80 %) / danger (> 100 %), accessible value |
 | `EmptyState` | Doka pose (default `explore`), title, message, actions as `children` |
 | `Skeleton` | Pulsing placeholder, respects reduced motion |
+| `Pill` | Small status / role label (`primary`, `neutral`, `success`, `warning`) |
+| `DateField` | Labelled date row: native compact picker on iOS, Material dialog on Android |
 | `Doka` | Animated mascot in a pose, decorative (`accessible={false}`) |
-| `TabBar`, `TabIcon` | Floating pill tab bar; active tab grows into a blue bubble with its label (spring layout animation, selection haptic). Custom chunky rounded icons (`trips`, `explore`, `profile`) on a 24 grid, 2.4 stroke, sky fill when active |
+| `TabBar`, `TabIcon` | Floating pill tab bar with equal-width slots; the active tab's blue bubble fades and scales in while its label opens to its measured width, all on one `motion.base` (250 ms) ease-out timing, reversed for the tab being left; no springs, siblings never move; selection haptic. Custom chunky rounded icons (`trips`, `explore`, `profile`) on a 24 grid, 2.4 stroke, sky fill when active |
 | `MoneyText`, `MoneyInput` | CP05, built on `src/domain/money.ts` |
 | `BudgetRing` | CP07 |
 | `MapView` + `RoutePolyline`, `PhotoMarker`, `PlaceMarker`, `CheckInMarker` | CP04/CP08–CP10, in `src/ui/map` via adapter |

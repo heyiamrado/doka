@@ -1,7 +1,5 @@
-import { Placeholder } from '@/screens/placeholder';
+import { NewTrip } from '@/screens/new-trip';
 
 export default function NewTripScreen() {
-  return (
-    <Placeholder title="New trip" message="Where, when, currency and who is coming." checkpoint="CP03" />
-  );
+  return <NewTrip />;
 }

@@ -1,22 +1,64 @@
-import { demoUserId, resetToSeed } from '@/lib/local-db';
+import { db, demoUserId, resetToSeed } from '@/lib/local-db';
 
 import { localItinerary } from './local-itinerary-repository';
 import { localTrips } from './local-trip-repository';
 
 beforeEach(() => resetToSeed());
 
+const input = {
+  name: 'Lisbon',
+  destination: 'Lisbon, Portugal',
+  startDate: '2030-05-01',
+  endDate: '2030-05-05',
+  currency: 'EUR',
+  guests: ['Leo', 'Ana'],
+};
+
 describe('localTrips', () => {
-  it('lists the user trips newest first', async () => {
+  it('lists the user trips by start date', async () => {
     const trips = await localTrips.list(demoUserId);
-    expect(trips.map((trip) => trip.id)).toEqual(['trip-paris', 'trip-tokyo', 'trip-bali']);
+    expect(trips.map((trip) => trip.id)).toEqual(['trip-bali', 'trip-tokyo', 'trip-paris']);
   });
 
   it('lists only trips the user belongs to', async () => {
-    expect((await localTrips.list('user-mina')).map((trip) => trip.id)).toEqual(['trip-tokyo']);
+    expect((await localTrips.list('user-mina')).map((trip) => trip.id)).toEqual(['trip-tokyo', 'trip-seoul']);
   });
 
   it('throws not-found for an unknown trip', async () => {
     await expect(localTrips.get('nope')).rejects.toMatchObject({ code: 'not-found' });
+  });
+
+  it('creates a trip with days, an owner and guests', async () => {
+    const trip = await localTrips.create(demoUserId, input);
+    expect(trip.status).toBe('planning');
+    expect(trip.inviteCode).toHaveLength(6);
+    expect(await localItinerary.days(trip.id)).toHaveLength(5);
+    const members = await localTrips.members(trip.id);
+    expect(members.map((member) => [member.name, member.role])).toEqual([
+      ['Jane Traveler', 'owner'],
+      ['Leo', 'editor'],
+      ['Ana', 'editor'],
+    ]);
+  });
+
+  it('keeps days that have stops when the range shrinks', async () => {
+    await localTrips.update('trip-tokyo', { endDate: db.getState().trips['trip-tokyo']!.startDate });
+    const days = await localItinerary.days('trip-tokyo');
+    expect(days).toHaveLength(5);
+  });
+
+  it('joins by code once', async () => {
+    await localTrips.join('seoul1', demoUserId);
+    await localTrips.join('SEOUL1', demoUserId);
+    const members = await localTrips.members('trip-seoul');
+    expect(members.filter((member) => member.userId === demoUserId)).toHaveLength(1);
+    await expect(localTrips.join('NOPE00', demoUserId)).rejects.toMatchObject({ code: 'not-found' });
+  });
+
+  it('removes a trip and everything in it', async () => {
+    await localTrips.remove('trip-tokyo');
+    expect(await localTrips.list(demoUserId)).toHaveLength(2);
+    expect(await localItinerary.stops('trip-tokyo')).toHaveLength(0);
   });
 });
 

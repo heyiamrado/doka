@@ -15,13 +15,8 @@ type Props = {
 
 export function ListRow({ title, subtitle, leading, trailing, onPress }: Props) {
   const { colors } = useTheme();
-  return (
-    <Pressable
-      accessibilityRole={onPress ? 'button' : undefined}
-      disabled={!onPress}
-      onPress={onPress}
-      style={({ pressed }) => [styles.row, { opacity: pressed ? 0.6 : 1 }]}
-    >
+  const content = (
+    <>
       {leading}
       <View style={styles.text}>
         <Text variant="headline" numberOfLines={1}>
@@ -34,9 +29,17 @@ export function ListRow({ title, subtitle, leading, trailing, onPress }: Props) 
         ) : null}
       </View>
       {trailing}
-      {onPress ? (
-        <Icon name={{ ios: 'chevron.right', android: 'chevron_right' }} size={16} color={colors.textMuted} />
-      ) : null}
+    </>
+  );
+  if (!onPress) return <View style={styles.row}>{content}</View>;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      style={({ pressed }) => [styles.row, { opacity: pressed ? 0.6 : 1 }]}
+    >
+      {content}
+      <Icon name={{ ios: 'chevron.right', android: 'chevron_right' }} size={16} color={colors.textMuted} />
     </Pressable>
   );
 }

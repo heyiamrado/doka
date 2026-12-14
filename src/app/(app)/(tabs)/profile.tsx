@@ -1,17 +1,16 @@
 import { router, type Href } from 'expo-router';
-import { Alert } from 'react-native';
+import { Alert, Switch } from 'react-native';
 
 import { useProfile, useSignOut, useUpdateProfile } from '@/features/auth';
+import { currencies } from '@/features/planning';
+import { usePreview } from '@/lib/preview';
 import { useResetDemo } from '@/lib/query/use-reset-demo';
-import { Avatar, Button, Card, ChipGroup, ListRow, Screen, Skeleton, Text } from '@/ui';
+import { Avatar, Button, Card, ChipGroup, ListRow, Screen, Skeleton, Text, useTheme } from '@/ui';
 
-const currencies = ['USD', 'EUR', 'GBP', 'JPY', 'KRW', 'KHR', 'THB', 'IDR'].map((code) => ({
-  label: code,
-  value: code,
-}));
+const currencyOptions = currencies.map((code) => ({ label: code, value: code }));
 
 const links: { label: string; href: Href }[] = [
-  { label: 'Join a trip with a code', href: '/join/ABC123' },
+  { label: 'Join a trip with a code', href: '/join' },
   { label: 'Sync issues', href: '/sync-issues' },
   ...(__DEV__ ? [{ label: 'Component gallery', href: '/dev/gallery' as const }] : []),
 ];
@@ -22,6 +21,9 @@ export default function ProfileScreen() {
   const signOut = useSignOut();
   const reset = useResetDemo();
   const me = profile.data;
+  const { colors } = useTheme();
+  const isViewer = usePreview((state) => state.isViewer);
+  const setViewer = usePreview((state) => state.setViewer);
 
   const confirmReset = () =>
     Alert.alert('Reset demo data?', 'All your local changes will be replaced by the demo trips.', [
@@ -44,7 +46,7 @@ export default function ProfileScreen() {
           Totals across trips are shown in this currency.
         </Text>
         <ChipGroup
-          options={currencies}
+          options={currencyOptions}
           selected={me ? [me.homeCurrency] : []}
           onChange={([code]) => code && update.mutate({ homeCurrency: code })}
         />
@@ -54,6 +56,22 @@ export default function ProfileScreen() {
           <ListRow key={link.label} title={link.label} onPress={() => router.push(link.href)} />
         ))}
       </Card>
+      {__DEV__ ? (
+        <Card>
+          <ListRow
+            title="Preview as viewer"
+            subtitle="Hide edit controls to check the read-only layout."
+            trailing={
+              <Switch
+                value={isViewer}
+                onValueChange={setViewer}
+                trackColor={{ true: colors.primary }}
+                accessibilityLabel="Preview as viewer"
+              />
+            }
+          />
+        </Card>
+      ) : null}
       <Button title="Reset demo data" variant="secondary" loading={reset.isPending} onPress={confirmReset} />
       <Button
         title="Sign out"

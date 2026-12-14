@@ -1,15 +1,8 @@
 import { useLocalSearchParams } from 'expo-router';
 
-import { Placeholder } from '@/screens/placeholder';
+import { Join } from '@/screens/join';
 
-export default function JoinScreen() {
+export default function JoinCodeScreen() {
   const { code } = useLocalSearchParams<{ code: string }>();
-  return (
-    <Placeholder
-      pose="hello"
-      title={`Join trip ${code}`}
-      message="You were invited to a trip."
-      checkpoint="CP03"
-    />
-  );
+  return <Join code={code} />;
 }

@@ -7,24 +7,26 @@ import { space, useTheme } from './theme';
 
 type Props = {
   title?: string;
+  action?: ReactNode;
   children: ReactNode;
 };
 
-export function Screen({ title, children }: Props) {
+export function Screen({ title, action, children }: Props) {
   const { colors } = useTheme();
   return (
     <ScrollView
-      style={{ backgroundColor: colors.bg }}
+      style={[styles.scroll, { backgroundColor: colors.bg }]}
       contentInsetAdjustmentBehavior="automatic"
       keyboardShouldPersistTaps="handled"
       automaticallyAdjustKeyboardInsets
       contentContainerStyle={styles.content}
     >
       {title ? (
-        <SafeAreaView edges={['top']}>
-          <Text variant="display" accessibilityRole="header">
+        <SafeAreaView edges={['top']} style={styles.header}>
+          <Text variant="display" accessibilityRole="header" style={styles.title}>
             {title}
           </Text>
+          {action}
         </SafeAreaView>
       ) : null}
       <View style={styles.body}>{children}</View>
@@ -33,6 +35,9 @@ export function Screen({ title, children }: Props) {
 }
 
 const styles = StyleSheet.create({
+  scroll: {
+    flex: 1,
+  },
   content: {
     padding: space.lg,
     paddingBottom: space.xxxl,
@@ -40,5 +45,13 @@ const styles = StyleSheet.create({
   },
   body: {
     gap: space.lg,
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.sm,
+  },
+  title: {
+    flex: 1,
   },
 });

@@ -5,6 +5,7 @@ import { radius, useTheme, type Colors } from './theme';
 type Props = {
   ratio: number;
   label: string;
+  steady?: boolean;
 };
 
 const colorFor = (ratio: number): keyof Colors => {
@@ -13,7 +14,7 @@ const colorFor = (ratio: number): keyof Colors => {
   return 'primary';
 };
 
-export function ProgressBar({ ratio, label }: Props) {
+export function ProgressBar({ ratio, label, steady }: Props) {
   const { colors } = useTheme();
   const width = `${Math.min(Math.max(ratio, 0), 1) * 100}%` as const;
   return (
@@ -24,7 +25,12 @@ export function ProgressBar({ ratio, label }: Props) {
       style={{ height: 8, borderRadius: radius.pill, backgroundColor: colors.fill, overflow: 'hidden' }}
     >
       <View
-        style={{ width, height: '100%', borderRadius: radius.pill, backgroundColor: colors[colorFor(ratio)] }}
+        style={{
+          width,
+          height: '100%',
+          borderRadius: radius.pill,
+          backgroundColor: colors[steady ? 'primary' : colorFor(ratio)],
+        }}
       />
     </View>
   );

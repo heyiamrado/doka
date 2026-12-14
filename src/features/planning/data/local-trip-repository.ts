@@ -1,10 +1,55 @@
-import { AppError } from '@/lib/app-error';
-import { db, latency } from '@/lib/local-db';
+import { eachDayOfInterval } from 'date-fns';
 
+import { AppError } from '@/lib/app-error';
+import { toDate, toIso } from '@/lib/dates';
+import { newId } from '@/lib/ids';
+import { db, latency, type MemberRecord, type Tables } from '@/lib/local-db';
+
+import type { Day, Member, Trip } from '../domain/types';
 import type { TripRepository } from './trip-repository';
 
-const membersOf = (tripId: string) =>
-  Object.values(db.getState().members).filter((member) => member.tripId === tripId);
+const find = (id: string) => {
+  const trip = db.getState().trips[id];
+  if (!trip) throw new AppError('not-found', 'Trip not found.');
+  return trip;
+};
+
+const toMember = (record: MemberRecord, profiles: Tables['profiles']): Member => ({
+  id: record.id,
+  tripId: record.tripId,
+  userId: record.userId,
+  role: record.role,
+  name: (record.userId && profiles[record.userId]?.name) || record.guestName || 'Traveler',
+});
+
+const without = <T>(table: Record<string, T>, keep: (item: T) => boolean) =>
+  Object.fromEntries(Object.entries(table).filter(([, item]) => keep(item)));
+
+const daysFor = (trip: Trip, existing: Day[], hasStops: (dayId: string) => boolean) => {
+  const dates = eachDayOfInterval({ start: toDate(trip.startDate), end: toDate(trip.endDate) }).map(toIso);
+  const byDate = new Map(existing.map((day) => [day.date, day]));
+  const inRange = dates.map((date) => byDate.get(date) ?? { id: newId(), tripId: trip.id, date });
+  const kept = existing.filter((day) => !dates.includes(day.date) && hasStops(day.id));
+  return [...inRange, ...kept];
+};
+
+const inviteCode = () => newId().replace(/-/g, '').slice(0, 6).toUpperCase();
+
+const statusFor = (startDate: string) => (startDate <= toIso(new Date()) ? 'active' : 'planning');
+
+const save = (trip: Trip) => {
+  db.setState((state) => {
+    const existing = Object.values(state.days).filter((day) => day.tripId === trip.id);
+    const usedDays = new Set(Object.values(state.stops).map((stop) => stop.dayId));
+    const days = daysFor(trip, existing, (dayId) => usedDays.has(dayId));
+    const others = without(state.days, (day) => day.tripId !== trip.id);
+    return {
+      trips: { ...state.trips, [trip.id]: trip },
+      days: { ...others, ...Object.fromEntries(days.map((day) => [day.id, day])) },
+    };
+  });
+  return trip;
+};
 
 export const localTrips: TripRepository = {
   async list(userId) {
@@ -17,18 +62,101 @@ export const localTrips: TripRepository = {
     );
     return Object.values(trips)
       .filter((trip) => ids.has(trip.id))
-      .sort((a, b) => b.startDate.localeCompare(a.startDate));
+      .sort((a, b) => a.startDate.localeCompare(b.startDate));
   },
 
   async get(id) {
     await latency();
-    const trip = db.getState().trips[id];
-    if (!trip) throw new AppError('not-found', 'Trip not found.');
+    return find(id);
+  },
+
+  async findByCode(code) {
+    await latency();
+    const wanted = code.trim().toUpperCase();
+    return Object.values(db.getState().trips).find((trip) => trip.inviteCode === wanted) ?? null;
+  },
+
+  async create(userId, { guests, ...input }) {
+    await latency();
+    const trip: Trip = {
+      ...input,
+      id: newId(),
+      status: statusFor(input.startDate),
+      inviteCode: inviteCode(),
+      createdBy: userId,
+    };
+    const members: MemberRecord[] = [
+      { id: newId(), tripId: trip.id, userId, role: 'owner' },
+      ...guests.map((guestName) => ({ id: newId(), tripId: trip.id, guestName, role: 'editor' as const })),
+    ];
+    save(trip);
+    db.setState((state) => ({
+      members: { ...state.members, ...Object.fromEntries(members.map((member) => [member.id, member])) },
+    }));
     return trip;
+  },
+
+  async update(id, changes) {
+    await latency();
+    return save({ ...find(id), ...changes });
+  },
+
+  async setStatus(id, status) {
+    await latency();
+    return save({ ...find(id), status });
+  },
+
+  async remove(id) {
+    await latency();
+    db.setState((state) => ({
+      trips: without(state.trips, (trip) => trip.id !== id),
+      members: without(state.members, (member) => member.tripId !== id),
+      days: without(state.days, (day) => day.tripId !== id),
+      stops: without(state.stops, (stop) => stop.tripId !== id),
+    }));
   },
 
   async members(tripId) {
     await latency();
-    return membersOf(tripId);
+    const { members, profiles } = db.getState();
+    return Object.values(members)
+      .filter((member) => member.tripId === tripId)
+      .map((member) => toMember(member, profiles));
+  },
+
+  async join(code, userId) {
+    const trip = await localTrips.findByCode(code);
+    if (!trip) throw new AppError('not-found', 'No trip uses this code.');
+    const isMember = Object.values(db.getState().members).some(
+      (member) => member.tripId === trip.id && member.userId === userId,
+    );
+    if (!isMember) {
+      const id = newId();
+      db.setState((state) => ({
+        members: { ...state.members, [id]: { id, tripId: trip.id, userId, role: 'editor' } },
+      }));
+    }
+    return trip;
+  },
+
+  async addGuest(tripId, name) {
+    await latency();
+    const record: MemberRecord = { id: newId(), tripId, guestName: name.trim(), role: 'editor' };
+    db.setState((state) => ({ members: { ...state.members, [record.id]: record } }));
+    return toMember(record, db.getState().profiles);
+  },
+
+  async setRole(memberId, role) {
+    await latency();
+    db.setState((state) => {
+      const member = state.members[memberId];
+      if (!member) throw new AppError('not-found', 'Member not found.');
+      return { members: { ...state.members, [memberId]: { ...member, role } } };
+    });
+  },
+
+  async removeMember(memberId) {
+    await latency();
+    db.setState((state) => ({ members: without(state.members, (member) => member.id !== memberId) }));
   },
 };

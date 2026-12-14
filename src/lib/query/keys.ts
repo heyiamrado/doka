@@ -7,6 +7,7 @@ export const authKeys = {
 export const tripKeys = {
   all: ['trips'] as const,
   list: () => [...tripKeys.all, 'list'] as const,
+  code: (code: string) => [...tripKeys.all, 'code', code] as const,
   detail: (id: string) => [...tripKeys.all, id] as const,
   members: (id: string) => [...tripKeys.detail(id), 'members'] as const,
   days: (id: string) => [...tripKeys.detail(id), 'days'] as const,

@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { Circle, Defs, Ellipse, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 
 import { dokaColors as c } from '../theme';
@@ -56,10 +57,11 @@ export function Arm({ x, y, angle, long }: ArmProps) {
 }
 
 export function Body() {
+  const skin = `skin${useId().replace(/[^a-z0-9]/gi, '')}`;
   return (
     <>
       <Defs>
-        <LinearGradient id="skin" x1="0.3" y1="0" x2="0.7" y2="1">
+        <LinearGradient id={skin} x1="0.3" y1="0" x2="0.7" y2="1">
           <Stop offset="0" stopColor={c.light} />
           <Stop offset="1" stopColor={c.base} />
         </LinearGradient>
@@ -87,7 +89,7 @@ export function Body() {
       />
       <Path
         d="M256 128 C372 128 412 214 412 302 C412 404 346 454 256 454 C166 454 100 404 100 302 C100 214 140 128 256 128 Z"
-        fill="url(#skin)"
+        fill={`url(#${skin})`}
       />
       <Ellipse cx={256} cy={392} rx={72} ry={52} fill={c.belly} />
       <Ellipse

@@ -100,6 +100,7 @@ function Navigator() {
           <Stack.Screen name="(auth)/sign-in" options={{ headerShown: false }} />
           <Stack.Screen name="(auth)/sign-up" options={{ headerShown: false }} />
         </Stack.Protected>
+        <Stack.Screen name="join/index" options={{ title: 'Join trip' }} />
         <Stack.Screen name="join/[code]" options={{ title: 'Join trip' }} />
       </Stack>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />

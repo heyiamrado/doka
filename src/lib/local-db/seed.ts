@@ -1,10 +1,12 @@
 import type { Profile } from '@/features/auth/types';
 import type { Day, Member, Place, Stop, Trip } from '@/features/planning/domain/types';
 
+export type MemberRecord = Omit<Member, 'name'> & { guestName?: string };
+
 export type Tables = {
   profiles: Record<string, Profile>;
   trips: Record<string, Trip>;
-  members: Record<string, Member>;
+  members: Record<string, MemberRecord>;
   days: Record<string, Day>;
   places: Record<string, Place>;
   stops: Record<string, Stop>;
@@ -150,9 +152,21 @@ export function createSeed(today = new Date()): Tables {
       budget: 800000000,
       createdBy: demoUserId,
     },
+    {
+      id: 'trip-seoul',
+      name: 'Seoul food tour',
+      destination: 'Seoul, South Korea',
+      startDate: shift(today, 30),
+      endDate: shift(today, 33),
+      currency: 'KRW',
+      status: 'planning',
+      inviteCode: 'SEOUL1',
+      budget: 1500000,
+      createdBy: 'user-mina',
+    },
   ];
 
-  const members: Member[] = [
+  const members: MemberRecord[] = [
     { id: 'member-tokyo-jane', tripId: 'trip-tokyo', userId: demoUserId, role: 'owner' },
     { id: 'member-tokyo-dara', tripId: 'trip-tokyo', userId: 'user-dara', role: 'editor' },
     { id: 'member-tokyo-mina', tripId: 'trip-tokyo', userId: 'user-mina', role: 'editor' },
@@ -160,12 +174,15 @@ export function createSeed(today = new Date()): Tables {
     { id: 'member-paris-leo', tripId: 'trip-paris', guestName: 'Leo', role: 'editor' },
     { id: 'member-bali-jane', tripId: 'trip-bali', userId: demoUserId, role: 'owner' },
     { id: 'member-bali-dara', tripId: 'trip-bali', userId: 'user-dara', role: 'editor' },
+    { id: 'member-seoul-mina', tripId: 'trip-seoul', userId: 'user-mina', role: 'owner' },
+    { id: 'member-seoul-dara', tripId: 'trip-seoul', userId: 'user-dara', role: 'editor' },
   ];
 
   const days = [
     ...tripDays('trip-tokyo', today, -1, 5),
     ...tripDays('trip-paris', today, 60, 6),
     ...tripDays('trip-bali', today, -90, 4),
+    ...tripDays('trip-seoul', today, 30, 4),
   ];
 
   const stops: Stop[] = plan.map(([day, placeId, time, expectedCost], index) => ({

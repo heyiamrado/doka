@@ -1,6 +1,6 @@
 # Progress
 
-Current checkpoint: **CP03** (CP00–CP02 waiting for an on-device check)
+Current checkpoint: **CP04** (CP00–CP03 waiting for an on-device check)
 
 Tick a checkpoint only when every acceptance criterion in its file passes and the Definition of Done (doc 09) holds. Add a short note (date, anything surprising, follow-ups).
 
@@ -11,7 +11,7 @@ Order is **frontend first**, and Phase A is **UI/UX only** on demo data. See [AD
 | 00 | [Project setup & tooling](./checkpoints/CP00-project-setup.md) | A | 🟨 | Done except opening in Expo Go on the phone |
 | 01 | [Design system & app shell](./checkpoints/CP01-design-system-and-shell.md) | A | 🟨 | Built; needs a look on the phone (light + dark) |
 | 02 | [Local data layer & mock auth](./checkpoints/CP02-local-data-and-mock-auth.md) | A | 🟨 | Built and unit-tested; needs the sign-in / restart / reset check on the phone |
-| 03 | [Trips & members (UI)](./checkpoints/CP03-trips-and-members.md) | A | ⬜ | |
+| 03 | [Trips & members (UI)](./checkpoints/CP03-trips-and-members.md) | A | 🟨 | Built; web-previewed light/dark, viewer mode, long flows; needs the phone check |
 | 04 | [Itinerary & places (UI)](./checkpoints/CP04-itinerary-and-places.md) | A | ⬜ | |
 | 05 | [Money UI](./checkpoints/CP05-money-ui.md) | A | ⬜ | |
 | 06 | [Expenses & split (UI)](./checkpoints/CP06-expenses-and-split.md) | A | ⬜ | |
@@ -31,6 +31,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done
 
 ## Log
 
+- 2026-12-14 — CP03: Trips home (segments, active hero card, compact cards, FAB, skeleton / empty / error), 5-step New trip modal, trip header in the sections bar, trip settings (info, status, invite with copy/share, members & roles, add guest, delete), `/join` + `/join/<code>`, dev "Preview as viewer". Trip repository gained create / update / status / remove / join / guests / roles; seed adds a joinable Seoul trip (code SEOUL1). New `Pill`, `DateField`, `src/domain/money.ts` (format / parse minor units), `src/lib/dates.ts` (date-fns). Fixes: `ListRow` no longer wraps content in a disabled Pressable (child controls were disabled), Doka gradient ids are unique, segment labels shrink to fit. Tab bar animation simplified to one consistent 250 ms fade + grow (user request). 25 unit tests.
 - 2026-12-14 — Preparing screen after sign in / register (prefetch profile + trips, min 1.6 s); backpack is a `hasPack` prop: on for sign in, off for register.
 - 2026-12-14 — Auth switch: Doka runs across with a backpack (`run` pose, stepping feet, `facing`); back button falls back to `/welcome`; `Stack.Protected` redirects to `/welcome` and `/`.
 - 2026-12-14 — Sign in / register designed: one screen with in-place mode switch, Doka on the sheet edge with a pose pop and a new `shy` pose for password focus; `TextField` gains icon, password toggle and hint. Type scale is now per platform (Apple HIG on iOS, Material 3 on Android) after the user found text too big. `metro.config.js` adds `wasm` assets so the web build works with `expo-sqlite`.

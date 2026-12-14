@@ -5,7 +5,7 @@ import { createStore } from 'zustand/vanilla';
 import { createSeed, type Tables } from './seed';
 
 export { latency } from './latency';
-export { demoUserId, isoDate, type Tables } from './seed';
+export { demoUserId, isoDate, type MemberRecord, type Tables } from './seed';
 
 const storage = createJSONStorage(() => ({
   getItem: (key: string) => Storage.getItemSync(key),

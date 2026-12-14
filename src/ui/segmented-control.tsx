@@ -38,6 +38,8 @@ export function SegmentedControl<T>({ options, value, onChange }: Props<T>) {
               variant="callout"
               tone={isActive ? 'primary' : 'muted'}
               numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.8}
               style={styles.label}
             >
               {option.label}
@@ -61,7 +63,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radius.pill,
-    paddingHorizontal: space.sm,
+    paddingHorizontal: space.xs,
   },
   label: {
     fontWeight: '600',

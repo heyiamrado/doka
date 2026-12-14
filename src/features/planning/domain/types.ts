@@ -21,8 +21,17 @@ export type Member = {
   id: string;
   tripId: string;
   userId?: string;
-  guestName?: string;
+  name: string;
   role: Role;
+};
+
+export type TripInput = {
+  name: string;
+  destination: string;
+  startDate: string;
+  endDate: string;
+  currency: string;
+  budget?: number;
 };
 
 export type Day = {
