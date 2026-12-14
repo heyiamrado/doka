@@ -29,6 +29,7 @@ These docs are the single source of truth while coding. Work **checkpoint by che
 | 08 | [Project structure & conventions](./08-project-structure-and-conventions.md) | Folders, naming, code rules |
 | 09 | [Testing & quality](./09-testing-and-quality.md) | Test strategy, what must be tested |
 | 10 | [Release & operations](./10-release-and-operations.md) | Environments, EAS builds, monitoring |
+| 11 | [Frontend data model](./11-frontend-data-model.md) | Every stored table, field and device store today; input for the DB schema |
 
 ### Feature specs
 

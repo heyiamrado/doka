@@ -1,0 +1,188 @@
+# 11 — Frontend Data Model
+
+This file lists every table and field the app stores today, so the Supabase schema ([05](05-database-schema.md)) can be designed from it. The app's own copy is the local DB (`src/lib/local-db`, zustand persisted in expo-sqlite kv-store, schema **v6**). Types live in each feature's `domain/types.ts`.
+
+**Rule:** any change to a stored type, table, field or device store updates this file in the same change, including a line in the change log at the bottom.
+
+Conventions: ids are strings (UUID in the backend). Money is an integer in minor units (`bigint`) with an ISO 4217 code. Dates are `yyyy-MM-dd` (`date`); timestamps are ISO strings (`timestamptz`). `?` means optional (nullable). App names are camelCase; DB columns are snake_case.
+
+## Relationships
+
+```mermaid
+erDiagram
+  profiles ||--o{ members : "joins as"
+  trips ||--o{ members : has
+  trips ||--o{ days : has
+  days ||--o{ stops : has
+  places ||--o{ stops : "visited at"
+  trips ||--o{ expenses : has
+  members ||--o{ expenses : "paid by"
+  stops |o--o{ expenses : "linked to"
+  expenses ||--o{ shares : "split into"
+  members ||--o{ shares : owes
+  trips ||--o{ settlements : has
+  trips ||--o{ budgets : has
+  trips ||--o{ sessions : has
+  days ||--o{ sessions : "recorded on"
+  sessions ||--o{ track_points : has
+  sessions ||--o{ check_ins : has
+  places ||--o{ check_ins : at
+```
+
+## Tables
+
+### profiles (`Profile`, auth)
+| Field | Type | Notes | DB column |
+|---|---|---|---|
+| id | string | user id | `id uuid` = `auth.users.id` |
+| name | string | display name | `display_name text` |
+| email | string | | from `auth.users` |
+| homeCurrency | string | ISO code, default USD | `home_currency char(3)` |
+
+### trips (`Trip`, planning)
+| Field | Type | Notes | DB column |
+|---|---|---|---|
+| id | string | | `id uuid` |
+| name | string | "Tokyo 2027" | `name text` |
+| destination | string | "Tokyo, Japan" | `destination text` |
+| startDate / endDate | date | inclusive | `start_date`, `end_date date` |
+| currency | string | trip base currency; all `baseAmount` values use it | `currency char(3)` |
+| status | 'planning' \| 'active' \| 'completed' \| 'archived' | | `status trip_status` |
+| inviteCode | string | 6 chars, unique | `invite_code text unique` |
+| budget? | money | trip total limit | `budget_minor bigint` |
+| createdBy | string | user id | `created_by uuid` |
+
+### members (`MemberRecord`, planning)
+| Field | Type | Notes | DB column |
+|---|---|---|---|
+| id | string | | `id uuid` |
+| tripId | string | | `trip_id uuid` |
+| userId? | string | unset for a guest | `user_id uuid null` |
+| role | 'owner' \| 'editor' \| 'viewer' | | `role member_role` |
+| guestName? | string | name for a guest without an account | `guest_name text` |
+
+The screen-facing `Member` adds `name`, resolved from the profile or `guestName`.
+
+### days (`Day`, planning)
+| Field | Type | Notes | DB column |
+|---|---|---|---|
+| id | string | | `id uuid` |
+| tripId | string | | `trip_id uuid` |
+| date | date | one row per trip date | `date date`, unique (trip_id, date) |
+
+### places (`Place`, planning)
+| Field | Type | Notes | DB column |
+|---|---|---|---|
+| id | string | | `id uuid` (or provider id) |
+| name | string | | `name text` |
+| city | string | demo catalogue grouping | `city text` |
+| category | 'landmark' \| 'museum' \| 'nature' \| 'viewpoint' \| 'food' \| 'shopping' \| 'other' | | `category text` |
+| lat / lng | number | | `location geography(Point)` |
+| radius | number | check-in radius in metres | `radius_m int` |
+
+### stops (`Stop`, planning)
+| Field | Type | Notes | DB column |
+|---|---|---|---|
+| id | string | | `id uuid` |
+| tripId | string | | `trip_id uuid` |
+| dayId | string | | `day_id uuid` |
+| placeId | string | | `place_id uuid` |
+| position | string | fractional index, sort ascending | `position text` |
+| time? | 'HH:mm' | planned time | `planned_time time` |
+| notes? | string | | `notes text` |
+| expectedCost | money | trip currency, 0 = free | `expected_cost_minor bigint` |
+| visit? | 'arrived' \| 'skipped' | unset = planned; set by hand now, by check-ins from CP10 | `visit stop_visit null` |
+| moments? | string[] | local photo URIs; moves to `photos` in CP09 | (becomes `photos.stop_id`) |
+
+### expenses (`Expense`, money)
+| Field | Type | Notes | DB column |
+|---|---|---|---|
+| id | string | | `id uuid` |
+| tripId | string | | `trip_id uuid` |
+| title | string | | `title text` |
+| category | 'food' \| 'transport' \| 'stay' \| 'tickets' \| 'shopping' \| 'other' | | `category text` |
+| amount | money | in `currency` | `amount_minor bigint` |
+| currency | string | what was paid | `currency char(3)` |
+| rate | number | currency → trip currency at save time | `rate numeric` |
+| baseAmount | money | in trip currency | `base_amount_minor bigint` |
+| paidBy | string | member id | `paid_by uuid` |
+| stopId? | string | planned stop it belongs to | `stop_id uuid null` |
+| receipt? | string | local image URI | `receipt_path text` |
+| spentAt | timestamp | | `spent_at timestamptz` |
+| splitMethod | 'equal' \| 'exact' \| 'percent' \| 'shares' | | `split_method split_method` |
+
+### shares (`Share`, money)
+| Field | Type | Notes | DB column |
+|---|---|---|---|
+| id | string | | `id uuid` |
+| expenseId | string | | `expense_id uuid` |
+| memberId | string | | `member_id uuid` |
+| amount | money | trip currency; shares sum to `baseAmount` | `amount_minor bigint` |
+| raw? | number | what was typed: exact minor amount, percent or share count | `input numeric` |
+
+### settlements (`Settlement`, money)
+| Field | Type | Notes | DB column |
+|---|---|---|---|
+| id | string | | `id uuid` |
+| tripId | string | | `trip_id uuid` |
+| from / to | string | member ids, `from` pays `to` | `from_member`, `to_member uuid` |
+| amount | money | trip currency | `amount_minor bigint` |
+| settledAt | timestamp | | `settled_at timestamptz` |
+
+### budgets (`BudgetCategory`, money)
+| Field | Type | Notes | DB column |
+|---|---|---|---|
+| id | string | | `id uuid` |
+| tripId | string | | `trip_id uuid` |
+| category | expense category | one row per category | unique (trip_id, category) |
+| limit? | money | cap for the category | `limit_minor bigint null` |
+| extra | money | planned costs that are not stops (hotel, passes) | `extra_minor bigint` |
+
+### sessions (`DaySession`, journey)
+| Field | Type | Notes | DB column |
+|---|---|---|---|
+| id | string | | `id uuid` |
+| tripId | string | | `trip_id uuid` |
+| userId | string | one open session per user | `user_id uuid` |
+| dayId | string | | `day_id uuid` |
+| status | 'active' \| 'paused' \| 'ended' | see the state machine in [02](02-domain-model.md) | `status session_status` |
+| startedAt | timestamp | | `started_at timestamptz` |
+| endedAt? | timestamp | set on End day | `ended_at timestamptz` |
+
+### tracks (`TrackPoint[]` per session id, journey)
+| Field | Type | Notes | DB column (`track_points`) |
+|---|---|---|---|
+| lat / lng | number | | `location geography(Point)` |
+| at | timestamp | | `recorded_at timestamptz` |
+| gap? | true | first point after a pause or a closed app; draw a dotted line before it | `is_gap boolean` |
+
+Locally stored as `Record<sessionId, TrackPoint[]>`; in the backend one row per point with `session_id`.
+
+### checkIns (`CheckIn`, journey)
+| Field | Type | Notes | DB column |
+|---|---|---|---|
+| id | string | | `id uuid` |
+| tripId | string | | `trip_id uuid` |
+| userId | string | | `user_id uuid` |
+| sessionId | string | the recording day it splits into legs | `session_id uuid` |
+| placeId | string | | `place_id uuid` |
+| at | timestamp | | `checked_in_at timestamptz` |
+
+Legs are not stored: the app splits a session's track at its check-ins (`splitLegs`). The backend may cache them later (`legs` in [05](05-database-schema.md)).
+
+## Device-only stores (never synced)
+
+| Store (kv key) | Shape | Use |
+|---|---|---|
+| `session` | `{ userId }` | demo sign-in |
+| `recent-currencies` | `{ codes: string[] }` | last 5 picked currencies |
+| `budget-alerts` | `{ reached: Record<"tripId:category", 'ok' \| 'warning' \| 'over'> }` | show each 80 % / 100 % alert once |
+| `location-access` | `{ access: 'unknown' \| 'granted' \| 'denied' }` | demo location permission until CP15 uses `expo-location` |
+| walk (memory only) | `{ sessionId, live, total, isMoving }` | simulated walk; points flush to `tracks` every 10 |
+
+## Change log
+
+- 2026-12-14 — v6: `sessions`, `tracks`, `checkIns` tables (CP08 journey); seeded finished Tokyo day 1.
+- 2026-12-14 — v5: `Stop.visit`, `Stop.moments` (Plan arrived / skipped, moment photos).
+- 2026-12-14 — v4: `BudgetCategory.extra`; `limit` optional (CP07).
+- v3: `expenses`, `shares`, `settlements`, `budgets` (CP06).

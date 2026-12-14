@@ -18,6 +18,7 @@ Rules:
 - Money is integer minor units via `src/domain/money.ts`; never floats.
 - Screens never call Supabase directly: screen → hook → repository.
 - If implementation must differ from the docs, update the doc (or add an ADR in `docs/adr/`) in the same change.
+- Every change, however small (a field, a label, a fix), is written into the docs in the same change. Any change to stored data updates `docs/11-frontend-data-model.md` and its change log.
 - When done: verify acceptance criteria, run `npm run typecheck && npm run lint && npm test`, update `docs/PROGRESS.md`.
 
 Stack: Expo SDK 58, Expo Router, TypeScript strict, TanStack Query, Zustand, expo-sqlite, Supabase (Postgres + PostGIS), react-native-maps, expo-location. Preview on phone with Expo Go via `npm run start:tunnel` until CP17.

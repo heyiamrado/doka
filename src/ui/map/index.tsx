@@ -71,3 +71,6 @@ const styles = StyleSheet.create({
     fontWeight: '800',
   },
 });
+
+export { JourneyMap } from './journey-map';
+export type { JourneyLine, JourneyMapProps, LatLng } from './types';

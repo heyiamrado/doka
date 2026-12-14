@@ -119,12 +119,18 @@ Groups `(auth)` and `(app)` have no layout of their own: every route is a screen
 - Doka `mark` → `cheer` after each payment; "2 payments even out the group." Each suggestion: payer → receiver avatars, amount, **Mark paid**. "Payments made" history. Nothing owed: "Everyone is square" with Doka cheering.
 
 ### Trip → Journey
-- Full-screen map. Bottom sheet with snap points (peek / half / full):
-  - Peek: day picker + record button (Start day / Pause / End day) + stats (distance, time, legs).
-  - Half: legs list (colour swatch, from → to, distance, photo count).
-  - Full: photo grid for the day.
-- Polyline per leg in alternating palette colours; photo markers as round thumbnails; check-in markers as flags.
-- Floating camera button while recording.
+- Full-screen map with a bottom sheet (peek / half / full, `@gorhom/bottom-sheet`).
+  - Peek: day strip (Past / Today / Ahead), controls, stats (distance, time, legs, check-ins).
+  - Controls: **Start day** today; **Pause** / **Resume** + **End day** while open; "Day complete" when ended; "This day is still ahead" for future days; "No route was recorded this day" for past days without a route; "Location is off" + Turn on when access was denied.
+  - Half: legs list (colour bar, "Start → Senso-ji Temple", "1.2 km · 08:40–09:02").
+  - Full: photos section (placeholder until CP09).
+- Recording banner over the map: pulsing red dot "Recording · 783 m · 11 min", amber "Paused".
+- Map: one polyline per leg in `legColors`, dotted grey line across a pause, sun flag per check-in, hollow numbered pins for the day's planned stops, live head dot. Camera follows the head until the user pans; **Follow me** button re-centres.
+- Toasts: "Route paused while the app was closed", "Day saved. Nice walk!" (Doka `cheer`). End day asks to confirm on phones.
+
+### Location (modal)
+- Doka `explore`, "Let Doka draw your day", three reasons (only while the day is on, the group sees the route, keep the app open), **Allow location** (starts the day) / **Not now**.
+- Denied: Doka `shy`, "Location is off", **Open Settings** / **I turned it on**.
 
 ### Check-in sheet
 - Nearest planned stop first, then nearby places (sorted by distance).

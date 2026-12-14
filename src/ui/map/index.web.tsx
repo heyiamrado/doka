@@ -56,3 +56,6 @@ export function RouteMap({ points, onSelect }: RouteMapProps) {
     </View>
   );
 }
+
+export { JourneyMap } from './journey-map.web';
+export type { JourneyLine, JourneyMapProps, LatLng } from './types';

@@ -173,7 +173,15 @@ export function Plan({ tripId }: { tripId: string }) {
 
   return (
     <View style={styles.screen}>
-      <DayStrip days={days.data} value={dayId} counts={counts} onChange={setPicked} />
+      <DayStrip
+        days={days.data}
+        value={dayId}
+        caption={(item) => {
+          const count = counts.get(item.id) ?? 0;
+          return count === 0 ? 'Free' : `${count} ${count === 1 ? 'stop' : 'stops'}`;
+        }}
+        onChange={setPicked}
+      />
       <View style={styles.summary}>
         <View style={styles.text}>
           <Text variant="headline">{day ? dayTitle(day.date) : ''}</Text>

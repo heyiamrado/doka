@@ -13,7 +13,7 @@ export { ListRow } from './list-row';
 export { MoneyInput } from './money-input';
 export { MoneyText } from './money-text';
 export { Pill } from './pill';
-export { RouteMap, type MapPoint } from './map';
+export { JourneyMap, RouteMap, type JourneyLine, type LatLng, type MapPoint } from './map';
 export { Doka, type DokaPose } from './doka';
 export { ProgressBar } from './progress-bar';
 export { Screen } from './screen';

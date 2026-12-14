@@ -93,6 +93,10 @@ function Navigator() {
             name="(app)/trip/[tripId]/budget-edit"
             options={{ presentation: 'modal', title: 'Edit budget' }}
           />
+          <Stack.Screen
+            name="(app)/trip/[tripId]/location"
+            options={{ presentation: 'modal', title: 'Location' }}
+          />
           <Stack.Screen name="(app)/trip/[tripId]/category/[category]" options={{ title: 'Category' }} />
           <Stack.Screen name="(app)/trip/[tripId]/leg/[legId]" options={sheet} />
           <Stack.Screen name="(app)/trip/[tripId]/check-in" options={sheet} />

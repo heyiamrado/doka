@@ -1,5 +1,7 @@
 const cash: Record<string, number> = { KHR: 0 };
 
+const symbols: Record<string, string> = { KHR: '៛' };
+
 export const digits = (currency: string) =>
   cash[currency] ??
   new Intl.NumberFormat('en', { style: 'currency', currency }).resolvedOptions().maximumFractionDigits ??
@@ -20,13 +22,25 @@ const formatter = (currency: string, { compact, signed }: Format) => {
   });
 };
 
-export const formatMoney = (minor: number, currency: string, format: Format = {}) =>
-  formatter(currency, format).format(minor / 10 ** digits(currency));
+export function formatMoney(minor: number, currency: string, format: Format = {}) {
+  const parts = formatter(currency, format).formatToParts(minor / 10 ** digits(currency));
+  const symbol = symbols[currency];
+  if (!symbol) return parts.map((part) => part.value).join('');
+  return parts
+    .filter(
+      (part, index) =>
+        !(part.type === 'literal' && parts[index - 1]?.type === 'currency' && !part.value.trim()),
+    )
+    .map((part) => (part.type === 'currency' ? symbol : part.value))
+    .join('');
+}
 
 export const currencySymbol = (currency: string) =>
+  symbols[currency] ??
   formatter(currency, {})
     .formatToParts(0)
-    .find((part) => part.type === 'currency')?.value ?? currency;
+    .find((part) => part.type === 'currency')?.value ??
+  currency;
 
 export const parseMoney = (text: string, currency: string): number | undefined => {
   const clean = text.replace(/[^\d.]/g, '');

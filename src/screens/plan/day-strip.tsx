@@ -8,11 +8,11 @@ import { Text, radius, space, useTheme } from '@/ui';
 type Props = {
   days: Day[];
   value: string;
-  counts: Map<string, number>;
+  caption: (day: Day) => string;
   onChange: (id: string) => void;
 };
 
-export function DayStrip({ days, value, counts, onChange }: Props) {
+export function DayStrip({ days, value, caption, onChange }: Props) {
   const { colors } = useTheme();
   return (
     <ScrollView
@@ -23,13 +23,13 @@ export function DayStrip({ days, value, counts, onChange }: Props) {
     >
       {days.map((day, index) => {
         const isActive = day.id === value;
-        const count = counts.get(day.id) ?? 0;
+        const label = caption(day);
         return (
           <Pressable
             key={day.id}
             accessibilityRole="tab"
             accessibilityState={{ selected: isActive }}
-            accessibilityLabel={`Day ${index + 1}, ${dayLabel(day.date)}, ${count} stops`}
+            accessibilityLabel={`Day ${index + 1}, ${dayLabel(day.date)}, ${label}`}
             onPress={() => {
               Haptics.selectionAsync();
               onChange(day.id);
@@ -43,7 +43,7 @@ export function DayStrip({ days, value, counts, onChange }: Props) {
               {dayLabel(day.date)}
             </Text>
             <Text variant="caption" tone={isActive ? 'onPrimary' : 'muted'}>
-              {count === 0 ? 'Free' : `${count} ${count === 1 ? 'stop' : 'stops'}`}
+              {label}
             </Text>
           </Pressable>
         );

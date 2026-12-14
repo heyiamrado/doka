@@ -1,5 +1,6 @@
 import { localAuth } from '@/features/auth/data/local-auth-repository';
 import { localProfiles } from '@/features/auth/data/local-profile-repository';
+import { localJourney } from '@/features/journey/data/local-journey-repository';
 import { localMoney } from '@/features/money/data/local-money-repository';
 import { localItinerary } from '@/features/planning/data/local-itinerary-repository';
 import { localTrips } from '@/features/planning/data/local-trip-repository';
@@ -11,5 +12,6 @@ export const repositories = {
   trips: localTrips,
   itinerary: localItinerary,
   money: localMoney,
+  journey: localJourney,
   demo: { reset: async () => resetToSeed() },
 };

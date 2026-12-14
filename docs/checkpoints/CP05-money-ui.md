@@ -27,6 +27,7 @@
 
 ## Build notes
 - Minor-unit digits come from `Intl`, with riel (KHR) forced to 0 because cents are not used in practice; formatting always pins the digit count so every platform agrees.
+- KHR always shows the riel sign `៛` (`៛40,000`): `formatMoney` and `currencySymbol` swap the currency part for a fixed symbol, because some Android Intl data prints `KHR 40,000`.
 - Currency names come from `currency-codes` (ISO 4217 data) because Hermes may lack `Intl.DisplayNames`; fund and metal codes are hidden.
 - Keypad entry logic lives in `src/domain/amount-entry.ts` (pure, tested): nine whole digits max, no leading zeros, fraction capped by the currency.
 - Category keys are `food, transport, stay, tickets, shopping, other` for both expenses and budget rows (docs 02 and budget.md updated).
