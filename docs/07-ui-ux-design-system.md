@@ -184,7 +184,9 @@ Groups `(auth)` and `(app)` have no layout of their own: every route is a screen
 ### Map markers
 - **You are here** (`Here`): 20 px primary dot with a 3 px white ring and soft shadow, a 34 px `primarySoft` halo, and a primary ring that pulses out to 72 px and fades every 1.8 s (still with Reduce Motion). Always on top.
 - **Place pin** (`PlacePin` in `PinMarker`): a teardrop — round bubble with a 2.5 px white border and the white category icon, and a small tip whose point sits exactly on the place (`anchor` on Android, `centerOffset` on iOS). Normal places 32 px primary; featured 40 px gold foil with a deep-gold tip, drawn above other pins. No drop shadow (Android marker bitmaps clip it). The marker keeps redrawing for 600 ms so the SVG icon is captured, then freezes for performance.
-- Tapping a pin opens the place detail straight away (`onPin`). Web preview draws the same teardrops in SVG with a white dot.
+- Tapping a pin opens the place detail: the map catches the tap (`onMarkerPress` + marker `identifier`, more reliable than per-marker `onPress`), glides 250 ms to the pin, then opens.
+- **Locate me** (`MapButton`): a 48 px round white button with a hairline border and soft shadow, always shown when there is a position. Filled arrow while following, outline arrow after you pan; tap glides back to you. On Explore it rides on top of the sheet (follows the sheet's live `animatedPosition`, fades out when the sheet is near the top) and the map padding follows the snap so the Google logo stays above the sheet.
+- **Plan map** (`RouteView`): the day's route card shows your position (pulsing `Here`), a locate button and an expand button; expand opens a full-screen map (slide-up modal with a close button). Tapping a numbered stop opens it. Web preview draws the same teardrops in SVG with a white dot.
 
 ### Embedded maps
 - A map inside a scrolling screen (place detail) is a static preview: `JourneyMap isStatic` turns off pan, zoom, rotate and pitch and lets touches through, so a swipe that starts on the map scrolls the page. On Android it also uses `liteMode` (a static map image). Full-screen maps (Explore, Journey, Replay) stay interactive.
@@ -362,3 +364,8 @@ Every list screen defines all three. Copy examples:
 - Colour is never the only state signal (icons + text on budget states).
 - Respect reduced motion: replace springs with fades.
 - Mascot images are decorative: `accessible={false}`; the message text carries the meaning.
+
+
+### Saving (Busy)
+- Any save, update or delete (every TanStack mutation) shows the **Busy** card over the whole app, iOS sheets included (`FullWindowOverlay`): Doka running with her pack on a moving dashed road, a rotating line ("Doka is on it", "Packing your plan", "Flying it over", "Almost there") and three hopping dots, on a dim backdrop. Appears at once and stays at least 0.9 s so it never flickers. Reduce Motion stops the road and dots.
+- Instant, optimistic actions opt out with `meta: { quiet: true }`: reorder stops, star a place, mark a badge seen.

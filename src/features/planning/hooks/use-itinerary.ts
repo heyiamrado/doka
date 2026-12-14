@@ -55,6 +55,7 @@ export function useReorderStops(tripId: string) {
   const client = useQueryClient();
   const key = tripKeys.stops(tripId);
   return useMutation({
+    meta: { quiet: true },
     mutationFn: ({ dayId, ids }: { dayId: string; ids: string[] }) => itinerary.reorder(dayId, ids),
     onMutate: async ({ ids }) => {
       await client.cancelQueries({ queryKey: key });

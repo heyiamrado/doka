@@ -3,16 +3,15 @@ import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
-import { LogBox, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { useSession } from '@/features/auth';
 import { queryClient } from '@/lib/query/client';
 import { TripSettingsButton } from '@/screens/trip-settings-button';
-import { Toaster, useTheme } from '@/ui';
+import { Busy, Toaster, useTheme } from '@/ui';
 import { useGpsWatch } from '@/lib/gps';
-
-LogBox.ignoreLogs(['[Reanimated] Dependencies should only be used on the web']);
+import { useIsSaving } from '@/lib/query/use-is-saving';
 
 const sheet = {
   presentation: 'formSheet' as const,
@@ -35,6 +34,7 @@ export default function RootLayout() {
 
 function Navigator() {
   useGpsWatch();
+  const isSaving = useIsSaving();
   const { colors, scheme } = useTheme();
   const session = useSession();
   const isReady = !session.isPending;
@@ -129,6 +129,7 @@ function Navigator() {
       </Stack>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
       <Toaster />
+      <Busy isBusy={isSaving} />
     </ThemeProvider>
   );
 }

@@ -20,6 +20,7 @@ export function useToggleStar(placeId: string) {
   const client = useQueryClient();
   const userId = useSession().data?.userId ?? '';
   return useMutation({
+    meta: { quiet: true },
     mutationFn: () => places.toggleStar(userId, placeId),
     onSuccess: () => Haptics.selectionAsync(),
     onSettled: () => client.invalidateQueries({ queryKey: placeKeys.stars(placeId) }),

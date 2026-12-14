@@ -10,15 +10,20 @@ export type { MapPoint, RouteMapProps } from './types';
 const size = 1000;
 const inset = 120;
 
-export function RouteMap({ points, onSelect }: RouteMapProps) {
+export function RouteMap({ points, here, onSelect }: RouteMapProps) {
   const { colors } = useTheme();
-  const lats = points.map((point) => point.lat);
-  const lngs = points.map((point) => point.lng);
+  const all = here ? [...points, here] : points;
+  const lats = all.map((point) => point.lat);
+  const lngs = all.map((point) => point.lng);
   const span = Math.max(Math.max(...lats) - Math.min(...lats), Math.max(...lngs) - Math.min(...lngs), 0.001);
   const place = (lat: number, lng: number) => ({
     x: inset + ((lng - Math.min(...lngs)) / span) * (size - inset * 2),
     y: size - inset - ((lat - Math.min(...lats)) / span) * (size - inset * 2),
   });
+  const dot = (point: { lat: number; lng: number }) => {
+    const spot = place(point.lat, point.lng);
+    return { cx: spot.x, cy: spot.y };
+  };
   const numbers = numbered(points);
   const spots = points.map((point) => ({ ...point, ...place(point.lat, point.lng) }));
 
@@ -54,6 +59,12 @@ export function RouteMap({ points, onSelect }: RouteMapProps) {
             </SvgText>
           </G>
         ))}
+        {here ? (
+          <G>
+            <Circle {...dot(here)} r={60} fill={colors.primary} opacity={0.18} />
+            <Circle {...dot(here)} r={24} fill={colors.primary} stroke="#ffffff" strokeWidth={8} />
+          </G>
+        ) : null}
       </Svg>
     </View>
   );

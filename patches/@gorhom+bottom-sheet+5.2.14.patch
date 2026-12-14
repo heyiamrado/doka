@@ -1,0 +1,783 @@
+diff --git a/node_modules/@gorhom/bottom-sheet/lib/module/components/bottomSheet/BottomSheet.js b/node_modules/@gorhom/bottom-sheet/lib/module/components/bottomSheet/BottomSheet.js
+index ca4bb3b..2fcbca7 100644
+--- a/node_modules/@gorhom/bottom-sheet/lib/module/components/bottomSheet/BottomSheet.js
++++ b/node_modules/@gorhom/bottom-sheet/lib/module/components/bottomSheet/BottomSheet.js
+@@ -117,7 +117,8 @@ const BottomSheetComponent = /*#__PURE__*/forwardRef(function BottomSheet(props,
+       return INITIAL_LAYOUT_VALUE;
+     }
+     return containerHeight - highestDetentPosition;
+-  }, [animatedLayoutState, animatedDetentsState]);
++  }
++);
+   const animatedCurrentIndex = useReactiveSharedValue(animateOnMount ? -1 : _providedIndex);
+   const animatedPosition = useSharedValue(Dimensions.get('window').height);
+ 
+@@ -151,7 +152,8 @@ const BottomSheetComponent = /*#__PURE__*/forwardRef(function BottomSheet(props,
+       isSnapPointsNormalized = true;
+     }
+     return isContainerHeightCalculated && isHandleHeightCalculated && isSnapPointsNormalized;
+-  }, [animatedLayoutState, animatedDetentsState, handleComponent]);
++  }
++);
+   const isInTemporaryPosition = useSharedValue(false);
+   const animatedContainerHeightDidChange = useSharedValue(false);
+ 
+@@ -220,7 +222,8 @@ const BottomSheetComponent = /*#__PURE__*/forwardRef(function BottomSheet(props,
+       return SHEET_STATE.OVER_EXTENDED;
+     }
+     return SHEET_STATE.OPENED;
+-  }, [animatedLayoutState, animatedDetentsState, animatedKeyboardState, animatedPosition, animatedSheetHeight, isInTemporaryPosition, keyboardBehavior]);
++  }
++);
+   const {
+     state: animatedScrollableState,
+     status: animatedScrollableStatus,
+@@ -268,7 +271,8 @@ const BottomSheetComponent = /*#__PURE__*/forwardRef(function BottomSheet(props,
+       return nextIndex;
+     }
+     return currentIndex;
+-  }, [android_keyboardInputMode, animatedAnimationState, animatedLayoutState, animatedCurrentIndex, animatedPosition, animatedDetentsState, isInTemporaryPosition, isLayoutCalculated]);
++  }
++);
+   //#endregion
+ 
+   //#region private methods
+@@ -1080,7 +1084,8 @@ const BottomSheetComponent = /*#__PURE__*/forwardRef(function BottomSheet(props,
+     if (animationStatus === ANIMATION_STATUS.RUNNING && animationSource === ANIMATION_SOURCE.GESTURE && nextIndex === -1) {
+       animateToPosition(closedDetentPosition, ANIMATION_SOURCE.GESTURE);
+     }
+-  }, [animatedContainerHeightDidChange, animatedAnimationState, animatedDetentsState]);
++  }
++);
+ 
+   /**
+    * Reaction to the `snapPoints` change, to insure that the sheet position reflect
+@@ -1114,7 +1119,8 @@ const BottomSheetComponent = /*#__PURE__*/forwardRef(function BottomSheet(props,
+       });
+     }
+     evaluatePosition(ANIMATION_SOURCE.SNAP_POINT_CHANGE);
+-  }, [isLayoutCalculated, didAnimateOnMount, animatedDetentsState]);
++  }
++);
+ 
+   /**
+    * Reaction to the keyboard state change.
+@@ -1210,7 +1216,8 @@ const BottomSheetComponent = /*#__PURE__*/forwardRef(function BottomSheet(props,
+     }
+     const animationConfigs = getKeyboardAnimationConfigs(easing, duration);
+     evaluatePosition(ANIMATION_SOURCE.KEYBOARD, animationConfigs);
+-  }, [$modal, bottomInset, keyboardBehavior, keyboardBlurBehavior, android_keyboardInputMode, animatedKeyboardState, animatedLayoutState, getEvaluatedPosition]);
++  }
++);
+ 
+   /**
+    * sets provided animated position
+@@ -1219,7 +1226,8 @@ const BottomSheetComponent = /*#__PURE__*/forwardRef(function BottomSheet(props,
+     if (_providedAnimatedPosition) {
+       _providedAnimatedPosition.value = _animatedPosition + topInset;
+     }
+-  }, [_providedAnimatedPosition, topInset]);
++  }
++);
+ 
+   /**
+    * sets provided animated index
+@@ -1228,7 +1236,8 @@ const BottomSheetComponent = /*#__PURE__*/forwardRef(function BottomSheet(props,
+     if (_providedAnimatedIndex) {
+       _providedAnimatedIndex.value = _animatedIndex;
+     }
+-  }, [_providedAnimatedIndex]);
++  }
++);
+ 
+   /**
+    * React to `index` prop to snap the sheet to the new position.
+diff --git a/node_modules/@gorhom/bottom-sheet/lib/module/components/bottomSheet/BottomSheetBody.js b/node_modules/@gorhom/bottom-sheet/lib/module/components/bottomSheet/BottomSheetBody.js
+index a139ede..bc78490 100644
+--- a/node_modules/@gorhom/bottom-sheet/lib/module/components/bottomSheet/BottomSheetBody.js
++++ b/node_modules/@gorhom/bottom-sheet/lib/module/components/bottomSheet/BottomSheetBody.js
+@@ -23,7 +23,8 @@ function BottomSheetBodyComponent({
+     transform: [{
+       translateY: animatedPosition.get()
+     }]
+-  }), [animatedPosition, animatedIndex]);
++  })
++);
+   const containerStyle = useMemo(() => [style, styles.container, containerAnimatedStyle], [style, containerAnimatedStyle]);
+   //#endregion
+ 
+diff --git a/node_modules/@gorhom/bottom-sheet/lib/module/components/bottomSheet/BottomSheetContent.js b/node_modules/@gorhom/bottom-sheet/lib/module/components/bottomSheet/BottomSheetContent.js
+index e4696b2..18bb4c6 100644
+--- a/node_modules/@gorhom/bottom-sheet/lib/module/components/bottomSheet/BottomSheetContent.js
++++ b/node_modules/@gorhom/bottom-sheet/lib/module/components/bottomSheet/BottomSheetContent.js
+@@ -92,7 +92,8 @@ function BottomSheetContentComponent({
+      * @link (https://github.com/gorhom/react-native-bottom-sheet/issues/470)
+      */
+     return Math.max(contentHeight, 0);
+-  }, [animatedLayoutState, animatedKeyboardState, animatedSheetHeight, isInTemporaryPosition, keyboardBehavior]);
++  }
++);
+   const animatedPaddingBottom = useDerivedValue(() => {
+     const containerHeight = animatedLayoutState.get().containerHeight;
+     /**
+@@ -125,7 +126,8 @@ function BottomSheetContentComponent({
+       paddingBottom = overDragSafePaddingBottom + keyboardHeightWithinContainer;
+     }
+     return paddingBottom;
+-  }, [overDragResistanceFactor, animatedPosition, animatedLayoutState, animatedDetentsState, animatedKeyboardState]);
++  }
++);
+   //#endregion
+ 
+   //#region styles
+@@ -162,7 +164,8 @@ function BottomSheetContentComponent({
+         overrideReduceMotion
+       })
+     };
+-  }, [overDragResistanceFactor, enableDynamicSizing, detached, animationConfigs, overrideReduceMotion, animatedLayoutState, animatedContentHeightMax, animatedLayoutState]);
++  }
++);
+   const contentContainerStyle = useMemo(() => [detached ? {
+     overflow: 'visible'
+   } : {
+diff --git a/node_modules/@gorhom/bottom-sheet/lib/module/components/bottomSheetBackdrop/BottomSheetBackdrop.js b/node_modules/@gorhom/bottom-sheet/lib/module/components/bottomSheetBackdrop/BottomSheetBackdrop.js
+index aac25f6..86f3af5 100644
+--- a/node_modules/@gorhom/bottom-sheet/lib/module/components/bottomSheetBackdrop/BottomSheetBackdrop.js
++++ b/node_modules/@gorhom/bottom-sheet/lib/module/components/bottomSheetBackdrop/BottomSheetBackdrop.js
+@@ -70,7 +70,8 @@ const BottomSheetBackdropComponent = ({
+   //#region styles
+   const containerAnimatedStyle = useAnimatedStyle(() => ({
+     opacity: interpolate(animatedIndex.value, [-1, disappearsOnIndex, appearsOnIndex], [0, 0, opacity], Extrapolation.CLAMP)
+-  }), [animatedIndex, appearsOnIndex, disappearsOnIndex, opacity]);
++  })
++);
+   const containerStyle = useMemo(() => [StyleSheet.absoluteFill, styles.backdrop, style, containerAnimatedStyle], [style, containerAnimatedStyle]);
+   //#endregion
+ 
+@@ -80,7 +81,8 @@ const BottomSheetBackdropComponent = ({
+       return;
+     }
+     runOnJS(handleContainerTouchability)(shouldDisableTouchability);
+-  }, [disappearsOnIndex]);
++  }
++);
+ 
+   // addressing updating the state after unmounting.
+   // [link](https://github.com/gorhom/react-native-bottom-sheet/issues/1376)
+diff --git a/node_modules/@gorhom/bottom-sheet/lib/module/components/bottomSheetFooter/BottomSheetFooter.js b/node_modules/@gorhom/bottom-sheet/lib/module/components/bottomSheetFooter/BottomSheetFooter.js
+index ccb11e6..45cc189 100644
+--- a/node_modules/@gorhom/bottom-sheet/lib/module/components/bottomSheetFooter/BottomSheetFooter.js
++++ b/node_modules/@gorhom/bottom-sheet/lib/module/components/bottomSheetFooter/BottomSheetFooter.js
+@@ -39,7 +39,8 @@ function BottomSheetFooterComponent({
+         translateY: Math.max(0, footerTranslateY)
+       }]
+     };
+-  }, [bottomInset, animatedKeyboardState, animatedFooterPosition]);
++  }
++);
+   const containerStyle = useMemo(() => [styles.container, style, containerAnimatedStyle], [style, containerAnimatedStyle]);
+   //#endregion
+ 
+diff --git a/node_modules/@gorhom/bottom-sheet/lib/module/components/bottomSheetFooter/BottomSheetFooterContainer.js b/node_modules/@gorhom/bottom-sheet/lib/module/components/bottomSheetFooter/BottomSheetFooterContainer.js
+index 2a3a168..379d39d 100644
+--- a/node_modules/@gorhom/bottom-sheet/lib/module/components/bottomSheetFooter/BottomSheetFooterContainer.js
++++ b/node_modules/@gorhom/bottom-sheet/lib/module/components/bottomSheetFooter/BottomSheetFooterContainer.js
+@@ -37,7 +37,8 @@ const BottomSheetFooterContainerComponent = ({
+     }
+     footerTranslateY = footerTranslateY - footerHeight - handleHeight;
+     return footerTranslateY;
+-  }, [animatedKeyboardState, animatedPosition, animatedLayoutState]);
++  }
++);
+   //#endregion
+ 
+   return /*#__PURE__*/_jsx(FooterComponent, {
+diff --git a/node_modules/@gorhom/bottom-sheet/lib/module/components/bottomSheetRefreshControl/BottomSheetRefreshControl.android.js b/node_modules/@gorhom/bottom-sheet/lib/module/components/bottomSheetRefreshControl/BottomSheetRefreshControl.android.js
+index c64033e..1fe95cd 100644
+--- a/node_modules/@gorhom/bottom-sheet/lib/module/components/bottomSheetRefreshControl/BottomSheetRefreshControl.android.js
++++ b/node_modules/@gorhom/bottom-sheet/lib/module/components/bottomSheetRefreshControl/BottomSheetRefreshControl.android.js
+@@ -29,7 +29,8 @@ function BottomSheetRefreshControlComponent({
+   //#region variables
+   const animatedProps = useAnimatedProps(() => ({
+     enabled: animatedScrollableState.value === SCROLLABLE_STATUS.UNLOCKED
+-  }), [animatedScrollableState.value]);
++  })
++);
+   const gesture = useMemo(() => draggableGesture ? Gesture.Native().simultaneousWithExternalGesture(...draggableGesture.toGestureArray(), ...scrollableGesture.toGestureArray()).shouldCancelWhenOutside(true) : undefined, [draggableGesture, scrollableGesture]);
+ 
+   //#endregion
+diff --git a/node_modules/@gorhom/bottom-sheet/lib/module/components/bottomSheetScrollable/createBottomSheetScrollableComponent.js b/node_modules/@gorhom/bottom-sheet/lib/module/components/bottomSheetScrollable/createBottomSheetScrollableComponent.js
+index b9c84ad..d84e791 100644
+--- a/node_modules/@gorhom/bottom-sheet/lib/module/components/bottomSheetScrollable/createBottomSheetScrollableComponent.js
++++ b/node_modules/@gorhom/bottom-sheet/lib/module/components/bottomSheetScrollable/createBottomSheetScrollableComponent.js
+@@ -62,7 +62,8 @@ ScrollableComponent) {
+     const scrollableAnimatedProps = useAnimatedProps(() => ({
+       decelerationRate: SCROLLABLE_DECELERATION_RATE_MAPPER[animatedScrollableState.value],
+       showsVerticalScrollIndicator: showsVerticalScrollIndicator ? animatedScrollableState.value === SCROLLABLE_STATUS.UNLOCKED : showsVerticalScrollIndicator
+-    }), [animatedScrollableState, showsVerticalScrollIndicator]);
++    })
++);
+     const scrollableGesture = useMemo(() => draggableGesture ? Gesture.Native()
+     // @ts-expect-error
+     .simultaneousWithExternalGesture(draggableGesture).shouldCancelWhenOutside(false) : undefined, [draggableGesture]);
+diff --git a/node_modules/@gorhom/bottom-sheet/lib/module/hooks/useAnimatedDetents.js b/node_modules/@gorhom/bottom-sheet/lib/module/hooks/useAnimatedDetents.js
+index 01fb85c..79de9f6 100644
+--- a/node_modules/@gorhom/bottom-sheet/lib/module/hooks/useAnimatedDetents.js
++++ b/node_modules/@gorhom/bottom-sheet/lib/module/hooks/useAnimatedDetents.js
+@@ -85,7 +85,8 @@ export const useAnimatedDetents = (detents, layoutState, enableDynamicSizing, ma
+       highestDetentPosition,
+       closedDetentPosition
+     };
+-  }, [detents, layoutState, enableDynamicSizing, maxDynamicContentSize, detached, $modal, bottomInset]);
++  }
++);
+   return state;
+ };
+ //# sourceMappingURL=useAnimatedDetents.js.map
+\ No newline at end of file
+diff --git a/node_modules/@gorhom/bottom-sheet/lib/module/hooks/useAnimatedKeyboard.js b/node_modules/@gorhom/bottom-sheet/lib/module/hooks/useAnimatedKeyboard.js
+index 8004523..185e4e5 100644
+--- a/node_modules/@gorhom/bottom-sheet/lib/module/hooks/useAnimatedKeyboard.js
++++ b/node_modules/@gorhom/bottom-sheet/lib/module/hooks/useAnimatedKeyboard.js
+@@ -110,7 +110,8 @@ export const useAnimatedKeyboard = () => {
+       return;
+     }
+     handleKeyboardEvent(cachedState.status, cachedState.height, cachedState.duration, cachedState.easing);
+-  }, [temporaryCachedState, handleKeyboardEvent]);
++  }
++);
+   //#endregion
+ 
+   return {
+diff --git a/node_modules/@gorhom/bottom-sheet/lib/module/hooks/useAnimatedLayout.js b/node_modules/@gorhom/bottom-sheet/lib/module/hooks/useAnimatedLayout.js
+index b0eec93..00d3d2d 100644
+--- a/node_modules/@gorhom/bottom-sheet/lib/module/hooks/useAnimatedLayout.js
++++ b/node_modules/@gorhom/bottom-sheet/lib/module/hooks/useAnimatedLayout.js
+@@ -66,7 +66,8 @@ export function useAnimatedLayout(containerLayoutState, topInset, bottomInset, m
+       _state.containerHeight = modal ? result - verticalInset : result;
+       return _state;
+     });
+-  }, [state, verticalInset, modal]);
++  }
++);
+   useAnimatedReaction(() => containerLayoutState?.get().height, (result, previous) => {
+     if (!result || result === previous) {
+       return;
+@@ -80,7 +81,8 @@ export function useAnimatedLayout(containerLayoutState, topInset, bottomInset, m
+       _state.containerHeight = modal ? result - verticalInset : result;
+       return _state;
+     });
+-  }, [state, verticalInset, modal]);
++  }
++);
+   useEffect(() => {
+     Dimensions.addEventListener('change', ({
+       window
+diff --git a/node_modules/@gorhom/bottom-sheet/lib/module/hooks/useBottomSheetContentContainerStyle.js b/node_modules/@gorhom/bottom-sheet/lib/module/hooks/useBottomSheetContentContainerStyle.js
+index 75a594a..05c0454 100644
+--- a/node_modules/@gorhom/bottom-sheet/lib/module/hooks/useBottomSheetContentContainerStyle.js
++++ b/node_modules/@gorhom/bottom-sheet/lib/module/hooks/useBottomSheetContentContainerStyle.js
+@@ -66,7 +66,8 @@ export function useBottomSheetContentContainerStyle(enableFooterMarginAdjustment
+         });
+       }
+     }
+-  }, [animatedLayoutState, enableFooterMarginAdjustment]);
++  }
++);
+   //#endregion
+   return style;
+ }
+diff --git a/node_modules/@gorhom/bottom-sheet/lib/module/hooks/useScrollHandler.js b/node_modules/@gorhom/bottom-sheet/lib/module/hooks/useScrollHandler.js
+index 6ed8293..e0202ec 100644
+--- a/node_modules/@gorhom/bottom-sheet/lib/module/hooks/useScrollHandler.js
++++ b/node_modules/@gorhom/bottom-sheet/lib/module/hooks/useScrollHandler.js
+@@ -47,7 +47,8 @@ export const useScrollHandler = (useScrollEventsHandlers = useScrollEventsHandle
+     },
+     onMomentumBegin: handleOnMomentumBegin,
+     onMomentumEnd: handleOnMomentumEnd
+-  }, [handleOnScroll, handleOnBeginDrag, handleOnEndDrag, handleOnMomentumBegin, handleOnMomentumEnd, onScroll, onScrollBeginDrag, onScrollEndDrag]);
++  }
++);
+   return {
+     scrollHandler,
+     scrollableRef,
+diff --git a/node_modules/@gorhom/bottom-sheet/lib/module/hooks/useScrollable.js b/node_modules/@gorhom/bottom-sheet/lib/module/hooks/useScrollable.js
+index dc5fcd7..ecc2b40 100644
+--- a/node_modules/@gorhom/bottom-sheet/lib/module/hooks/useScrollable.js
++++ b/node_modules/@gorhom/bottom-sheet/lib/module/hooks/useScrollable.js
+@@ -48,7 +48,8 @@ export const useScrollable = (enableContentPanningGesture, animatedSheetState, a
+       return SCROLLABLE_STATUS.UNLOCKED;
+     }
+     return SCROLLABLE_STATUS.LOCKED;
+-  }, [enableContentPanningGesture, animatedSheetState, animatedKeyboardState, animatedAnimationState, state]);
++  }
++);
+   //#endregion
+ 
+   //#region callbacks
+diff --git a/node_modules/@gorhom/bottom-sheet/src/components/bottomSheet/BottomSheet.tsx b/node_modules/@gorhom/bottom-sheet/src/components/bottomSheet/BottomSheet.tsx
+index fc52033..567ca90 100644
+--- a/node_modules/@gorhom/bottom-sheet/src/components/bottomSheet/BottomSheet.tsx
++++ b/node_modules/@gorhom/bottom-sheet/src/components/bottomSheet/BottomSheet.tsx
+@@ -211,7 +211,8 @@ const BottomSheetComponent = forwardRef<BottomSheet, BottomSheetProps>(
+       }
+ 
+       return containerHeight - highestDetentPosition;
+-    }, [animatedLayoutState, animatedDetentsState]);
++    }
++);
+     const animatedCurrentIndex = useReactiveSharedValue(
+       animateOnMount ? -1 : _providedIndex
+     );
+@@ -255,7 +256,8 @@ const BottomSheetComponent = forwardRef<BottomSheet, BottomSheetProps>(
+         isHandleHeightCalculated &&
+         isSnapPointsNormalized
+       );
+-    }, [animatedLayoutState, animatedDetentsState, handleComponent]);
++    }
++);
+     const isInTemporaryPosition = useSharedValue(false);
+     const animatedContainerHeightDidChange = useSharedValue(false);
+ 
+@@ -340,15 +342,8 @@ const BottomSheetComponent = forwardRef<BottomSheet, BottomSheetProps>(
+       }
+ 
+       return SHEET_STATE.OPENED;
+-    }, [
+-      animatedLayoutState,
+-      animatedDetentsState,
+-      animatedKeyboardState,
+-      animatedPosition,
+-      animatedSheetHeight,
+-      isInTemporaryPosition,
+-      keyboardBehavior,
+-    ]);
++    }
++);
+     const {
+       state: animatedScrollableState,
+       status: animatedScrollableStatus,
+@@ -422,16 +417,8 @@ const BottomSheetComponent = forwardRef<BottomSheet, BottomSheetProps>(
+       }
+ 
+       return currentIndex;
+-    }, [
+-      android_keyboardInputMode,
+-      animatedAnimationState,
+-      animatedLayoutState,
+-      animatedCurrentIndex,
+-      animatedPosition,
+-      animatedDetentsState,
+-      isInTemporaryPosition,
+-      isLayoutCalculated,
+-    ]);
++    }
++);
+     //#endregion
+ 
+     //#region private methods
+@@ -1569,13 +1556,8 @@ const BottomSheetComponent = forwardRef<BottomSheet, BottomSheetProps>(
+         ) {
+           animateToPosition(closedDetentPosition, ANIMATION_SOURCE.GESTURE);
+         }
+-      },
+-      [
+-        animatedContainerHeightDidChange,
+-        animatedAnimationState,
+-        animatedDetentsState,
+-      ]
+-    );
++      }
++);
+ 
+     /**
+      * Reaction to the `snapPoints` change, to insure that the sheet position reflect
+@@ -1616,9 +1598,8 @@ const BottomSheetComponent = forwardRef<BottomSheet, BottomSheetProps>(
+         }
+ 
+         evaluatePosition(ANIMATION_SOURCE.SNAP_POINT_CHANGE);
+-      },
+-      [isLayoutCalculated, didAnimateOnMount, animatedDetentsState]
+-    );
++      }
++);
+ 
+     /**
+      * Reaction to the keyboard state change.
+@@ -1736,18 +1717,8 @@ const BottomSheetComponent = forwardRef<BottomSheet, BottomSheetProps>(
+ 
+         const animationConfigs = getKeyboardAnimationConfigs(easing, duration);
+         evaluatePosition(ANIMATION_SOURCE.KEYBOARD, animationConfigs);
+-      },
+-      [
+-        $modal,
+-        bottomInset,
+-        keyboardBehavior,
+-        keyboardBlurBehavior,
+-        android_keyboardInputMode,
+-        animatedKeyboardState,
+-        animatedLayoutState,
+-        getEvaluatedPosition,
+-      ]
+-    );
++      }
++);
+ 
+     /**
+      * sets provided animated position
+@@ -1758,9 +1729,8 @@ const BottomSheetComponent = forwardRef<BottomSheet, BottomSheetProps>(
+         if (_providedAnimatedPosition) {
+           _providedAnimatedPosition.value = _animatedPosition + topInset;
+         }
+-      },
+-      [_providedAnimatedPosition, topInset]
+-    );
++      }
++);
+ 
+     /**
+      * sets provided animated index
+@@ -1771,9 +1741,8 @@ const BottomSheetComponent = forwardRef<BottomSheet, BottomSheetProps>(
+         if (_providedAnimatedIndex) {
+           _providedAnimatedIndex.value = _animatedIndex;
+         }
+-      },
+-      [_providedAnimatedIndex]
+-    );
++      }
++);
+ 
+     /**
+      * React to `index` prop to snap the sheet to the new position.
+diff --git a/node_modules/@gorhom/bottom-sheet/src/components/bottomSheet/BottomSheetBody.tsx b/node_modules/@gorhom/bottom-sheet/src/components/bottomSheet/BottomSheetBody.tsx
+index 91b6a6a..cb0b212 100644
+--- a/node_modules/@gorhom/bottom-sheet/src/components/bottomSheet/BottomSheetBody.tsx
++++ b/node_modules/@gorhom/bottom-sheet/src/components/bottomSheet/BottomSheetBody.tsx
+@@ -24,9 +24,8 @@ function BottomSheetBodyComponent({ style, children }: BottomSheetBodyProps) {
+           translateY: animatedPosition.get(),
+         },
+       ],
+-    }),
+-    [animatedPosition, animatedIndex]
+-  );
++    })
++);
+   const containerStyle = useMemo(
+     () => [style, styles.container, containerAnimatedStyle],
+     [style, containerAnimatedStyle]
+diff --git a/node_modules/@gorhom/bottom-sheet/src/components/bottomSheet/BottomSheetContent.tsx b/node_modules/@gorhom/bottom-sheet/src/components/bottomSheet/BottomSheetContent.tsx
+index 4a69a68..337bf3e 100644
+--- a/node_modules/@gorhom/bottom-sheet/src/components/bottomSheet/BottomSheetContent.tsx
++++ b/node_modules/@gorhom/bottom-sheet/src/components/bottomSheet/BottomSheetContent.tsx
+@@ -123,13 +123,8 @@ function BottomSheetContentComponent({
+      * @link (https://github.com/gorhom/react-native-bottom-sheet/issues/470)
+      */
+     return Math.max(contentHeight, 0);
+-  }, [
+-    animatedLayoutState,
+-    animatedKeyboardState,
+-    animatedSheetHeight,
+-    isInTemporaryPosition,
+-    keyboardBehavior,
+-  ]);
++  }
++);
+   const animatedPaddingBottom = useDerivedValue(() => {
+     const containerHeight = animatedLayoutState.get().containerHeight;
+     /**
+@@ -169,13 +164,8 @@ function BottomSheetContentComponent({
+     }
+ 
+     return paddingBottom;
+-  }, [
+-    overDragResistanceFactor,
+-    animatedPosition,
+-    animatedLayoutState,
+-    animatedDetentsState,
+-    animatedKeyboardState,
+-  ]);
++  }
++);
+   //#endregion
+ 
+   //#region styles
+@@ -211,16 +201,8 @@ function BottomSheetContentComponent({
+         overrideReduceMotion,
+       }),
+     };
+-  }, [
+-    overDragResistanceFactor,
+-    enableDynamicSizing,
+-    detached,
+-    animationConfigs,
+-    overrideReduceMotion,
+-    animatedLayoutState,
+-    animatedContentHeightMax,
+-    animatedLayoutState,
+-  ]);
++  }
++);
+   const contentContainerStyle = useMemo(
+     () => [
+       detached
+diff --git a/node_modules/@gorhom/bottom-sheet/src/components/bottomSheetBackdrop/BottomSheetBackdrop.tsx b/node_modules/@gorhom/bottom-sheet/src/components/bottomSheetBackdrop/BottomSheetBackdrop.tsx
+index a0345b0..bb92cdd 100644
+--- a/node_modules/@gorhom/bottom-sheet/src/components/bottomSheetBackdrop/BottomSheetBackdrop.tsx
++++ b/node_modules/@gorhom/bottom-sheet/src/components/bottomSheetBackdrop/BottomSheetBackdrop.tsx
+@@ -104,9 +104,8 @@ const BottomSheetBackdropComponent = ({
+         [0, 0, opacity],
+         Extrapolation.CLAMP
+       ),
+-    }),
+-    [animatedIndex, appearsOnIndex, disappearsOnIndex, opacity]
+-  );
++    })
++);
+   const containerStyle = useMemo(
+     () => [
+       StyleSheet.absoluteFill,
+@@ -126,9 +125,8 @@ const BottomSheetBackdropComponent = ({
+         return;
+       }
+       runOnJS(handleContainerTouchability)(shouldDisableTouchability);
+-    },
+-    [disappearsOnIndex]
+-  );
++    }
++);
+ 
+   // addressing updating the state after unmounting.
+   // [link](https://github.com/gorhom/react-native-bottom-sheet/issues/1376)
+diff --git a/node_modules/@gorhom/bottom-sheet/src/components/bottomSheetDebugView/ReText.tsx b/node_modules/@gorhom/bottom-sheet/src/components/bottomSheetDebugView/ReText.tsx
+index 3091565..f692eb1 100644
+--- a/node_modules/@gorhom/bottom-sheet/src/components/bottomSheetDebugView/ReText.tsx
++++ b/node_modules/@gorhom/bottom-sheet/src/components/bottomSheetDebugView/ReText.tsx
+@@ -50,12 +50,14 @@ const ReText = ({ text, value: _providedValue, style }: TextProps) => {
+     }
+ 
+     return `${text}: ${rawValue}`;
+-  }, [text, _providedValue]);
++  }
++);
+   const animatedProps = useAnimatedProps(() => {
+     return {
+       text: providedValue.get(),
+     };
+-  }, [providedValue]);
++  }
++);
+   return (
+     <AnimatedTextInput
+       underlineColorAndroid="transparent"
+diff --git a/node_modules/@gorhom/bottom-sheet/src/components/bottomSheetDebugView/ReText.webx.tsx b/node_modules/@gorhom/bottom-sheet/src/components/bottomSheetDebugView/ReText.webx.tsx
+index db9b483..7f034ec 100644
+--- a/node_modules/@gorhom/bottom-sheet/src/components/bottomSheetDebugView/ReText.webx.tsx
++++ b/node_modules/@gorhom/bottom-sheet/src/components/bottomSheetDebugView/ReText.webx.tsx
+@@ -28,7 +28,8 @@ const ReText = (props: TextProps) => {
+           : _providedValue.value;
+ 
+     return `${text}: ${value}`;
+-  }, [_providedValue, text]);
++  }
++);
+ 
+   //region effects
+   useAnimatedReaction(
+@@ -37,9 +38,8 @@ const ReText = (props: TextProps) => {
+       textRef.current?.setNativeProps({
+         text: result,
+       });
+-    },
+-    []
+-  );
++    }
++);
+   //endregion
+ 
+   return (
+diff --git a/node_modules/@gorhom/bottom-sheet/src/components/bottomSheetFooter/BottomSheetFooter.tsx b/node_modules/@gorhom/bottom-sheet/src/components/bottomSheetFooter/BottomSheetFooter.tsx
+index 639f2af..bcfe87f 100644
+--- a/node_modules/@gorhom/bottom-sheet/src/components/bottomSheetFooter/BottomSheetFooter.tsx
++++ b/node_modules/@gorhom/bottom-sheet/src/components/bottomSheetFooter/BottomSheetFooter.tsx
+@@ -44,7 +44,8 @@ function BottomSheetFooterComponent({
+         },
+       ],
+     };
+-  }, [bottomInset, animatedKeyboardState, animatedFooterPosition]);
++  }
++);
+   const containerStyle = useMemo(
+     () => [styles.container, style, containerAnimatedStyle],
+     [style, containerAnimatedStyle]
+diff --git a/node_modules/@gorhom/bottom-sheet/src/components/bottomSheetFooter/BottomSheetFooterContainer.tsx b/node_modules/@gorhom/bottom-sheet/src/components/bottomSheetFooter/BottomSheetFooterContainer.tsx
+index 183903f..20c1316 100644
+--- a/node_modules/@gorhom/bottom-sheet/src/components/bottomSheetFooter/BottomSheetFooterContainer.tsx
++++ b/node_modules/@gorhom/bottom-sheet/src/components/bottomSheetFooter/BottomSheetFooterContainer.tsx
+@@ -31,7 +31,8 @@ const BottomSheetFooterContainerComponent = ({
+ 
+     footerTranslateY = footerTranslateY - footerHeight - handleHeight;
+     return footerTranslateY;
+-  }, [animatedKeyboardState, animatedPosition, animatedLayoutState]);
++  }
++);
+   //#endregion
+ 
+   return <FooterComponent animatedFooterPosition={animatedFooterPosition} />;
+diff --git a/node_modules/@gorhom/bottom-sheet/src/components/bottomSheetRefreshControl/BottomSheetRefreshControl.android.tsx b/node_modules/@gorhom/bottom-sheet/src/components/bottomSheetRefreshControl/BottomSheetRefreshControl.android.tsx
+index 36a1a60..80ed9e9 100644
+--- a/node_modules/@gorhom/bottom-sheet/src/components/bottomSheetRefreshControl/BottomSheetRefreshControl.android.tsx
++++ b/node_modules/@gorhom/bottom-sheet/src/components/bottomSheetRefreshControl/BottomSheetRefreshControl.android.tsx
+@@ -37,9 +37,8 @@ function BottomSheetRefreshControlComponent({
+   const animatedProps = useAnimatedProps(
+     () => ({
+       enabled: animatedScrollableState.value === SCROLLABLE_STATUS.UNLOCKED,
+-    }),
+-    [animatedScrollableState.value]
+-  );
++    })
++);
+ 
+   const gesture = useMemo(
+     () =>
+diff --git a/node_modules/@gorhom/bottom-sheet/src/components/bottomSheetScrollable/createBottomSheetScrollableComponent.tsx b/node_modules/@gorhom/bottom-sheet/src/components/bottomSheetScrollable/createBottomSheetScrollableComponent.tsx
+index 6a57f51..1fbc244 100644
+--- a/node_modules/@gorhom/bottom-sheet/src/components/bottomSheetScrollable/createBottomSheetScrollableComponent.tsx
++++ b/node_modules/@gorhom/bottom-sheet/src/components/bottomSheetScrollable/createBottomSheetScrollableComponent.tsx
+@@ -81,9 +81,8 @@ export function createBottomSheetScrollableComponent<T, P>(
+         showsVerticalScrollIndicator: showsVerticalScrollIndicator
+           ? animatedScrollableState.value === SCROLLABLE_STATUS.UNLOCKED
+           : showsVerticalScrollIndicator,
+-      }),
+-      [animatedScrollableState, showsVerticalScrollIndicator]
+-    );
++      })
++);
+ 
+     const scrollableGesture = useMemo(
+       () =>
+diff --git a/node_modules/@gorhom/bottom-sheet/src/hooks/useAnimatedDetents.ts b/node_modules/@gorhom/bottom-sheet/src/hooks/useAnimatedDetents.ts
+index cc34d3b..5e97fc4 100644
+--- a/node_modules/@gorhom/bottom-sheet/src/hooks/useAnimatedDetents.ts
++++ b/node_modules/@gorhom/bottom-sheet/src/hooks/useAnimatedDetents.ts
+@@ -106,14 +106,7 @@ export const useAnimatedDetents = (
+       highestDetentPosition,
+       closedDetentPosition,
+     };
+-  }, [
+-    detents,
+-    layoutState,
+-    enableDynamicSizing,
+-    maxDynamicContentSize,
+-    detached,
+-    $modal,
+-    bottomInset,
+-  ]);
++  }
++);
+   return state;
+ };
+diff --git a/node_modules/@gorhom/bottom-sheet/src/hooks/useAnimatedKeyboard.ts b/node_modules/@gorhom/bottom-sheet/src/hooks/useAnimatedKeyboard.ts
+index d7051bf..7078b17 100644
+--- a/node_modules/@gorhom/bottom-sheet/src/hooks/useAnimatedKeyboard.ts
++++ b/node_modules/@gorhom/bottom-sheet/src/hooks/useAnimatedKeyboard.ts
+@@ -167,9 +167,8 @@ export const useAnimatedKeyboard = () => {
+         cachedState.duration,
+         cachedState.easing
+       );
+-    },
+-    [temporaryCachedState, handleKeyboardEvent]
+-  );
++    }
++);
+   //#endregion
+ 
+   return { state, textInputNodesRef };
+diff --git a/node_modules/@gorhom/bottom-sheet/src/hooks/useAnimatedLayout.ts b/node_modules/@gorhom/bottom-sheet/src/hooks/useAnimatedLayout.ts
+index 68c674d..8c4cfb7 100644
+--- a/node_modules/@gorhom/bottom-sheet/src/hooks/useAnimatedLayout.ts
++++ b/node_modules/@gorhom/bottom-sheet/src/hooks/useAnimatedLayout.ts
+@@ -84,9 +84,8 @@ export function useAnimatedLayout(
+         _state.containerHeight = modal ? result - verticalInset : result;
+         return _state;
+       });
+-    },
+-    [state, verticalInset, modal]
+-  );
++    }
++);
+   useAnimatedReaction(
+     () => containerLayoutState?.get().height,
+     (result, previous) => {
+@@ -102,9 +101,8 @@ export function useAnimatedLayout(
+         _state.containerHeight = modal ? result - verticalInset : result;
+         return _state;
+       });
+-    },
+-    [state, verticalInset, modal]
+-  );
++    }
++);
+   useEffect(() => {
+     Dimensions.addEventListener('change', ({ window }) => {
+       state.modify(_state => {
+diff --git a/node_modules/@gorhom/bottom-sheet/src/hooks/useBottomSheetContentContainerStyle.ts b/node_modules/@gorhom/bottom-sheet/src/hooks/useBottomSheetContentContainerStyle.ts
+index 6c0bffe..4d595fa 100644
+--- a/node_modules/@gorhom/bottom-sheet/src/hooks/useBottomSheetContentContainerStyle.ts
++++ b/node_modules/@gorhom/bottom-sheet/src/hooks/useBottomSheetContentContainerStyle.ts
+@@ -80,9 +80,8 @@ export function useBottomSheetContentContainerStyle(
+           });
+         }
+       }
+-    },
+-    [animatedLayoutState, enableFooterMarginAdjustment]
+-  );
++    }
++);
+   //#endregion
+   return style;
+ }
+diff --git a/node_modules/@gorhom/bottom-sheet/src/hooks/useScrollHandler.ts b/node_modules/@gorhom/bottom-sheet/src/hooks/useScrollHandler.ts
+index a791083..ff70b47 100644
+--- a/node_modules/@gorhom/bottom-sheet/src/hooks/useScrollHandler.ts
++++ b/node_modules/@gorhom/bottom-sheet/src/hooks/useScrollHandler.ts
+@@ -55,18 +55,8 @@ export const useScrollHandler = (
+       },
+       onMomentumBegin: handleOnMomentumBegin,
+       onMomentumEnd: handleOnMomentumEnd,
+-    },
+-    [
+-      handleOnScroll,
+-      handleOnBeginDrag,
+-      handleOnEndDrag,
+-      handleOnMomentumBegin,
+-      handleOnMomentumEnd,
+-      onScroll,
+-      onScrollBeginDrag,
+-      onScrollEndDrag,
+-    ]
+-  );
++    }
++);
+ 
+   return { scrollHandler, scrollableRef, scrollableContentOffsetY };
+ };
+diff --git a/node_modules/@gorhom/bottom-sheet/src/hooks/useScrollable.ts b/node_modules/@gorhom/bottom-sheet/src/hooks/useScrollable.ts
+index 9c19051..24982ab 100644
+--- a/node_modules/@gorhom/bottom-sheet/src/hooks/useScrollable.ts
++++ b/node_modules/@gorhom/bottom-sheet/src/hooks/useScrollable.ts
+@@ -74,13 +74,8 @@ export const useScrollable = (
+     }
+ 
+     return SCROLLABLE_STATUS.LOCKED;
+-  }, [
+-    enableContentPanningGesture,
+-    animatedSheetState,
+-    animatedKeyboardState,
+-    animatedAnimationState,
+-    state,
+-  ]);
++  }
++);
+   //#endregion
+ 
+   //#region callbacks

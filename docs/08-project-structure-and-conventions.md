@@ -89,3 +89,6 @@ Each feature exposes a public surface via `src/features/<name>/index.ts`. Other 
 - ESLint (`eslint-config-expo`) + Prettier.
 - `supabase gen types typescript --local > src/lib/supabase/database.types.ts` after each migration.
 - Scripts in `package.json`: `start`, `start:tunnel`, `lint`, `typecheck`, `test`, `db:reset`, `db:types`, `e2e`.
+
+## Library patches
+- Third-party fixes live in `patches/` and are applied by `patch-package` on `postinstall`. Current patches remove the hook dependency lists Reanimated 4 ignores on native (they caused the "Dependencies should only be used on the web" warning) in `@gorhom/bottom-sheet`, `react-native-reorderable-list` and `react-native-zoom-toolkit`. Re-create a patch after upgrading the library (`npx patch-package <name>`), or delete it once the library ships the fix.

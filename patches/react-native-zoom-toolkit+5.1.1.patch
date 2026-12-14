@@ -1,0 +1,672 @@
+diff --git a/node_modules/react-native-zoom-toolkit/lib/module/components/crop/CropZoom.js b/node_modules/react-native-zoom-toolkit/lib/module/components/crop/CropZoom.js
+index a7085fc..67ded84 100644
+--- a/node_modules/react-native-zoom-toolkit/lib/module/components/crop/CropZoom.js
++++ b/node_modules/react-native-zoom-toolkit/lib/module/components/crop/CropZoom.js
+@@ -56,7 +56,8 @@ const CropZoom = props => {
+       height: childSize.height.value
+     }, resolution);
+     return userMaxScale ?? scaleValue;
+-  }, [childSize, userMaxScale, resolution]);
++  }
++);
+   useDerivedValue(() => {
+     const size = getCropRotatedSize({
+       crop: cropSize,
+@@ -76,7 +77,8 @@ const CropZoom = props => {
+     gestureSize.height.value = finalSize;
+     childSize.width.value = withTiming(size.width);
+     childSize.height.value = withTiming(size.height);
+-  }, [rootSize, cropSize, resolution, childSize, sizeAngle]);
++  }
++);
+   useDerivedValue(() => {
+     onUpdate?.({
+       containerSize: {
+@@ -95,7 +97,8 @@ const CropZoom = props => {
+       rotateX: rotate.x.value,
+       rotateY: rotate.y.value
+     });
+-  }, [rootSize, childSize, maxScale, translate, scale, rotation, rotate]);
++  }
++);
+   const boundsFn = optionalScale => {
+     'worklet';
+ 
+@@ -180,7 +183,8 @@ const CropZoom = props => {
+         scale: scale.value
+       }]
+     };
+-  }, [gestureSize, translate, scale]);
++  }
++);
+   const childStyle = useAnimatedStyle(() => {
+     return {
+       width: childSize.width.value,
+@@ -199,7 +203,8 @@ const CropZoom = props => {
+         rotateY: `${rotate.y.value}rad`
+       }]
+     };
+-  }, [childSize, translate, scale, rotation, rotate]);
++  }
++);
+ 
+   // Reference handling section
+   const resetTo = (st, animate = true) => {
+diff --git a/node_modules/react-native-zoom-toolkit/lib/module/components/gallery/Gallery.js b/node_modules/react-native-zoom-toolkit/lib/module/components/gallery/Gallery.js
+index da2f746..89e358c 100644
+--- a/node_modules/react-native-zoom-toolkit/lib/module/components/gallery/Gallery.js
++++ b/node_modules/react-native-zoom-toolkit/lib/module/components/gallery/Gallery.js
+@@ -63,7 +63,8 @@ const Gallery = props => {
+   const [scrollIndex, setScrollIndex] = useState(initialIndex);
+   const itemSize = useDerivedValue(() => {
+     return vertical ? rootSize.height.value : rootSize.width.value;
+-  }, [vertical, rootSize]);
++  }
++);
+   const maxScale = useDerivedValue(() => {
+     if (typeof userMaxScale === 'object') {
+       if (userMaxScale.length === 0) {
+@@ -75,7 +76,8 @@ const Gallery = props => {
+       }, userMaxScale[activeIndex.value]);
+     }
+     return userMaxScale;
+-  }, [userMaxScale, activeIndex, rootChildSize]);
++  }
++);
+   const measureRoot = e => {
+     const {
+       width,
+@@ -95,7 +97,8 @@ const Gallery = props => {
+     justifyContent: 'center',
+     alignItems: 'center',
+     overflow: overflow.value
+-  }), [overflow]);
++  })
++);
+   useDerivedValue(() => {
+     onUpdate?.({
+       translateX: translate.x.value,
+@@ -111,7 +114,8 @@ const Gallery = props => {
+         height: rootChildSize.height.value
+       }
+     });
+-  }, [rootSize, rootChildSize, maxScale, translate, scale]);
++  }
++);
+   useAnimatedReaction(() => ({
+     scroll: scroll.value,
+     itemSize: itemSize.value
+@@ -119,11 +123,13 @@ const Gallery = props => {
+     const scrollableItems = data.length - 1;
+     const totalGap = gap * scrollableItems;
+     onScroll?.(value.scroll, scrollableItems * value.itemSize + totalGap);
+-  }, [scroll, itemSize]);
++  }
++);
+   useAnimatedReaction(() => activeIndex.value, value => {
+     onIndexChange && scheduleOnRN(onIndexChange, value);
+     scheduleOnRN(setScrollIndex, value);
+-  }, [activeIndex]);
++  }
++);
+   useAnimatedReaction(() => ({
+     vertical,
+     size: {
+@@ -136,7 +142,8 @@ const Gallery = props => {
+       itemSize: value.vertical ? value.size.height : value.size.width,
+       gap
+     });
+-  }, [vertical, rootSize]);
++  }
++);
+   useAnimatedReaction(() => scale.value, (value, previousValue) => {
+     if (value !== 1 && !hasZoomed.value) {
+       hasZoomed.value = true;
+@@ -145,7 +152,8 @@ const Gallery = props => {
+       hasZoomed.value = false;
+       onZoomEnd && scheduleOnRN(onZoomEnd, activeIndex.value);
+     }
+-  }, [scale]);
++  }
++);
+ 
+   // Reference handling
+   function setIndex(index) {
+diff --git a/node_modules/react-native-zoom-toolkit/lib/module/components/gallery/GalleryGestureHandler.js b/node_modules/react-native-zoom-toolkit/lib/module/components/gallery/GalleryGestureHandler.js
+index 3bbf4a4..77b98b8 100644
+--- a/node_modules/react-native-zoom-toolkit/lib/module/components/gallery/GalleryGestureHandler.js
++++ b/node_modules/react-native-zoom-toolkit/lib/module/components/gallery/GalleryGestureHandler.js
+@@ -172,11 +172,13 @@ const GalleryGestureHandler = ({
+       released: val.released,
+       velocityY: val.velocityY
+     });
+-  }, [translate, isPullingVertical, pullReleased, velocityY]);
++  }
++);
+   useAnimatedReaction(() => ({
+     width: rootSize.width.value,
+     height: rootSize.height.value
+-  }), () => reset(0, 0, minScale, false), [rootSize]);
++  }), () => reset(0, 0, minScale, false)
++);
+   const onGestureEndWrapper = () => {
+     overflow.value = 'hidden';
+     hideAdjacentItems.value = false;
+@@ -384,7 +386,8 @@ const GalleryGestureHandler = ({
+         scale: scale.value
+       }]
+     };
+-  }, [rootSize, rootChildSize, translate, scale]);
++  }
++);
+   const composedTaps = Gesture.Exclusive(doubleTap, tap, longPress);
+   const composed = Gesture.Race(pan, pinch, composedTaps);
+   return /*#__PURE__*/_jsx(GestureDetector, {
+diff --git a/node_modules/react-native-zoom-toolkit/lib/module/components/gallery/GalleryItem.js b/node_modules/react-native-zoom-toolkit/lib/module/components/gallery/GalleryItem.js
+index 1befcef..50848c7 100644
+--- a/node_modules/react-native-zoom-toolkit/lib/module/components/gallery/GalleryItem.js
++++ b/node_modules/react-native-zoom-toolkit/lib/module/components/gallery/GalleryItem.js
+@@ -48,7 +48,8 @@ const GalleryItem = ({
+         scale: innerScale.value
+       }]
+     };
+-  }, [innerTranslate, innerScale]);
++  }
++);
+   const animatedRootStyles = useAnimatedStyle(() => ({
+     width: '100%',
+     height: '100%',
+@@ -57,7 +58,8 @@ const GalleryItem = ({
+     position: 'absolute',
+     overflow: overflow.value,
+     opacity: activeIndex.value !== index && hideAdjacentItems.value ? 0 : 1
+-  }), [overflow, activeIndex, index, hideAdjacentItems]);
++  })
++);
+ 
+   // @ts-ignore
+   const transitionStyle = useAnimatedStyle(() => {
+@@ -108,7 +110,8 @@ const GalleryItem = ({
+     innerTranslate.x.value = current.translate.x;
+     innerTranslate.y.value = current.translate.y;
+     innerScale.value = current.scale;
+-  }, [activeIndex, translate, scale]);
++  }
++);
+   useAnimatedReaction(() => activeIndex.value, value => {
+     if (index === value) {
+       rootChildSize.width.value = innerSize.width.value;
+@@ -118,7 +121,8 @@ const GalleryItem = ({
+       innerTranslate.y.value = 0;
+       innerScale.value = 1;
+     }
+-  }, [activeIndex, innerSize]);
++  }
++);
+   return /*#__PURE__*/_jsx(Animated.View, {
+     testID: `child-${index}`
+     // @ts-ignore
+diff --git a/node_modules/react-native-zoom-toolkit/lib/module/components/resumable/ResumableZoom.js b/node_modules/react-native-zoom-toolkit/lib/module/components/resumable/ResumableZoom.js
+index 6388afc..7b3993d 100644
+--- a/node_modules/react-native-zoom-toolkit/lib/module/components/resumable/ResumableZoom.js
++++ b/node_modules/react-native-zoom-toolkit/lib/module/components/resumable/ResumableZoom.js
+@@ -58,11 +58,13 @@ const ResumableZoom = props => {
+       }, userMaxScale);
+     }
+     return userMaxScale;
+-  }, [userMaxScale, childSize]);
++  }
++);
+   useDerivedValue(() => {
+     extendedSize.width.value = extendGestures ? Math.max(rootSize.width.value, childSize.width.value) : childSize.width.value;
+     extendedSize.height.value = extendGestures ? Math.max(rootSize.height.value, childSize.height.value) : childSize.height.value;
+-  }, [extendGestures, rootSize, childSize]);
++  }
++);
+   const boundsFn = optionalScale => {
+     'worklet';
+ 
+@@ -105,7 +107,8 @@ const ResumableZoom = props => {
+       translateY: translate.y.value,
+       scale: scale.value
+     });
+-  }, [rootSize, childSize, translate, maxScale, scale]);
++  }
++);
+   const {
+     gesturesEnabled,
+     onTouchesDown,
+@@ -191,7 +194,8 @@ const ResumableZoom = props => {
+         scale: scale.value
+       }]
+     };
+-  }, [extendedSize, translate, scale]);
++  }
++);
+   const getState = () => {
+     return {
+       containerSize: {
+diff --git a/node_modules/react-native-zoom-toolkit/lib/module/components/snapback/SnapbackZoom.js b/node_modules/react-native-zoom-toolkit/lib/module/components/snapback/SnapbackZoom.js
+index 8f9432c..b1853c7 100644
+--- a/node_modules/react-native-zoom-toolkit/lib/module/components/snapback/SnapbackZoom.js
++++ b/node_modules/react-native-zoom-toolkit/lib/module/components/snapback/SnapbackZoom.js
+@@ -58,7 +58,8 @@ const SnapbackZoom = ({
+       height: containerSize.height.value,
+       scale: scale.value
+     });
+-  }, [resizeConfig, containerSize, scale]);
++  }
++);
+   useDerivedValue(() => {
+     const state = {
+       size: {
+@@ -80,7 +81,8 @@ const SnapbackZoom = ({
+       };
+     }
+     onUpdate?.(state);
+-  }, [containerSize, position, childrenSize, resizeConfig, translate, scale]);
++  }
++);
+   const pinch = Gesture.Pinch().withTestId('pinch').hitSlop(hitSlop).enabled(gesturesEnabled).onTouchesMove(e => {
+     if (e.numberOfTouches !== 2) return;
+     const one = e.allTouches[0];
+@@ -135,7 +137,8 @@ const SnapbackZoom = ({
+     height: resizeConfig?.size.height,
+     justifyContent: 'center',
+     alignItems: 'center'
+-  }), [resizeConfig]);
++  })
++);
+   const childStyle = useAnimatedStyle(() => {
+     const {
+       width,
+@@ -154,7 +157,8 @@ const SnapbackZoom = ({
+         scale: scale.value
+       }]
+     };
+-  }, [childrenSize, translate, scale]);
++  }
++);
+   const composedTapGesture = Gesture.Exclusive(doubleTap, tap, longPress);
+   return /*#__PURE__*/_jsx(GestureDetector, {
+     gesture: Gesture.Race(pinch, composedTapGesture),
+diff --git a/node_modules/react-native-zoom-toolkit/lib/module/hooks/useTransformationState.js b/node_modules/react-native-zoom-toolkit/lib/module/hooks/useTransformationState.js
+index f4281ef..5f48523 100644
+--- a/node_modules/react-native-zoom-toolkit/lib/module/hooks/useTransformationState.js
++++ b/node_modules/react-native-zoom-toolkit/lib/module/hooks/useTransformationState.js
+@@ -52,7 +52,8 @@ export const useTransformationState = param => {
+     }, {
+       matrix
+     }];
+-  }, [translate, scale, rotation, rotate]);
++  }
++);
+   const createSharedState = () => {
+     // @ts-ignore
+     const state = {
+diff --git a/node_modules/react-native-zoom-toolkit/lib/module/hooks/useZoomCallbacks.js b/node_modules/react-native-zoom-toolkit/lib/module/hooks/useZoomCallbacks.js
+index 9b18ce7..9ace7b6 100644
+--- a/node_modules/react-native-zoom-toolkit/lib/module/hooks/useZoomCallbacks.js
++++ b/node_modules/react-native-zoom-toolkit/lib/module/hooks/useZoomCallbacks.js
+@@ -26,6 +26,7 @@ export default function useZoomCallbacks(options) {
+       hasReachedMaxScale.value = true;
+       scheduleOnRN(options.onMaxScaleReached, options.state.maxScale.value);
+     }
+-  }, [options.state]);
++  }
++);
+ }
+ //# sourceMappingURL=useZoomCallbacks.js.map
+\ No newline at end of file
+diff --git a/node_modules/react-native-zoom-toolkit/src/components/crop/CropZoom.tsx b/node_modules/react-native-zoom-toolkit/src/components/crop/CropZoom.tsx
+index 0ae526e..ca93187 100644
+--- a/node_modules/react-native-zoom-toolkit/src/components/crop/CropZoom.tsx
++++ b/node_modules/react-native-zoom-toolkit/src/components/crop/CropZoom.tsx
+@@ -88,7 +88,8 @@ const CropZoom: React.FC<CropZoomPropsWithRef> = (props) => {
+     );
+ 
+     return userMaxScale ?? scaleValue;
+-  }, [childSize, userMaxScale, resolution]);
++  }
++);
+ 
+   useDerivedValue(() => {
+     const size = getCropRotatedSize({
+@@ -111,7 +112,8 @@ const CropZoom: React.FC<CropZoomPropsWithRef> = (props) => {
+     gestureSize.height.value = finalSize;
+     childSize.width.value = withTiming(size.width);
+     childSize.height.value = withTiming(size.height);
+-  }, [rootSize, cropSize, resolution, childSize, sizeAngle]);
++  }
++);
+ 
+   useDerivedValue(() => {
+     onUpdate?.({
+@@ -131,7 +133,8 @@ const CropZoom: React.FC<CropZoomPropsWithRef> = (props) => {
+       rotateX: rotate.x.value,
+       rotateY: rotate.y.value,
+     });
+-  }, [rootSize, childSize, maxScale, translate, scale, rotation, rotate]);
++  }
++);
+ 
+   const boundsFn: BoundsFuction = (optionalScale) => {
+     'worklet';
+@@ -230,7 +233,8 @@ const CropZoom: React.FC<CropZoomPropsWithRef> = (props) => {
+         { scale: scale.value },
+       ],
+     };
+-  }, [gestureSize, translate, scale]);
++  }
++);
+ 
+   const childStyle = useAnimatedStyle(() => {
+     return {
+@@ -245,7 +249,8 @@ const CropZoom: React.FC<CropZoomPropsWithRef> = (props) => {
+         { rotateY: `${rotate.y.value}rad` },
+       ],
+     };
+-  }, [childSize, translate, scale, rotation, rotate]);
++  }
++);
+ 
+   // Reference handling section
+   const resetTo = (st: CropZoomTransformState, animate: boolean = true) => {
+diff --git a/node_modules/react-native-zoom-toolkit/src/components/gallery/Gallery.tsx b/node_modules/react-native-zoom-toolkit/src/components/gallery/Gallery.tsx
+index 2f85f6e..3bbedb1 100644
+--- a/node_modules/react-native-zoom-toolkit/src/components/gallery/Gallery.tsx
++++ b/node_modules/react-native-zoom-toolkit/src/components/gallery/Gallery.tsx
+@@ -79,7 +79,8 @@ const Gallery = <T,>(props: GalleryPropsWithRef<T>) => {
+ 
+   const itemSize = useDerivedValue(() => {
+     return vertical ? rootSize.height.value : rootSize.width.value;
+-  }, [vertical, rootSize]);
++  }
++);
+ 
+   const maxScale = useDerivedValue(() => {
+     if (typeof userMaxScale === 'object') {
+@@ -97,7 +98,8 @@ const Gallery = <T,>(props: GalleryPropsWithRef<T>) => {
+     }
+ 
+     return userMaxScale;
+-  }, [userMaxScale, activeIndex, rootChildSize]);
++  }
++);
+ 
+   const measureRoot = (e: LayoutChangeEvent) => {
+     const { width, height } = e.nativeEvent.layout;
+@@ -118,9 +120,8 @@ const Gallery = <T,>(props: GalleryPropsWithRef<T>) => {
+       justifyContent: 'center',
+       alignItems: 'center',
+       overflow: overflow.value,
+-    }),
+-    [overflow]
+-  );
++    })
++);
+ 
+   useDerivedValue(() => {
+     onUpdate?.({
+@@ -137,7 +138,8 @@ const Gallery = <T,>(props: GalleryPropsWithRef<T>) => {
+         height: rootChildSize.height.value,
+       },
+     });
+-  }, [rootSize, rootChildSize, maxScale, translate, scale]);
++  }
++);
+ 
+   useAnimatedReaction(
+     () => ({ scroll: scroll.value, itemSize: itemSize.value }),
+@@ -145,18 +147,16 @@ const Gallery = <T,>(props: GalleryPropsWithRef<T>) => {
+       const scrollableItems = data.length - 1;
+       const totalGap = gap * scrollableItems;
+       onScroll?.(value.scroll, scrollableItems * value.itemSize + totalGap);
+-    },
+-    [scroll, itemSize]
+-  );
++    }
++);
+ 
+   useAnimatedReaction(
+     () => activeIndex.value,
+     (value) => {
+       onIndexChange && scheduleOnRN(onIndexChange, value);
+       scheduleOnRN(setScrollIndex, value);
+-    },
+-    [activeIndex]
+-  );
++    }
++);
+ 
+   useAnimatedReaction(
+     () => ({
+@@ -169,9 +169,8 @@ const Gallery = <T,>(props: GalleryPropsWithRef<T>) => {
+         itemSize: value.vertical ? value.size.height : value.size.width,
+         gap,
+       });
+-    },
+-    [vertical, rootSize]
+-  );
++    }
++);
+ 
+   useAnimatedReaction(
+     () => scale.value,
+@@ -183,9 +182,8 @@ const Gallery = <T,>(props: GalleryPropsWithRef<T>) => {
+         hasZoomed.value = false;
+         onZoomEnd && scheduleOnRN(onZoomEnd, activeIndex.value);
+       }
+-    },
+-    [scale]
+-  );
++    }
++);
+ 
+   // Reference handling
+   function setIndex(index: number) {
+diff --git a/node_modules/react-native-zoom-toolkit/src/components/gallery/GalleryGestureHandler.tsx b/node_modules/react-native-zoom-toolkit/src/components/gallery/GalleryGestureHandler.tsx
+index cd4b7bd..4eae72e 100644
+--- a/node_modules/react-native-zoom-toolkit/src/components/gallery/GalleryGestureHandler.tsx
++++ b/node_modules/react-native-zoom-toolkit/src/components/gallery/GalleryGestureHandler.tsx
+@@ -240,18 +240,16 @@ const GalleryGestureHandler = ({
+           released: val.released,
+           velocityY: val.velocityY,
+         });
+-    },
+-    [translate, isPullingVertical, pullReleased, velocityY]
+-  );
++    }
++);
+ 
+   useAnimatedReaction(
+     () => ({
+       width: rootSize.width.value,
+       height: rootSize.height.value,
+     }),
+-    () => reset(0, 0, minScale, false),
+-    [rootSize]
+-  );
++    () => reset(0, 0, minScale, false)
++);
+ 
+   const onGestureEndWrapper = () => {
+     overflow.value = 'hidden';
+@@ -513,7 +511,8 @@ const GalleryGestureHandler = ({
+         { scale: scale.value },
+       ],
+     };
+-  }, [rootSize, rootChildSize, translate, scale]);
++  }
++);
+ 
+   const composedTaps = Gesture.Exclusive(doubleTap, tap, longPress);
+   const composed = Gesture.Race(pan, pinch, composedTaps);
+diff --git a/node_modules/react-native-zoom-toolkit/src/components/gallery/GalleryItem.tsx b/node_modules/react-native-zoom-toolkit/src/components/gallery/GalleryItem.tsx
+index 9dc8996..6cdef1e 100644
+--- a/node_modules/react-native-zoom-toolkit/src/components/gallery/GalleryItem.tsx
++++ b/node_modules/react-native-zoom-toolkit/src/components/gallery/GalleryItem.tsx
+@@ -68,7 +68,8 @@ const GalleryItem = ({
+         { scale: innerScale.value },
+       ],
+     };
+-  }, [innerTranslate, innerScale]);
++  }
++);
+ 
+   const animatedRootStyles = useAnimatedStyle(
+     () => ({
+@@ -79,9 +80,8 @@ const GalleryItem = ({
+       position: 'absolute',
+       overflow: overflow.value,
+       opacity: activeIndex.value !== index && hideAdjacentItems.value ? 0 : 1,
+-    }),
+-    [overflow, activeIndex, index, hideAdjacentItems]
+-  );
++    })
++);
+ 
+   // @ts-ignore
+   const transitionStyle = useAnimatedStyle(() => {
+@@ -128,9 +128,8 @@ const GalleryItem = ({
+       innerTranslate.x.value = current.translate.x;
+       innerTranslate.y.value = current.translate.y;
+       innerScale.value = current.scale;
+-    },
+-    [activeIndex, translate, scale]
+-  );
++    }
++);
+ 
+   useAnimatedReaction(
+     () => activeIndex.value,
+@@ -143,9 +142,8 @@ const GalleryItem = ({
+         innerTranslate.y.value = 0;
+         innerScale.value = 1;
+       }
+-    },
+-    [activeIndex, innerSize]
+-  );
++    }
++);
+ 
+   return (
+     <Animated.View
+diff --git a/node_modules/react-native-zoom-toolkit/src/components/resumable/ResumableZoom.tsx b/node_modules/react-native-zoom-toolkit/src/components/resumable/ResumableZoom.tsx
+index 49585c6..66a386d 100644
+--- a/node_modules/react-native-zoom-toolkit/src/components/resumable/ResumableZoom.tsx
++++ b/node_modules/react-native-zoom-toolkit/src/components/resumable/ResumableZoom.tsx
+@@ -81,7 +81,8 @@ const ResumableZoom: React.FC<ResumableZoomPropsWithRef> = (props) => {
+     }
+ 
+     return userMaxScale;
+-  }, [userMaxScale, childSize]);
++  }
++);
+ 
+   useDerivedValue(() => {
+     extendedSize.width.value = extendGestures
+@@ -91,7 +92,8 @@ const ResumableZoom: React.FC<ResumableZoomPropsWithRef> = (props) => {
+     extendedSize.height.value = extendGestures
+       ? Math.max(rootSize.height.value, childSize.height.value)
+       : childSize.height.value;
+-  }, [extendGestures, rootSize, childSize]);
++  }
++);
+ 
+   const boundsFn: BoundsFuction = (optionalScale) => {
+     'worklet';
+@@ -127,7 +129,8 @@ const ResumableZoom: React.FC<ResumableZoomPropsWithRef> = (props) => {
+       translateY: translate.y.value,
+       scale: scale.value,
+     });
+-  }, [rootSize, childSize, translate, maxScale, scale]);
++  }
++);
+ 
+   const {
+     gesturesEnabled,
+@@ -247,7 +250,8 @@ const ResumableZoom: React.FC<ResumableZoomPropsWithRef> = (props) => {
+         { scale: scale.value },
+       ],
+     };
+-  }, [extendedSize, translate, scale]);
++  }
++);
+ 
+   const getState = (): CommonZoomState<number> => {
+     return {
+diff --git a/node_modules/react-native-zoom-toolkit/src/components/snapback/SnapbackZoom.tsx b/node_modules/react-native-zoom-toolkit/src/components/snapback/SnapbackZoom.tsx
+index 491d70e..a8a5b9d 100644
+--- a/node_modules/react-native-zoom-toolkit/src/components/snapback/SnapbackZoom.tsx
++++ b/node_modules/react-native-zoom-toolkit/src/components/snapback/SnapbackZoom.tsx
+@@ -74,7 +74,8 @@ const SnapbackZoom: React.FC<SnapBackZoomProps> = ({
+       height: containerSize.height.value,
+       scale: scale.value,
+     });
+-  }, [resizeConfig, containerSize, scale]);
++  }
++);
+ 
+   useDerivedValue(() => {
+     const state: SnapbackZoomState<number> = {
+@@ -99,7 +100,8 @@ const SnapbackZoom: React.FC<SnapBackZoomProps> = ({
+     }
+ 
+     onUpdate?.(state);
+-  }, [containerSize, position, childrenSize, resizeConfig, translate, scale]);
++  }
++);
+ 
+   const pinch = Gesture.Pinch()
+     .withTestId('pinch')
+@@ -200,9 +202,8 @@ const SnapbackZoom: React.FC<SnapBackZoomProps> = ({
+       height: resizeConfig?.size.height,
+       justifyContent: 'center',
+       alignItems: 'center',
+-    }),
+-    [resizeConfig]
+-  );
++    })
++);
+ 
+   const childStyle = useAnimatedStyle(() => {
+     const { width, height, deltaX, deltaY } = childrenSize.value;
+@@ -216,7 +217,8 @@ const SnapbackZoom: React.FC<SnapBackZoomProps> = ({
+         { scale: scale.value },
+       ],
+     };
+-  }, [childrenSize, translate, scale]);
++  }
++);
+ 
+   const composedTapGesture = Gesture.Exclusive(doubleTap, tap, longPress);
+ 
+diff --git a/node_modules/react-native-zoom-toolkit/src/hooks/useTransformationState.ts b/node_modules/react-native-zoom-toolkit/src/hooks/useTransformationState.ts
+index 08f446d..c56c1e5 100644
+--- a/node_modules/react-native-zoom-toolkit/src/hooks/useTransformationState.ts
++++ b/node_modules/react-native-zoom-toolkit/src/hooks/useTransformationState.ts
+@@ -116,7 +116,8 @@ export const useTransformationState = <T extends ComponentSelection>(
+       { translateY: translate.y.value },
+       { matrix },
+     ];
+-  }, [translate, scale, rotation, rotate]);
++  }
++);
+ 
+   const createSharedState = (): StateSelection<T, SharedValue<number>> => {
+     // @ts-ignore
+diff --git a/node_modules/react-native-zoom-toolkit/src/hooks/useZoomCallbacks.ts b/node_modules/react-native-zoom-toolkit/src/hooks/useZoomCallbacks.ts
+index 4e2f3d9..ea2d90e 100644
+--- a/node_modules/react-native-zoom-toolkit/src/hooks/useZoomCallbacks.ts
++++ b/node_modules/react-native-zoom-toolkit/src/hooks/useZoomCallbacks.ts
+@@ -53,7 +53,6 @@ export default function useZoomCallbacks<
+         hasReachedMaxScale.value = true;
+         scheduleOnRN(options.onMaxScaleReached, options.state.maxScale.value);
+       }
+-    },
+-    [options.state]
+-  );
++    }
++);
+ }

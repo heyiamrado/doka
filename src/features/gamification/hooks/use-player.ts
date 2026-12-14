@@ -26,6 +26,7 @@ export function useBadges() {
 export function useSeeBadge() {
   const client = useQueryClient();
   return useMutation({
+    meta: { quiet: true },
     mutationFn: (id: string) => repository.seeBadge(id),
     onSettled: () => client.invalidateQueries({ queryKey: playerKeys.all }),
   });

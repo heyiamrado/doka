@@ -18,9 +18,10 @@ import { useAddPhotos, usePhotos } from '@/features/journey';
 import { useExpenses } from '@/features/money';
 import { formatMoney } from '@/domain/money';
 import { dayTitle, toIso } from '@/lib/dates';
-import { Button, EmptyState, IconButton, RouteMap, Skeleton, Text, radius, space, toast } from '@/ui';
+import { Button, EmptyState, IconButton, Skeleton, Text, space, toast } from '@/ui';
 
 import { DayStrip } from './day-strip';
+import { RouteView } from './route-view';
 import { StartRow } from './start-row';
 import { StopRow } from './stop-row';
 
@@ -106,30 +107,28 @@ export function Plan({ tripId }: { tripId: string }) {
     }
     if (isMap) {
       return (
-        <View style={styles.map}>
-          <RouteMap
-            points={[
-              ...(origin
-                ? [
-                    {
-                      id: 'origin',
-                      lat: origin.lat,
-                      lng: origin.lng,
-                      label: `Start · ${origin.name}`,
-                      mark: '⌂',
-                    },
-                  ]
-                : []),
-              ...items.map(({ stop, place }) => ({
-                id: stop.id,
-                lat: place.lat,
-                lng: place.lng,
-                label: place.name,
-              })),
-            ]}
-            onSelect={(id) => id !== 'origin' && openStop(id)}
-          />
-        </View>
+        <RouteView
+          points={[
+            ...(origin
+              ? [
+                  {
+                    id: 'origin',
+                    lat: origin.lat,
+                    lng: origin.lng,
+                    label: `Start · ${origin.name}`,
+                    mark: '⌂',
+                  },
+                ]
+              : []),
+            ...items.map(({ stop, place }) => ({
+              id: stop.id,
+              lat: place.lat,
+              lng: place.lng,
+              label: place.name,
+            })),
+          ]}
+          onSelect={(id) => id !== 'origin' && openStop(id)}
+        />
       );
     }
     return (
@@ -272,13 +271,5 @@ const styles = StyleSheet.create({
   },
   center: {
     textAlign: 'center',
-  },
-  map: {
-    flex: 1,
-    marginHorizontal: space.lg,
-    marginBottom: space.lg,
-    borderRadius: radius.lg,
-    borderCurve: 'continuous',
-    overflow: 'hidden',
   },
 });

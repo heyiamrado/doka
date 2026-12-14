@@ -1,0 +1,58 @@
+diff --git a/node_modules/react-native-reorderable-list/lib/module/components/ScrollViewContainer.js b/node_modules/react-native-reorderable-list/lib/module/components/ScrollViewContainer.js
+index 44403dd..f7c4956 100644
+--- a/node_modules/react-native-reorderable-list/lib/module/components/ScrollViewContainer.js
++++ b/node_modules/react-native-reorderable-list/lib/module/components/ScrollViewContainer.js
+@@ -28,7 +28,8 @@ const ScrollViewContainerWithRef = ({
+   const outerScrollGesture = useMemo(() => Gesture.Native(), []);
+   const handleScroll = useAnimatedScrollHandler(e => {
+     scrollViewScrollOffsetXY.value = horizontalProp.value ? e.contentOffset.x : e.contentOffset.y;
+-  }, [scrollViewScrollOffsetXY]);
++  }
++);
+   const composedScrollHandler = useComposedEventHandler([handleScroll, onScroll || null]);
+   const contextValue = useMemo(() => ({
+     scrollViewContainerRef,
+diff --git a/node_modules/react-native-reorderable-list/lib/module/hooks/useReorderableDragStart.js b/node_modules/react-native-reorderable-list/lib/module/hooks/useReorderableDragStart.js
+index 49d4dc9..6fdc846 100644
+--- a/node_modules/react-native-reorderable-list/lib/module/hooks/useReorderableDragStart.js
++++ b/node_modules/react-native-reorderable-list/lib/module/hooks/useReorderableDragStart.js
+@@ -10,6 +10,7 @@ export const useReorderableDragStart = onStart => {
+     if (newValue && onStart) {
+       onStart(index);
+     }
+-  }, [onStart]);
++  }
++);
+ };
+ //# sourceMappingURL=useReorderableDragStart.js.map
+\ No newline at end of file
+diff --git a/node_modules/react-native-reorderable-list/src/components/ScrollViewContainer.tsx b/node_modules/react-native-reorderable-list/src/components/ScrollViewContainer.tsx
+index da02ba9..ca760fa 100644
+--- a/node_modules/react-native-reorderable-list/src/components/ScrollViewContainer.tsx
++++ b/node_modules/react-native-reorderable-list/src/components/ScrollViewContainer.tsx
+@@ -50,9 +50,8 @@ const ScrollViewContainerWithRef = (
+       scrollViewScrollOffsetXY.value = horizontalProp.value
+         ? e.contentOffset.x
+         : e.contentOffset.y;
+-    },
+-    [scrollViewScrollOffsetXY],
+-  );
++    }
++);
+ 
+   const composedScrollHandler = useComposedEventHandler([
+     handleScroll,
+diff --git a/node_modules/react-native-reorderable-list/src/hooks/useReorderableDragStart.ts b/node_modules/react-native-reorderable-list/src/hooks/useReorderableDragStart.ts
+index ac2347b..49242e9 100644
+--- a/node_modules/react-native-reorderable-list/src/hooks/useReorderableDragStart.ts
++++ b/node_modules/react-native-reorderable-list/src/hooks/useReorderableDragStart.ts
+@@ -12,7 +12,6 @@ export const useReorderableDragStart = (onStart: (index: number) => void) => {
+       if (newValue && onStart) {
+         onStart(index);
+       }
+-    },
+-    [onStart],
+-  );
++    }
++);
+ };

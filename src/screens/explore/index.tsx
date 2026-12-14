@@ -1,7 +1,9 @@
 import { router } from 'expo-router';
+import { useState } from 'react';
 import BottomSheet, { BottomSheetScrollView } from '@gorhom/bottom-sheet';
 import { Linking, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
+import { useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useCandidates, type Candidate } from '@/features/gamification';
@@ -39,6 +41,10 @@ function Nearby({ trip }: { trip: Trip }) {
   const { height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const bar = insets.bottom + tabBarGap + tabBarHeight;
+  const half = Math.round(height * 0.5);
+  const sheetTop = useSharedValue(height - half);
+  const [snap, setSnap] = useState(1);
+  const inset = snap === 0 ? bar + 96 : half;
   const access = useLocationAccess((state) => state.access);
   const locate = async () => {
     if (access === 'denied') return Linking.openSettings();
@@ -90,11 +96,14 @@ function Nearby({ trip }: { trip: Trip }) {
         onPin={open}
         head={position}
         focus={`${trip.id}:${position ? 'here' : 'none'}`}
-        inset={Math.round(height * 0.5)}
+        inset={inset}
+        sheetTop={sheetTop}
       />
       <BottomSheet
         index={1}
         snapPoints={[bar + 96, '50%', '92%']}
+        animatedPosition={sheetTop}
+        onAnimate={(_, to) => setSnap(to)}
         enableDynamicSizing={false}
         backgroundStyle={{ backgroundColor: colors.bg }}
         handleIndicatorStyle={{ backgroundColor: colors.border }}

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import type { SharedValue } from 'react-native-reanimated';
 
 export type MapPoint = {
   id: string;
@@ -12,6 +13,7 @@ export type MapPoint = {
 
 export type RouteMapProps = {
   points: MapPoint[];
+  here?: LatLng;
   onSelect?: (id: string) => void;
 };
 
@@ -38,4 +40,5 @@ export type JourneyMapProps = {
   isStatic?: boolean;
   onPhoto?: (id: string) => void;
   onPin?: (id: string) => void;
+  sheetTop?: SharedValue<number>;
 };

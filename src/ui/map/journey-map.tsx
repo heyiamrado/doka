@@ -1,13 +1,14 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { Image } from 'expo-image';
 import { StyleSheet, View } from 'react-native';
+import Animated, { Extrapolation, interpolate, useAnimatedStyle } from 'react-native-reanimated';
 import MapView, { Marker, Polyline } from 'react-native-maps';
 
 import { Icon } from '../icon';
-import { IconButton } from '../icon-button';
 import { Text } from '../text';
 import { space, useTheme } from '../theme';
 import { Here } from './here';
+import { MapButton } from './map-button';
 import { PinMarker } from './pin-marker';
 import type { JourneyMapProps, LatLng } from './types';
 
@@ -44,6 +45,7 @@ export function JourneyMap({
   isStatic,
   onPhoto,
   onPin,
+  sheetTop,
 }: JourneyMapProps) {
   const { colors, scheme } = useTheme();
   const map = useRef<MapView>(null);
@@ -58,6 +60,28 @@ export function JourneyMap({
     });
 
   const refit = useEffectEvent(fit);
+
+  const openPin = (id?: string) => {
+    const pin = pins.find((item) => item.id === id && item.glyph);
+    if (!pin || !onPin) return;
+    setPanned(focus);
+    map.current?.animateCamera({ center: toMap(pin) }, { duration: 250 });
+    setTimeout(() => onPin(pin.id), 200);
+  };
+
+  const onSheet = useAnimatedStyle(() => {
+    if (!sheetTop) return {};
+    const top = sheetTop.get();
+    return {
+      top: top - 48 - space.md,
+      opacity: interpolate(top, [140, 220], [0, 1], Extrapolation.CLAMP),
+    };
+  });
+
+  const followMe = () => {
+    setPanned(undefined);
+    if (head) map.current?.animateCamera({ center: toMap(head) }, { duration: 350 });
+  };
 
   useEffect(() => {
     refit();
@@ -83,10 +107,11 @@ export function JourneyMap({
         mapPadding={{ top: 0, right: 0, bottom: inset, left: 0 }}
         onMapReady={fit}
         onPanDrag={() => setPanned(focus)}
+        onMarkerPress={({ nativeEvent }) => openPin(nativeEvent.id)}
       >
         {pins.map((pin, index) =>
           pin.glyph ? (
-            <PinMarker key={pin.id} pin={pin} onPress={() => onPin?.(pin.id)} />
+            <PinMarker key={pin.id} pin={pin} />
           ) : (
             <Marker key={pin.id} coordinate={toMap(pin)} title={pin.label} tracksViewChanges={false}>
               <View style={[styles.pin, { backgroundColor: colors.surface, borderColor: colors.sky }]}>
@@ -134,14 +159,21 @@ export function JourneyMap({
           </Marker>
         ) : null}
       </MapView>
-      {head && !isFollowing ? (
-        <View style={[styles.recenter, { bottom: inset + space.md }]}>
-          <IconButton
-            icon={{ ios: 'location.fill', android: 'my_location' }}
-            label="Follow me"
-            onPress={() => setPanned(undefined)}
+      {head && !isStatic ? (
+        <Animated.View
+          style={[styles.recenter, sheetTop ? onSheet : { bottom: inset + space.md }]}
+          pointerEvents="box-none"
+        >
+          <MapButton
+            icon={
+              isFollowing
+                ? { ios: 'location.fill', android: 'my_location' }
+                : { ios: 'location', android: 'location_searching' }
+            }
+            label={isFollowing ? 'Following you' : 'Show my location'}
+            onPress={followMe}
           />
-        </View>
+        </Animated.View>
       ) : null}
     </View>
   );

@@ -4,7 +4,7 @@ import { Marker } from 'react-native-maps';
 import { PlacePin, pinHeight } from './place-pin';
 import type { MapPoint } from './types';
 
-export function PinMarker({ pin, onPress }: { pin: MapPoint; onPress?: () => void }) {
+export function PinMarker({ pin }: { pin: MapPoint }) {
   const [isDrawn, setDrawn] = useState(false);
 
   useEffect(() => {
@@ -18,7 +18,7 @@ export function PinMarker({ pin, onPress }: { pin: MapPoint; onPress?: () => voi
       anchor={{ x: 0.5, y: 1 }}
       centerOffset={{ x: 0, y: -pinHeight(pin.isFeatured) / 2 }}
       zIndex={pin.isFeatured ? 2 : 1}
-      onPress={onPress}
+      identifier={pin.id}
       tracksViewChanges={!isDrawn}
       accessibilityLabel={`${pin.label}. Opens details.`}
     >

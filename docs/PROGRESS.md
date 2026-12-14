@@ -31,6 +31,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done
 
 ## Log
 
+- 2026-12-14 — Map pin taps go through the map (`onMarkerPress`) with a glide before opening; `MapButton` locate-me always visible, riding the Explore sheet; map padding follows the sheet. Plan route map shows your position, a locate button and full-screen expand (`RouteView`). New `Busy` loading card (running Doka, moving road, rotating text) for every mutation via `useIsSaving`; quiet mutations opt out. Reanimated "Dependencies…" warning fixed at the source: `patch-package` patches for `@gorhom/bottom-sheet`, `react-native-reorderable-list`, `react-native-zoom-toolkit` drop the dependency lists native ignores (`postinstall`); LogBox hide removed.
 - 2026-12-14 — Explore map: pulsing "you are here" marker, teardrop category pins (gold for featured) anchored at the tip, tap a pin → place detail, pins only for the current city; GPS high accuracy (5 m). Silenced the known `@gorhom/bottom-sheet` 5.2.14 Reanimated "Dependencies…" warning (`LogBox.ignoreLogs`).
 - 2026-12-14 — Fix: Explore kept showing "Open Settings" after turning location on; permission is re-read when the app becomes active.
 - 2026-12-14 — Real foreground GPS (ADR-0008): `expo-location` watch → `usePosition` (teleport → walk → GPS); Explore "Use my location"; Featured and Nearby follow the city you are in; 5 Phnom Penh places (DB v13). Place detail: category and city on one line.
