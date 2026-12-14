@@ -13,6 +13,7 @@ import { useRunCheckIn } from '@/screens/check-in';
 import { lineLabel } from '@/screens/check-in/lines';
 import { reasonText } from '@/screens/check-in/reason';
 import { categories } from '@/screens/stop/category';
+import { PlaceIcon } from '@/screens/stop/place-icon';
 import {
   Button,
   Card,
@@ -28,6 +29,7 @@ import {
   useTheme,
 } from '@/ui';
 
+import { Fact } from './fact';
 import { PlaceBackdrop } from './hero';
 import { placePhoto } from './image';
 import { Moments } from './moments';
@@ -106,22 +108,49 @@ export function PlaceDetail({ tripId, placeId }: { tripId: string; placeId: stri
                 </Text>
               </View>
             ) : null}
-            <Text variant="caption" tone="muted" style={styles.kind}>
-              {categories[place.category].label} · {place.city}
-            </Text>
             <Text variant="display">{place.name}</Text>
             {place.blurb ? (
               <Text variant="body" tone="muted">
                 {place.blurb}
               </Text>
             ) : null}
+            <View style={styles.facts}>
+              <Fact
+                icon={<PlaceIcon category={place.category} color={colors.primary} size={18} />}
+                label="Category"
+                value={categories[place.category].label}
+              />
+              <Fact
+                icon={
+                  <Icon
+                    name={{ ios: 'mappin.and.ellipse', android: 'location_on' }}
+                    size={18}
+                    color={colors.primary}
+                  />
+                }
+                label="City"
+                value={place.city}
+              />
+            </View>
           </View>
           <Card>
             <StatRow
               items={[
-                { label: 'Away', value: distance !== undefined ? formatDistance(distance) : '—' },
-                { label: 'Check-in range', value: `${place.radius} m` },
-                { label: 'You could earn', value: `+${totalPoints(preview)}` },
+                {
+                  label: 'Away',
+                  value: distance !== undefined ? formatDistance(distance) : '—',
+                  icon: { ios: 'figure.walk', android: 'directions_walk' },
+                },
+                {
+                  label: 'Check-in range',
+                  value: `${place.radius} m`,
+                  icon: { ios: 'scope', android: 'my_location' },
+                },
+                {
+                  label: 'You could earn',
+                  value: `+${totalPoints(preview)}`,
+                  icon: { ios: 'star.fill', android: 'star' },
+                },
               ]}
             />
             <View style={styles.chips}>
@@ -281,10 +310,9 @@ const styles = StyleSheet.create({
   title: {
     gap: space.xs,
   },
-  kind: {
-    textTransform: 'uppercase',
-    letterSpacing: 1.2,
-    fontWeight: '700',
+  facts: {
+    gap: space.md,
+    marginTop: space.md,
   },
   chips: {
     flexDirection: 'row',

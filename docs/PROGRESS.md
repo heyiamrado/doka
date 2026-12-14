@@ -31,6 +31,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done
 
 ## Log
 
+- 2026-12-14 — Place detail: category and city on their own lines with icons under the blurb; stat icons (walk, range, points) via `Stat.icon`.
 - 2026-12-14 — Place detail: full-width photo with parallax on scroll (stays full, pull-down stretch), Star button with count (`stars` table), "Moments from travelers" grid of public moments; photo viewer Public / Only trip toggle for your stop moments. DB v11.
 - 2026-12-14 — Explore: minimal featured cards (photo, thin gold border, ★ Featured chip, name, kind · distance); tapping a card or row opens the new Place detail screen (full-bleed photo hero with credit, title sheet, points you could earn, plan days, check-ins here, map, Check in bar). `Place.image` + eight credited Wikimedia Commons photos.
 - 2026-12-14 — Explore: featured cards are gold "golden tickets" (foil edge, navy card, gold shimmer, gold ribbon and Check in button); subtitle "Hand-picked highlights for your trip". New `gold` token, `Shine` (shared with the glass card) and `Button` variant `gold`.
