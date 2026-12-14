@@ -1,0 +1,36 @@
+# Progress
+
+Current checkpoint: **CP00** (waiting for on-device check)
+
+Tick a checkpoint only when every acceptance criterion in its file passes and the Definition of Done (doc 09) holds. Add a short note (date, anything surprising, follow-ups).
+
+Order is **frontend first** — see [ADR-0006](./adr/0006-frontend-first-local-repositories.md).
+
+| CP | Title | Phase | Status | Notes |
+|----|-------|:-----:|:------:|-------|
+| 00 | [Project setup & tooling](./checkpoints/CP00-project-setup.md) | A | 🟨 | Done except opening in Expo Go on the phone |
+| 01 | [Design system & app shell](./checkpoints/CP01-design-system-and-shell.md) | A | ⬜ | |
+| 02 | [Local data layer & mock auth](./checkpoints/CP02-local-data-and-mock-auth.md) | A | ⬜ | |
+| 03 | [Trips & members](./checkpoints/CP03-trips-and-members.md) | A | ⬜ | |
+| 04 | [Itinerary & places](./checkpoints/CP04-itinerary-and-places.md) | A | ⬜ | |
+| 05 | [Finance domain core](./checkpoints/CP05-finance-domain-core.md) | A | ⬜ | |
+| 06 | [Expenses & group split](./checkpoints/CP06-expenses-and-split.md) | A | ⬜ | |
+| 07 | [Budget dashboard & alerts](./checkpoints/CP07-budget-dashboard.md) | A | ⬜ | |
+| 08 | [Journey: sessions & route tracking](./checkpoints/CP08-journey-tracking.md) | A | ⬜ | |
+| 09 | [Photos & legs](./checkpoints/CP09-photos-and-legs.md) | A | ⬜ | |
+| 10 | [Check-ins & points](./checkpoints/CP10-check-ins-and-points.md) | A | ⬜ | |
+| 11 | [Badges, leaderboard, summary & replay](./checkpoints/CP11-badges-leaderboard-summary-replay.md) | A | ⬜ | |
+| 12 | [Supabase & real auth](./checkpoints/CP12-backend-and-auth.md) | B | ⬜ | |
+| 13 | [Planning sync](./checkpoints/CP13-planning-sync.md) | B | ⬜ | |
+| 14 | [Offline outbox & finance sync](./checkpoints/CP14-offline-outbox-and-finance-sync.md) | B | ⬜ | |
+| 15 | [Journey & gamification sync](./checkpoints/CP15-journey-and-gamification-sync.md) | B | ⬜ | |
+| 16 | [Hardening](./checkpoints/CP16-hardening.md) | C | ⬜ | |
+| 17 | [Dev build, background location & release](./checkpoints/CP17-dev-build-background-and-release.md) | C | ⬜ | |
+
+Legend: ⬜ not started · 🟨 in progress · ✅ done
+
+## Log
+
+- 2026-12-14 — Docs drafted (planning → design → system design → build plan).
+- 2026-12-14 — Plan reordered to frontend first (ADR-0006).
+- 2026-12-14 — CP00: Expo SDK 58 scaffold, routes in `src/app/`, `app.config.ts`, folder skeleton, Jest + ESLint + Prettier, `env.ts` (zod), `newId()` via `expo-crypto` `randomUUID`. typecheck / lint / tests / expo-doctor (20/20) / iOS + Android bundle export all pass. TS 6 needs `types: ["jest","node"]` in tsconfig.

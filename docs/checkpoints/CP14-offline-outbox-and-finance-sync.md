@@ -1,0 +1,24 @@
+# CP14 — Offline Outbox & Finance Sync
+
+**Goal:** expenses and settlements on the server, safe offline, with real FX rates.
+
+## Read first
+- [03 System architecture → Offline-first strategy](../03-system-architecture.md)
+- [04 Design patterns → Command + Outbox](../04-design-patterns.md)
+- [06 Data flow → Offline write flow, Outbox, FX rules](../06-data-flow-and-api.md)
+- [05 Database schema → Finance](../05-database-schema.md)
+- [ADR-0002 Offline outbox](../adr/0002-offline-outbox.md)
+
+## Tasks
+1. `src/lib/db/sqlite.ts` local tables (`outbox`, `fx_cache`, `budget_alerts_sent`).
+2. Outbox store, processor (mutex, AppState/NetInfo triggers, backoff, per-trip FIFO, upload lane, auth pause), typed handlers.
+3. Query cache persistence to SQLite; `useConnectivity`, offline banner, `SyncBadge`, sync-issues sheet.
+4. Migration `0004_finance`: expenses, shares, settlements, `fx_rates`, `upsert_expense`, `member_balances`, RLS, `receipts` bucket.
+5. Edge Function `fx-rate`; `SupabaseFxRepository` with cache fallback.
+6. `SupabaseExpenseRepository` writing through the outbox; handlers `expense.upsert`, `expense.delete`, `settlement.upsert`, `receipt.upload`.
+7. pgTAP using CP05 fixtures; client vs server balances agree.
+
+## Acceptance criteria
+- [ ] Airplane mode: add 3 expenses, restart, reconnect → synced, no duplicates.
+- [ ] Permanently failing command visible in Sync issues and discardable.
+- [ ] CP06/CP07 acceptance criteria still pass.

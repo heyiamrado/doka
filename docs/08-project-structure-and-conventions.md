@@ -1,0 +1,86 @@
+# 08 — Project Structure & Conventions
+
+## Repository layout
+
+```
+trip-planner/
+├─ src/
+│  ├─ app/                       Expo Router routes ONLY (every file is a route; thin)
+│  ├─ screens/                   screen bodies rendered by routes once they outgrow the route file
+│  ├─ domain/                    Shared value objects: money, geo-point, date-range, result
+│  ├─ features/
+│  │  ├─ auth/        { data, hooks, ui }
+│  │  ├─ planning/    { domain, data, hooks, ui }     trips, days, stops, places, members
+│  │  ├─ finance/     { domain, data, hooks, ui }     budget, expenses, split, settlements, fx
+│  │  ├─ journey/     { domain, data, hooks, ui }     sessions, track points, legs, photos, replay
+│  │  └─ gamification/{ domain, data, hooks, ui }     check-ins, points, badges, leaderboard
+│  ├─ lib/
+│  │  ├─ supabase/               client, generated types (database.types.ts)
+│  │  ├─ query/                  query client, persister, keys
+│  │  ├─ outbox/                 sqlite store, processor, handlers
+│  │  ├─ location/               LocationService facade, filters
+│  │  ├─ media/                  MediaService: capture, exif, compress, upload
+│  │  ├─ places/                 PlacesProvider adapter + implementations
+│  │  ├─ ids.ts                  newId() via expo-crypto randomUUID
+│  │  ├─ notifications/
+│  │  └─ env.ts                  typed env access (zod)
+│  ├─ ui/
+│  │  ├─ theme/                  tokens.ts, use-theme.ts
+│  │  ├─ map/                    map adapter + markers
+│  │  └─ *.tsx                   primitives
+│  └─ i18n/strings.ts
+├─ supabase/
+│  ├─ migrations/
+│  ├─ functions/                 edge functions (Deno)
+│  ├─ tests/                     pgTAP tests
+│  └─ seed.sql
+├─ e2e/                          Maestro flows
+├─ docs/                         ← you are here
+├─ app.config.ts
+├─ eas.json
+├─ AGENTS.md                     Expo template guidance (versioned docs, expo install)
+└─ CLAUDE.md                     points agents to docs + current checkpoint
+```
+
+Each feature exposes a public surface via `src/features/<name>/index.ts`. Other features import only from that index, never deep paths.
+
+## Naming
+
+| Thing | Convention | Example |
+|-------|------------|---------|
+| Files | kebab-case | `expense-repository.ts`, `budget-ring.tsx` |
+| Components | PascalCase | `BudgetRing` |
+| Hooks | `use` + camelCase | `useTripBudget` |
+| Domain functions | verb-first camelCase | `computeBalances`, `allocateEqual` |
+| Types | PascalCase, no `I` prefix | `Expense`, `SplitStrategy` |
+| DB | snake_case | `paid_by_member_id` |
+| Query keys | `<feature>Keys` factory | `tripKeys.expenses(id)` |
+| Tests | `*.test.ts` next to the file | `equal-split.test.ts` |
+| Ids | `newId()` from `@/lib/ids`; domain receives it as a parameter | `createExpense({ newId, ... })` |
+
+## Code rules
+
+- **No comments or TODOs in code.** Names and small functions carry the meaning; decisions go into docs/ADRs.
+- TypeScript `strict`, `noUncheckedIndexedAccess`, no `any` outside generated types.
+- Domain layer: pure functions, no React/Expo/Supabase imports, 100 % deterministic (inject `now()` and id generator).
+- Money: only via `src/domain/money.ts`. Lint rule bans `parseFloat`/`toFixed` in `finance/`.
+- Components ≤ ~150 lines; extract subcomponents/hooks beyond that.
+- Styling via theme tokens only; no raw hex colours or magic numbers in feature code.
+- Use the existing primitives in `src/ui` before creating new ones.
+- Errors: repositories throw `AppError`; hooks expose `{ data, error, isLoading }`; screens render `ErrorState`.
+- Prefer named exports, except route files in `src/app/` which must default-export the screen. One component per file.
+- Keep `StyleSheet.create` at the bottom of the component file; tests next to the file they test.
+- Install Expo/native packages with `npx expo install`, never plain `npm install`.
+- Dates: store UTC ISO; render with trip's destination timezone when known.
+
+## Git workflow
+
+- Branch per checkpoint: `cp/03-itinerary`.
+- Conventional commits: `feat(finance): add percent split strategy`.
+- A checkpoint PR must update `docs/PROGRESS.md`.
+
+## Tooling
+
+- ESLint (`eslint-config-expo`) + Prettier.
+- `supabase gen types typescript --local > src/lib/supabase/database.types.ts` after each migration.
+- Scripts in `package.json`: `start`, `start:tunnel`, `lint`, `typecheck`, `test`, `db:reset`, `db:types`, `e2e`.

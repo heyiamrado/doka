@@ -1,0 +1,24 @@
+# Architecture Decision Records
+
+| ADR | Title | Status |
+|-----|-------|--------|
+| [0001](./0001-supabase-backend.md) | Supabase as backend | Accepted |
+| [0002](./0002-offline-outbox.md) | Offline writes through a SQLite outbox | Accepted |
+| [0003](./0003-maps-library.md) | react-native-maps for maps | Accepted |
+| [0004](./0004-places-provider.md) | Google Places via Edge Function behind an adapter | Accepted |
+| [0005](./0005-server-authoritative-points.md) | Server-authoritative check-ins and points | Accepted |
+| [0006](./0006-frontend-first-local-repositories.md) | Build the mobile app first on local repositories | Accepted |
+
+## Template
+
+```md
+# ADR-NNNN — Title
+
+- Status: Proposed | Accepted | Superseded by ADR-XXXX
+- Date: YYYY-MM-DD
+
+## Context
+## Decision
+## Consequences
+## Alternatives considered
+```

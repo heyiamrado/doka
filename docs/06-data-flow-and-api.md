@@ -1,0 +1,150 @@
+# 06 — Data Flow & API
+
+## Query keys (single factory per feature)
+
+```ts
+export const tripKeys = {
+  all: ['trips'] as const,
+  list: () => [...tripKeys.all, 'list'] as const,
+  detail: (id: string) => [...tripKeys.all, id] as const,
+  days: (id: string) => [...tripKeys.detail(id), 'days'] as const,
+  stops: (id: string) => [...tripKeys.detail(id), 'stops'] as const,
+  members: (id: string) => [...tripKeys.detail(id), 'members'] as const,
+  expenses: (id: string) => [...tripKeys.detail(id), 'expenses'] as const,
+  balances: (id: string) => [...tripKeys.detail(id), 'balances'] as const,
+  budget: (id: string) => [...tripKeys.detail(id), 'budget'] as const,
+  sessions: (id: string) => [...tripKeys.detail(id), 'sessions'] as const,
+  photos: (id: string) => [...tripKeys.detail(id), 'photos'] as const,
+  checkIns: (id: string) => [...tripKeys.detail(id), 'check-ins'] as const,
+  leaderboard: (id: string) => [...tripKeys.detail(id), 'leaderboard'] as const,
+};
+```
+
+Invalidating `tripKeys.detail(id)` refreshes everything for one trip.
+
+## Repository contracts
+
+| Repository | Methods |
+|------------|---------|
+| `AuthRepository` | `signUp`, `signIn`, `signOut`, `getSession`, `onAuthChange` |
+| `ProfileRepository` | `getMe`, `update`, `uploadAvatar` |
+| `TripRepository` | `list`, `get`, `create`, `update`, `setStatus`, `joinByCode`, `members`, `setRole`, `removeMember`, `addGuest` |
+| `ItineraryRepository` | `days`, `stops`, `upsertStop`, `moveStop(id, dayId, position)`, `deleteStop` |
+| `PlacesRepository` | `search`, `details`, `nearby`, `ensurePlace(summary) → Place` |
+| `BudgetRepository` | `categories`, `upsertCategory`, `setTotal` |
+| `ExpenseRepository` | `list`, `upsert(expense, shares)`, `softDelete`, `balances`, `settlements`, `upsertSettlement` |
+| `FxRepository` | `rate(base, quote, date)` |
+| `JourneyRepository` | `sessions`, `startSession`, `endSession`, `appendPoints`, `legs(sessionId)`, `photos(tripId)`, `upsertPhoto`, `uploadPhoto` |
+| `CheckInRepository` | `checkIn(dto)`, `list(tripId)`, `leaderboard(tripId)`, `myPoints`, `myBadges` |
+
+Repositories return **domain types**, throw typed `AppError` (`network`, `auth`, `forbidden`, `validation`, `conflict`, `unknown`).
+
+## Read flow
+
+```mermaid
+sequenceDiagram
+  participant S as Screen
+  participant H as useExpenses (hook)
+  participant Q as QueryClient
+  participant R as ExpenseRepository
+  participant DB as Supabase
+  S->>H: render
+  H->>Q: useQuery(tripKeys.expenses(id))
+  Q-->>S: cached data (persisted, instant)
+  Q->>R: list(tripId) if stale
+  R->>DB: select ... where trip_id
+  DB-->>R: rows
+  R-->>Q: Expense[] (mapped)
+  Q-->>S: re-render
+```
+
+## Offline write flow (outbox)
+
+```mermaid
+sequenceDiagram
+  participant S as AddExpense screen
+  participant H as useSaveExpense
+  participant Q as QueryClient
+  participant O as Outbox (SQLite)
+  participant P as OutboxProcessor
+  participant DB as Supabase RPC
+  S->>H: submit(form)
+  H->>H: createExpense() factory + split strategy
+  H->>Q: setQueryData (optimistic, syncState=pending)
+  H->>O: enqueue {type:'expense.upsert', payload}
+  O-->>S: done (navigate back)
+  P->>O: next ready command (online)
+  P->>DB: upsert_expense(expense, shares)
+  alt success
+    P->>O: delete command
+    P->>Q: invalidate balances, budget
+  else retryable error
+    P->>O: attempts++, next_at = backoff
+  else permanent error
+    P->>O: mark failed
+    P->>Q: mark item syncState=failed (UI shows retry/discard)
+  end
+```
+
+### Outbox table (SQLite)
+
+```sql
+create table if not exists outbox (
+  id text primary key,
+  trip_id text not null,
+  type text not null,
+  payload text not null,
+  created_at integer not null,
+  attempts integer not null default 0,
+  next_at integer not null,
+  status text not null default 'ready',
+  last_error text
+);
+create index if not exists outbox_ready on outbox (status, next_at, created_at);
+```
+
+### Processor rules
+
+- Triggers: app start, app foreground, NetInfo `isInternetReachable` → true, after enqueue, every 30 s while items are pending.
+- One runner at a time (in-memory mutex).
+- FIFO per trip; `photo.upload` may run in parallel (max 2) since it's the slow one.
+- Backoff: `min(2^attempts × 2 s, 10 min)` with ±20 % jitter.
+- Permanent errors: `validation`, `forbidden`, `shares_do_not_sum` → `failed`, surface in a "Sync issues" sheet.
+- `auth` error → pause processor, refresh session, resume.
+- Global sync indicator in header: `synced` / `syncing n` / `n failed`.
+
+## Realtime
+
+```ts
+supabase
+  .channel(`trip:${tripId}`)
+  .on('postgres_changes', { event: '*', schema: 'public', table: 'expenses', filter: `trip_id=eq.${tripId}` }, () =>
+    queryClient.invalidateQueries({ queryKey: tripKeys.expenses(tripId) }))
+  .on('postgres_changes', { event: '*', schema: 'public', table: 'check_ins', filter: `trip_id=eq.${tripId}` }, () =>
+    queryClient.invalidateQueries({ queryKey: tripKeys.leaderboard(tripId) }))
+  .subscribe();
+```
+
+Subscribe in `useTripRealtime(tripId)` mounted in the trip layout; unsubscribe on unmount and on background.
+
+## RPC & Edge Function API
+
+| Name | Kind | Input | Output |
+|------|------|-------|--------|
+| `join_trip` | RPC | `{ code }` | `{ trip_id }` |
+| `upsert_expense` | RPC | `expense jsonb, shares jsonb` | void |
+| `check_in` | RPC | `CheckInDTO` | `{ status, reject_reason?, points[], badges[] }` |
+| `rebuild_legs` | RPC | `session_id` | `Leg[]` |
+| `trip_leaderboard` | RPC | `trip_id` | `{ member_id, display_name, points, check_ins }[]` |
+| `places-search` | Edge Fn | `{ q, lat?, lng? }` | `PlaceSummary[]` |
+| `places-details` | Edge Fn | `{ providerId }` | `PlaceDetails` (also upserts into `places`) |
+| `places-nearby` | Edge Fn | `{ lat, lng, radius }` | `PlaceSummary[]` |
+| `fx-rate` | Edge Fn | `{ base, quote, date }` | `{ rate, asOf }` (cached in `fx_rates`) |
+
+Edge Functions validate input with zod, require a valid JWT, and rate-limit per user (simple counter table).
+
+## FX conversion rules
+
+- Rate fetched when the expense is created (date = `spent_at` date), stored on the expense (`fx_rate`). Never recomputed later.
+- Offline: use last cached rate for the pair from SQLite; mark `fxEstimated = true`; outbox handler refreshes the rate before upload if the expense is still pending.
+- `base_amount_minor = roundHalfEven(amount_minor × rate × 10^(baseExp − quoteExp))`.

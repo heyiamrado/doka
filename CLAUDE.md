@@ -1,0 +1,20 @@
+# Trip Planner — agent instructions
+
+This project is built checkpoint by checkpoint from the docs in `docs/`.
+
+Before writing any code:
+1. Read `docs/PROGRESS.md` to find the current checkpoint.
+2. Read that checkpoint file in `docs/checkpoints/` and every doc it lists under "Read first".
+3. Follow `docs/08-project-structure-and-conventions.md`.
+
+Rules:
+- Frontend first (docs/adr/0006): checkpoints CP00–CP11 use local repositories only; no Supabase code before CP12.
+- Routes live in `src/app/` (routes only). Follow `AGENTS.md` for Expo specifics (`npx expo install`, versioned SDK 58 docs).
+- Build only the current checkpoint's tasks; do not start the next one.
+- No comments or TODOs in code.
+- Money is integer minor units via `src/domain/money.ts`; never floats.
+- Screens never call Supabase directly: screen → hook → repository.
+- If implementation must differ from the docs, update the doc (or add an ADR in `docs/adr/`) in the same change.
+- When done: verify acceptance criteria, run `npm run typecheck && npm run lint && npm test`, update `docs/PROGRESS.md`.
+
+Stack: Expo SDK 58, Expo Router, TypeScript strict, TanStack Query, Zustand, expo-sqlite, Supabase (Postgres + PostGIS), react-native-maps, expo-location. Preview on phone with Expo Go via `npm run start:tunnel` until CP17.
