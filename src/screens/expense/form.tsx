@@ -90,7 +90,9 @@ export function ExpenseForm({ trip, stops, members, meId, expense, shares, draft
   const [title, setTitle] = useState(expense?.title ?? draft?.title ?? '');
   const [category, setCategory] = useState<ExpenseCategory>(expense?.category ?? 'food');
   const [paidBy, setPaidBy] = useState(expense?.paidBy ?? meId ?? everyone[0] ?? '');
-  const [date, setDate] = useState(expense ? new Date(expense.spentAt) : defaultDate(trip));
+  const [date, setDate] = useState(
+    expense ? new Date(expense.spentAt) : draft?.receipt ? new Date() : defaultDate(trip),
+  );
   const [method, setMethod] = useState<SplitMethod>(expense?.splitMethod ?? 'equal');
   const [included, setIncluded] = useState(shares?.map((share) => share.memberId) ?? everyone);
   const [values, setValues] = useState<Record<string, string>>(startValues(expense, shares));

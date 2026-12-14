@@ -2,7 +2,6 @@ import { useQuery } from '@tanstack/react-query';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useShareIntentContext } from 'expo-share-intent';
-import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { readReceipt, type ReceiptGuess } from '@/features/money';
@@ -13,7 +12,7 @@ import { Card, EmptyState, ListRow, Loader, Screen, Text, radius, space } from '
 
 const steps = ['Reading the receipt…', 'Finding the amount…', 'Almost there…'];
 
-const open = (trip: Trip, receipt: string, guess: ReceiptGuess) =>
+const openExpense = (trip: Trip, receipt: string, guess: ReceiptGuess) =>
   router.replace({
     pathname: '/trip/[tripId]/expense/new',
     params: {
@@ -35,15 +34,9 @@ export function ShareReceipt() {
     enabled: !!uri,
     staleTime: Infinity,
   });
-  const active = (trips.data ?? []).filter((trip) => tripGroup(trip) !== 'past');
-  const only = active.filter((trip) => tripGroup(trip) === 'active');
-  const single = only.length === 1 ? only[0] : undefined;
-
-  useEffect(() => {
-    if (!uri || !guess.data || !single) return;
-    resetShareIntent();
-    open(single, uri, guess.data);
-  }, [uri, guess.data, single, resetShareIntent]);
+  const choices = (trips.data ?? [])
+    .filter((trip) => tripGroup(trip) !== 'past')
+    .sort((a, b) => Number(tripGroup(b) === 'active') - Number(tripGroup(a) === 'active'));
 
   if (isReady && !uri) {
     return (
@@ -56,10 +49,10 @@ export function ShareReceipt() {
       </Screen>
     );
   }
-  if (!uri || !guess.data || !trips.data || single) {
+  if (!uri || !guess.data || !trips.data) {
     return <Loader title="Doka is reading" steps={steps} label="Reading the receipt" isLooping />;
   }
-  if (active.length === 0) {
+  if (choices.length === 0) {
     return (
       <Screen>
         <EmptyState
@@ -73,7 +66,7 @@ export function ShareReceipt() {
 
   const pick = (trip: Trip) => {
     resetShareIntent();
-    open(trip, uri, guess.data);
+    openExpense(trip, uri, guess.data);
   };
 
   return (
@@ -91,10 +84,20 @@ export function ShareReceipt() {
           </Text>
         </View>
       </View>
-      <Text variant="headline">Add it to which trip?</Text>
+      <View style={styles.text}>
+        <Text variant="headline">Add it to which trip?</Text>
+        <Text variant="callout" tone="muted">
+          Paid before you set off, like gas or a repair? Pick the upcoming trip.
+        </Text>
+      </View>
       <Card>
-        {active.map((trip) => (
-          <ListRow key={trip.id} title={trip.name} subtitle={trip.destination} onPress={() => pick(trip)} />
+        {choices.map((trip) => (
+          <ListRow
+            key={trip.id}
+            title={trip.name}
+            subtitle={`${tripGroup(trip) === 'active' ? 'In progress' : 'Upcoming'} · ${trip.destination}`}
+            onPress={() => pick(trip)}
+          />
         ))}
       </Card>
     </Screen>

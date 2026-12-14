@@ -31,6 +31,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done
 
 ## Log
 
+- 2026-12-14 — Share a receipt: always asks which trip after reading (in-progress first, then upcoming, with a hint for costs before you set off like gas or repairs); no more auto-open with one trip. Shared receipts default the expense date to today, not the upcoming trip's start.
 - 2026-12-14 — Plan stop cards: money is a `ProgressBar` (spent / planned, blue → amber → red) with "spent / planned" beside it, instead of text only; free stops keep the text.
 - 2026-12-14 — Smoother app: removed the 150–400 ms fake delay in every local repository (`latency`), local DB saves are async (`setItemAsync`) so they no longer freeze the UI; docs/08 Performance notes (test smoothness on a release build).
 - 2026-12-14 — Profile → Appearance: System / Light / Dark chips; saved in the device-only `appearance` store and applied with `Appearance.setColorScheme` from the root layout (`src/lib/appearance.ts`). docs/07 Profile settings, docs/11 store + change log.
