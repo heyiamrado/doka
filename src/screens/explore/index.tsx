@@ -84,14 +84,6 @@ function Nearby({ trip }: { trip: Trip }) {
         handleIndicatorStyle={{ backgroundColor: colors.border }}
       >
         <BottomSheetScrollView contentContainerStyle={[styles.sheet, { paddingBottom: bar + space.lg }]}>
-          <View>
-            <Text variant="title" accessibilityRole="header">
-              Explore {city}
-            </Text>
-            <Text variant="caption" tone="muted">
-              Drag up for places, down for the map
-            </Text>
-          </View>
           {featured.length > 0 ? (
             <View style={styles.section}>
               <View>

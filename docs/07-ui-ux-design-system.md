@@ -158,8 +158,7 @@ Groups `(auth)` and `(app)` have no layout of their own: every route is a screen
 
 ### Explore (tab)
 - No active trip: Doka `explore` "No trip on right now".
-- Active trip: a full-screen **interactive** map (pan, zoom; pins for featured, planned and nearby places and the position dot) with a bottom sheet over it (`@gorhom/bottom-sheet`, like Journey). Snap points: peek (title only, just above the tab bar) · 50 % (opens here) · 92 %. Drag down for the map, up for places. Content clears the floating tab bar. In the sheet, top to bottom:
-  - "Explore Kampot" (title) with "Drag up for places, down for the map".
+- Active trip: a full-screen **interactive** map (pan, zoom; pins for featured, planned and nearby places and the position dot) with a bottom sheet over it (`@gorhom/bottom-sheet`, like Journey). Snap points: peek (Featured heading, just above the tab bar) · 50 % (opens here) · 92 %. Drag down for the map, up for places. Content clears the floating tab bar. In the sheet, top to bottom:
   - **Featured in Kampot** ("Hand-picked highlights for your trip"): featured places (`Place.blurb`) of the trip's destination city, not of where you stand; your position only sets distance and whether **Check in** shows. A horizontal row that snaps per card (gesture-handler `ScrollView` so it works inside the sheet).
   - `FeaturedCard` (180 × 200, minimal, tap → place detail): the place photo fills the card (`PlaceBackdrop`: `Place.image`, else a blue-to-navy gradient with the place icon) under a soft top / bottom scrim; a thin 1.5 px gold border; a small "★ Featured" chip (gold text on dark glass) top-left; white bold name (callout) and "Landmark · 20 m" at the bottom. No button, points or shimmer on the card: checking in happens on the detail screen.
   - "Where are you?" card with Open journey when there is no position.

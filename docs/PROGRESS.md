@@ -31,6 +31,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done
 
 ## Log
 
+- 2026-12-14 — Explore: removed the "Explore Kampot" title and its hint from the sheet; it opens on Featured.
 - 2026-12-14 — Explore: full-screen interactive map with a draggable bottom sheet (peek · 50 % · 92 %) holding Featured, Today's plan and Nearby.
 - 2026-12-14 — Explore: map on top, then smaller featured cards (180 × 200), then Today's plan and Nearby; static maps use Android lite mode.
 - 2026-12-14 — Fix: maps on Explore and place detail caught the swipe and blocked page scrolling; they are now static previews (`isStatic`).
