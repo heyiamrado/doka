@@ -4,6 +4,12 @@ export const authKeys = {
   profile: (id: string) => ['profile', id] as const,
 };
 
+export const playerKeys = {
+  all: ['player'] as const,
+  badges: (userId: string) => [...playerKeys.all, userId, 'badges'] as const,
+  checkIns: (userId: string) => [...playerKeys.all, userId, 'check-ins'] as const,
+};
+
 export const placeKeys = {
   all: ['places'] as const,
 };

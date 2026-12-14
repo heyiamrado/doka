@@ -48,6 +48,7 @@ export type Place = {
   lat: number;
   lng: number;
   radius: number;
+  blurb?: string;
 };
 
 export type Stop = {

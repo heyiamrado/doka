@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 
 import { useSession } from '@/features/auth';
@@ -6,7 +6,7 @@ import { useDemoPosition } from '@/lib/demo-position';
 import { tripKeys } from '@/lib/query/keys';
 import { repositories } from '@/lib/repositories';
 
-import { activeSeconds, legFor, splitLegs } from '../domain/legs';
+import { activeSeconds, distanceOf, legFor, segmentsOf, splitLegs } from '../domain/legs';
 import type { DaySession, Photo, PhotoInput, SessionAction } from '../domain/types';
 import { begin, finish, halt, useWalk } from './walker';
 
@@ -177,4 +177,23 @@ export function usePosition() {
   if (teleport) return { lat: teleport.lat, lng: teleport.lng, at: head?.at, sessionId, isTeleport: true };
   if (head) return { lat: head.lat, lng: head.lng, at: head.at, sessionId, isTeleport: false };
   return undefined;
+}
+
+export function useTripWalks(tripId: string) {
+  const sessions = useSessions(tripId);
+  const tracks = useQueries({
+    queries: (sessions.data ?? []).map((session) => ({
+      queryKey: [...tripKeys.journey(tripId), 'track', session.id],
+      queryFn: () => journey.track(session.id),
+    })),
+  });
+  const walks = (sessions.data ?? []).map((session, index) => {
+    const points = tracks[index]?.data ?? [];
+    return { session, distance: distanceOf(segmentsOf(points)), seconds: activeSeconds(points) };
+  });
+  return {
+    isLoading: sessions.isPending || tracks.some((track) => track.isPending),
+    walks,
+    distance: walks.reduce((sum, walk) => sum + walk.distance, 0),
+  };
 }

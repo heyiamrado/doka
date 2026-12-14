@@ -1,6 +1,6 @@
 # 11 — Frontend Data Model
 
-This file lists every table and field the app stores today, so the Supabase schema ([05](05-database-schema.md)) can be designed from it. The app's own copy is the local DB (`src/lib/local-db`, zustand persisted in expo-sqlite kv-store, schema **v9**). Types live in each feature's `domain/types.ts`.
+This file lists every table and field the app stores today, so the Supabase schema ([05](05-database-schema.md)) can be designed from it. The app's own copy is the local DB (`src/lib/local-db`, zustand persisted in expo-sqlite kv-store, schema **v10**). Types live in each feature's `domain/types.ts`.
 
 **Rule:** any change to a stored type, table, field or device store updates this file in the same change, including a line in the change log at the bottom.
 
@@ -81,6 +81,7 @@ The screen-facing `Member` adds `name`, resolved from the profile or `guestName`
 | category | 'landmark' \| 'museum' \| 'nature' \| 'viewpoint' \| 'food' \| 'shopping' \| 'other' | | `category text` |
 | lat / lng | number | | `location geography(Point)` |
 | radius | number | check-in radius in metres | `radius_m int` |
+| blurb? | string | one line for featured places; a place with a blurb is **featured** on Explore | `blurb text null`, `is_featured boolean` |
 
 ### stops (`Stop`, planning)
 | Field | Type | Notes | DB column |
@@ -173,6 +174,20 @@ Locally stored as `Record<sessionId, TrackPoint[]>`; in the backend one row per 
 
 Status (`pending` / `verified` / `rejected`) is not stored yet: the local repository accepts or refuses at once with a reason (`too_far`, `duplicate`, `trip_not_active`, `no_position`). It comes with the outbox in CP14–CP15.
 
+### badges (`Badge`, gamification)
+| Field | Type | Notes | DB column |
+|---|---|---|---|
+| id | string | | `id uuid` |
+| userId | string | each badge once per user, lifetime | `user_id uuid`, unique (user_id, badge_key) |
+| key | 'first_steps' \| 'day_explorer' \| 'trip_collector' \| 'globetrotter' \| 'marathon' \| 'budget_hero' \| 'squad_goals' \| 'all_square' | titles and criteria in `badgeInfo` | `badge_key text` |
+| tripId? | string | trip it was earned on | `trip_id uuid null` |
+| earnedAt | timestamp | | `earned_at timestamptz` |
+| seenAt? | timestamp | set when the celebration sheet has shown it | `seen_at timestamptz null` |
+
+Awarded by the local check-in repository today: `first_steps`, `day_explorer` (5 check-ins on one day), `trip_collector` (10 on one trip). The others are seeded or wait for the server rules in CP15.
+
+Lifetime points and level are not stored: points = sum of the user's check-in points; level = floor(sqrt(points / 50)) + 1.
+
 ### photos (`Photo`, journey)
 | Field | Type | Notes | DB column |
 |---|---|---|---|
@@ -196,7 +211,9 @@ Legs are not stored: the app splits a session's track at its check-ins (`splitLe
 - Active trip `trip-kampot` "Kampot by the river", Kampot, Cambodia, currency **USD**, budget $1,500, yesterday + 4 days, Jane (owner), Dara, Mina.
 - 20 Kampot places (town, Bokor, salt fields, pepper farm, Kep) with real coordinates; 12 stops over 5 days.
 - 8 expenses: USD ones, and riel ones (`currency KHR`, demo rate 4,100 ៛ = $1, `baseAmount` in USD cents) so lists show "$5.00 · ៛20,500".
-- Day 1 walk: riverside hotel → Durian Roundabout → Old Market, then back to the hotel after a gap; check-ins at both.
+- Day 1 walk: riverside hotel → Durian Roundabout → Old Market, then back to the hotel after a gap; check-ins at both. Dara (3 check-ins, 135 pts) and Mina (1, 50 pts) also checked in on day 1, so the leaderboard has Dara first and Jane second.
+- Featured places (with a blurb): Old French Bridge, Bokor Hill Station, La Plantation, Kep Crab Market; two each in Paris and Bali.
+- Badges: everyone has `first_steps` (Kampot); Jane has `budget_hero` and `all_square` from Bali.
 - Other trips: Paris (planning), Bali (completed), Seoul (Mina's, joinable with `SEOUL1`).
 
 ## Device-only stores (never synced)
@@ -212,6 +229,7 @@ Legs are not stored: the app splits a session's track at its check-ins (`splitLe
 
 ## Change log
 
+- 2026-12-14 — v10: `badges` table (CP11); `Place.blurb` marks featured places; friends' check-ins seeded for the leaderboard.
 - 2026-12-14 — v9: active demo trip moves from Tokyo (JPY) to Kampot, Cambodia (USD with riel expenses); ids `*-tokyo-*` become `*-kampot-*`; Tokyo places replaced by Kampot places. No field changes.
 - 2026-12-14 — v8: `CheckIn.stopId`, `CheckIn.points`, `sessionId` optional (CP10); device store `demo-position`.
 - 2026-12-14 — v7: `photos` table (CP09); `Stop.moments` removed, stop moments are now `photos` rows with `stopId`.

@@ -11,7 +11,7 @@ export { demoUserId, isoDate, type MemberRecord, type Tables } from './seed';
 export const db = createStore<Tables>()(
   persist(() => createSeed(), {
     name: 'local-db',
-    version: 9,
+    version: 10,
     storage: kvStorage,
     migrate: () => createSeed(),
   }),

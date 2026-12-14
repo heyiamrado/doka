@@ -6,19 +6,15 @@ import { StyleSheet, View } from 'react-native';
 import { totalPoints, useTripPoints } from '@/features/gamification';
 import type { CheckIn } from '@/features/journey';
 import type { Place } from '@/features/planning';
-import { categories } from '@/screens/stop/category';
-import { Button, Card, Doka, PointsBurst, Screen, Text, space } from '@/ui';
+import { useCelebrate } from '@/screens/badges/use-celebrate';
 
-const labels = {
-  base: (place: Place) => `${categories[place.category].label} visit`,
-  first_visit: () => 'First visit',
-  planned_stop: () => 'Planned stop',
-  on_time: () => 'On time',
-};
+import { lineLabel } from './lines';
+import { Button, Card, Doka, PointsBurst, Screen, Text, space } from '@/ui';
 
 export function Success({ checkIn, place }: { checkIn: CheckIn; place: Place }) {
   const tripTotal = useTripPoints(checkIn.tripId);
   const total = totalPoints(checkIn.points);
+  useCelebrate();
 
   useEffect(() => {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
@@ -37,7 +33,7 @@ export function Success({ checkIn, place }: { checkIn: CheckIn; place: Place }) 
         {checkIn.points.map((line) => (
           <View key={line.key} style={styles.line}>
             <Text variant="body" style={styles.grow}>
-              {labels[line.key](place)}
+              {lineLabel(line.key, place)}
             </Text>
             <Text variant="headline">+{line.points}</Text>
           </View>

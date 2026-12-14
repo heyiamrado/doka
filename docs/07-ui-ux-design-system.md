@@ -155,13 +155,41 @@ Groups `(auth)` and `(app)` have no layout of their own: every route is a screen
 
 ### Explore (tab)
 - No active trip: Doka `explore` "No trip on right now".
-- Active trip: 260 px map with numbered pins for the places and the position dot; "Where are you?" card with Open journey when there is no position; the trip's candidate list with quick **Check in** that opens the success sheet.
+- Active trip, top to bottom:
+  - **Featured in Kampot**: a horizontal row (snaps per card) of featured places (`Place.blurb`). Each `FeaturedCard` is 270 × 230, a gradient in the category colour with a large faint place icon, a dark scrim at the bottom, a "★ FEATURED" tag and a "+20 pts" tag (base points), the name (title), the blurb, and either distance + **Check in** or the one-line reason. It looks different from every other card on purpose and always sits first.
+  - 220 px map with pins for featured, planned and nearby places and the position dot.
+  - "Where are you?" card with Open journey when there is no position.
+  - "Today's plan" and "Nearby" lists (same rows as the check-in sheet) with quick **Check in** that opens the success sheet.
 
 ### Teleport (dev)
 - Profile → Dev → "Teleport to place": places grouped by city; tap to stand ~20 m from it; **Clear teleport** goes back to the walk position.
 
-### Points
-- Leaderboard (rank, avatar, points, check-ins), my badges row, my check-in timeline.
+### Points (trip section)
+- Hero card: "Your points on this trip", big "80 pts", "#2 of 3 · 2 check-ins", Doka (`cheer` when first), **Check in** (active trip, editors) and **Summary**.
+- Leaderboard: rank circle (first is sun yellow), avatar, name ("You" for me, row tinted), check-ins, points. Ties go to whoever got there first.
+- "Badges on this trip": medals in a row (tap → badge sheet), or a hint ("Check in 5 times in one day to earn Day explorer").
+- "Your check-ins": grouped by day, newest first; place tile, name, "09:05 · Landmark visit +20 · First visit +15 …", "+50".
+- No check-ins: Doka `explore` empty state.
+
+### Badge sheet (`badge/[key]`, sheet)
+- `Medal` (`src/ui`): round medal in the badge colour with a sun-yellow rim and the badge icon; locked = grey fill.
+- New badge (not seen yet): success haptic, Doka `cheer`, "NEW BADGE", medal springs in, title, criteria, "Earned Dec 14, 2026 on Kampot by the river", **Yay!**. Opening it marks the badge seen, so it celebrates once.
+- Opens by itself after a check-in that earns a badge (success sheet) or on the Points tab when an unseen badge exists. From Profile or the Points tab it shows "BADGE EARNED" or "NOT EARNED YET" with the criteria.
+
+### Profile progress
+- Level card: sun circle with the level, "Level 2", "120 pts to level 3", progress bar, stats Points · Check-ins · Badges (3/8).
+- Badges grid (4 per row): all eight badges; locked ones greyed with their criteria; tap → badge sheet.
+
+### Trip summary (`trip/[tripId]/summary`)
+- Hero: "SO FAR" / "TRIP COMPLETE", name, destination and dates, Doka `cheer`, stats Days · Walked · Check-ins · Points.
+- Spend: small `BudgetRing` with the spent amount, state badge, "of $1,500.00", top 3 categories, **Settle up** when payments are suggested, else "Everyone is square."
+- Badges on this trip, photo highlights (up to 6, open the viewer), "Replay a day" rows (date, distance walked).
+
+### Replay (`trip/[tripId]/replay`, modal)
+- Map with the whole route in sky blue and the walked part in primary blue, the moving dot and check-in flags appearing as they are passed.
+- Panel: day chips when there are several recorded days, clock time ("08:48") and "568 m of 2.3 km", scrubber (`@react-native-community/slider`), **Play / Pause / Play again**, speed 1× / 2× / 4×.
+- A 3-hour day plays in about 20 s at 1× (8–30 s). Photos pop up as a card for 1.5 s when the dot passes their time, once each.
+- Reanimated drives `progress` 0→1; the screen follows the step index. Opened from the Journey tab (**Replay day** on a finished day) and the summary.
 
 ## Design tokens
 

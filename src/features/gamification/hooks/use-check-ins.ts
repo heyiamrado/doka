@@ -6,7 +6,7 @@ import { useSession } from '@/features/auth';
 import { useCheckIns, usePosition, useSessions } from '@/features/journey';
 import { useDays, usePlaces, useStops, useTrip, type Place, type Stop } from '@/features/planning';
 import { toIso } from '@/lib/dates';
-import { tripKeys } from '@/lib/query/keys';
+import { playerKeys, tripKeys } from '@/lib/query/keys';
 import { repositories } from '@/lib/repositories';
 
 import { blockReason, type Rejection } from '../domain/check-in-guard';
@@ -33,7 +33,7 @@ export function useCandidates(tripId: string) {
   const [now] = useState(Date.now);
 
   if (!trip.data || !days.data || !stops.data || !places.data || !checkIns.data) {
-    return { isLoading: true, planned: [], nearby: [], position };
+    return { isLoading: true, featured: [], planned: [], nearby: [], position };
   }
   const today = days.data.find((day) => day.date === toIso(new Date()));
   const placeById = new Map(places.data.map((place) => [place.id, place]));
@@ -74,14 +74,25 @@ export function useCandidates(tripId: string) {
       return place ? [candidate(place, stop)] : [];
     });
   const plannedIds = new Set(planned.map((item) => item.place.id));
-  const nearby = places.data
-    .filter((place) => !plannedIds.has(place.id) && destination.startsWith(place.city))
+  const local = places.data.filter((place) => destination.startsWith(place.city));
+  const byDistance = (a: Candidate, b: Candidate) => (a.distance ?? 0) - (b.distance ?? 0);
+  const featured = local
+    .filter((place) => place.blurb)
+    .map((place) =>
+      candidate(
+        place,
+        stops.data.find((stop) => stop.dayId === today?.id && stop.placeId === place.id),
+      ),
+    )
+    .sort(byDistance);
+  const nearby = local
+    .filter((place) => !plannedIds.has(place.id) && !place.blurb)
     .map((place) => candidate(place))
     .filter((item) => item.distance === undefined || item.distance <= nearbyLimit)
-    .sort((a, b) => (a.distance ?? 0) - (b.distance ?? 0))
+    .sort(byDistance)
     .slice(0, position ? 12 : 0);
 
-  return { isLoading: false, planned, nearby, position };
+  return { isLoading: false, featured, planned, nearby, position };
 }
 
 export function useCheckIn(tripId: string) {
@@ -107,6 +118,7 @@ export function useCheckIn(tripId: string) {
       Promise.all([
         client.invalidateQueries({ queryKey: tripKeys.journey(tripId) }),
         client.invalidateQueries({ queryKey: tripKeys.stops(tripId) }),
+        client.invalidateQueries({ queryKey: playerKeys.all }),
       ]),
   });
 }

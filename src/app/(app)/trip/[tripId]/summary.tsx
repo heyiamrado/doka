@@ -1,0 +1,8 @@
+import { useLocalSearchParams } from 'expo-router';
+
+import { Summary } from '@/screens/summary';
+
+export default function SummaryScreen() {
+  const { tripId } = useLocalSearchParams<{ tripId: string }>();
+  return <Summary tripId={tripId} />;
+}

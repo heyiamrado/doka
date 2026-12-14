@@ -29,9 +29,9 @@ sequenceDiagram
 
 Offline check-ins stay `pending` with a preview of points (shown greyed). Server decides final status; if rejected, the user sees a notice with the reason and the preview points disappear.
 
-## Phase A (built in CP10)
+## Phase A (built in CP10–CP11)
 
-The app runs a subset on the local repository: guard `trip_not_active`, `duplicate`, `no_position` (stands in for accuracy / mock checks), `too_far` (radius only); points `base`, `first_visit`, `planned_stop`, `on_time`. Check-ins are accepted or refused at once (no `pending`). See [CP10 build notes](../checkpoints/CP10-check-ins-and-points.md).
+The app runs a subset on the local repository: guard `trip_not_active`, `duplicate`, `no_position` (stands in for accuracy / mock checks), `too_far` (radius only); points `base`, `first_visit`, `planned_stop`, `on_time`. Check-ins are accepted or refused at once (no `pending`). See [CP10 build notes](../checkpoints/CP10-check-ins-and-points.md). CP11 adds badges (`first_steps`, `day_explorer`, `trip_collector` awarded locally; the rest seeded or locked), the trip leaderboard and lifetime level, all computed on the device from the demo data.
 
 ## Guard rules (client and server)
 

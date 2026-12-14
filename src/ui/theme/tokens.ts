@@ -63,7 +63,7 @@ export const glass = {
   },
 };
 
-export const legColors = ['#2A5CF2', '#FFB020', '#FF6FA8', '#1FC8A0', '#8B5CF6', '#FF7A45'];
+export const legColors = ['#2A5CF2', '#FFB020', '#FF6FA8', '#1FC8A0', '#8B5CF6', '#FF7A45'] as const;
 
 export const space = {
   xs: 4,

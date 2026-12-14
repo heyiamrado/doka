@@ -108,6 +108,8 @@ function Navigator() {
             name="(app)/trip/[tripId]/replay"
             options={{ presentation: 'modal', title: 'Replay' }}
           />
+          <Stack.Screen name="(app)/trip/[tripId]/summary" options={{ title: 'Trip summary' }} />
+          <Stack.Screen name="(app)/badge/[key]" options={sheet} />
           <Stack.Screen name="(app)/sync-issues" options={sheet} />
           <Stack.Screen name="(app)/dev/gallery" options={{ title: 'Gallery' }} />
           <Stack.Screen name="(app)/dev/teleport" options={{ title: 'Teleport' }} />

@@ -4,6 +4,7 @@ import { Alert, Switch } from 'react-native';
 import { useProfile, useSignOut, useUpdateProfile } from '@/features/auth';
 import { currencies } from '@/features/planning';
 import { usePreview } from '@/lib/preview';
+import { Progress } from '@/screens/badges/progress';
 import { useResetDemo } from '@/lib/query/use-reset-demo';
 import { Avatar, Button, Card, ChipGroup, ListRow, Screen, Skeleton, Text, useTheme } from '@/ui';
 
@@ -45,6 +46,7 @@ export default function ProfileScreen() {
           <Skeleton height={52} />
         )}
       </Card>
+      <Progress />
       <Card>
         <Text variant="headline">Home currency</Text>
         <Text variant="callout" tone="muted">

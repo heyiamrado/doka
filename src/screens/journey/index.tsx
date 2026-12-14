@@ -217,6 +217,9 @@ export function Journey({ tripId }: { tripId: string }) {
               onResume={() => run('resume')}
               onEnd={endDay}
               onAccess={askAccess}
+              onReplay={() =>
+                router.push({ pathname: '/trip/[tripId]/replay', params: { tripId, sessionId: session?.id } })
+              }
             />
             {when === 'today' && canEdit && trip.data.status === 'active' ? (
               <Button

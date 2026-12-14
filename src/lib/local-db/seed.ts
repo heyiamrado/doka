@@ -3,6 +3,7 @@ import { generateNKeysBetween } from 'fractional-indexing';
 import type { Profile } from '@/features/auth/types';
 import type { Day, Member, Place, Stop, Trip, Visit } from '@/features/planning/domain/types';
 
+import type { Badge } from '@/features/gamification/domain/badges';
 import type { CheckIn, DaySession, Photo, TrackPoint } from '@/features/journey/domain/types';
 import type { BudgetCategory, Expense, Settlement, Share } from '@/features/money/domain/types';
 
@@ -27,6 +28,7 @@ export type Tables = {
   tracks: Record<string, TrackPoint[]>;
   checkIns: Record<string, CheckIn>;
   photos: Record<string, Photo>;
+  badges: Record<string, Badge>;
 };
 
 export const demoUserId = 'user-jane';
@@ -162,7 +164,7 @@ export function createSeed(today = new Date()): Tables {
   }));
 
   const money = createMoney((day) => shift(today, day - 2));
-  const journey = createJourney(shift(today, -1), byId(places), demoUserId);
+  const journey = createJourney(shift(today, -1), byId(places), demoUserId, shift(today, -87));
 
   return {
     profiles: byId(profiles),
@@ -179,5 +181,6 @@ export function createSeed(today = new Date()): Tables {
     tracks: journey.tracks,
     checkIns: byId(journey.checkIns),
     photos: {},
+    badges: byId(journey.badges),
   };
 }

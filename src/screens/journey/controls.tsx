@@ -16,6 +16,7 @@ type Props = {
   onResume: () => void;
   onEnd: () => void;
   onAccess: () => void;
+  onReplay: () => void;
 };
 
 export function Controls(props: Props) {
@@ -23,9 +24,12 @@ export function Controls(props: Props) {
 
   if (session?.status === 'ended') {
     return (
-      <Text variant="callout" tone="muted">
-        Day complete. Pull up to see each leg.
-      </Text>
+      <View style={styles.column}>
+        <Button title="Replay day" variant="secondary" onPress={props.onReplay} />
+        <Text variant="callout" tone="muted">
+          Day complete. Pull up to see each leg.
+        </Text>
+      </View>
     );
   }
   if (session && canRecord) {

@@ -15,7 +15,7 @@ export function useRunCheckIn(tripId: string, onDone: (id: string) => void) {
   const run = (candidate: Candidate) => {
     setBusy(candidate.place.id);
     checkIn.mutate(candidate, {
-      onSuccess: (saved) => onDone(saved.id),
+      onSuccess: (saved) => onDone(saved.checkIn.id),
       onError: (error) => {
         toast(rejectionText[error.message as Rejection] ?? "Couldn't check in. Please try again.", {
           isError: true,

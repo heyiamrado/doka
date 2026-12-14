@@ -1,5 +1,5 @@
 export { clusterPhotos, type Cluster } from './domain/clusters';
-export { activeSeconds, legFor } from './domain/legs';
+export { activeSeconds, distanceOf, legFor, segmentsOf } from './domain/legs';
 export { canApply } from './domain/session-machine';
 export type {
   CheckIn,
@@ -8,6 +8,7 @@ export type {
   Leg,
   Photo,
   PhotoInput,
+  PointsLine,
   SessionAction,
   SessionStatus,
   TrackPoint,
@@ -25,5 +26,6 @@ export {
   useSessions,
   useStartDay,
   useTrack,
+  useTripWalks,
   useUpdatePhoto,
 } from './hooks/use-journey';

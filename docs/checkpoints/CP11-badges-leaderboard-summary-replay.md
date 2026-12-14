@@ -23,5 +23,13 @@
 - [ ] The app feels complete to a tester who doesn't know the backend is missing.
 - [ ] Checked on the phone in Expo Go, light and dark mode.
 
+## Build notes
+- Rules in `gamification/domain`, all tested: `badges.ts` (catalogue + `earnedBy` for first steps / day explorer / collector), `levels.ts`, `leaderboard.ts` (`rankPlayers`).
+- `localCheckIns.checkIn` now returns `{ checkIn, badges }` and saves new badges; `badges`, `seeBadge`, `mine` added. Local DB v10 with a `badges` table and friends' check-ins.
+- Hooks: `useBadges`, `useSeeBadge`, `useLifetime`, `useLeaderboard`; journey `useTripWalks` (distance across recorded days).
+- UI: `Medal`, `StatRow` in `src/ui` (StatRow replaces the journey stats layout). Screens: Points, badge sheet, Profile progress, Trip summary, Replay, Explore featured row.
+- Also in this checkpoint: Explore shows featured places first (requested during CP11).
+- Task 6 (walk every screen on the phone, light and dark) is still to do; web preview checked Explore, Profile, Points, Summary, Replay and the badge celebration.
+
 ## Later (backend phase)
 - Badge rules, leaderboard and level computed on the server (CP15).

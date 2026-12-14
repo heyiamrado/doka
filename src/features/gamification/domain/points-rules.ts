@@ -11,7 +11,7 @@ type Input = {
   at: Date;
 };
 
-const base: Record<PlaceCategory, number> = {
+export const basePoints: Record<PlaceCategory, number> = {
   landmark: 20,
   museum: 20,
   nature: 25,
@@ -31,7 +31,7 @@ const isOnTime = (plannedTime: string, at: Date) =>
 
 export function scoreCheckIn({ category, isFirstVisit, isPlanned, plannedTime, at }: Input): PointsLine[] {
   const lines: PointsLine[] = [
-    { key: 'base', points: base[category] },
+    { key: 'base', points: basePoints[category] },
     { key: 'first_visit', points: isFirstVisit ? 15 : 0 },
     { key: 'planned_stop', points: isPlanned ? 10 : 0 },
     { key: 'on_time', points: isPlanned && plannedTime && isOnTime(plannedTime, at) ? 5 : 0 },

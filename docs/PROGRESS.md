@@ -1,6 +1,6 @@
 # Progress
 
-Current checkpoint: **CP11** (CP00–CP10 waiting for an on-device check)
+Current checkpoint: **CP11** — task 6, the phone UX review of all Phase A screens (CP00–CP11 waiting for an on-device check)
 
 Tick a checkpoint only when every acceptance criterion in its file passes and the Definition of Done (doc 09) holds. Add a short note (date, anything surprising, follow-ups).
 
@@ -19,7 +19,7 @@ Order is **frontend first**, and Phase A is **UI/UX only** on demo data. See [AD
 | 08 | [Journey map (UI)](./checkpoints/CP08-journey-map.md) | A | 🟨 | Built; web-previewed (start, permission, live walk, pause gap, reload resume, end, seeded day, dark); phone check pending |
 | 09 | [Photos & legs (UI)](./checkpoints/CP09-photos-and-legs.md) | A | 🟨 | Built; web-previewed (add to past day, grid, leg detail + spend, viewer + caption, Plan moments); phone check pending (pinch, camera, map markers) |
 | 10 | [Check-ins & points (UI)](./checkpoints/CP10-check-ins-and-points.md) | A | 🟨 | Built; web-previewed (Explore no position / teleport, reasons, success, duplicate, journey check-in, dark + Reduce Motion); phone check pending |
-| 11 | [Badges, leaderboard, summary & replay (UI)](./checkpoints/CP11-badges-leaderboard-summary-replay.md) | A | ⬜ | |
+| 11 | [Badges, leaderboard, summary & replay (UI)](./checkpoints/CP11-badges-leaderboard-summary-replay.md) | A | 🟨 | Built; web-previewed (Points, badge celebration, Profile progress, Summary, Replay, Explore featured); phone UX review pending |
 | 12 | [Supabase & real auth](./checkpoints/CP12-backend-and-auth.md) | B | ⬜ | |
 | 13 | [Planning sync](./checkpoints/CP13-planning-sync.md) | B | ⬜ | |
 | 14 | [Offline outbox & finance sync](./checkpoints/CP14-offline-outbox-and-finance-sync.md) | B | ⬜ | |
@@ -31,6 +31,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done
 
 ## Log
 
+- 2026-12-14 — CP11: Points tab (hero, leaderboard, trip badges, check-in timeline), badge sheet with one-time celebration, Profile level + badges grid, Trip summary, Replay (Reanimated player, scrubber, speeds, photo pop-ups), Explore featured places first. Tested badges, levels, leaderboard, badge awarding. DB v10. 95 unit tests.
 - 2026-12-14 — Demo: active trip is now Kampot, Cambodia (USD, riel expenses, 20 Kampot places, day 1 walk in town), local DB v9. Trips: active card is animated glass (gradient, drifting orbs, sheen, light sweep; static with Reduce Motion); swipe left / right between Upcoming, Active and Past.
 - 2026-12-14 — CP10: check-in sheet (today's plan + nearby, one-line reasons), success moment (haptic, Doka cheer, `PointsBurst`, breakdown, trip total), Explore tab (map + quick check-in), Dev teleport, check-ins split live routes and mark stops arrived. Tested guard, points rules, check-in repository. DB v8. 88 unit tests.
 - 2026-12-14 — CP09: `photos` table (v7) shared by journey and Plan moments; photo markers with clustering, grid and camera button in the journey sheet, leg detail (moving time, avg speed, photos, spend), full-screen viewer with `react-native-zoom-toolkit` (swipe, pinch, pull to close, caption, delete + Undo). Tested `legFor`, `clusterPhotos`, photo repository. 78 unit tests.

@@ -1,9 +1,17 @@
 import type { Place, PlaceCategory } from '@/features/planning/domain/types';
 
-type Row = [id: string, name: string, category: PlaceCategory, lat: number, lng: number, radius?: number];
+type Row = [
+  id: string,
+  name: string,
+  category: PlaceCategory,
+  lat: number,
+  lng: number,
+  radius?: number,
+  blurb?: string,
+];
 
 const city = (name: string, rows: Row[]): Place[] =>
-  rows.map(([id, place, category, lat, lng, radius = 150]) => ({
+  rows.map(([id, place, category, lat, lng, radius = 150, blurb]) => ({
     id: `place-${id}`,
     name: place,
     city: name,
@@ -11,6 +19,7 @@ const city = (name: string, rows: Row[]): Place[] =>
     lat,
     lng,
     radius,
+    blurb,
   }));
 
 export const places: Place[] = [
@@ -18,27 +27,59 @@ export const places: Place[] = [
     ['durian', 'Durian Roundabout', 'landmark', 10.6146, 104.1823, 100],
     ['oldmarket', 'Kampot Old Market', 'shopping', 10.6104, 104.1803],
     ['museum', 'Kampot Provincial Museum', 'museum', 10.6112, 104.1786],
-    ['bridge', 'Old French Bridge', 'landmark', 10.6124, 104.1792, 100],
+    [
+      'bridge',
+      'Old French Bridge',
+      'landmark',
+      10.6124,
+      104.1792,
+      100,
+      'Sunset walks over the Praek Tuek Chhu',
+    ],
     ['nightmarket', 'Kampot Night Market', 'food', 10.6092, 104.1797, 120],
     ['epicarts', 'Epic Arts Café', 'food', 10.6113, 104.1811, 60],
     ['riverside', 'Praek Tuek Chhu Riverside', 'viewpoint', 10.6075, 104.1784, 200],
     ['saltfields', 'Kampot Salt Fields', 'nature', 10.5893, 104.2212, 400],
-    ['plantation', 'La Plantation Pepper Farm', 'museum', 10.5395, 104.3799, 300],
+    [
+      'plantation',
+      'La Plantation Pepper Farm',
+      'museum',
+      10.5395,
+      104.3799,
+      300,
+      'Taste the famous Kampot pepper at the source',
+    ],
     ['secretlake', 'Secret Lake', 'nature', 10.5646, 104.3567, 400],
     ['chhngok', 'Phnom Chhngok Cave Temple', 'landmark', 10.674, 104.231, 200],
     ['teukchhou', 'Teuk Chhou Rapids', 'nature', 10.66, 104.143, 300],
-    ['bokor', 'Bokor Hill Station', 'landmark', 10.6234, 104.0216, 400],
+    [
+      'bokor',
+      'Bokor Hill Station',
+      'landmark',
+      10.6234,
+      104.0216,
+      400,
+      'Misty French-era hill town above the clouds',
+    ],
     ['sampovpram', 'Wat Sampov Pram', 'viewpoint', 10.6273, 104.0177, 200],
     ['popokvil', 'Popokvil Waterfall', 'nature', 10.6475, 104.048, 300],
     ['lokyeay', 'Lok Yeay Mao Statue', 'viewpoint', 10.646, 104.079, 150],
     ['kepbeach', 'Kep Beach', 'nature', 10.4863, 104.2994, 400],
-    ['crabmarket', 'Kep Crab Market', 'food', 10.4847, 104.315, 200],
+    [
+      'crabmarket',
+      'Kep Crab Market',
+      'food',
+      10.4847,
+      104.315,
+      200,
+      'Crab with green pepper, straight off the boat',
+    ],
     ['rabbit', 'Koh Tonsay (Rabbit Island)', 'nature', 10.441, 104.315, 500],
     ['newmarket', 'Kampot New Market', 'shopping', 10.6165, 104.1815],
   ]),
   ...city('Paris', [
-    ['eiffel', 'Eiffel Tower', 'landmark', 48.8584, 2.2945, 200],
-    ['louvre', 'Louvre Museum', 'museum', 48.8606, 2.3376, 250],
+    ['eiffel', 'Eiffel Tower', 'landmark', 48.8584, 2.2945, 200, 'The iron lady, best at night'],
+    ['louvre', 'Louvre Museum', 'museum', 48.8606, 2.3376, 250, 'Art from every age under one glass pyramid'],
     ['orsay', "Musée d'Orsay", 'museum', 48.86, 2.3266],
     ['notredame', 'Notre-Dame de Paris', 'landmark', 48.853, 2.3499],
     ['sacrecoeur', 'Sacré-Cœur', 'viewpoint', 48.8867, 2.3431],
@@ -59,9 +100,17 @@ export const places: Place[] = [
     ['versailles', 'Palace of Versailles', 'landmark', 48.8049, 2.1204, 400],
   ]),
   ...city('Bali', [
-    ['tanahlot', 'Tanah Lot', 'landmark', -8.6212, 115.0868, 200],
+    ['tanahlot', 'Tanah Lot', 'landmark', -8.6212, 115.0868, 200, 'Sea temple on a rock at sunset'],
     ['uluwatu', 'Uluwatu Temple', 'viewpoint', -8.8291, 115.0849, 200],
-    ['tegallalang', 'Tegallalang Rice Terraces', 'nature', -8.4312, 115.2793, 400],
+    [
+      'tegallalang',
+      'Tegallalang Rice Terraces',
+      'nature',
+      -8.4312,
+      115.2793,
+      400,
+      'Green steps of rice fields near Ubud',
+    ],
     ['monkey', 'Sacred Monkey Forest', 'nature', -8.5188, 115.2586, 250],
     ['ubudpalace', 'Ubud Palace', 'landmark', -8.5069, 115.2625],
     ['ubudmarket', 'Ubud Art Market', 'shopping', -8.5071, 115.2631],
