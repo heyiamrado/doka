@@ -16,6 +16,7 @@ A share target and on-device text recognition both need native code that Expo Go
 - From now on the phone preview is a **development build** (`expo-dev-client`): `npm run android:dev` / `npm run ios:dev` (or an EAS development build: `eas build --profile development --platform android`, profiles in `eas.json`), then `npm run start:dev`. Expo Go still opens the app but cannot receive shares or read text.
 
 ## Consequences
+- Android: `expo-share-intent` 9.0.0 crashed reading some shared images (empty file-info cursor); patched in `patches/` (docs/08). Android shares do not come as a link, so the root layout opens `/share` itself (`useOpenShare`).
 - One-time native build per platform; JS changes still hot-reload.
 - Android maps in our own build first crashed without a Google Maps key; maps moved to MapLibre + OpenFreeMap (ADR-0011), which need no key.
 - iOS needs a signing team for the app and the share extension (app group), set in Xcode or EAS.

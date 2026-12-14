@@ -9,6 +9,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { useSession } from '@/features/auth';
 import { queryClient } from '@/lib/query/client';
+import { useOpenShare } from '@/screens/share/use-open-share';
 import { TripSettingsButton } from '@/screens/trip-settings-button';
 import { Busy, Toaster, useTheme } from '@/ui';
 import { useGpsWatch } from '@/lib/gps';
@@ -42,6 +43,7 @@ function Navigator() {
   const session = useSession();
   const isReady = !session.isPending;
   const isSignedIn = !!session.data;
+  useOpenShare(isReady && isSignedIn);
 
   useEffect(() => {
     if (isReady) SplashScreen.hideAsync();

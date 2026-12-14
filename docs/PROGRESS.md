@@ -31,6 +31,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done
 
 ## Log
 
+- 2026-12-14 — Share to app fixed on Android: `expo-share-intent` crashed reading the shared image (`CursorIndexOutOfBoundsException` in `getFileInfo`) — patched to read file info safely; the root layout now opens `/share` when a share arrives (`useOpenShare`), since Android shares are events, not links.
 - 2026-12-14 — Maps moved from react-native-maps (Google key + billing on Android) to free MapLibre + OpenFreeMap tiles (ADR-0011, supersedes ADR-0003): `base.tsx` (style, coords, `Line`), MapLibre `Marker` views with `Pressable` taps, `Camera` fitBounds/easeTo; `RouteMap`, `JourneyMap`, `SpotMap` keep their props. Google key config removed.
 - 2026-12-14 — First run of our own Android build: map screens crashed ("API key not found"); `app.config.ts` now reads `GOOGLE_MAPS_ANDROID_KEY` from `.env.local`. `Stack.Protected` redirects use route names (`(auth)/welcome`, `(app)/(tabs)`) instead of links, fixing the Expo Router deprecation warning.
 - 2026-12-14 — Linked EAS project `@heyiamrado/trip-with-doka` (`owner`, `extra.eas.projectId` in `app.config.ts`).

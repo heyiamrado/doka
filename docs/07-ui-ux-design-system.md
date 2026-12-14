@@ -375,6 +375,7 @@ Every list screen defines all three. Copy examples:
 
 ### Share a bank receipt (ADR-0010)
 - In the bank app, share the payment screenshot → pick **TripWithDoka** (dev build only).
+- Opening: on Android the share arrives as an event, so `useOpenShare` (root layout) opens `/share` when a share is waiting and you are signed in; on iOS the share extension link is redirected by `+native-intent`.
 - `/share` ("Add receipt"): full-screen Doka loader "Doka is reading" while the text is read on the phone.
 - One trip in progress → goes straight to its **Add expense** with the receipt attached and amount, currency and note (payee) filled in when found; check and Save.
 - Several or none in progress → receipt thumbnail, the amount found (or "Amount not found") and payee, then "Add it to which trip?" (in-progress and upcoming trips). No trips → "No trip to add it to".
