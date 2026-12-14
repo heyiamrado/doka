@@ -158,9 +158,9 @@ Groups `(auth)` and `(app)` have no layout of their own: every route is a screen
 
 ### Explore (tab)
 - No active trip: Doka `explore` "No trip on right now".
-- Active trip, top to bottom:
-  - 220 px static map with pins for featured, planned and nearby places and the position dot (first, so the page has room to scroll).
-  - **Featured in Kampot** ("Hand-picked highlights for your trip"): featured places (`Place.blurb`) of the trip's destination city, not of where you stand; your position only sets distance and whether **Check in** shows. A horizontal row that snaps per card, under the map.
+- Active trip: a full-screen **interactive** map (pan, zoom; pins for featured, planned and nearby places and the position dot) with a bottom sheet over it (`@gorhom/bottom-sheet`, like Journey). Snap points: peek (title only, just above the tab bar) · 50 % (opens here) · 92 %. Drag down for the map, up for places. Content clears the floating tab bar. In the sheet, top to bottom:
+  - "Explore Kampot" (title) with "Drag up for places, down for the map".
+  - **Featured in Kampot** ("Hand-picked highlights for your trip"): featured places (`Place.blurb`) of the trip's destination city, not of where you stand; your position only sets distance and whether **Check in** shows. A horizontal row that snaps per card (gesture-handler `ScrollView` so it works inside the sheet).
   - `FeaturedCard` (180 × 200, minimal, tap → place detail): the place photo fills the card (`PlaceBackdrop`: `Place.image`, else a blue-to-navy gradient with the place icon) under a soft top / bottom scrim; a thin 1.5 px gold border; a small "★ Featured" chip (gold text on dark glass) top-left; white bold name (callout) and "Landmark · 20 m" at the bottom. No button, points or shimmer on the card: checking in happens on the detail screen.
   - "Where are you?" card with Open journey when there is no position.
   - "Today's plan" and "Nearby" lists (same rows as the check-in sheet) with quick **Check in** that opens the success sheet.
@@ -179,7 +179,7 @@ Groups `(auth)` and `(app)` have no layout of their own: every route is a screen
 - Bottom bar: **Check in · +45 pts** (gold for featured, primary otherwise) or the one-line reason.
 
 ### Embedded maps
-- A map inside a scrolling screen (Explore, place detail) is a static preview: `JourneyMap isStatic` turns off pan, zoom, rotate and pitch and lets touches through, so a swipe that starts on the map scrolls the page. On Android it also uses `liteMode` (a static map image). Full-screen maps (Journey, Replay) stay interactive.
+- A map inside a scrolling screen (place detail) is a static preview: `JourneyMap isStatic` turns off pan, zoom, rotate and pitch and lets touches through, so a swipe that starts on the map scrolls the page. On Android it also uses `liteMode` (a static map image). Full-screen maps (Explore, Journey, Replay) stay interactive.
 
 ### StatRow
 - `Stat.icon?` (optional): a 32 px `primarySoft` circle with the icon in `primary` above the value. Used on the place detail; other screens show no icons.

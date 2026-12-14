@@ -1,11 +1,26 @@
 import { router } from 'expo-router';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import BottomSheet, { BottomSheetScrollView } from '@gorhom/bottom-sheet';
+import { StyleSheet, View, useWindowDimensions } from 'react-native';
+import { ScrollView } from 'react-native-gesture-handler';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useCandidates, type Candidate } from '@/features/gamification';
 import { useTrips, type Trip } from '@/features/planning';
 import { useRunCheckIn } from '@/screens/check-in';
 import { CandidateRow } from '@/screens/check-in/candidate-row';
-import { Button, Card, EmptyState, JourneyMap, Screen, Skeleton, Text, radius, space } from '@/ui';
+import {
+  Button,
+  Card,
+  EmptyState,
+  JourneyMap,
+  Screen,
+  Skeleton,
+  Text,
+  space,
+  tabBarGap,
+  tabBarHeight,
+  useTheme,
+} from '@/ui';
 
 import { FeaturedCard, featuredWidth } from './featured-card';
 
@@ -16,9 +31,19 @@ function Nearby({ trip }: { trip: Trip }) {
   );
   const open = (placeId: string) =>
     router.push({ pathname: '/trip/[tripId]/place/[placeId]', params: { tripId: trip.id, placeId } });
+  const { colors } = useTheme();
+  const { height } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const bar = insets.bottom + tabBarGap + tabBarHeight;
+  const city = trip.destination.split(',')[0];
   const openJourney = () => router.push({ pathname: '/trip/[tripId]/journey', params: { tripId: trip.id } });
 
-  if (isLoading) return <Skeleton height={280} />;
+  if (isLoading)
+    return (
+      <View style={[styles.loading, { paddingTop: insets.top + space.xl }]}>
+        <Skeleton height={280} />
+      </View>
+    );
 
   const pins = [...featured, ...planned, ...nearby].filter(
     (item, index, all) => all.findIndex((other) => other.place.id === item.place.id) === index,
@@ -40,63 +65,73 @@ function Nearby({ trip }: { trip: Trip }) {
     ) : null;
 
   return (
-    <>
-      <View style={styles.map}>
-        <JourneyMap
-          lines={[]}
-          gaps={[]}
-          flags={[]}
-          photos={[]}
-          pins={pins.map(({ place }) => ({
-            id: place.id,
-            lat: place.lat,
-            lng: place.lng,
-            label: place.name,
-          }))}
-          head={position}
-          focus={`${trip.id}:${position ? 'here' : 'none'}`}
-          inset={0}
-          isStatic
-        />
-      </View>
-      {featured.length > 0 ? (
-        <View style={styles.section}>
+    <View style={styles.screen}>
+      <JourneyMap
+        lines={[]}
+        gaps={[]}
+        flags={[]}
+        photos={[]}
+        pins={pins.map(({ place }) => ({ id: place.id, lat: place.lat, lng: place.lng, label: place.name }))}
+        head={position}
+        focus={`${trip.id}:${position ? 'here' : 'none'}`}
+        inset={Math.round(height * 0.5)}
+      />
+      <BottomSheet
+        index={1}
+        snapPoints={[bar + 96, '50%', '92%']}
+        enableDynamicSizing={false}
+        backgroundStyle={{ backgroundColor: colors.bg }}
+        handleIndicatorStyle={{ backgroundColor: colors.border }}
+      >
+        <BottomSheetScrollView contentContainerStyle={[styles.sheet, { paddingBottom: bar + space.lg }]}>
           <View>
-            <Text variant="headline">Featured in {trip.destination.split(',')[0]}</Text>
+            <Text variant="title" accessibilityRole="header">
+              Explore {city}
+            </Text>
             <Text variant="caption" tone="muted">
-              Hand-picked highlights for your trip
+              Drag up for places, down for the map
             </Text>
           </View>
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            snapToInterval={featuredWidth + space.md}
-            decelerationRate="fast"
-            contentContainerStyle={styles.featured}
-            style={styles.bleed}
-          >
-            {featured.map((candidate) => (
-              <FeaturedCard
-                key={candidate.place.id}
-                candidate={candidate}
-                onOpen={() => open(candidate.place.id)}
-              />
-            ))}
-          </ScrollView>
-        </View>
-      ) : null}
-      {position ? null : (
-        <Card>
-          <Text variant="headline">Where are you?</Text>
-          <Text variant="callout" tone="muted">
-            Start your day on the Journey tab so Doka can find places around you.
-          </Text>
-          <Button title="Open journey" variant="secondary" size="sm" onPress={openJourney} />
-        </Card>
-      )}
-      {list("Today's plan", planned)}
-      {list('Nearby', nearby)}
-    </>
+          {featured.length > 0 ? (
+            <View style={styles.section}>
+              <View>
+                <Text variant="headline">Featured in {city}</Text>
+                <Text variant="caption" tone="muted">
+                  Hand-picked highlights for your trip
+                </Text>
+              </View>
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                snapToInterval={featuredWidth + space.md}
+                decelerationRate="fast"
+                contentContainerStyle={styles.featured}
+                style={styles.bleed}
+              >
+                {featured.map((candidate) => (
+                  <FeaturedCard
+                    key={candidate.place.id}
+                    candidate={candidate}
+                    onOpen={() => open(candidate.place.id)}
+                  />
+                ))}
+              </ScrollView>
+            </View>
+          ) : null}
+          {position ? null : (
+            <Card>
+              <Text variant="headline">Where are you?</Text>
+              <Text variant="callout" tone="muted">
+                Start your day on the Journey tab so Doka can find places around you.
+              </Text>
+              <Button title="Open journey" variant="secondary" size="sm" onPress={openJourney} />
+            </Card>
+          )}
+          {list("Today's plan", planned)}
+          {list('Nearby', nearby)}
+        </BottomSheetScrollView>
+      </BottomSheet>
+    </View>
   );
 }
 
@@ -104,22 +139,32 @@ export function Explore() {
   const trips = useTrips();
   const active = trips.data?.find((trip) => trip.status === 'active');
 
+  if (active) return <Nearby trip={active} />;
   return (
     <Screen title="Explore">
       {trips.isPending ? <Skeleton height={280} /> : null}
-      {trips.data && !active ? (
+      {trips.data ? (
         <EmptyState
           title="No trip on right now"
           message="When a trip is happening, places around you show up here and you can check in."
           pose="explore"
         />
       ) : null}
-      {active ? <Nearby trip={active} /> : null}
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
+  screen: {
+    flex: 1,
+  },
+  loading: {
+    padding: space.lg,
+  },
+  sheet: {
+    paddingHorizontal: space.lg,
+    gap: space.lg,
+  },
   section: {
     gap: space.sm,
   },
@@ -130,11 +175,5 @@ const styles = StyleSheet.create({
     gap: space.md,
     paddingHorizontal: space.lg,
     paddingBottom: space.sm,
-  },
-  map: {
-    height: 220,
-    borderRadius: radius.lg,
-    borderCurve: 'continuous',
-    overflow: 'hidden',
   },
 });
