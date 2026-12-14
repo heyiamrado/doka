@@ -57,6 +57,10 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       },
     ],
   ],
+  owner: 'heyiamrado',
+  extra: {
+    eas: { projectId: 'f2db73ed-f8fa-418f-a23a-0272213bb2aa' },
+  },
   experiments: {
     typedRoutes: true,
     reactCompiler: true,
