@@ -41,6 +41,24 @@ function Nearby({ trip }: { trip: Trip }) {
 
   return (
     <>
+      <View style={styles.map}>
+        <JourneyMap
+          lines={[]}
+          gaps={[]}
+          flags={[]}
+          photos={[]}
+          pins={pins.map(({ place }) => ({
+            id: place.id,
+            lat: place.lat,
+            lng: place.lng,
+            label: place.name,
+          }))}
+          head={position}
+          focus={`${trip.id}:${position ? 'here' : 'none'}`}
+          inset={0}
+          isStatic
+        />
+      </View>
       {featured.length > 0 ? (
         <View style={styles.section}>
           <View>
@@ -67,24 +85,6 @@ function Nearby({ trip }: { trip: Trip }) {
           </ScrollView>
         </View>
       ) : null}
-      <View style={styles.map}>
-        <JourneyMap
-          lines={[]}
-          gaps={[]}
-          flags={[]}
-          photos={[]}
-          pins={pins.map(({ place }) => ({
-            id: place.id,
-            lat: place.lat,
-            lng: place.lng,
-            label: place.name,
-          }))}
-          head={position}
-          focus={`${trip.id}:${position ? 'here' : 'none'}`}
-          inset={0}
-          isStatic
-        />
-      </View>
       {position ? null : (
         <Card>
           <Text variant="headline">Where are you?</Text>

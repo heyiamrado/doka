@@ -6,7 +6,7 @@ import { PlaceBackdrop } from '@/screens/place/hero';
 import { categories } from '@/screens/stop/category';
 import { Text, gold, radius, shadow, space } from '@/ui';
 
-export const featuredWidth = 240;
+export const featuredWidth = 180;
 
 export function FeaturedCard({ candidate, onOpen }: { candidate: Candidate; onOpen: () => void }) {
   const { place, distance } = candidate;
@@ -31,7 +31,7 @@ export function FeaturedCard({ candidate, onOpen }: { candidate: Candidate; onOp
         </Text>
       </View>
       <View style={styles.body}>
-        <Text variant="headline" numberOfLines={2} style={styles.name}>
+        <Text variant="callout" numberOfLines={2} style={styles.name}>
           {place.name}
         </Text>
         <Text variant="caption" numberOfLines={1} style={styles.detail}>
@@ -45,9 +45,9 @@ export function FeaturedCard({ candidate, onOpen }: { candidate: Candidate; onOp
 const styles = StyleSheet.create({
   card: {
     width: featuredWidth,
-    height: 300,
+    height: 200,
     justifyContent: 'space-between',
-    padding: space.md,
+    padding: space.sm,
     borderRadius: radius.lg,
     borderCurve: 'continuous',
     borderWidth: 1.5,
@@ -72,6 +72,7 @@ const styles = StyleSheet.create({
   },
   name: {
     color: '#ffffff',
+    fontWeight: '700',
   },
   detail: {
     color: 'rgba(255, 255, 255, 0.8)',

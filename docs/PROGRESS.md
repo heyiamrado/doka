@@ -31,6 +31,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done
 
 ## Log
 
+- 2026-12-14 — Explore: map on top, then smaller featured cards (180 × 200), then Today's plan and Nearby; static maps use Android lite mode.
 - 2026-12-14 — Fix: maps on Explore and place detail caught the swipe and blocked page scrolling; they are now static previews (`isStatic`).
 - 2026-12-14 — Place detail: category and city on their own lines with icons under the blurb; stat icons (walk, range, points) via `Stat.icon`.
 - 2026-12-14 — Place detail: full-width photo with parallax on scroll (stays full, pull-down stretch), Star button with count (`stars` table), "Moments from travelers" grid of public moments; photo viewer Public / Only trip toggle for your stop moments. DB v11.

@@ -72,6 +72,7 @@ export function JourneyMap({
         userInterfaceStyle={scheme}
         showsPointsOfInterests={false}
         toolbarEnabled={false}
+        liteMode={isStatic}
         scrollEnabled={!isStatic}
         zoomEnabled={!isStatic}
         rotateEnabled={!isStatic}
