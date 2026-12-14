@@ -21,5 +21,13 @@
 - [ ] Every disabled reason has clear copy.
 - [ ] Checked on the phone in Expo Go, light and dark mode.
 
+## Build notes
+- Position (`usePosition`): the Dev teleport if set, else the live walk head. No position means "Location unknown".
+- Demo rules, small and tested in `gamification/domain`: `check-in-guard.ts` (trip on today, not within 6 h at the same place, position known, inside `place.radius`) and `points-rules.ts` (base by category, first visit +15, planned stop +10, on time ±30 min +5). Streak, group and explorer bonuses wait for the server rules in CP15.
+- `localCheckIns` repository plays the server: it re-checks the guard, scores, saves and marks the planned stop `visit = arrived`. Errors carry the rejection key.
+- A check-in during a live walk takes the walk's route time and the open session id, so it splits the route into a new leg and shows a sun flag on the journey map.
+- Seeded day 1 check-ins carry points (Senso-ji 50, Skytree 55). Local DB v8.
+- `PointsBurst` in `src/ui` (Reanimated spring + sparks, `useReducedMotion`).
+
 ## Later (backend phase)
 - Check-in guard and points rules with fixtures, decided on the server (CP15, ADR-0005).

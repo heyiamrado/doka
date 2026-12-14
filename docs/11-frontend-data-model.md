@@ -1,6 +1,6 @@
 # 11 — Frontend Data Model
 
-This file lists every table and field the app stores today, so the Supabase schema ([05](05-database-schema.md)) can be designed from it. The app's own copy is the local DB (`src/lib/local-db`, zustand persisted in expo-sqlite kv-store, schema **v7**). Types live in each feature's `domain/types.ts`.
+This file lists every table and field the app stores today, so the Supabase schema ([05](05-database-schema.md)) can be designed from it. The app's own copy is the local DB (`src/lib/local-db`, zustand persisted in expo-sqlite kv-store, schema **v8**). Types live in each feature's `domain/types.ts`.
 
 **Rule:** any change to a stored type, table, field or device store updates this file in the same change, including a line in the change log at the bottom.
 
@@ -159,15 +159,19 @@ The screen-facing `Member` adds `name`, resolved from the profile or `guestName`
 
 Locally stored as `Record<sessionId, TrackPoint[]>`; in the backend one row per point with `session_id`.
 
-### checkIns (`CheckIn`, journey)
+### checkIns (`CheckIn`, gamification; read by journey for legs)
 | Field | Type | Notes | DB column |
 |---|---|---|---|
 | id | string | | `id uuid` |
 | tripId | string | | `trip_id uuid` |
 | userId | string | | `user_id uuid` |
-| sessionId | string | the recording day it splits into legs | `session_id uuid` |
+| sessionId? | string | open recording day at check-in time; splits the route into legs | `session_id uuid null` |
+| stopId? | string | planned stop it matches; marks that stop `visit = arrived` | `stop_id uuid null` |
 | placeId | string | | `place_id uuid` |
-| at | timestamp | | `checked_in_at timestamptz` |
+| at | timestamp | route time while a walk is live, else now | `checked_in_at timestamptz` |
+| points | `{ key, points }[]` | breakdown; keys `base`, `first_visit`, `planned_stop`, `on_time` | rows in `points_ledger (check_in_id, rule_key, points)` |
+
+Status (`pending` / `verified` / `rejected`) is not stored yet: the local repository accepts or refuses at once with a reason (`too_far`, `duplicate`, `trip_not_active`, `no_position`). It comes with the outbox in CP14–CP15.
 
 ### photos (`Photo`, journey)
 | Field | Type | Notes | DB column |
@@ -194,11 +198,13 @@ Legs are not stored: the app splits a session's track at its check-ins (`splitLe
 | `session` | `{ userId }` | demo sign-in |
 | `recent-currencies` | `{ codes: string[] }` | last 5 picked currencies |
 | `budget-alerts` | `{ reached: Record<"tripId:category", 'ok' \| 'warning' \| 'over'> }` | show each 80 % / 100 % alert once |
+| `demo-position` | `{ teleport?: { placeId, lat, lng } }` | Dev menu "Teleport to place"; wins over the walk position |
 | `location-access` | `{ access: 'unknown' \| 'granted' \| 'denied' }` | demo location permission until CP15 uses `expo-location` |
 | walk (memory only) | `{ sessionId, live, total, isMoving }` | simulated walk; points flush to `tracks` every 10 |
 
 ## Change log
 
+- 2026-12-14 — v8: `CheckIn.stopId`, `CheckIn.points`, `sessionId` optional (CP10); device store `demo-position`.
 - 2026-12-14 — v7: `photos` table (CP09); `Stop.moments` removed, stop moments are now `photos` rows with `stopId`.
 - 2026-12-14 — v6: `sessions`, `tracks`, `checkIns` tables (CP08 journey); seeded finished Tokyo day 1.
 - 2026-12-14 — v5: `Stop.visit`, `Stop.moments` (Plan arrived / skipped, moment photos).

@@ -29,6 +29,10 @@ sequenceDiagram
 
 Offline check-ins stay `pending` with a preview of points (shown greyed). Server decides final status; if rejected, the user sees a notice with the reason and the preview points disappear.
 
+## Phase A (built in CP10)
+
+The app runs a subset on the local repository: guard `trip_not_active`, `duplicate`, `no_position` (stands in for accuracy / mock checks), `too_far` (radius only); points `base`, `first_visit`, `planned_stop`, `on_time`. Check-ins are accepted or refused at once (no `pending`). See [CP10 build notes](../checkpoints/CP10-check-ins-and-points.md).
+
 ## Guard rules (client and server)
 
 | Rule | Condition to pass | Rejection reason |

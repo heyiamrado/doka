@@ -12,7 +12,12 @@ const currencyOptions = currencies.map((code) => ({ label: code, value: code }))
 const links: { label: string; href: Href }[] = [
   { label: 'Join a trip with a code', href: '/join' },
   { label: 'Sync issues', href: '/sync-issues' },
-  ...(__DEV__ ? [{ label: 'Component gallery', href: '/dev/gallery' as const }] : []),
+  ...(__DEV__
+    ? [
+        { label: 'Component gallery', href: '/dev/gallery' as const },
+        { label: 'Teleport to place', href: '/dev/teleport' as const },
+      ]
+    : []),
 ];
 
 export default function ProfileScreen() {

@@ -5,11 +5,10 @@ import { localJourney } from './local-journey-repository';
 beforeEach(() => resetToSeed());
 
 describe('localJourney', () => {
-  it('seeds a finished Tokyo day with two check-ins', async () => {
+  it('seeds a finished Tokyo day', async () => {
     const [session] = await localJourney.sessions('trip-tokyo', 'user-jane');
     expect(session?.status).toBe('ended');
     expect((await localJourney.track(session?.id ?? '')).length).toBeGreaterThan(100);
-    expect(await localJourney.checkIns('trip-tokyo', 'user-jane')).toHaveLength(2);
   });
 
   it('starts, pauses, records and ends a day', async () => {

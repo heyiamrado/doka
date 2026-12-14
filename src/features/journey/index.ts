@@ -17,6 +17,7 @@ export {
   useCheckIns,
   useDayJourney,
   useLeg,
+  usePosition,
   usePhotos,
   useRemovePhoto,
   useRestorePhoto,

@@ -142,9 +142,23 @@ Groups `(auth)` and `(app)` have no layout of their own: every route is a screen
 - Denied: Doka `shy`, "Location is off", **Open Settings** / **I turned it on**.
 
 ### Check-in sheet
-- Nearest planned stop first, then nearby places (sorted by distance).
-- Each row shows distance and whether in range. Disabled "Too far (320 m)" state.
-- Success: haptic, flag animation, "+45 pts" counter roll with breakdown (Base 20 · First visit 15 · Planned stop 10).
+- "Today's plan" (stops in order), then "Nearby" (places in the trip city within 3 km, nearest first, up to 12).
+- Row: place tile, name, "Planned 11:00 · 20 m" / "Nearby · 1.4 km", and either **Check in** or one reason line with an icon (warning colour), never colour alone:
+  - "Too far · 2.5 km (150 m needed)"
+  - "Checked in just now · again in 6 hours" (green check)
+  - "Trip isn't on today"
+  - "Location unknown · start your day"
+- Screen readers hear the full sentence ("Get within 150 metres to check in").
+- Success: success haptic, Doka `cheer`, "Checked in at teamLab Planets", `PointsBurst` "+45 pts" (sun badge springs in, five sparks; static with Reduce Motion), breakdown (Museum visit +20 · First visit +15 · Planned stop +10 · On time +5), "Your trip total 150 pts", **Done**.
+- Refusals from the repository show an error toast ("You're too far away to check in here.").
+- Opened from the Journey tab (**Check in** on today's day of an active trip) and from Explore.
+
+### Explore (tab)
+- No active trip: Doka `explore` "No trip on right now".
+- Active trip: 260 px map with numbered pins for the places and the position dot; "Where are you?" card with Open journey when there is no position; the trip's candidate list with quick **Check in** that opens the success sheet.
+
+### Teleport (dev)
+- Profile → Dev → "Teleport to place": places grouped by city; tap to stand ~20 m from it; **Clear teleport** goes back to the walk position.
 
 ### Points
 - Leaderboard (rank, avatar, points, check-ins), my badges row, my check-in timeline.

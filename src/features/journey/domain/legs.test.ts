@@ -15,6 +15,7 @@ const checkIn = (placeId: string, minute: number): CheckIn => ({
   sessionId: 's',
   placeId,
   at: `2026-12-13T09:${String(minute).padStart(2, '0')}:30.000Z`,
+  points: [],
 });
 
 const points = [

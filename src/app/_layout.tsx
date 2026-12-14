@@ -110,6 +110,7 @@ function Navigator() {
           />
           <Stack.Screen name="(app)/sync-issues" options={sheet} />
           <Stack.Screen name="(app)/dev/gallery" options={{ title: 'Gallery' }} />
+          <Stack.Screen name="(app)/dev/teleport" options={{ title: 'Teleport' }} />
         </Stack.Protected>
         <Stack.Protected guard={!isSignedIn} redirectTo="/">
           <Stack.Screen name="(auth)/welcome" options={{ headerShown: false }} />

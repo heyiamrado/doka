@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 
 import { useSession } from '@/features/auth';
+import { useDemoPosition } from '@/lib/demo-position';
 import { tripKeys } from '@/lib/query/keys';
 import { repositories } from '@/lib/repositories';
 
@@ -22,14 +23,11 @@ export function useSessions(tripId: string) {
   });
 }
 
-export function useCheckIns(tripId: string) {
-  const userId = useUserId();
-  return useQuery({
-    queryKey: [...tripKeys.journey(tripId), 'check-ins', userId],
-    queryFn: () => journey.checkIns(tripId, userId),
-    enabled: userId !== '',
+export const useCheckIns = (tripId: string) =>
+  useQuery({
+    queryKey: [...tripKeys.journey(tripId), 'check-ins'],
+    queryFn: () => repositories.checkIns.checkIns(tripId),
   });
-}
 
 export function useTrack(tripId: string, sessionId?: string) {
   return useQuery({
@@ -171,3 +169,12 @@ export const useRemovePhoto = (tripId: string) =>
 
 export const useRestorePhoto = (tripId: string) =>
   usePhotoMutation(tripId, (photo: Photo) => journey.restorePhoto(photo));
+
+export function usePosition() {
+  const teleport = useDemoPosition((state) => state.teleport);
+  const head = useWalk((state) => (state.sessionId ? state.live.at(-1) : undefined));
+  const sessionId = useWalk((state) => state.sessionId);
+  if (teleport) return { lat: teleport.lat, lng: teleport.lng, at: head?.at, sessionId, isTeleport: true };
+  if (head) return { lat: head.lat, lng: head.lng, at: head.at, sessionId, isTeleport: false };
+  return undefined;
+}

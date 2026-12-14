@@ -22,13 +22,22 @@ export type TrackPoint = Coordinate & {
   gap?: boolean;
 };
 
+export type PointsKey = 'base' | 'first_visit' | 'planned_stop' | 'on_time';
+
+export type PointsLine = {
+  key: PointsKey;
+  points: number;
+};
+
 export type CheckIn = {
   id: string;
   tripId: string;
   userId: string;
-  sessionId: string;
+  sessionId?: string;
+  stopId?: string;
   placeId: string;
   at: string;
+  points: PointsLine[];
 };
 
 export type Photo = Coordinate & {

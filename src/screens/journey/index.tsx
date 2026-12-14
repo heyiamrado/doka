@@ -218,6 +218,13 @@ export function Journey({ tripId }: { tripId: string }) {
               onEnd={endDay}
               onAccess={askAccess}
             />
+            {when === 'today' && canEdit && trip.data.status === 'active' ? (
+              <Button
+                title="Check in"
+                variant="secondary"
+                onPress={() => router.push({ pathname: '/trip/[tripId]/check-in', params: { tripId } })}
+              />
+            ) : null}
             {session ? (
               <Stats
                 distance={journey.distance}

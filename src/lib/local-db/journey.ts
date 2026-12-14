@@ -1,4 +1,5 @@
 import type { CheckIn, Coordinate, DaySession, TrackPoint } from '@/features/journey/domain/types';
+import { scoreCheckIn } from '@/features/gamification/domain/points-rules';
 import type { Place } from '@/features/planning/domain/types';
 
 import { walkPath } from './walk';
@@ -30,15 +31,23 @@ export function createJourney(date: string, places: Record<string, Place>, userI
   );
   const track = [...toTemple, ...toTower, ...back];
 
-  const arrived = (id: string, points: TrackPoint[]) => {
-    const last = points.at(-1);
+  const arrived = (id: string, stopId: string, plannedTime: string, points: TrackPoint[]): CheckIn => {
+    const at = new Date(Date.parse(points.at(-1)?.at ?? '') + 5000);
     return {
       id: `check-in-${id}`,
       tripId: 'trip-tokyo',
       userId,
       sessionId,
+      stopId,
       placeId: id,
-      at: new Date(Date.parse(last?.at ?? '') + 5000).toISOString(),
+      at: at.toISOString(),
+      points: scoreCheckIn({
+        category: places[id]?.category ?? 'other',
+        isFirstVisit: true,
+        isPlanned: true,
+        plannedTime,
+        at,
+      }),
     };
   };
 
@@ -51,7 +60,10 @@ export function createJourney(date: string, places: Record<string, Place>, userI
     startedAt: toTemple[0]?.at ?? '',
     endedAt: back.at(-1)?.at,
   };
-  const checkIns: CheckIn[] = [arrived('place-sensoji', toTemple), arrived('place-skytree', toTower)];
+  const checkIns: CheckIn[] = [
+    arrived('place-sensoji', 'stop-tokyo-1', '09:00', toTemple),
+    arrived('place-skytree', 'stop-tokyo-2', '11:30', toTower),
+  ];
 
   return { sessions: [session], tracks: { [sessionId]: track }, checkIns };
 }

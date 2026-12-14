@@ -42,13 +42,6 @@ export const localJourney: JourneyRepository = {
     return db.getState().tracks[sessionId] ?? [];
   },
 
-  async checkIns(tripId, userId) {
-    await latency();
-    return Object.values(db.getState().checkIns).filter(
-      (checkIn) => checkIn.tripId === tripId && checkIn.userId === userId,
-    );
-  },
-
   async demoRoute(dayId) {
     await latency();
     const { stops, places } = db.getState();
