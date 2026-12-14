@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import Animated, { interpolate, useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
 import Svg from 'react-native-svg';
 
-import { useBlink, useHop, useLoop } from './motion';
+import { useBlink, useHop, useLoop, usePop } from './motion';
 import {
   Arm,
   Body,
@@ -14,6 +14,7 @@ import {
   Grin,
   HappyEyes,
   LeftWing,
+  Paws,
   RightWing,
   Shadow,
   Smile,
@@ -22,7 +23,7 @@ import {
   Worried,
 } from './parts';
 
-export type DokaPose = 'hello' | 'cheer' | 'explore' | 'oops' | 'mark';
+export type DokaPose = 'hello' | 'cheer' | 'explore' | 'oops' | 'mark' | 'shy';
 
 const at = (x: number, y: number) => `${(x / 512) * 100}% ${(y / 512) * 100}%`;
 
@@ -62,6 +63,11 @@ const face = {
       </>
     ),
   },
+  shy: {
+    eyes: <HappyEyes />,
+    mouth: <Smile />,
+    arms: <Paws />,
+  },
   mark: {
     eyes: <Eyes dx={4} dy={-4} />,
     mouth: <Smile />,
@@ -87,15 +93,16 @@ export function Doka({ pose = 'hello', size = 160 }: Props) {
   const fall = useLoop(1100, false);
   const blink = useBlink();
   const hop = useHop();
+  const pop = usePop(pose);
 
   const isCheer = pose === 'cheer';
   const waves = pose === 'hello' || isCheer;
 
   const bob = useAnimatedStyle(() => ({
     transform: [
-      { translateY: isCheer ? -hop.value * size * 0.07 : 0 },
-      { scaleY: 1 + breathe.value * 0.03 },
-      { scaleX: 1 - breathe.value * 0.015 },
+      { translateY: (isCheer ? -hop.value * size * 0.07 : 0) + pop.value * size * 0.03 },
+      { scaleY: 1 + breathe.value * 0.03 - pop.value * 0.14 },
+      { scaleX: 1 - breathe.value * 0.015 + pop.value * 0.1 },
     ],
   }));
   const shadow = useAnimatedStyle(() => ({ transform: [{ scaleX: isCheer ? 1 - hop.value * 0.3 : 1 }] }));
@@ -160,11 +167,11 @@ export function Doka({ pose = 'hello', size = 160 }: Props) {
         <Layer>
           <Body />
           {mouth}
-          {arms}
         </Layer>
         <Layer style={eyes} origin={at(256, 274)}>
           {eyesArt}
         </Layer>
+        {arms ? <Layer>{arms}</Layer> : null}
       </Animated.View>
       {isCheer ? (
         <Layer style={sparkle} origin={at(256, 140)}>

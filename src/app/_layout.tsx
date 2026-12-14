@@ -97,8 +97,8 @@ function Navigator() {
         </Stack.Protected>
         <Stack.Protected guard={!isSignedIn}>
           <Stack.Screen name="(auth)/welcome" options={{ headerShown: false }} />
-          <Stack.Screen name="(auth)/sign-in" options={{ title: 'Sign in' }} />
-          <Stack.Screen name="(auth)/sign-up" options={{ title: 'Create account' }} />
+          <Stack.Screen name="(auth)/sign-in" options={{ headerShown: false }} />
+          <Stack.Screen name="(auth)/sign-up" options={{ headerShown: false }} />
         </Stack.Protected>
         <Stack.Screen name="join/[code]" options={{ title: 'Join trip' }} />
       </Stack>

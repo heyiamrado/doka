@@ -1,15 +1,17 @@
 import { Controller, type Control, type FieldValues, type Path } from 'react-hook-form';
 import type { TextInputProps } from 'react-native';
 
-import { TextField } from '@/ui';
+import { TextField, type IconName } from '@/ui';
 
 type Props<T extends FieldValues> = TextInputProps & {
+  icon?: IconName;
+  hint?: string;
   control: Control<T>;
   name: Path<T>;
   label: string;
 };
 
-export function FormField<T extends FieldValues>({ control, name, label, ...props }: Props<T>) {
+export function FormField<T extends FieldValues>({ control, name, label, onBlur, ...props }: Props<T>) {
   return (
     <Controller
       control={control}
@@ -18,10 +20,13 @@ export function FormField<T extends FieldValues>({ control, name, label, ...prop
         <TextField
           label={label}
           value={field.value}
-          onChangeText={field.onChange}
-          onBlur={field.onBlur}
           error={fieldState.error?.message}
           {...props}
+          onChangeText={field.onChange}
+          onBlur={(event) => {
+            field.onBlur();
+            onBlur?.(event);
+          }}
         />
       )}
     />

@@ -132,9 +132,13 @@ Soft and round, Zenly-like: generous radii, pill buttons, chunky bottom sheets, 
 |-------|--------|
 | Space | `xs 4 · sm 8 · md 12 · lg 16 · xl 24 · xxl 32 · xxxl 48` |
 | Radius | `sm 10 · md 16 · lg 24 · xl 32 · pill 999` |
-| Type | `display 34/41 heavy · title 22/28 bold · headline 17/22 semibold · body 17/22 · callout 15/20 · caption 13/18 · money uses tabular-nums` |
+| Type | Platform scale. iOS (Apple HIG): `display 34/41 · title 22/28 · headline 17/22 · body 17/22 · callout 15/20 · caption 13/18`. Android (Material 3): `display 32/40 · title 22/28 · headline 16/24 · body 16/24 · callout 14/20 · caption 12/16`. Display heavy, title bold, headline semibold; money uses tabular-nums. Never disable font scaling. |
 | Elevation | `card: 0 1 3 / 6 %` · `raised: 0 1 3 / 12 %` · `sheet: 0 -4 24 / 10 %` |
 | Motion | `fast 150 ms · base 250 ms · slow 400 ms`, springs `{ damping 18, stiffness 180 }` |
+
+## Sign in & register
+
+One screen with two modes (`src/screens/auth`). Soft blue background, Doka (140) sitting on the edge of a white sheet that holds the form. The "Create an account" / "Sign in" link swaps the form in place; only Doka animates (pose pop: `hello` for sign in, `explore` for register, `shy` while typing a password). Fields have a leading icon, show/hide password, inline errors and hints; server errors show in a banner above the button.
 
 ## Mascot — Doka
 
@@ -152,6 +156,8 @@ Motion (all loops, stopped automatically when the system Reduce Motion setting i
 | `cheer` | Hop with squashing shadow, both arms waving, twinkling sparkles |
 | `explore` | Flag flutters |
 | `oops` | Sweat drop slides down and fades |
+| `shy` | Paws over the eyes (used while a password field is focused) |
+| Any pose change | Quick squash-and-spring pop, so switching screens or states reads as Doka reacting |
 
 | File | Pose | Use it for |
 |------|------|------------|

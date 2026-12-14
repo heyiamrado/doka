@@ -32,7 +32,7 @@ const friends = [
   { name: 'Leo Chan' },
   { name: 'Ana Ruiz' },
 ];
-const poses: DokaPose[] = ['hello', 'cheer', 'explore', 'oops', 'mark'];
+const poses: DokaPose[] = ['hello', 'cheer', 'explore', 'oops', 'mark', 'shy'];
 const tones: TextTone[] = ['default', 'muted', 'primary', 'success', 'warning', 'danger'];
 const categories = [
   { value: 'food', label: 'Food' },

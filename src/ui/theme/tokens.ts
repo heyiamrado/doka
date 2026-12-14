@@ -60,13 +60,34 @@ export const radius = {
 
 const rounded = Platform.select({ ios: 'ui-rounded', default: undefined });
 
+const scale = Platform.select({
+  ios: {
+    display: [34, 41],
+    title: [22, 28],
+    headline: [17, 22],
+    body: [17, 22],
+    callout: [15, 20],
+    caption: [13, 18],
+  },
+  default: {
+    display: [32, 40],
+    title: [22, 28],
+    headline: [16, 24],
+    body: [16, 24],
+    callout: [14, 20],
+    caption: [12, 16],
+  },
+});
+
+const size = (name: keyof typeof scale) => ({ fontSize: scale[name][0], lineHeight: scale[name][1] });
+
 export const type = {
-  display: { fontSize: 34, lineHeight: 41, fontWeight: '800', fontFamily: rounded },
-  title: { fontSize: 22, lineHeight: 28, fontWeight: '700', fontFamily: rounded },
-  headline: { fontSize: 17, lineHeight: 22, fontWeight: '600' },
-  body: { fontSize: 17, lineHeight: 22, fontWeight: '400' },
-  callout: { fontSize: 15, lineHeight: 20, fontWeight: '400' },
-  caption: { fontSize: 13, lineHeight: 18, fontWeight: '500' },
+  display: { ...size('display'), fontWeight: '800', fontFamily: rounded },
+  title: { ...size('title'), fontWeight: '700', fontFamily: rounded },
+  headline: { ...size('headline'), fontWeight: '600' },
+  body: { ...size('body'), fontWeight: '400' },
+  callout: { ...size('callout'), fontWeight: '400' },
+  caption: { ...size('caption'), fontWeight: '500' },
 } as const satisfies Record<string, TextStyle>;
 
 export type TextVariant = keyof typeof type;

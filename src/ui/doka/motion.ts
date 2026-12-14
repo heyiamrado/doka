@@ -6,6 +6,7 @@ import {
   withDelay,
   withRepeat,
   withSequence,
+  withSpring,
   withTiming,
 } from 'react-native-reanimated';
 
@@ -50,4 +51,15 @@ export function useHop() {
     );
   }, [height]);
   return height;
+}
+
+export function usePop(trigger: string) {
+  const squash = useSharedValue(0);
+  useEffect(() => {
+    squash.value = withSequence(
+      withTiming(1, { duration: 90, easing: Easing.out(Easing.quad), reduceMotion }),
+      withSpring(0, { damping: 7, stiffness: 260, reduceMotion }),
+    );
+  }, [squash, trigger]);
+  return squash;
 }

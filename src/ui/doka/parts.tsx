@@ -217,3 +217,16 @@ export function FlagCloth() {
     <Path d="M64 354 L112 372 L64 390 Z" fill={c.sun} stroke={c.sun} strokeWidth={6} strokeLinejoin="round" />
   );
 }
+
+export function Paws() {
+  return (
+    <>
+      <Ellipse cx={164} cy={306} rx={20} ry={50} transform="rotate(53 164 306)" fill={c.deep} />
+      <Ellipse cx={348} cy={306} rx={20} ry={50} transform="rotate(-53 348 306)" fill={c.deep} />
+      <Circle cx={206} cy={274} r={34} fill={c.deep} />
+      <Circle cx={306} cy={274} r={34} fill={c.deep} />
+      <Circle cx={196} cy={262} r={8} fill={c.white} opacity={0.25} />
+      <Circle cx={296} cy={262} r={8} fill={c.white} opacity={0.25} />
+    </>
+  );
+}
