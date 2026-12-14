@@ -7,7 +7,7 @@ import type { Place, Stop, Visit } from '@/features/planning';
 import type { Picked } from '@/lib/media';
 import { formatMoney } from '@/domain/money';
 import { PlaceTile } from '@/screens/stop/place-tile';
-import { Icon, Text, radius, shadow, space, useTheme } from '@/ui';
+import { Icon, ProgressBar, Text, radius, shadow, space, useTheme } from '@/ui';
 
 import { Moments } from './moments';
 
@@ -38,11 +38,14 @@ export function StopRow(props: Props) {
   };
   const isArrived = stop.visit === 'arrived';
   const isSkipped = stop.visit === 'skipped';
-  const cost = stop.expectedCost ? formatMoney(stop.expectedCost, currency) : 'Free';
   const short = (amount: number) => formatMoney(amount, currency, { compact: amount >= 100000 });
+  const hasBudget = stop.expectedCost > 0;
   const isOver = actual > stop.expectedCost;
-  const money =
-    actual > 0 ? `${short(actual)} of ${stop.expectedCost ? short(stop.expectedCost) : 'Free'}` : cost;
+  const money = hasBudget
+    ? `${short(actual)} / ${short(stop.expectedCost)}`
+    : actual > 0
+      ? short(actual)
+      : 'Free';
   const isAsking = isDue && !stop.visit && canEdit;
   const dotColor = isArrived ? colors.success : isSkipped ? colors.fill : colors.primary;
 
@@ -90,13 +93,30 @@ export function StopRow(props: Props) {
                   color={colors.primary}
                 />
               ) : null}
-              <Text variant="caption" tone="muted" numberOfLines={1}>
-                {stop.time ? `${stop.time} · ` : ''}
-                <Text variant="caption" tone={isOver ? 'warning' : 'muted'}>
+              {stop.time ? (
+                <Text variant="caption" tone="muted">
+                  {stop.time}
+                </Text>
+              ) : null}
+              {hasBudget ? null : (
+                <Text variant="caption" tone="muted">
+                  {stop.time ? `· ${money}` : money}
+                </Text>
+              )}
+            </View>
+            {hasBudget ? (
+              <View style={styles.money}>
+                <View style={styles.bar}>
+                  <ProgressBar
+                    ratio={actual / stop.expectedCost}
+                    label={`Spent ${short(actual)} of ${short(stop.expectedCost)}`}
+                  />
+                </View>
+                <Text variant="caption" tone={isOver ? 'warning' : 'muted'} style={styles.amount}>
                   {money}
                 </Text>
-              </Text>
-            </View>
+              </View>
+            ) : null}
           </View>
           {isAsking ? (
             <View style={styles.ask}>
@@ -192,6 +212,18 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.xs,
+  },
+  money: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.sm,
+    marginTop: 4,
+  },
+  bar: {
+    flex: 1,
+  },
+  amount: {
+    fontVariant: ['tabular-nums'],
   },
   ask: {
     flexDirection: 'row',
