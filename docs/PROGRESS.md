@@ -33,4 +33,5 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done
 
 - 2026-12-14 — Docs drafted (planning → design → system design → build plan).
 - 2026-12-14 — Plan reordered to frontend first (ADR-0006).
+- 2026-12-14 — Mascot Pino + blue palette added (doc 07, `assets/mascot/`, app icon/splash); clean-code and naming rules added (doc 08, CLAUDE.md).
 - 2026-12-14 — CP00: Expo SDK 58 scaffold, routes in `src/app/`, `app.config.ts`, folder skeleton, Jest + ESLint + Prettier, `env.ts` (zod), `newId()` via `expo-crypto` `randomUUID`. typecheck / lint / tests / expo-doctor (20/20) / iOS + Android bundle export all pass. TS 6 needs `types: ["jest","node"]` in tsconfig.

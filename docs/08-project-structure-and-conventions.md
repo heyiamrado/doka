@@ -61,6 +61,11 @@ Each feature exposes a public surface via `src/features/<name>/index.ts`. Other 
 ## Code rules
 
 - **No comments or TODOs in code.** Names and small functions carry the meaning; decisions go into docs/ADRs.
+- **Clean code:** SOLID, KISS, YAGNI.
+  - One job per function, component, hook and file; depend on interfaces (repositories), not implementations.
+  - Pick the simplest thing that works. Use an existing library or platform API before writing your own.
+  - Build only what the current checkpoint needs: no speculative options, layers, helpers or "for later" code.
+- **Naming: short and obvious.** Whole words, no cryptic abbreviations (`id`, `url`, `fx` are fine). Name by what it is, not how it works: `trip`, `stops`, `useTrips`, `saveExpense`, `Avatar` — not `tripDataObj`, `handleExpenseSaveProcess`, `AvatarComponentWrapper`. Booleans read as questions: `isActive`, `hasPhotos`, `canEdit`.
 - TypeScript `strict`, `noUncheckedIndexedAccess`, no `any` outside generated types.
 - Domain layer: pure functions, no React/Expo/Supabase imports, 100 % deterministic (inject `now()` and id generator).
 - Money: only via `src/domain/money.ts`. Lint rule bans `parseFloat`/`toFixed` in `finance/`.

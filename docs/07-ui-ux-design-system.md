@@ -99,33 +99,57 @@ Located in `src/ui/theme/tokens.ts`.
 
 ### Colour
 
+Blue, minimalist, playful. One strong blue for actions, soft blue surfaces, and sunny yellow only for reward moments (points, badges, flags). Contrast checked: `primary` on white 5.4:1, `text` on `bg` 15.9:1.
+
 | Token | Light | Dark | Use |
 |-------|-------|------|-----|
-| `primary` | `#0E7C86` (teal) | `#3FB8C2` | Primary actions, active tab |
-| `primaryContainer` | `#D6F1F3` | `#0B3E43` | Chips, selected rows |
-| `accent` | `#F26B4F` (coral) | `#FF8A70` | Check-in, points, highlights |
-| `success` | `#1F9D55` | `#4ADE80` | Under budget, verified |
-| `warning` | `#D97706` | `#FBBF24` | 80 %+ budget |
+| `primary` | `#2A5CF2` | `#6E9BFF` | Primary actions, active tab, mascot body |
+| `primarySoft` | `#EAF1FF` | `#16224A` | Chips, selected rows, splash and icon background |
+| `sky` | `#A9C4FF` | `#3A57A8` | Route trail, decorative accents |
+| `sun` | `#FFC83D` | `#FFD466` | Points, badges, check-in flag (never for text on white) |
+| `cheek` | `#FFA6C9` | `#FFA6C9` | Mascot only |
+| `success` | `#15803D` | `#4ADE80` | Under budget, verified |
+| `warning` | `#B45309` | `#FBBF24` | 80 %+ budget |
 | `danger` | `#DC2626` | `#F87171` | Over budget, rejected |
-| `bg` | `#F7F8FA` | `#0B0D10` | Screen background |
-| `surface` | `#FFFFFF` | `#16191D` | Cards, sheets |
-| `text` | `#0F172A` | `#F1F5F9` | Primary text |
-| `textMuted` | `#64748B` | `#94A3B8` | Secondary text |
-| `border` | `#E2E8F0` | `#262B31` | Hairlines |
+| `bg` | `#F5F8FF` | `#0B1020` | Screen background |
+| `surface` | `#FFFFFF` | `#141A2E` | Cards, sheets |
+| `text` | `#0F1B3D` | `#F1F5FF` | Primary text, mascot eyes |
+| `textMuted` | `#5B6B8C` | `#9AA8C7` | Secondary text |
+| `border` | `#E3EAF7` | `#232B45` | Hairlines |
 
-Leg palette (cycled): `#0E7C86 #F26B4F #6366F1 #EAB308 #10B981 #EC4899`.
+Leg palette (cycled): `#2A5CF2 #FFB020 #FF6FA8 #1FC8A0 #8B5CF6 #FF7A45`.
 
-Brand colours are a proposal — change them in tokens only.
+### Shape
+
+Soft and round, Zenly-like: generous radii, pill buttons, chunky bottom sheets, no hard corners or heavy borders.
 
 ### Spacing, radius, type, motion
 
 | Group | Tokens |
 |-------|--------|
 | Space | `xs 4 · sm 8 · md 12 · lg 16 · xl 24 · 2xl 32 · 3xl 48` |
-| Radius | `sm 8 · md 12 · lg 16 · xl 24 · pill 999` |
-| Type | `display 34/41 bold · title 22/28 semibold · headline 17/22 semibold · body 17/22 · callout 15/20 · caption 13/18 · money uses tabular-nums` |
+| Radius | `sm 10 · md 16 · lg 24 · xl 32 · pill 999` |
+| Type | `display 34/41 heavy · title 22/28 bold · headline 17/22 semibold · body 17/22 · callout 15/20 · caption 13/18 · money uses tabular-nums` |
 | Elevation | `card: shadow 0 1 3 / 6 %` · `sheet: 0 -4 24 / 10 %` |
 | Motion | `fast 150 ms · base 250 ms · slow 400 ms`, springs `{ damping 18, stiffness 180 }` |
+
+## Mascot — Pino
+
+A friendly map pin with feet: the pin stands for every place you plan, check in at and pass through; the feet make it a travel buddy. Source SVGs live in `assets/mascot/` (render with `expo-image`, which supports SVG).
+
+| File | Pose | Use it for |
+|------|------|------------|
+| `hello.svg` | Waving | Welcome, sign-in, onboarding, profile header |
+| `cheer.svg` | Arms up, sparkles | Check-in success, badge earned, trip completed, settled up |
+| `explore.svg` | Looking at a flag, dotted trail | Empty states, "Start your day", no trips yet |
+| `oops.svg` | Sweat drop, wobbly mouth | Errors, offline, permission denied, sync issues |
+| `mark.svg` | Neutral, no arms | Small spots: tab header, loading, splash |
+
+Rules:
+- Max one mascot per screen; never next to dense data (budget tables, expense lists).
+- Size 120–200 pt in empty states, 64–96 pt inline.
+- Keep the shapes and colours as drawn; don't recolour per screen.
+- App icon, splash and Android adaptive/monochrome icons in `assets/images/` are exported from the same artwork.
 
 ## Component inventory (`src/ui`)
 
@@ -143,7 +167,7 @@ Brand colours are a proposal — change them in tokens only.
 | `ProgressBar`, `BudgetRing` | Colour state from ratio |
 | `Avatar`, `AvatarStack` | Initials fallback |
 | `ListRow` | Leading icon/avatar, title, subtitle, trailing value/chevron |
-| `EmptyState` | Illustration/icon, message, action |
+| `EmptyState` | Mascot pose (default `explore`), message, action |
 | `Skeleton` | Shimmer placeholder |
 | `Sheet` | Wraps native form sheet / bottom sheet |
 | `SyncBadge` | `pending / failed` dot on items |
@@ -164,3 +188,4 @@ Every list screen defines all three. Copy examples:
 - Map has a list alternative (legs list, stops list).
 - Colour is never the only state signal (icons + text on budget states).
 - Respect reduced motion: replace springs with fades.
+- Mascot images are decorative: `accessible={false}`; the message text carries the meaning.

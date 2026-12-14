@@ -1,6 +1,6 @@
 import type { ConfigContext, ExpoConfig } from 'expo/config';
 
-const BRAND_PRIMARY = '#0E7C86';
+const BRAND_SURFACE = '#EAF1FF';
 
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
@@ -12,14 +12,13 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   scheme: 'tripplanner',
   userInterfaceStyle: 'automatic',
   ios: {
-    icon: './assets/expo.icon',
     bundleIdentifier: 'com.tripplanner.app',
     supportsTablet: false,
   },
   android: {
     package: 'com.tripplanner.app',
     adaptiveIcon: {
-      backgroundColor: BRAND_PRIMARY,
+      backgroundColor: BRAND_SURFACE,
       foregroundImage: './assets/images/android-icon-foreground.png',
       backgroundImage: './assets/images/android-icon-background.png',
       monochromeImage: './assets/images/android-icon-monochrome.png',
@@ -35,9 +34,9 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     [
       'expo-splash-screen',
       {
-        backgroundColor: BRAND_PRIMARY,
+        backgroundColor: BRAND_SURFACE,
         image: './assets/images/splash-icon.png',
-        imageWidth: 76,
+        imageWidth: 160,
       },
     ],
     'expo-sqlite',

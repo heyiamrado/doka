@@ -11,7 +11,10 @@ Rules:
 - Frontend first (docs/adr/0006): checkpoints CP00–CP11 use local repositories only; no Supabase code before CP12.
 - Routes live in `src/app/` (routes only). Follow `AGENTS.md` for Expo specifics (`npx expo install`, versioned SDK 58 docs).
 - Build only the current checkpoint's tasks; do not start the next one.
-- No comments or TODOs in code.
+- No comments or TODOs in code. Keep code clean and solid: SOLID, KISS, YAGNI.
+- Use existing libraries or platform APIs before writing your own; build only what the current checkpoint needs.
+- Names are short and obvious: whole words, named by what the thing is (`trip`, `useTrips`, `saveExpense`, `isActive`).
+- Mascot (Pino) and blue palette: see `docs/07-ui-ux-design-system.md`; artwork in `assets/mascot/`.
 - Money is integer minor units via `src/domain/money.ts`; never floats.
 - Screens never call Supabase directly: screen → hook → repository.
 - If implementation must differ from the docs, update the doc (or add an ADR in `docs/adr/`) in the same change.
