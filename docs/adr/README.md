@@ -24,3 +24,4 @@
 ## Alternatives considered
 ```
 - [ADR-0008 — Foreground GPS in Phase A](./0008-foreground-gps-in-phase-a.md)
+- [ADR-0009 — Road routes from the public OSRM server in Phase A](./0009-road-routes-from-osrm.md)

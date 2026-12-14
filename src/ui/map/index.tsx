@@ -13,11 +13,12 @@ export type { MapPoint, RouteMapProps } from './types';
 
 const padding = { top: 64, right: 48, bottom: 64, left: 48 };
 
-export function RouteMap({ points, here, onSelect }: RouteMapProps) {
+export function RouteMap({ points, here, path, onSelect }: RouteMapProps) {
   const { colors, scheme } = useTheme();
   const map = useRef<MapView>(null);
   const numbers = numbered(points);
   const coordinates = points.map((point) => ({ latitude: point.lat, longitude: point.lng }));
+  const road = path?.map((point) => ({ latitude: point.lat, longitude: point.lng })) ?? [];
   const fit = () => map.current?.fitToCoordinates(coordinates, { edgePadding: padding, animated: true });
 
   useEffect(() => {
@@ -44,12 +45,31 @@ export function RouteMap({ points, here, onSelect }: RouteMapProps) {
           if (points.some((point) => point.id === nativeEvent.id)) onSelect?.(nativeEvent.id);
         }}
       >
-        <Polyline
-          coordinates={coordinates}
-          strokeColor={colors.primary}
-          strokeWidth={3}
-          lineDashPattern={[8, 8]}
-        />
+        {path ? (
+          <>
+            <Polyline
+              coordinates={road}
+              strokeColor={colors.surface}
+              strokeWidth={8}
+              lineCap="round"
+              lineJoin="round"
+            />
+            <Polyline
+              coordinates={road}
+              strokeColor={colors.primary}
+              strokeWidth={5}
+              lineCap="round"
+              lineJoin="round"
+            />
+          </>
+        ) : (
+          <Polyline
+            coordinates={coordinates}
+            strokeColor={colors.primary}
+            strokeWidth={3}
+            lineDashPattern={[8, 8]}
+          />
+        )}
         {points.map((point) => (
           <StopMarker
             key={`${point.id}-${point.visit ?? 'open'}`}

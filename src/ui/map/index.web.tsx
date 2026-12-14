@@ -11,9 +11,9 @@ const size = 1000;
 const inset = 240;
 const short = (label: string) => (label.length > 18 ? `${label.slice(0, 17)}…` : label);
 
-export function RouteMap({ points, here, onSelect }: RouteMapProps) {
+export function RouteMap({ points, here, path, onSelect }: RouteMapProps) {
   const { colors } = useTheme();
-  const all = here ? [...points, here] : points;
+  const all = [...points, ...(here ? [here] : []), ...(path ?? [])];
   const lats = all.map((point) => point.lat);
   const lngs = all.map((point) => point.lng);
   const span = Math.max(Math.max(...lats) - Math.min(...lats), Math.max(...lngs) - Math.min(...lngs), 0.001);
@@ -33,19 +33,45 @@ export function RouteMap({ points, here, onSelect }: RouteMapProps) {
         : point.visit === 'skipped'
           ? colors.textMuted
           : colors.primary;
+  const line = (route: { lat: number; lng: number }[]) =>
+    route
+      .map((point) => place(point.lat, point.lng))
+      .map((spot) => `${spot.x},${spot.y}`)
+      .join(' ');
   const numbers = numbered(points);
   const spots = points.map((point) => ({ ...point, ...place(point.lat, point.lng) }));
 
   return (
     <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.fill }]}>
       <Svg width="100%" height="100%" viewBox={`0 0 ${size} ${size}`} preserveAspectRatio="xMidYMid meet">
-        <Polyline
-          points={spots.map((spot) => `${spot.x},${spot.y}`).join(' ')}
-          fill="none"
-          stroke={colors.primary}
-          strokeWidth={8}
-          strokeDasharray="24 24"
-        />
+        {path ? (
+          <>
+            <Polyline
+              points={line(path)}
+              fill="none"
+              stroke={colors.surface}
+              strokeWidth={22}
+              strokeLinejoin="round"
+              strokeLinecap="round"
+            />
+            <Polyline
+              points={line(path)}
+              fill="none"
+              stroke={colors.primary}
+              strokeWidth={12}
+              strokeLinejoin="round"
+              strokeLinecap="round"
+            />
+          </>
+        ) : (
+          <Polyline
+            points={spots.map((spot) => `${spot.x},${spot.y}`).join(' ')}
+            fill="none"
+            stroke={colors.primary}
+            strokeWidth={8}
+            strokeDasharray="24 24"
+          />
+        )}
         {spots.map((spot) => (
           <G key={`${spot.id}-name`} pointerEvents="none">
             <SvgText

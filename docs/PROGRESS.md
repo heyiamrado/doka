@@ -31,6 +31,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done
 
 ## Log
 
+- 2026-12-14 — Plan map line follows roads via public OSRM (`features/routing`, `useRoad`, ADR-0009); falls back to the dashed straight line.
 - 2026-12-14 — Plan map pins show visit state: arrived green ✓, skipped grey with struck name (`MapPoint.visit`).
 - 2026-12-14 — Saving screen now reuses the sign-up "Doka is preparing" look via shared `Loader` (`Preparing` and `Busy` both use it). Plan map stop names clearer: bigger bold text in an outlined pill with shadow; web stand-in draws haloed names under the pins and shortens long ones.
 - 2026-12-14 — Plan map stops show the place name in a pill under the number (`StopMarker`); shared `useDrawn` keeps custom markers redrawing for 600 ms on first paint.

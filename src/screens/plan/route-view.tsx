@@ -3,12 +3,14 @@ import { Modal, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { usePosition } from '@/features/journey';
+import { useRoad } from '@/features/routing';
 import { MapButton, RouteMap, type RouteMapProps, radius, space, useTheme } from '@/ui';
 
 export function RouteView({ points, onSelect }: Omit<RouteMapProps, 'here'>) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const here = usePosition();
+  const path = useRoad(points);
   const [isFull, setFull] = useState(false);
 
   const open = (id: string) => {
@@ -18,7 +20,7 @@ export function RouteView({ points, onSelect }: Omit<RouteMapProps, 'here'>) {
 
   return (
     <View style={styles.card}>
-      <RouteMap points={points} here={here} onSelect={open} />
+      <RouteMap points={points} here={here} path={path} onSelect={open} />
       <View style={styles.expand}>
         <MapButton
           icon={{ ios: 'arrow.up.left.and.arrow.down.right', android: 'open_in_full' }}
@@ -33,7 +35,7 @@ export function RouteView({ points, onSelect }: Omit<RouteMapProps, 'here'>) {
         onRequestClose={() => setFull(false)}
       >
         <View style={[styles.full, { backgroundColor: colors.bg }]}>
-          <RouteMap points={points} here={here} onSelect={open} />
+          <RouteMap points={points} here={here} path={path} onSelect={open} />
           <View style={[styles.close, { top: insets.top + space.sm }]}>
             <MapButton
               icon={{ ios: 'xmark', android: 'close' }}

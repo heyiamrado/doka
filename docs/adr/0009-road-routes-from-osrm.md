@@ -1,0 +1,18 @@
+# ADR-0009: Road routes from the public OSRM server in Phase A
+
+## Status
+Accepted — 2026-12-14
+
+## Context
+The plan map joined stops with straight dashed lines. Users want the line to follow real roads. Phase A has no backend, and device or network services normally wait until CP12 (ADR-0006, ADR-0007).
+
+## Decision
+- The plan map asks the public OSRM demo server (`router.project-osrm.org`, driving profile) for one road path through the day's points (start point included), as GeoJSON.
+- Code lives in `src/features/routing`: `fetchRoad` / `toPath` (data) and `useRoad` (TanStack Query, key `['road', coords]`, never stale, kept 24 h in memory, one retry). Nothing is stored in the local DB.
+- `RouteMap` takes an optional `path`: solid 5 px primary line with an 8 px white casing. With no path (offline, error, still loading, one point) it keeps the straight dashed line.
+- Only stop coordinates are sent; no user id, trip name or GPS position.
+
+## Consequences
+- Works with no key or account, so the demo stays zero-setup.
+- The demo server is rate-limited and not meant for production. In CP12 the request moves behind our backend (self-hosted OSRM or a paid provider) without changing `useRoad`'s shape.
+- Routes are driving routes; walking legs inside a town may look longer than a footpath.

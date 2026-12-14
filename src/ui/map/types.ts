@@ -15,6 +15,7 @@ export type MapPoint = {
 export type RouteMapProps = {
   points: MapPoint[];
   here?: LatLng;
+  path?: LatLng[];
   onSelect?: (id: string) => void;
 };
 

@@ -29,3 +29,8 @@ export const tripKeys = {
   money: (id: string) => [...tripKeys.detail(id), 'money'] as const,
   journey: (id: string) => [...tripKeys.detail(id), 'journey'] as const,
 };
+
+export const roadKeys = {
+  all: ['road'] as const,
+  path: (key: string) => [...roadKeys.all, key] as const,
+};
