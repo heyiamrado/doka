@@ -39,6 +39,7 @@ export function JourneyMap({
   head,
   focus,
   inset,
+  isStatic,
   onPhoto,
 }: JourneyMapProps) {
   const { colors, scheme } = useTheme();
@@ -64,13 +65,17 @@ export function JourneyMap({
   }, [head, isFollowing]);
 
   return (
-    <View style={StyleSheet.absoluteFill}>
+    <View style={StyleSheet.absoluteFill} pointerEvents={isStatic ? 'none' : 'auto'}>
       <MapView
         ref={map}
         style={StyleSheet.absoluteFill}
         userInterfaceStyle={scheme}
         showsPointsOfInterests={false}
         toolbarEnabled={false}
+        scrollEnabled={!isStatic}
+        zoomEnabled={!isStatic}
+        rotateEnabled={!isStatic}
+        pitchEnabled={!isStatic}
         mapPadding={{ top: 0, right: 0, bottom: inset, left: 0 }}
         onMapReady={fit}
         onPanDrag={() => setPanned(focus)}

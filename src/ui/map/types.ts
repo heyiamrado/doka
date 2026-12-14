@@ -30,5 +30,6 @@ export type JourneyMapProps = {
   head?: LatLng;
   focus: string;
   inset: number;
+  isStatic?: boolean;
   onPhoto?: (id: string) => void;
 };

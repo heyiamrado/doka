@@ -174,9 +174,12 @@ Groups `(auth)` and `(app)` have no layout of their own: every route is a screen
 - Stats card (each stat has a 32 px soft-blue circle icon above it: walk, target, star): Away · Check-in range · You could earn (+45), with the points chips (Landmark visit +20 · First visit +15 · Planned stop +10).
 - "On your plan": every planned day for the place ("Tue, Dec 15 at 09:30 · Planned / Arrived / Skipped"), or "Not on your plan. Check in here and Doka will offer to add it."
 - "Check-ins here": who from the trip checked in, how long ago, points; or "Be the first!".
-- Small map with the pin and your position.
+- Small map with the pin and your position; static (`JourneyMap isStatic`: no pan / zoom / rotate, touches pass through) so the page scrolls over it.
 - "Moments from travelers" (last): 2-column grid of public moment photos, caption and "Lena Hoffmann · 12 days ago" on a bottom shade; empty: "No public moments yet. Share a photo from your stop and switch it to Public."
 - Bottom bar: **Check in · +45 pts** (gold for featured, primary otherwise) or the one-line reason.
+
+### Embedded maps
+- A map inside a scrolling screen (Explore, place detail) is a static preview: `JourneyMap isStatic` turns off pan, zoom, rotate and pitch and lets touches through, so a swipe that starts on the map scrolls the page. Full-screen maps (Journey, Replay) stay interactive.
 
 ### StatRow
 - `Stat.icon?` (optional): a 32 px `primarySoft` circle with the icon in `primary` above the value. Used on the place detail; other screens show no icons.

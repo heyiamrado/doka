@@ -224,6 +224,7 @@ export function PlaceDetail({ tripId, placeId }: { tripId: string; placeId: stri
               head={position}
               focus={place.id}
               inset={0}
+              isStatic
             />
           </View>
           <Moments placeId={place.id} />

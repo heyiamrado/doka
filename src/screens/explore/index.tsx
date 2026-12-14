@@ -82,6 +82,7 @@ function Nearby({ trip }: { trip: Trip }) {
           head={position}
           focus={`${trip.id}:${position ? 'here' : 'none'}`}
           inset={0}
+          isStatic
         />
       </View>
       {position ? null : (
