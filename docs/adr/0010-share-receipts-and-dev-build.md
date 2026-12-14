@@ -13,7 +13,7 @@ A share target and on-device text recognition both need native code that Expo Go
 - Amount: `expo-text-extractor` (ML Kit on Android, Vision on iOS, on device, no network) returns text blocks; `readReceipt` (`features/money/domain/receipt.ts`, unit-tested) picks the amount next to a currency (USD $, KHR ៛/riel, THB, EUR, JPY, KRW), preferring lines with amount / total / paid / transfer and negative debits, and the payee after "To / Transferred to / Merchant…". It is a guess; the user checks it in the form.
 - `/share` screen (`screens/share`): Doka "is reading" loader → if exactly one trip is in progress, opens its Add expense straight away; otherwise shows the receipt, the guess and "Add it to which trip?". Add expense takes `receipt`, `amount` (minor units), `currency`, `title` params as a draft.
 - `readText` imports the extractor lazily and returns nothing when the module is missing, so Expo Go and web keep working without the feature.
-- From now on the phone preview is a **development build** (`expo-dev-client`): `npm run android:dev` / `npm run ios:dev` (or an EAS development build), then `npm run start:dev`. Expo Go still opens the app but cannot receive shares or read text.
+- From now on the phone preview is a **development build** (`expo-dev-client`): `npm run android:dev` / `npm run ios:dev` (or an EAS development build: `eas build --profile development --platform android`, profiles in `eas.json`), then `npm run start:dev`. Expo Go still opens the app but cannot receive shares or read text.
 
 ## Consequences
 - One-time native build per platform; JS changes still hot-reload.
