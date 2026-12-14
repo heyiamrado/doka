@@ -42,9 +42,6 @@ export function DayStrip({ days, value, caption, onChange }: Props) {
             <Text variant="headline" tone={isActive ? 'onPrimary' : 'default'}>
               {dayLabel(day.date)}
             </Text>
-            <Text variant="caption" tone={isActive ? 'onPrimary' : 'muted'}>
-              {label}
-            </Text>
           </Pressable>
         );
       })}

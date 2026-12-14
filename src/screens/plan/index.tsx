@@ -17,7 +17,7 @@ import {
 import { useAddPhotos, usePhotos } from '@/features/journey';
 import { useExpenses } from '@/features/money';
 import { formatMoney } from '@/domain/money';
-import { dayTitle, toIso } from '@/lib/dates';
+import { toIso } from '@/lib/dates';
 import { Button, EmptyState, IconButton, Skeleton, Text, space, toast } from '@/ui';
 
 import { DayStrip } from './day-strip';
@@ -197,11 +197,6 @@ export function Plan({ tripId }: { tripId: string }) {
           canEdit ? (
             <View style={styles.footer}>
               <Button title="Add stop" variant="secondary" onPress={addStop} />
-              {items.length > 1 ? (
-                <Text variant="caption" tone="muted" style={styles.center}>
-                  Long press a stop to change the order.
-                </Text>
-              ) : null}
             </View>
           ) : undefined
         }
@@ -222,8 +217,7 @@ export function Plan({ tripId }: { tripId: string }) {
       />
       <View style={styles.summary}>
         <View style={styles.text}>
-          <Text variant="headline">{day ? dayTitle(day.date) : ''}</Text>
-          <Text variant="caption" tone="muted">
+          <Text variant="callout" tone="muted">
             {items.length === 0
               ? 'No stops yet'
               : `${items.length} ${items.length === 1 ? 'stop' : 'stops'} · ${formatMoney(total, currency)} planned`}
@@ -269,8 +263,5 @@ const styles = StyleSheet.create({
   footer: {
     paddingHorizontal: space.lg,
     gap: space.md,
-  },
-  center: {
-    textAlign: 'center',
   },
 });

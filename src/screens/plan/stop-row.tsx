@@ -7,8 +7,7 @@ import type { Place, Stop, Visit } from '@/features/planning';
 import type { Picked } from '@/lib/media';
 import { formatMoney } from '@/domain/money';
 import { PlaceTile } from '@/screens/stop/place-tile';
-import { categories } from '@/screens/stop/category';
-import { Chip, Icon, ProgressBar, Text, radius, shadow, space, useTheme } from '@/ui';
+import { Icon, Text, radius, shadow, space, useTheme } from '@/ui';
 
 import { Moments } from './moments';
 
@@ -40,15 +39,15 @@ export function StopRow(props: Props) {
   const isArrived = stop.visit === 'arrived';
   const isSkipped = stop.visit === 'skipped';
   const cost = stop.expectedCost ? formatMoney(stop.expectedCost, currency) : 'Free';
-  const detail = [categories[place.category].label, cost].join(' · ');
   const short = (amount: number) => formatMoney(amount, currency, { compact: amount >= 100000 });
+  const isOver = actual > stop.expectedCost;
+  const money =
+    actual > 0 ? `${short(actual)} of ${stop.expectedCost ? short(stop.expectedCost) : 'Free'}` : cost;
+  const isAsking = isDue && !stop.visit && canEdit;
   const dotColor = isArrived ? colors.success : isSkipped ? colors.fill : colors.primary;
 
   return (
     <View style={styles.row}>
-      <Text variant="caption" tone="muted" style={styles.time}>
-        {stop.time ?? ''}
-      </Text>
       <View style={styles.rail}>
         <View style={[styles.dot, { backgroundColor: dotColor }]}>
           {isArrived ? (
@@ -83,57 +82,51 @@ export function StopRow(props: Props) {
             <Text variant="headline" numberOfLines={1} style={isSkipped ? styles.struck : undefined}>
               {place.name}
             </Text>
-            <Text variant="caption" tone="muted" numberOfLines={1}>
-              {detail}
-              {stop.visit ? (
-                <Text variant="caption" tone={isArrived ? 'success' : 'muted'} style={styles.status}>
-                  {isArrived ? '  ✓ Arrived' : '  Skipped'}
-                </Text>
-              ) : null}
-            </Text>
-            {stop.source === 'check-in' ? (
-              <View style={styles.source}>
+            <View style={styles.meta}>
+              {stop.source === 'check-in' ? (
                 <Icon
                   name={{ ios: 'mappin.and.ellipse', android: 'where_to_vote' }}
                   size={12}
                   color={colors.primary}
                 />
-                <Text variant="caption" tone="primary">
-                  Added from check-in
+              ) : null}
+              <Text variant="caption" tone="muted" numberOfLines={1}>
+                {stop.time ? `${stop.time} · ` : ''}
+                <Text variant="caption" tone={isOver ? 'warning' : 'muted'}>
+                  {money}
                 </Text>
-              </View>
-            ) : null}
-          </View>
-        </View>
-
-        {actual > 0 ? (
-          <View style={styles.spend}>
-            <View style={styles.text}>
-              <ProgressBar
-                ratio={stop.expectedCost ? actual / stop.expectedCost : 1.01}
-                label={`${formatMoney(actual, currency)} spent of ${cost} planned`}
-              />
+              </Text>
             </View>
-            <Text
-              variant="caption"
-              tone={actual > stop.expectedCost ? 'warning' : 'muted'}
-              numberOfLines={1}
-              style={styles.amount}
-            >
-              {short(actual)} / {stop.expectedCost ? short(stop.expectedCost) : 'Free'}
-            </Text>
           </View>
-        ) : null}
-
-        {isDue && !stop.visit && canEdit ? (
-          <View style={styles.ask}>
-            <Text variant="callout" tone="muted" style={styles.text}>
-              Made it?
-            </Text>
-            <Chip label="Arrived" onPress={() => props.onVisit('arrived')} />
-            <Chip label="Skipped" onPress={() => props.onVisit('skipped')} />
-          </View>
-        ) : null}
+          {isAsking ? (
+            <View style={styles.ask}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`Mark ${place.name} arrived`}
+                onPress={() => props.onVisit('arrived')}
+                hitSlop={6}
+                style={({ pressed }) => [
+                  styles.visit,
+                  { backgroundColor: colors.success, opacity: pressed ? 0.7 : 1 },
+                ]}
+              >
+                <Icon name={{ ios: 'checkmark', android: 'check' }} size={16} color={colors.onPrimary} />
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`Mark ${place.name} skipped`}
+                onPress={() => props.onVisit('skipped')}
+                hitSlop={6}
+                style={({ pressed }) => [
+                  styles.visit,
+                  { backgroundColor: colors.fill, opacity: pressed ? 0.7 : 1 },
+                ]}
+              >
+                <Icon name={{ ios: 'xmark', android: 'close' }} size={14} color={colors.textMuted} />
+              </Pressable>
+            </View>
+          ) : null}
+        </View>
 
         {isArrived && (photos.length > 0 || canEdit) ? (
           <Moments
@@ -149,20 +142,10 @@ export function StopRow(props: Props) {
 }
 
 const styles = StyleSheet.create({
-  source: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.xs,
-  },
   row: {
     flexDirection: 'row',
     paddingHorizontal: space.lg,
     gap: space.sm,
-  },
-  time: {
-    width: 40,
-    paddingTop: space.lg,
-    fontVariant: ['tabular-nums'],
   },
   rail: {
     width: 28,
@@ -202,23 +185,23 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: 2,
   },
-  status: {
-    fontWeight: '700',
-  },
   struck: {
     textDecorationLine: 'line-through',
   },
-  spend: {
+  meta: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: space.sm,
-  },
-  amount: {
-    fontVariant: ['tabular-nums'],
+    gap: space.xs,
   },
   ask: {
     flexDirection: 'row',
-    alignItems: 'center',
     gap: space.sm,
+  },
+  visit: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });

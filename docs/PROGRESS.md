@@ -31,6 +31,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done
 
 ## Log
 
+- 2026-12-14 — Plan page decluttered: two-line day tiles, one-line day summary, no time column (time joins the cost line), no category / status / check-in text (icon and dot say it), spend as "X of Y" text, round ✓ / ✕ buttons instead of "Made it?" chips, no long-press hint.
 - 2026-12-14 — Plan map line follows roads via public OSRM (`features/routing`, `useRoad`, ADR-0009); falls back to the dashed straight line.
 - 2026-12-14 — Plan map pins show visit state: arrived green ✓, skipped grey with struck name (`MapPoint.visit`).
 - 2026-12-14 — Saving screen now reuses the sign-up "Doka is preparing" look via shared `Loader` (`Preparing` and `Busy` both use it). Plan map stop names clearer: bigger bold text in an outlined pill with shadow; web stand-in draws haloed names under the pins and shortens long ones.
