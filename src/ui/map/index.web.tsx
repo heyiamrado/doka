@@ -57,6 +57,16 @@ export function RouteMap({ points, here, onSelect }: RouteMapProps) {
             >
               {spot.mark ?? numbers.get(spot.id)}
             </SvgText>
+            <SvgText
+              x={spot.x}
+              y={spot.y + 96}
+              fontSize={34}
+              fontWeight="700"
+              fill={colors.text}
+              textAnchor="middle"
+            >
+              {spot.label}
+            </SvgText>
           </G>
         ))}
         {here ? (

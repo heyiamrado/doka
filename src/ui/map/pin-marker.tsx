@@ -1,16 +1,11 @@
-import { useEffect, useState } from 'react';
 import { Marker } from 'react-native-maps';
 
 import { PlacePin, pinHeight } from './place-pin';
 import type { MapPoint } from './types';
+import { useDrawn } from './use-drawn';
 
 export function PinMarker({ pin }: { pin: MapPoint }) {
-  const [isDrawn, setDrawn] = useState(false);
-
-  useEffect(() => {
-    const timer = setTimeout(() => setDrawn(true), 600);
-    return () => clearTimeout(timer);
-  }, []);
+  const isDrawn = useDrawn();
 
   return (
     <Marker

@@ -2,11 +2,11 @@ import { useEffect, useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 import MapView, { Marker, Polyline } from 'react-native-maps';
 
-import { Text } from '../text';
 import { space, useTheme } from '../theme';
 import { Here } from './here';
 import { MapButton } from './map-button';
 import { numbered } from './numbered';
+import { StopMarker } from './stop-marker';
 import type { RouteMapProps } from './types';
 
 export type { MapPoint, RouteMapProps } from './types';
@@ -51,24 +51,7 @@ export function RouteMap({ points, here, onSelect }: RouteMapProps) {
           lineDashPattern={[8, 8]}
         />
         {points.map((point) => (
-          <Marker
-            key={point.id}
-            identifier={point.id}
-            coordinate={{ latitude: point.lat, longitude: point.lng }}
-            accessibilityLabel={point.label}
-            tracksViewChanges={false}
-          >
-            <View
-              style={[
-                styles.pin,
-                { backgroundColor: point.mark ? colors.text : colors.primary, borderColor: colors.surface },
-              ]}
-            >
-              <Text variant="caption" style={[styles.number, { color: colors.onPrimary }]}>
-                {point.mark ?? numbers.get(point.id)}
-              </Text>
-            </View>
-          </Marker>
+          <StopMarker key={point.id} point={point} mark={point.mark ?? String(numbers.get(point.id))} />
         ))}
         {here ? (
           <Marker
@@ -95,18 +78,6 @@ export function RouteMap({ points, here, onSelect }: RouteMapProps) {
 }
 
 const styles = StyleSheet.create({
-  pin: {
-    minWidth: 30,
-    height: 30,
-    paddingHorizontal: space.xs,
-    borderRadius: 15,
-    borderWidth: 3,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  number: {
-    fontWeight: '800',
-  },
   locate: {
     position: 'absolute',
     right: space.md,
