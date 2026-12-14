@@ -1,5 +1,5 @@
 import { AppError } from '@/lib/app-error';
-import { db, latency } from '@/lib/local-db';
+import { db } from '@/lib/local-db';
 
 import type { ProfileRepository } from './profile-repository';
 
@@ -11,12 +11,10 @@ const find = (id: string) => {
 
 export const localProfiles: ProfileRepository = {
   async get(id) {
-    await latency();
     return find(id);
   },
 
   async update(id, changes) {
-    await latency();
     const profile = { ...find(id), ...changes };
     db.setState((state) => ({ profiles: { ...state.profiles, [id]: profile } }));
     return profile;

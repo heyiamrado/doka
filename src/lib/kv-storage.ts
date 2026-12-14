@@ -3,8 +3,8 @@ import { createJSONStorage } from 'zustand/middleware';
 
 export const kvStorage = createJSONStorage(() => ({
   getItem: (key: string) => Storage.getItemSync(key),
-  setItem: (key: string, value: string) => Storage.setItemSync(key, value),
-  removeItem: (key: string) => {
-    Storage.removeItemSync(key);
+  setItem: (key: string, value: string) => Storage.setItemAsync(key, value),
+  removeItem: async (key: string) => {
+    await Storage.removeItemAsync(key);
   },
 }));

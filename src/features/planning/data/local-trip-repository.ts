@@ -3,7 +3,7 @@ import { eachDayOfInterval } from 'date-fns';
 import { AppError } from '@/lib/app-error';
 import { toDate, toIso } from '@/lib/dates';
 import { newId } from '@/lib/ids';
-import { db, latency, type MemberRecord, type Tables } from '@/lib/local-db';
+import { db, type MemberRecord, type Tables } from '@/lib/local-db';
 
 import type { Day, Member, Trip } from '../domain/types';
 import type { TripRepository } from './trip-repository';
@@ -53,7 +53,6 @@ const save = (trip: Trip) => {
 
 export const localTrips: TripRepository = {
   async list(userId) {
-    await latency();
     const { trips, members } = db.getState();
     const ids = new Set(
       Object.values(members)
@@ -66,18 +65,15 @@ export const localTrips: TripRepository = {
   },
 
   async get(id) {
-    await latency();
     return find(id);
   },
 
   async findByCode(code) {
-    await latency();
     const wanted = code.trim().toUpperCase();
     return Object.values(db.getState().trips).find((trip) => trip.inviteCode === wanted) ?? null;
   },
 
   async create(userId, { guests, ...input }) {
-    await latency();
     const trip: Trip = {
       ...input,
       id: newId(),
@@ -97,17 +93,14 @@ export const localTrips: TripRepository = {
   },
 
   async update(id, changes) {
-    await latency();
     return save({ ...find(id), ...changes });
   },
 
   async setStatus(id, status) {
-    await latency();
     return save({ ...find(id), status });
   },
 
   async remove(id) {
-    await latency();
     db.setState((state) => ({
       trips: without(state.trips, (trip) => trip.id !== id),
       members: without(state.members, (member) => member.tripId !== id),
@@ -117,7 +110,6 @@ export const localTrips: TripRepository = {
   },
 
   async members(tripId) {
-    await latency();
     const { members, profiles } = db.getState();
     return Object.values(members)
       .filter((member) => member.tripId === tripId)
@@ -140,14 +132,12 @@ export const localTrips: TripRepository = {
   },
 
   async addGuest(tripId, name) {
-    await latency();
     const record: MemberRecord = { id: newId(), tripId, guestName: name.trim(), role: 'editor' };
     db.setState((state) => ({ members: { ...state.members, [record.id]: record } }));
     return toMember(record, db.getState().profiles);
   },
 
   async setRole(memberId, role) {
-    await latency();
     db.setState((state) => {
       const member = state.members[memberId];
       if (!member) throw new AppError('not-found', 'Member not found.');
@@ -156,7 +146,6 @@ export const localTrips: TripRepository = {
   },
 
   async removeMember(memberId) {
-    await latency();
     db.setState((state) => ({ members: without(state.members, (member) => member.id !== memberId) }));
   },
 };

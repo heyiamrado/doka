@@ -5,7 +5,6 @@ import { kvStorage } from '@/lib/kv-storage';
 
 import { createSeed, type Tables } from './seed';
 
-export { latency } from './latency';
 export { demoUserId, isoDate, type MemberRecord, type Tables } from './seed';
 
 export const db = createStore<Tables>()(

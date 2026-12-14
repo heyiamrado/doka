@@ -1,6 +1,6 @@
 # 11 — Frontend Data Model
 
-This file lists every table and field the app stores today, so the Supabase schema ([05](05-database-schema.md)) can be designed from it. The app's own copy is the local DB (`src/lib/local-db`, zustand persisted in expo-sqlite kv-store, schema **v10**). Types live in each feature's `domain/types.ts`.
+This file lists every table and field the app stores today, so the Supabase schema ([05](05-database-schema.md)) can be designed from it. The app's own copy is the local DB (`src/lib/local-db`, zustand persisted in expo-sqlite kv-store — read synchronously on launch, written in the background with `setItemAsync` — schema **v10**). Types live in each feature's `domain/types.ts`.
 
 **Rule:** any change to a stored type, table, field or device store updates this file in the same change, including a line in the change log at the bottom.
 
@@ -250,6 +250,7 @@ Legs are not stored: the app splits a session's track at its check-ins (`splitLe
 
 ## Change log
 
+- 2026-12-14 — Storage: kv-store writes are async (`setItemAsync` / `removeItemAsync`) so saving the local DB no longer blocks the UI; reads stay sync at launch. No shape change.
 - 2026-12-14 — New device-only store `appearance` (`mode: 'auto' | 'light' | 'dark'`, default `auto`) for the Profile dark mode choice.
 - 2026-12-14 — Fix: `location-access` re-syncs with the system permission when the app returns from Settings; `denied` means "can't ask again".
 - 2026-12-14 — v13 (reseed): 5 Phnom Penh places (Royal Palace and Wat Phnom featured; Royal Palace photo). Device: real GPS fix store (ADR-0008).

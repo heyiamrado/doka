@@ -13,7 +13,7 @@
 ## Tasks
 1. `src/lib/local-db/`: a single zustand store holding the entity tables (`profiles`, `trips`, `members`, `days`, `stops`, `places` now; each later checkpoint adds its own tables, e.g. `expenses` in CP06), persisted with `zustand/middleware` `persist` on `expo-sqlite/kv-store`.
 2. `seed.ts`: demo user "Jane Traveler", 2 friends, one active trip "Tokyo 2027" (5 days, ~12 stops on real Tokyo coordinates), one past trip, one upcoming trip. `resetToSeed()` reached through `repositories.demo.reset` ("Reset demo data" on the Profile tab).
-3. `src/lib/local-db/latency.ts`: optional artificial delay (150–400 ms) so loading states are real.
+3. ~~`src/lib/local-db/latency.ts`: optional artificial delay (150–400 ms) so loading states are real.~~ Removed 2026-12-14: it made every screen flash a loading state on the phone; loading states are checked in the component gallery and with real Supabase from CP12.
 4. Repository interfaces per feature in `features/*/data/*-repository.ts` (types only), and `Local*Repository` implementations next to them.
 5. `src/lib/repositories.ts`: one place that picks implementations (`local` now, `supabase` in Phase B).
 6. TanStack Query client + provider in root layout; `authKeys` and `tripKeys` factories in `src/lib/query/keys.ts`.

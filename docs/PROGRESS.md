@@ -31,6 +31,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done
 
 ## Log
 
+- 2026-12-14 — Smoother app: removed the 150–400 ms fake delay in every local repository (`latency`), local DB saves are async (`setItemAsync`) so they no longer freeze the UI; docs/08 Performance notes (test smoothness on a release build).
 - 2026-12-14 — Profile → Appearance: System / Light / Dark chips; saved in the device-only `appearance` store and applied with `Appearance.setColorScheme` from the root layout (`src/lib/appearance.ts`). docs/07 Profile settings, docs/11 store + change log.
 - 2026-12-14 — Share to app fixed on Android: `expo-share-intent` crashed reading the shared image (`CursorIndexOutOfBoundsException` in `getFileInfo`) — patched to read file info safely; the root layout now opens `/share` when a share arrives (`useOpenShare`), since Android shares are events, not links.
 - 2026-12-14 — Maps moved from react-native-maps (Google key + billing on Android) to free MapLibre + OpenFreeMap tiles (ADR-0011, supersedes ADR-0003): `base.tsx` (style, coords, `Line`), MapLibre `Marker` views with `Pressable` taps, `Camera` fitBounds/easeTo; `RouteMap`, `JourneyMap`, `SpotMap` keep their props. Google key config removed.

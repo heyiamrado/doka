@@ -90,5 +90,9 @@ Each feature exposes a public surface via `src/features/<name>/index.ts`. Other 
 - `supabase gen types typescript --local > src/lib/supabase/database.types.ts` after each migration.
 - Scripts in `package.json`: `start`, `start:tunnel`, `lint`, `typecheck`, `test`, `db:reset`, `db:types`, `e2e`.
 
+## Performance
+- Judge smoothness on a **release** build (`cd android && ./gradlew assembleRelease`, or EAS `preview`), not the debug dev build: debug runs JS unoptimised with dev checks and loads it from Metro.
+- Local repositories answer at once (no fake delay); the local DB is written in the background (`setItemAsync`).
+
 ## Library patches
 - Third-party fixes live in `patches/` and are applied by `patch-package` on `postinstall`. Current patches remove the hook dependency lists Reanimated 4 ignores on native (they caused the "Dependencies should only be used on the web" warning) in `@gorhom/bottom-sheet`, `react-native-reorderable-list` and `react-native-zoom-toolkit`. `expo-share-intent` (Android) reads a shared file's name, size, type and image size safely instead of crashing when the sending app returns no file info, and sends `type` outside the `files` list. Re-create a patch after upgrading the library (`npx patch-package <name>`), or delete it once the library ships the fix.

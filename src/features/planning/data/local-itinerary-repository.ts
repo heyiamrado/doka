@@ -2,7 +2,7 @@ import { generateKeyBetween, generateNKeysBetween } from 'fractional-indexing';
 
 import { AppError } from '@/lib/app-error';
 import { newId } from '@/lib/ids';
-import { db, latency } from '@/lib/local-db';
+import { db } from '@/lib/local-db';
 
 import type { Stop } from '../domain/types';
 import type { ItineraryRepository } from './itinerary-repository';
@@ -29,31 +29,26 @@ const save = (stop: Stop) => {
 
 export const localItinerary: ItineraryRepository = {
   async days(tripId) {
-    await latency();
     return Object.values(db.getState().days)
       .filter((day) => day.tripId === tripId)
       .sort((a, b) => a.date.localeCompare(b.date));
   },
 
   async stops(tripId) {
-    await latency();
     return Object.values(db.getState().stops)
       .filter((stop) => stop.tripId === tripId)
       .sort(byPosition);
   },
 
   async places() {
-    await latency();
     return Object.values(db.getState().places).sort((a, b) => a.name.localeCompare(b.name));
   },
 
   async addStop(tripId, input) {
-    await latency();
     return save({ id: newId(), tripId, ...input, position: lastPosition(input.dayId) });
   },
 
   async updateStop(id, changes) {
-    await latency();
     const stop = findStop(id);
     const isMove = changes.dayId !== undefined && changes.dayId !== stop.dayId;
     return save({
@@ -64,7 +59,6 @@ export const localItinerary: ItineraryRepository = {
   },
 
   async removeStop(id) {
-    await latency();
     const stop = findStop(id);
     db.setState((state) => {
       const { [id]: _, ...stops } = state.stops;
@@ -74,12 +68,10 @@ export const localItinerary: ItineraryRepository = {
   },
 
   async restoreStop(stop) {
-    await latency();
     return save(stop);
   },
 
   async reorder(dayId, ids) {
-    await latency();
     const positions = generateNKeysBetween(null, null, ids.length);
     db.setState((state) => ({
       stops: {

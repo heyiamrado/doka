@@ -1,7 +1,7 @@
 import * as SecureStore from 'expo-secure-store';
 
 import { AppError } from '@/lib/app-error';
-import { db, demoUserId, latency } from '@/lib/local-db';
+import { db, demoUserId } from '@/lib/local-db';
 import { newId } from '@/lib/ids';
 
 import type { Session } from '../types';
@@ -33,13 +33,11 @@ export const localAuth: AuthRepository = {
   },
 
   async signIn(email, password) {
-    await latency();
     checkPassword(password);
     return start(findByEmail(email)?.id ?? demoUserId);
   },
 
   async signUp({ name, email, password }) {
-    await latency();
     checkPassword(password);
     if (findByEmail(email)) throw new AppError('conflict', 'An account with this email already exists.');
     const id = newId();

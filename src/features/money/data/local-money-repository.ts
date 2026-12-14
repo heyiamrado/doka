@@ -1,6 +1,6 @@
 import { AppError } from '@/lib/app-error';
 import { newId } from '@/lib/ids';
-import { db, latency } from '@/lib/local-db';
+import { db } from '@/lib/local-db';
 import { convert, demoRate } from '@/lib/local-db/rates';
 
 import { balances, transfers } from '../domain/balances';
@@ -35,32 +35,26 @@ const withoutShares = (shares: Record<string, Share>, expenseId: string) =>
 
 export const localMoney: MoneyRepository = {
   async expenses(tripId) {
-    await latency();
     return tripExpenses(tripId);
   },
 
   async shares(tripId) {
-    await latency();
     return tripShares(tripId);
   },
 
   async settlements(tripId) {
-    await latency();
     return tripSettlements(tripId);
   },
 
   async balances(tripId) {
-    await latency();
     return tripBalances(tripId);
   },
 
   async transfers(tripId) {
-    await latency();
     return transfers(tripBalances(tripId));
   },
 
   async saveExpense(tripId, input, id = newId()) {
-    await latency();
     const trip = db.getState().trips[tripId];
     if (!trip) throw new AppError('not-found', 'Trip not found');
     const rate = demoRate(input.currency, trip.currency);
@@ -90,7 +84,6 @@ export const localMoney: MoneyRepository = {
   },
 
   async removeExpense(id) {
-    await latency();
     const expense = db.getState().expenses[id];
     if (!expense) throw new AppError('not-found', 'Expense not found');
     const shares = Object.values(db.getState().shares).filter((share) => share.expenseId === id);
@@ -102,7 +95,6 @@ export const localMoney: MoneyRepository = {
   },
 
   async restoreExpense({ expense, shares }) {
-    await latency();
     db.setState((state) => ({
       expenses: { ...state.expenses, [expense.id]: expense },
       shares: { ...state.shares, ...Object.fromEntries(shares.map((share) => [share.id, share])) },
@@ -110,19 +102,16 @@ export const localMoney: MoneyRepository = {
   },
 
   async settle(tripId, transfer) {
-    await latency();
     const settlement = { id: newId(), tripId, ...transfer, settledAt: new Date().toISOString() };
     db.setState((state) => ({ settlements: { ...state.settlements, [settlement.id]: settlement } }));
     return settlement;
   },
 
   async budgets(tripId) {
-    await latency();
     return Object.values(db.getState().budgets).filter((budget) => budget.tripId === tripId);
   },
 
   async saveBudget(tripId, { total, rows }) {
-    await latency();
     const trip = db.getState().trips[tripId];
     if (!trip) throw new AppError('not-found', 'Trip not found');
     const kept = Object.values(db.getState().budgets).filter((budget) => budget.tripId !== tripId);

@@ -4,7 +4,7 @@ import { getDistance } from 'geolib';
 
 import { AppError } from '@/lib/app-error';
 import { newId } from '@/lib/ids';
-import { db, isoDate, latency, type Tables } from '@/lib/local-db';
+import { db, isoDate, type Tables } from '@/lib/local-db';
 import type { Stop } from '@/features/planning/domain/types';
 
 import { earnedBy, type Badge } from '../domain/badges';
@@ -17,28 +17,24 @@ const dayOf = ({ days }: Tables, tripId: string, at: string) =>
 
 export const localCheckIns: CheckInRepository = {
   async checkIns(tripId) {
-    await latency();
     return Object.values(db.getState().checkIns)
       .filter((checkIn) => checkIn.tripId === tripId)
       .sort((a, b) => a.at.localeCompare(b.at));
   },
 
   async mine(userId) {
-    await latency();
     return Object.values(db.getState().checkIns)
       .filter((checkIn) => checkIn.userId === userId)
       .sort((a, b) => a.at.localeCompare(b.at));
   },
 
   async badges(userId) {
-    await latency();
     return Object.values(db.getState().badges)
       .filter((badge) => badge.userId === userId)
       .sort((a, b) => a.earnedAt.localeCompare(b.earnedAt));
   },
 
   async seeBadge(id) {
-    await latency();
     db.setState((state) => {
       const badge = state.badges[id];
       return badge
@@ -48,7 +44,6 @@ export const localCheckIns: CheckInRepository = {
   },
 
   async checkIn(tripId, userId, input) {
-    await latency();
     const state = db.getState();
     const { trips, places, stops, checkIns, badges } = state;
     const trip = trips[tripId];
@@ -111,7 +106,6 @@ export const localCheckIns: CheckInRepository = {
   },
 
   async addToPlan(checkInId) {
-    await latency();
     const state = db.getState();
     const checkIn = state.checkIns[checkInId];
     if (!checkIn) throw new AppError('not-found', 'Check-in not found');

@@ -1,6 +1,6 @@
 import { AppError } from '@/lib/app-error';
 import { newId } from '@/lib/ids';
-import { db, latency } from '@/lib/local-db';
+import { db } from '@/lib/local-db';
 import { loopAround, walkPath } from '@/lib/local-db/walk';
 
 import { nextStatus } from '../domain/session-machine';
@@ -31,19 +31,16 @@ const savePhoto = (photo: Photo) => {
 
 export const localJourney: JourneyRepository = {
   async sessions(tripId, userId) {
-    await latency();
     return Object.values(db.getState().sessions).filter(
       (session) => session.tripId === tripId && session.userId === userId,
     );
   },
 
   async track(sessionId) {
-    await latency();
     return db.getState().tracks[sessionId] ?? [];
   },
 
   async demoRoute(dayId) {
-    await latency();
     const { stops, places } = db.getState();
     const spots = Object.values(stops)
       .filter((stop) => stop.dayId === dayId)
@@ -58,7 +55,6 @@ export const localJourney: JourneyRepository = {
   },
 
   async start(tripId, dayId, userId) {
-    await latency();
     const open = Object.values(db.getState().sessions).find(
       (session) => session.userId === userId && session.status !== 'ended',
     );
@@ -74,7 +70,6 @@ export const localJourney: JourneyRepository = {
   },
 
   async apply(sessionId, action) {
-    await latency();
     const session = findSession(sessionId);
     const status = nextStatus(session.status, action);
     return save({ ...session, status, ...(status === 'ended' ? { endedAt: new Date().toISOString() } : {}) });
@@ -88,14 +83,12 @@ export const localJourney: JourneyRepository = {
   },
 
   async photos(tripId) {
-    await latency();
     return Object.values(db.getState().photos)
       .filter((photo) => photo.tripId === tripId)
       .sort((a, b) => a.takenAt.localeCompare(b.takenAt));
   },
 
   async addPhotos(tripId, userId, inputs) {
-    await latency();
     const { stops } = db.getState();
     const added = inputs.map((input) => ({
       ...input,
@@ -111,14 +104,12 @@ export const localJourney: JourneyRepository = {
   },
 
   async updatePhoto(id, changes) {
-    await latency();
     const photo = findPhoto(id);
     const placeId = photo.placeId ?? (photo.stopId ? db.getState().stops[photo.stopId]?.placeId : undefined);
     return savePhoto({ ...photo, placeId, ...changes });
   },
 
   async removePhoto(id) {
-    await latency();
     const photo = findPhoto(id);
     db.setState((state) => {
       const { [id]: _, ...photos } = state.photos;
@@ -128,7 +119,6 @@ export const localJourney: JourneyRepository = {
   },
 
   async restorePhoto(photo) {
-    await latency();
     return savePhoto(photo);
   },
 };
