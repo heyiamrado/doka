@@ -47,7 +47,9 @@ function Message({ text1, props }: ToastConfigParams<Extra>) {
 
 export function Toaster() {
   const insets = useSafeAreaInsets();
-  return <Toast config={{ doka: Message }} bottomOffset={insets.bottom + space.lg} />;
+  return (
+    <Toast config={{ doka: (params) => <Message {...params} /> }} bottomOffset={insets.bottom + space.lg} />
+  );
 }
 
 const styles = StyleSheet.create({

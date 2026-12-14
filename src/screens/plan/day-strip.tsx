@@ -55,6 +55,7 @@ export function DayStrip({ days, value, counts, onChange }: Props) {
 const styles = StyleSheet.create({
   scroll: {
     flexGrow: 0,
+    flexShrink: 0,
   },
   strip: {
     paddingHorizontal: space.lg,
