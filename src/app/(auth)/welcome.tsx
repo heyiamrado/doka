@@ -2,14 +2,14 @@ import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Button, Mascot, Text, space, useTheme } from '@/ui';
+import { Button, Doka, Text, space, useTheme } from '@/ui';
 
 export default function WelcomeScreen() {
   const { colors } = useTheme();
   return (
     <SafeAreaView style={[styles.screen, { backgroundColor: colors.primarySoft }]}>
       <View style={styles.hero}>
-        <Mascot pose="hello" size={240} />
+        <Doka pose="hello" size={240} />
         <Text variant="display" style={styles.center}>
           TripWithDoka
         </Text>

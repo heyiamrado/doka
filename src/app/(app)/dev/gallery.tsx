@@ -11,7 +11,7 @@ import {
   EmptyState,
   IconButton,
   ListRow,
-  Mascot,
+  Doka,
   ProgressBar,
   SegmentedControl,
   Skeleton,
@@ -21,12 +21,12 @@ import {
   radius,
   space,
   useTheme,
-  type MascotPose,
+  type DokaPose,
   type TextTone,
 } from '@/ui';
 
 const friends = [{ name: 'Jane Traveler' }, { name: 'Sok Dara' }, { name: 'Mina Park' }, { name: 'Leo Chan' }, { name: 'Ana Ruiz' }];
-const poses: MascotPose[] = ['hello', 'cheer', 'explore', 'oops', 'mark'];
+const poses: DokaPose[] = ['hello', 'cheer', 'explore', 'oops', 'mark'];
 const tones: TextTone[] = ['default', 'muted', 'primary', 'success', 'warning', 'danger'];
 const categories = [
   { value: 'food', label: 'Food' },
@@ -90,7 +90,7 @@ export default function GalleryScreen() {
         <View style={styles.wrap}>
           {poses.map((pose) => (
             <View key={pose} style={styles.swatch}>
-              <Mascot pose={pose} size={96} />
+              <Doka pose={pose} size={96} />
               <Text variant="caption" tone="muted">
                 {pose}
               </Text>

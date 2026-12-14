@@ -1,6 +1,6 @@
 import { router, type Href } from 'expo-router';
 
-import { Card, EmptyState, ListRow, Screen, Text, type MascotPose } from '@/ui';
+import { Card, EmptyState, ListRow, Screen, Text, type DokaPose } from '@/ui';
 
 export type PlaceholderLink = { label: string; href: Href };
 
@@ -9,7 +9,7 @@ type Props = {
   message: string;
   checkpoint: string;
   heading?: string;
-  pose?: MascotPose;
+  pose?: DokaPose;
   links?: PlaceholderLink[];
 };
 

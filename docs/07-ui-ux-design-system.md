@@ -19,7 +19,7 @@ src/app/
 │  └─ sign-up.tsx
 ├─ (app)/
 │  ├─ (tabs)/
-│  │  ├─ _layout.tsx                NativeTabs: Trips · Explore · Profile
+│  │  ├─ _layout.tsx                JS tabs + custom floating pill `TabBar`: Trips · Explore · Profile
 │  │  ├─ index.tsx                  My trips (upcoming / active / past)
 │  │  ├─ explore.tsx                Nearby places + quick check-in (active trip)
 │  │  └─ profile.tsx                Profile, lifetime points, badges, settings
@@ -138,7 +138,20 @@ Soft and round, Zenly-like: generous radii, pill buttons, chunky bottom sheets, 
 
 ## Mascot — Doka
 
-Doka is a chubby baby dragon and your travel buddy. Wings say adventure, the tail ends in a yellow map pin (every place you plan, check in at and pass through), and the yellow horns tie it to rewards. Big sparkly eyes, pink cheeks and one tiny fang keep it cute rather than scary. Source SVGs live in `assets/mascot/` (render with `expo-image`, which supports SVG).
+Doka is a chubby baby dragon and your travel buddy. Wings say adventure, the tail ends in a yellow map pin (every place you plan, check in at and pass through), and the yellow horns tie it to rewards. Big sparkly eyes, pink cheeks and one tiny fang keep it cute rather than scary. In the app Doka is the animated `<Doka pose size />` component (`src/ui/doka`), built from `react-native-svg` layers moved by Reanimated. The SVGs in `assets/mascot/` are the source artwork for the app icon and splash.
+
+Motion (all loops, stopped automatically when the system Reduce Motion setting is on):
+
+| Part | Motion |
+|------|--------|
+| Body | Gentle breathing squash (1.8 s) |
+| Eyes | Blink every ~3 s (not in `cheer`) |
+| Tail | Sway around its base (1.3 s) |
+| Wings | Little flaps (0.7 s) |
+| `hello` | Waving arm |
+| `cheer` | Hop with squashing shadow, both arms waving, twinkling sparkles |
+| `explore` | Flag flutters |
+| `oops` | Sweat drop slides down and fades |
 
 | File | Pose | Use it for |
 |------|------|------------|
@@ -162,7 +175,7 @@ Import everything from `@/ui`. Built in CP01 unless noted.
 |-----------|-------|
 | `Screen` | Scrolling screen with background, padding, optional large rounded `title` (tab screens) |
 | `Text` | `variant` from the type ramp, `tone` for colour (`default · muted · primary · onPrimary · success · warning · danger`) |
-| `Icon` | `expo-symbols`: `name={{ ios: 'map', android: 'map' }}` (SF Symbol + Material Symbol) |
+| `Icon` | `expo-symbols` for small in-screen icons: `name={{ ios: 'map', android: 'map' }}` |
 | `Button` | Pill; `primary / secondary / ghost / danger`, `sm / md / lg`, loading, disabled, light haptic |
 | `IconButton` | Requires `label`; `filled` for the round primary version |
 | `Card` | Rounded surface with padding and soft shadow; content via `children` |
@@ -173,7 +186,8 @@ Import everything from `@/ui`. Built in CP01 unless noted.
 | `ProgressBar` | Ratio → primary / warning (≥ 80 %) / danger (> 100 %), accessible value |
 | `EmptyState` | Doka pose (default `explore`), title, message, actions as `children` |
 | `Skeleton` | Pulsing placeholder, respects reduced motion |
-| `Mascot` | Doka in a pose, decorative (`accessible={false}`) |
+| `Doka` | Animated mascot in a pose, decorative (`accessible={false}`) |
+| `TabBar`, `TabIcon` | Floating pill tab bar; active tab grows into a blue bubble with its label (spring layout animation, selection haptic). Custom chunky rounded icons (`trips`, `explore`, `profile`) on a 24 grid, 2.4 stroke, sky fill when active |
 | `MoneyText`, `MoneyInput` | CP05, built on `src/domain/money.ts` |
 | `BudgetRing` | CP07 |
 | `MapView` + `RoutePolyline`, `PhotoMarker`, `PlaceMarker`, `CheckInMarker` | CP04/CP08–CP10, in `src/ui/map` via adapter |

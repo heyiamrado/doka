@@ -1,27 +1,27 @@
-import { NativeTabs } from 'expo-router/native-tabs';
+import { Tabs } from 'expo-router/js-tabs';
+import type { ColorValue } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useTheme } from '@/ui';
+import { TabBar, TabIcon, tabBarGap, tabBarHeight, type TabIconName } from '@/ui';
+
+function icon(name: TabIconName) {
+  return function TabBarIcon({ focused, color }: { focused: boolean; color: ColorValue }) {
+    return <TabIcon name={name} color={color} active={focused} />;
+  };
+}
 
 export default function TabsLayout() {
-  const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
   return (
-    <NativeTabs
-      backgroundColor={colors.surface}
-      indicatorColor={colors.primarySoft}
-      tintColor={colors.primary}
-      labelStyle={{ selected: { color: colors.primary } }}>
-      <NativeTabs.Trigger name="index">
-        <NativeTabs.Trigger.Label>Trips</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon sf={{ default: 'suitcase', selected: 'suitcase.fill' }} md="luggage" />
-      </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="explore">
-        <NativeTabs.Trigger.Label>Explore</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon sf={{ default: 'map', selected: 'map.fill' }} md="explore" />
-      </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="profile">
-        <NativeTabs.Trigger.Label>Profile</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon sf={{ default: 'person.crop.circle', selected: 'person.crop.circle.fill' }} md="account_circle" />
-      </NativeTabs.Trigger>
-    </NativeTabs>
+    <Tabs
+      tabBar={(props) => <TabBar {...props} />}
+      screenOptions={{
+        headerShown: false,
+        sceneStyle: { paddingBottom: insets.bottom + tabBarHeight + tabBarGap },
+      }}>
+      <Tabs.Screen name="index" options={{ title: 'Trips', tabBarIcon: icon('trips') }} />
+      <Tabs.Screen name="explore" options={{ title: 'Explore', tabBarIcon: icon('explore') }} />
+      <Tabs.Screen name="profile" options={{ title: 'Profile', tabBarIcon: icon('profile') }} />
+    </Tabs>
   );
 }

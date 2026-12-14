@@ -1,21 +1,21 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Mascot, type MascotPose } from './mascot';
+import { Doka, type DokaPose } from './doka';
 import { Text } from './text';
 import { space } from './theme';
 
 type Props = {
   title: string;
   message?: string;
-  pose?: MascotPose;
+  pose?: DokaPose;
   children?: ReactNode;
 };
 
 export function EmptyState({ title, message, pose = 'explore', children }: Props) {
   return (
     <View style={styles.container}>
-      <Mascot pose={pose} size={168} />
+      <Doka pose={pose} size={168} />
       <View style={styles.text}>
         <Text variant="title" style={styles.center}>
           {title}

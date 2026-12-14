@@ -84,3 +84,15 @@ export const motion = {
 } as const;
 
 export const touch = 44;
+
+export const dokaColors = {
+  light: '#6A9BFF',
+  base: '#2A5CF2',
+  deep: '#1F45C9',
+  belly: '#DDE8FF',
+  wing: '#A9C4FF',
+  ink: '#0F1B3D',
+  cheek: '#FF9EC4',
+  sun: '#FFC83D',
+  white: '#FFFFFF',
+} as const;
