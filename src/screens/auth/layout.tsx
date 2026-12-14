@@ -4,6 +4,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { AppError } from '@/lib/app-error';
 import { Icon, IconButton, Text, radius, shadow, space, useTheme } from '@/ui';
 
 type Props = {
@@ -52,9 +53,10 @@ export function AuthScreen({ title, subtitle, mascot, children, footer }: Props)
   );
 }
 
-export function AuthError({ message }: { message?: string }) {
+export function AuthError({ error }: { error: Error | null }) {
   const { colors } = useTheme();
-  if (!message) return null;
+  if (!error) return null;
+  const message = error instanceof AppError ? error.message : 'Something went wrong. Please try again.';
   return (
     <Animated.View
       entering={FadeIn.duration(200)}

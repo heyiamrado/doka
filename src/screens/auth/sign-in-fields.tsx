@@ -43,7 +43,7 @@ export function SignInFields({ onPeek }: { onPeek: (isPeeking: boolean) => void 
         onBlur={() => onPeek(false)}
         onSubmitEditing={() => submit()}
       />
-      <AuthError message={signIn.error?.message} />
+      <AuthError error={signIn.error} />
       <Button title="Sign in" size="lg" loading={signIn.isPending} onPress={submit} />
     </>
   );

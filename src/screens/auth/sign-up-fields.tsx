@@ -54,7 +54,7 @@ export function SignUpFields({ onPeek }: { onPeek: (isPeeking: boolean) => void 
         onBlur={() => onPeek(false)}
         onSubmitEditing={() => submit()}
       />
-      <AuthError message={signUp.error?.message} />
+      <AuthError error={signUp.error} />
       <Button title="Create account" size="lg" loading={signUp.isPending} onPress={submit} />
     </>
   );

@@ -89,9 +89,10 @@ type Props = {
   pose?: DokaPose;
   size?: number;
   facing?: 'left' | 'right';
+  hasPack?: boolean;
 };
 
-export function Doka({ pose = 'hello', size = 160, facing = 'left' }: Props) {
+export function Doka({ pose = 'hello', size = 160, facing = 'left', hasPack = false }: Props) {
   const breathe = useLoop(1800);
   const sway = useLoop(1300);
   const flap = useLoop(700);
@@ -105,7 +106,6 @@ export function Doka({ pose = 'hello', size = 160, facing = 'left' }: Props) {
   const isCheer = pose === 'cheer';
   const isRunning = pose === 'run';
   const waves = pose === 'hello' || isCheer;
-  const hasPack = isRunning || pose === 'explore';
 
   const bob = useAnimatedStyle(() => ({
     transform: [

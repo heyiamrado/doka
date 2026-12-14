@@ -31,6 +31,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done
 
 ## Log
 
+- 2026-12-14 — Preparing screen after sign in / register (prefetch profile + trips, min 1.6 s); backpack is a `hasPack` prop: on for sign in, off for register.
 - 2026-12-14 — Auth switch: Doka runs across with a backpack (`run` pose, stepping feet, `facing`); back button falls back to `/welcome`; `Stack.Protected` redirects to `/welcome` and `/`.
 - 2026-12-14 — Sign in / register designed: one screen with in-place mode switch, Doka on the sheet edge with a pose pop and a new `shy` pose for password focus; `TextField` gains icon, password toggle and hint. Type scale is now per platform (Apple HIG on iOS, Material 3 on Android) after the user found text too big. `metro.config.js` adds `wasm` assets so the web build works with `expo-sqlite`.
 - 2026-12-14 — Phase A re-scoped to UI/UX only (ADR-0007): CP03–CP11 rewritten around screens and flows on demo data; domain engines, GPS, media processing and rules moved to CP13–CP16. CP05 is now Money UI, CP08 Journey map.

@@ -10,9 +10,11 @@ import Animated, {
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
+import { useIsEntering } from '@/features/auth';
 import { Doka, type DokaPose } from '@/ui';
 
 import { AuthScreen, AuthSwitch } from './layout';
+import { Preparing } from './preparing';
 import { SignInFields } from './sign-in-fields';
 import { SignUpFields } from './sign-up-fields';
 
@@ -48,6 +50,7 @@ export function Auth({ start }: { start: Mode }) {
   const [heading, setHeading] = useState(-1);
   const { width } = useWindowDimensions();
   const isReduced = useReducedMotion();
+  const isEntering = useIsEntering();
   const x = useSharedValue(0);
   const text = copy[mode];
   const next: Mode = mode === 'sign-in' ? 'sign-up' : 'sign-in';
@@ -80,17 +83,25 @@ export function Auth({ start }: { start: Mode }) {
   const pose = isRunning ? 'run' : isPeeking ? 'shy' : text.pose;
 
   return (
-    <AuthScreen
-      title={text.title}
-      subtitle={text.subtitle}
-      mascot={
-        <Animated.View style={run}>
-          <Doka pose={pose} size={140} facing={isRunning && heading > 0 ? 'right' : 'left'} />
-        </Animated.View>
-      }
-      footer={<AuthSwitch question={text.question} action={text.action} onPress={toggle} />}
-    >
-      <Fields key={mode} onPeek={setPeeking} />
-    </AuthScreen>
+    <>
+      <AuthScreen
+        title={text.title}
+        subtitle={text.subtitle}
+        mascot={
+          <Animated.View style={run}>
+            <Doka
+              pose={pose}
+              size={140}
+              facing={isRunning && heading > 0 ? 'right' : 'left'}
+              hasPack={mode === 'sign-in'}
+            />
+          </Animated.View>
+        }
+        footer={<AuthSwitch question={text.question} action={text.action} onPress={toggle} />}
+      >
+        <Fields key={mode} onPeek={setPeeking} />
+      </AuthScreen>
+      {isEntering ? <Preparing /> : null}
+    </>
   );
 }

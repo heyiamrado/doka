@@ -1,5 +1,6 @@
 export const authKeys = {
   session: ['session'] as const,
+  entry: ['entry'] as const,
   profile: (id: string) => ['profile', id] as const,
 };
 
