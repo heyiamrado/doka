@@ -22,6 +22,7 @@ export function Info({ trip, canEdit }: { trip: Trip; canEdit: boolean }) {
       <Card>
         <ListRow title="Name" subtitle={trip.name} />
         <ListRow title="Destination" subtitle={trip.destination} />
+        <ListRow title="Starting from" subtitle={trip.origin?.name ?? 'Not set'} />
         <ListRow title="Dates" subtitle={formatRange(trip.startDate, trip.endDate)} />
         <ListRow
           title="Budget"

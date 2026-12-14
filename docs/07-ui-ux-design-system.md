@@ -156,6 +156,10 @@ Groups `(auth)` and `(app)` have no layout of their own: every route is a screen
 - Rows for featured places say "★ Featured · 17 km"; featured places are always in the Nearby list, even past 3 km.
 - Opened from the Journey tab (**Check in** on today's day of an active trip) and from Explore.
 
+### Starting from (trip origin)
+- New trip, Where step: under the destination, a "Starting from" field (house icon) with chips: "📍 My location · Phnom Penh" (current demo position, named after the nearest known city; preselected when there is a position) and city chips that filter as you type. Review shows a "Starting from" row. Trip settings shows it read-only.
+- Plan, Day 1 only: a dashed card above the first stop — house icon, "Starting from", **Phnom Penh**, "≈ 133 km to Durian Roundabout" (straight-line). The route map adds a dark ⌂ start pin; stop numbers stay 1, 2, 3 (`MapPoint.mark`).
+
 ### Explore (tab)
 - No active trip: Doka `explore` "No trip on right now".
 - Active trip: a full-screen **interactive** map (pan, zoom; pins for featured, planned and nearby places and the position dot) with a bottom sheet over it (`@gorhom/bottom-sheet`, like Journey). Snap points: peek (Featured heading, just above the tab bar) · 50 % (opens here) · 92 %. Drag down for the map, up for places. Content clears the floating tab bar. In the sheet, top to bottom:

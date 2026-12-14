@@ -87,6 +87,7 @@ export function createSeed(today = new Date()): Tables {
       id: 'trip-kampot',
       name: 'Kampot by the river',
       destination: 'Kampot, Cambodia',
+      origin: { name: 'Phnom Penh', lat: 11.5564, lng: 104.9282 },
       startDate: shift(today, -1),
       endDate: shift(today, 3),
       currency: 'USD',

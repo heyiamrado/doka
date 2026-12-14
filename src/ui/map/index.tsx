@@ -4,6 +4,7 @@ import MapView, { Marker, Polyline } from 'react-native-maps';
 
 import { Text } from '../text';
 import { space, useTheme } from '../theme';
+import { numbered } from './numbered';
 import type { RouteMapProps } from './types';
 
 export type { MapPoint, RouteMapProps } from './types';
@@ -13,6 +14,7 @@ const padding = { top: 64, right: 48, bottom: 64, left: 48 };
 export function RouteMap({ points, onSelect }: RouteMapProps) {
   const { colors, scheme } = useTheme();
   const map = useRef<MapView>(null);
+  const numbers = numbered(points);
   const coordinates = points.map((point) => ({ latitude: point.lat, longitude: point.lng }));
   const fit = () => map.current?.fitToCoordinates(coordinates, { edgePadding: padding, animated: true });
 
@@ -38,7 +40,7 @@ export function RouteMap({ points, onSelect }: RouteMapProps) {
         strokeWidth={3}
         lineDashPattern={[8, 8]}
       />
-      {points.map((point, index) => (
+      {points.map((point) => (
         <Marker
           key={point.id}
           coordinate={{ latitude: point.lat, longitude: point.lng }}
@@ -46,9 +48,14 @@ export function RouteMap({ points, onSelect }: RouteMapProps) {
           onCalloutPress={() => onSelect?.(point.id)}
           tracksViewChanges={false}
         >
-          <View style={[styles.pin, { backgroundColor: colors.primary, borderColor: colors.surface }]}>
-            <Text variant="caption" tone="onPrimary" style={styles.number}>
-              {index + 1}
+          <View
+            style={[
+              styles.pin,
+              { backgroundColor: point.mark ? colors.text : colors.primary, borderColor: colors.surface },
+            ]}
+          >
+            <Text variant="caption" style={[styles.number, { color: colors.onPrimary }]}>
+              {point.mark ?? numbers.get(point.id)}
             </Text>
           </View>
         </Marker>

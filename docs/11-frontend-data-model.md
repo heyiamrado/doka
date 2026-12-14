@@ -55,6 +55,7 @@ erDiagram
 | status | 'planning' \| 'active' \| 'completed' \| 'archived' | | `status trip_status` |
 | inviteCode | string | 6 chars, unique | `invite_code text unique` |
 | budget? | money | trip total limit | `budget_minor bigint` |
+| origin? | `{ name, lat, lng }` | "Starting from": where the trip begins (e.g. Phnom Penh); picked in New trip from your current position (nearest known city) or a city chip; shown on Day 1 | `origin_name text null`, `origin geography(Point) null` |
 | createdBy | string | user id | `created_by uuid` |
 
 ### members (`MemberRecord`, planning)
@@ -225,7 +226,7 @@ Legs are not stored: the app splits a session's track at its check-ins (`splitLe
 
 ## Demo seed (`src/lib/local-db`)
 
-- Active trip `trip-kampot` "Kampot by the river", Kampot, Cambodia, currency **USD**, budget $1,500, yesterday + 4 days, Jane (owner), Dara, Mina.
+- Active trip `trip-kampot` "Kampot by the river", starting from Phnom Penh, Kampot, Cambodia, currency **USD**, budget $1,500, yesterday + 4 days, Jane (owner), Dara, Mina.
 - 20 Kampot places (town, Bokor, salt fields, pepper farm, Kep) with real coordinates; 12 stops over 5 days.
 - 8 expenses: USD ones, and riel ones (`currency KHR`, demo rate 4,100 ៛ = $1, `baseAmount` in USD cents) so lists show "$5.00 · ៛20,500".
 - Day 1 walk: riverside hotel → Durian Roundabout → Old Market, then back to the hotel after a gap; check-ins at both. Dara (3 check-ins, 135 pts) and Mina (1, 50 pts) also checked in on day 1, so the leaderboard has Dara first and Jane second.
@@ -247,6 +248,7 @@ Legs are not stored: the app splits a session's track at its check-ins (`splitLe
 
 ## Change log
 
+- 2026-12-14 — v12 (reseed): `Trip.origin` ("Starting from"); Kampot starts from Phnom Penh. Destinations catalogue gained `lat` / `lng` (`nearestCity`).
 - 2026-12-14 — v11 (reseed): `Photo.placeId`, `Photo.isPublic` (public moments on the place page); `stars` table; 3 traveler profiles and seeded public moments + stars.
 - 2026-12-14 — v10 (no reseed needed for old data, reset demo to see pictures): `Place.image` on the 8 featured places, with sample photos (credited).
 - 2026-12-14 — v10 (no reseed): `Stop.source = 'check-in'`; check-ins match the day's stop for the place by themselves; `addToPlan(checkInId)` creates an arrived stop at the check-in time and links it.

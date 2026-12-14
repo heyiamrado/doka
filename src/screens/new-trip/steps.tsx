@@ -3,7 +3,8 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { useProfile } from '@/features/auth';
-import { currencies, searchDestinations } from '@/features/planning';
+import { usePosition } from '@/features/journey';
+import { currencies, nearestCity, searchDestinations, type Origin } from '@/features/planning';
 import { dayCount, toIso } from '@/lib/dates';
 import { formatMoney, parseMoney } from '@/domain/money';
 import { Avatar, Button, Card, Chip, ChipGroup, DateField, ListRow, Text, TextField, space } from '@/ui';
@@ -16,6 +17,8 @@ export type Draft = {
   budget: string;
   guests: string[];
   name: string;
+  from: string;
+  origin?: Origin;
 };
 
 type StepProps = {
@@ -49,7 +52,49 @@ export function Where({ draft, change }: StepProps) {
           );
         })}
       </View>
+      <From draft={draft} change={change} />
     </>
+  );
+}
+
+export function useHere(): Origin | undefined {
+  const position = usePosition();
+  return position ? { name: nearestCity(position).city, lat: position.lat, lng: position.lng } : undefined;
+}
+
+function From({ draft, change }: StepProps) {
+  const here = useHere();
+  const isHere = !!here && draft.origin?.lat === here.lat && draft.origin.lng === here.lng;
+  return (
+    <View style={styles.block}>
+      <TextField
+        label="Starting from"
+        icon={{ ios: 'house', android: 'home' }}
+        placeholder="Where does the trip start?"
+        value={draft.from}
+        onChangeText={(from) => change({ from, origin: undefined })}
+        returnKeyType="next"
+      />
+      <View style={styles.chips}>
+        {here ? (
+          <Chip
+            label={`📍 My location · ${here.name}`}
+            selected={isHere}
+            onPress={() => change({ from: here.name, origin: here })}
+          />
+        ) : null}
+        {searchDestinations(draft.from).map((item) => (
+          <Chip
+            key={item.city}
+            label={item.city}
+            selected={!isHere && draft.origin?.name === item.city}
+            onPress={() =>
+              change({ from: item.city, origin: { name: item.city, lat: item.lat, lng: item.lng } })
+            }
+          />
+        ))}
+      </View>
+    </View>
   );
 }
 
@@ -164,6 +209,7 @@ export function Review({ draft, change, goTo }: StepProps & { goTo: (step: numbe
       />
       <Card>
         <ListRow title="Where" subtitle={draft.destination} onPress={() => goTo(0)} />
+        <ListRow title="Starting from" subtitle={draft.origin?.name ?? 'Not set'} onPress={() => goTo(0)} />
         <ListRow
           title="When"
           subtitle={`${format(draft.start, 'MMM d')} – ${format(draft.end, 'MMM d, yyyy')}`}

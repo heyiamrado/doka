@@ -4,6 +4,12 @@ export type Role = 'owner' | 'editor' | 'viewer';
 
 export type PlaceCategory = 'landmark' | 'museum' | 'nature' | 'viewpoint' | 'food' | 'shopping' | 'other';
 
+export type Origin = {
+  name: string;
+  lat: number;
+  lng: number;
+};
+
 export type Trip = {
   id: string;
   name: string;
@@ -14,6 +20,7 @@ export type Trip = {
   status: TripStatus;
   inviteCode: string;
   budget?: number;
+  origin?: Origin;
   createdBy: string;
 };
 
@@ -32,6 +39,7 @@ export type TripInput = {
   endDate: string;
   currency: string;
   budget?: number;
+  origin?: Origin;
 };
 
 export type Day = {

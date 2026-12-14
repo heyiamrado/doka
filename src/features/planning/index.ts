@@ -1,4 +1,4 @@
-export { currencies, searchDestinations, type Destination } from './data/destinations';
+export { currencies, nearestCity, searchDestinations, type Destination } from './data/destinations';
 export { nextStatus, tripGroup, type TripGroup } from './domain/trip-groups';
 export type {
   Day,
@@ -8,6 +8,7 @@ export type {
   Role,
   Stop,
   StopInput,
+  Origin,
   Trip,
   TripInput,
   TripStatus,

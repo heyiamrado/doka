@@ -21,6 +21,7 @@ import { dayTitle, toIso } from '@/lib/dates';
 import { Button, EmptyState, IconButton, RouteMap, Skeleton, Text, radius, space, toast } from '@/ui';
 
 import { DayStrip } from './day-strip';
+import { StartRow } from './start-row';
 import { StopRow } from './stop-row';
 
 type Item = { stop: Stop; place: Place };
@@ -81,6 +82,7 @@ export function Plan({ tripId }: { tripId: string }) {
   for (const expense of expenses.data ?? []) {
     if (expense.stopId) spent.set(expense.stopId, (spent.get(expense.stopId) ?? 0) + expense.baseAmount);
   }
+  const origin = dayNumber === 1 ? trip.data.origin : undefined;
   const total = items.reduce((sum, item) => sum + item.stop.expectedCost, 0);
   const addStop = () => router.push({ pathname: '/trip/[tripId]/stop/new', params: { tripId, dayId } });
   const openPhoto = (id: string) =>
@@ -106,13 +108,26 @@ export function Plan({ tripId }: { tripId: string }) {
       return (
         <View style={styles.map}>
           <RouteMap
-            points={items.map(({ stop, place }) => ({
-              id: stop.id,
-              lat: place.lat,
-              lng: place.lng,
-              label: place.name,
-            }))}
-            onSelect={openStop}
+            points={[
+              ...(origin
+                ? [
+                    {
+                      id: 'origin',
+                      lat: origin.lat,
+                      lng: origin.lng,
+                      label: `Start · ${origin.name}`,
+                      mark: '⌂',
+                    },
+                  ]
+                : []),
+              ...items.map(({ stop, place }) => ({
+                id: stop.id,
+                lat: place.lat,
+                lng: place.lng,
+                label: place.name,
+              })),
+            ]}
+            onSelect={(id) => id !== 'origin' && openStop(id)}
           />
         </View>
       );
@@ -126,6 +141,8 @@ export function Plan({ tripId }: { tripId: string }) {
           reorder.mutate({ dayId, ids: reorderItems(items, from, to).map((item) => item.stop.id) })
         }
         contentContainerStyle={styles.list}
+        ListHeaderComponent={origin ? <StartRow origin={origin} first={items[0]?.place} /> : undefined}
+        ListHeaderComponentStyle={styles.start}
         renderItem={({ item, index }) => (
           <StopRow
             stop={item.stop}
@@ -245,6 +262,9 @@ const styles = StyleSheet.create({
   },
   list: {
     paddingBottom: space.xxxl,
+  },
+  start: {
+    paddingHorizontal: space.lg,
   },
   footer: {
     paddingHorizontal: space.lg,

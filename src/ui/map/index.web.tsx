@@ -2,6 +2,7 @@ import { StyleSheet, View } from 'react-native';
 import Svg, { Circle, G, Polyline, Text as SvgText } from 'react-native-svg';
 
 import { useTheme } from '../theme';
+import { numbered } from './numbered';
 import type { RouteMapProps } from './types';
 
 export type { MapPoint, RouteMapProps } from './types';
@@ -18,6 +19,7 @@ export function RouteMap({ points, onSelect }: RouteMapProps) {
     x: inset + ((lng - Math.min(...lngs)) / span) * (size - inset * 2),
     y: size - inset - ((lat - Math.min(...lats)) / span) * (size - inset * 2),
   });
+  const numbers = numbered(points);
   const spots = points.map((point) => ({ ...point, ...place(point.lat, point.lng) }));
 
   return (
@@ -30,13 +32,13 @@ export function RouteMap({ points, onSelect }: RouteMapProps) {
           strokeWidth={8}
           strokeDasharray="24 24"
         />
-        {spots.map((spot, index) => (
+        {spots.map((spot) => (
           <G key={spot.id} onPress={() => onSelect?.(spot.id)}>
             <Circle
               cx={spot.x}
               cy={spot.y}
               r={40}
-              fill={colors.primary}
+              fill={spot.mark ? colors.text : colors.primary}
               stroke={colors.surface}
               strokeWidth={10}
             />
@@ -48,7 +50,7 @@ export function RouteMap({ points, onSelect }: RouteMapProps) {
               fill={colors.onPrimary}
               textAnchor="middle"
             >
-              {index + 1}
+              {spot.mark ?? numbers.get(spot.id)}
             </SvgText>
           </G>
         ))}
