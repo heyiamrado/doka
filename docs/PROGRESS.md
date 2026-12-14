@@ -1,6 +1,6 @@
 # Progress
 
-Current checkpoint: **CP09** (CP00–CP08 waiting for an on-device check)
+Current checkpoint: **CP10** (CP00–CP09 waiting for an on-device check)
 
 Tick a checkpoint only when every acceptance criterion in its file passes and the Definition of Done (doc 09) holds. Add a short note (date, anything surprising, follow-ups).
 
@@ -17,7 +17,7 @@ Order is **frontend first**, and Phase A is **UI/UX only** on demo data. See [AD
 | 06 | [Expenses & split (UI)](./checkpoints/CP06-expenses-and-split.md) | A | 🟨 | Built; web-previewed (add in 2 taps, edit in USD, delete + undo, settle, empty, dark); camera + phone check pending |
 | 07 | [Budget (UI)](./checkpoints/CP07-budget-dashboard.md) | A | 🟨 | Built; web-previewed (ring, categories, by day, category list, edit, alert toast, planned-only trip, dark); phone check pending |
 | 08 | [Journey map (UI)](./checkpoints/CP08-journey-map.md) | A | 🟨 | Built; web-previewed (start, permission, live walk, pause gap, reload resume, end, seeded day, dark); phone check pending |
-| 09 | [Photos & legs (UI)](./checkpoints/CP09-photos-and-legs.md) | A | ⬜ | |
+| 09 | [Photos & legs (UI)](./checkpoints/CP09-photos-and-legs.md) | A | 🟨 | Built; web-previewed (add to past day, grid, leg detail + spend, viewer + caption, Plan moments); phone check pending (pinch, camera, map markers) |
 | 10 | [Check-ins & points (UI)](./checkpoints/CP10-check-ins-and-points.md) | A | ⬜ | |
 | 11 | [Badges, leaderboard, summary & replay (UI)](./checkpoints/CP11-badges-leaderboard-summary-replay.md) | A | ⬜ | |
 | 12 | [Supabase & real auth](./checkpoints/CP12-backend-and-auth.md) | B | ⬜ | |
@@ -31,6 +31,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done
 
 ## Log
 
+- 2026-12-14 — CP09: `photos` table (v7) shared by journey and Plan moments; photo markers with clustering, grid and camera button in the journey sheet, leg detail (moving time, avg speed, photos, spend), full-screen viewer with `react-native-zoom-toolkit` (swipe, pinch, pull to close, caption, delete + Undo). Tested `legFor`, `clusterPhotos`, photo repository. 78 unit tests.
 - 2026-12-14 — CP08: Journey tab (map + gorhom sheet, day strip, Start / Pause / Resume / End day, recording banner, stats, legs list), simulated walk with dotted pause gaps and reload resume, seeded finished Tokyo day with check-in flags, location rationale and denied screens. Tested session machine, `splitLegs`, journey repository, units. DB v6; new doc 11 Frontend data model.
 - 2026-12-14 — KHR always shows `៛` (Android Intl printed `KHR`).
 - 2026-12-14 — Fixes from phone check: toast crash ("Expected static flag was missing": the toast library called our renderer as a function) and the Plan day strip clipped on Android (strip could shrink).

@@ -64,7 +64,7 @@ erDiagram
 | `DaySession` | id, trip_id, user_id, day_id, started_at, ended_at, status | One active per user |
 | `TrackPoint` | id, session_id, recorded_at, location, accuracy_m, speed | Append-only, batched |
 | `Leg` | id, session_id, index, started_at, ended_at, start_check_in_id?, end_check_in_id?, distance_m, simplified_path (geography linestring) | Derived; recomputed on check-in / session end |
-| `Photo` | id, trip_id, user_id, leg_id?, location, taken_at, storage_path, width, height, caption | |
+| `Photo` | id, trip_id, user_id, session_id?, stop_id?, leg_id?, location, taken_at, storage_path, width, height, caption | Journey photos carry session_id; Plan stop moments carry stop_id |
 | `CheckIn` | id, trip_id, user_id, place_id, stop_id?, location, accuracy_m, checked_in_at, status | status: `pending` (offline) → `verified` / `rejected` |
 | `PointsEntry` | id, user_id, trip_id, check_in_id?, rule_key, points, created_at | Append-only ledger |
 | `Badge` / `UserBadge` | key, title, icon, criteria / user_id, badge_key, trip_id?, earned_at | |

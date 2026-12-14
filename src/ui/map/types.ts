@@ -26,7 +26,9 @@ export type JourneyMapProps = {
   gaps: LatLng[][];
   flags: (LatLng & { id: string; label: string })[];
   pins: MapPoint[];
+  photos: (LatLng & { id: string; uri: string; count: number })[];
   head?: LatLng;
   focus: string;
   inset: number;
+  onPhoto?: (id: string) => void;
 };

@@ -2,7 +2,9 @@ import * as Haptics from 'expo-haptics';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useIsActive, useReorderableDrag } from 'react-native-reorderable-list';
 
+import type { Photo } from '@/features/journey';
 import type { Place, Stop, Visit } from '@/features/planning';
+import type { Picked } from '@/lib/media';
 import { formatMoney } from '@/domain/money';
 import { PlaceTile } from '@/screens/stop/place-tile';
 import { categories } from '@/screens/stop/category';
@@ -21,12 +23,13 @@ type Props = {
   actual: number;
   onPress: () => void;
   onVisit: (visit: Visit) => void;
-  onMoments: (uris: string[]) => void;
+  photos: Photo[];
+  onAddPhotos: (picked: Picked[]) => void;
+  onOpenPhoto: (id: string) => void;
 };
 
 export function StopRow(props: Props) {
-  const { stop, place, number, isLast, isDue, currency, canEdit, actual, onPress, onVisit, onMoments } =
-    props;
+  const { stop, place, number, isLast, isDue, currency, canEdit, actual, photos } = props;
   const { colors } = useTheme();
   const drag = useReorderableDrag();
   const isActive = useIsActive();
@@ -36,7 +39,6 @@ export function StopRow(props: Props) {
   };
   const isArrived = stop.visit === 'arrived';
   const isSkipped = stop.visit === 'skipped';
-  const moments = stop.moments ?? [];
   const cost = stop.expectedCost ? formatMoney(stop.expectedCost, currency) : 'Free';
   const detail = [categories[place.category].label, cost].join(' · ');
   const short = (amount: number) => formatMoney(amount, currency, { compact: amount >= 100000 });
@@ -63,7 +65,7 @@ export function StopRow(props: Props) {
         accessibilityRole="button"
         accessibilityLabel={`${number}. ${place.name}${stop.time ? ` at ${stop.time}` : ''}${isArrived ? ', arrived' : isSkipped ? ', skipped' : ''}`}
         accessibilityHint={canEdit ? 'Long press to move' : undefined}
-        onPress={onPress}
+        onPress={props.onPress}
         onLongPress={canEdit ? startDrag : undefined}
         delayLongPress={250}
         style={({ pressed }) => [
@@ -116,16 +118,17 @@ export function StopRow(props: Props) {
             <Text variant="callout" tone="muted" style={styles.text}>
               Made it?
             </Text>
-            <Chip label="Arrived" onPress={() => onVisit('arrived')} />
-            <Chip label="Skipped" onPress={() => onVisit('skipped')} />
+            <Chip label="Arrived" onPress={() => props.onVisit('arrived')} />
+            <Chip label="Skipped" onPress={() => props.onVisit('skipped')} />
           </View>
         ) : null}
 
-        {isArrived && (moments.length > 0 || canEdit) ? (
+        {isArrived && (photos.length > 0 || canEdit) ? (
           <Moments
-            uris={moments}
+            photos={photos}
             size={48}
-            onAdd={canEdit ? (uris) => onMoments([...moments, ...uris]) : undefined}
+            onAdd={canEdit ? props.onAddPhotos : undefined}
+            onOpen={props.onOpenPhoto}
           />
         ) : null}
       </Pressable>

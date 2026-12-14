@@ -5,8 +5,8 @@ import { useSession } from '@/features/auth';
 import { tripKeys } from '@/lib/query/keys';
 import { repositories } from '@/lib/repositories';
 
-import { activeSeconds, splitLegs } from '../domain/legs';
-import type { DaySession, SessionAction } from '../domain/types';
+import { activeSeconds, legFor, splitLegs } from '../domain/legs';
+import type { DaySession, Photo, PhotoInput, SessionAction } from '../domain/types';
 import { begin, finish, halt, useWalk } from './walker';
 
 const { journey } = repositories;
@@ -71,10 +71,7 @@ export function useSessionAction(tripId: string) {
   });
 }
 
-export function useDayJourney(tripId: string, dayId: string) {
-  const sessions = useSessions(tripId);
-  const checkIns = useCheckIns(tripId);
-  const session = sessions.data?.find((item) => item.dayId === dayId);
+function useSessionTrack(tripId: string, session?: DaySession) {
   const track = useTrack(tripId, session?.id);
   const walkState = useWalk();
   const isLive = !!session && walkState.sessionId === session.id;
@@ -84,25 +81,93 @@ export function useDayJourney(tripId: string, dayId: string) {
     if (needsWalk && session) walk(session, true);
   }, [needsWalk, session]);
 
-  const points = isLive ? walkState.live : (track.data ?? []);
-  const stops = (checkIns.data ?? []).filter((checkIn) => checkIn.sessionId === session?.id);
-  const legs = session ? splitLegs(session.id, points, stops) : [];
-
   return {
-    isLoading: sessions.isPending || checkIns.isPending || (!!session && track.isPending),
-    isError: sessions.isError || checkIns.isError || track.isError,
-    refetch: () => {
-      sessions.refetch();
-      checkIns.refetch();
-    },
-    session,
-    legs,
-    checkIns: stops,
-    head: session?.status === 'ended' ? undefined : points.at(-1),
-    distance: legs.reduce((sum, leg) => sum + leg.distance, 0),
-    seconds: activeSeconds(points),
+    track,
+    points: isLive ? walkState.live : (track.data ?? []),
     wasClosed: needsWalk,
     isMoving: isLive && walkState.isMoving,
     isAtEnd: isLive && walkState.total > 0 && walkState.live.length >= walkState.total,
   };
 }
+
+export function useDayJourney(tripId: string, dayId: string) {
+  const sessions = useSessions(tripId);
+  const checkIns = useCheckIns(tripId);
+  const photos = usePhotos(tripId);
+  const session = sessions.data?.find((item) => item.dayId === dayId);
+  const { track, points, wasClosed, isMoving, isAtEnd } = useSessionTrack(tripId, session);
+  const stops = (checkIns.data ?? []).filter((checkIn) => checkIn.sessionId === session?.id);
+  const legs = session ? splitLegs(session.id, points, stops) : [];
+
+  return {
+    isLoading: sessions.isPending || checkIns.isPending || photos.isPending || (!!session && track.isPending),
+    isError: sessions.isError || checkIns.isError || photos.isError || track.isError,
+    refetch: () => {
+      sessions.refetch();
+      checkIns.refetch();
+      photos.refetch();
+    },
+    session,
+    legs,
+    checkIns: stops,
+    photos: (photos.data ?? []).filter((photo) => !!session && photo.sessionId === session.id),
+    head: session?.status === 'ended' ? undefined : points.at(-1),
+    last: points.at(-1),
+    distance: legs.reduce((sum, leg) => sum + leg.distance, 0),
+    seconds: activeSeconds(points),
+    wasClosed,
+    isMoving,
+    isAtEnd,
+  };
+}
+
+export function useLeg(tripId: string, legId: string) {
+  const [sessionId, index] = legId.split(':');
+  const sessions = useSessions(tripId);
+  const checkIns = useCheckIns(tripId);
+  const photos = usePhotos(tripId);
+  const session = sessions.data?.find((item) => item.id === sessionId);
+  const { track, points } = useSessionTrack(tripId, session);
+  const stops = (checkIns.data ?? []).filter((checkIn) => checkIn.sessionId === sessionId);
+  const legs = session ? splitLegs(session.id, points, stops) : [];
+  const leg = legs[Number(index)];
+
+  return {
+    isLoading: sessions.isPending || checkIns.isPending || photos.isPending || (!!session && track.isPending),
+    session,
+    leg,
+    photos: (photos.data ?? []).filter(
+      (photo) => photo.sessionId === sessionId && legFor(legs, photo.takenAt)?.index === leg?.index,
+    ),
+  };
+}
+
+export const usePhotos = (tripId: string) =>
+  useQuery({
+    queryKey: [...tripKeys.journey(tripId), 'photos'],
+    queryFn: () => journey.photos(tripId),
+  });
+
+function usePhotoMutation<T, R>(tripId: string, run: (input: T) => Promise<R>) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: run,
+    onSettled: () => client.invalidateQueries({ queryKey: [...tripKeys.journey(tripId), 'photos'] }),
+  });
+}
+
+export function useAddPhotos(tripId: string) {
+  const userId = useUserId();
+  return usePhotoMutation(tripId, (inputs: PhotoInput[]) => journey.addPhotos(tripId, userId, inputs));
+}
+
+export const useUpdatePhoto = (tripId: string) =>
+  usePhotoMutation(tripId, ({ id, caption }: { id: string; caption?: string }) =>
+    journey.updatePhoto(id, { caption }),
+  );
+
+export const useRemovePhoto = (tripId: string) =>
+  usePhotoMutation(tripId, (id: string) => journey.removePhoto(id));
+
+export const useRestorePhoto = (tripId: string) =>
+  usePhotoMutation(tripId, (photo: Photo) => journey.restorePhoto(photo));

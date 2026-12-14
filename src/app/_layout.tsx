@@ -102,7 +102,7 @@ function Navigator() {
           <Stack.Screen name="(app)/trip/[tripId]/check-in" options={sheet} />
           <Stack.Screen
             name="(app)/trip/[tripId]/photo/[photoId]"
-            options={{ presentation: 'modal', title: 'Photo' }}
+            options={{ presentation: 'fullScreenModal', animation: 'fade', headerShown: false }}
           />
           <Stack.Screen
             name="(app)/trip/[tripId]/replay"

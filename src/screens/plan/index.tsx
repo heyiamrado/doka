@@ -14,6 +14,7 @@ import {
   type Place,
   type Stop,
 } from '@/features/planning';
+import { useAddPhotos, usePhotos } from '@/features/journey';
 import { useExpenses } from '@/features/money';
 import { formatMoney } from '@/domain/money';
 import { dayTitle, toIso } from '@/lib/dates';
@@ -43,6 +44,8 @@ export function Plan({ tripId }: { tripId: string }) {
   const canEdit = useCanEdit(tripId);
   const reorder = useReorderStops(tripId);
   const update = useUpdateStop(tripId);
+  const photos = usePhotos(tripId);
+  const addPhotos = useAddPhotos(tripId);
   const expenses = useExpenses(tripId);
   const [picked, setPicked] = useState<string>();
   const [isMap, setIsMap] = useState(false);
@@ -80,6 +83,8 @@ export function Plan({ tripId }: { tripId: string }) {
   }
   const total = items.reduce((sum, item) => sum + item.stop.expectedCost, 0);
   const addStop = () => router.push({ pathname: '/trip/[tripId]/stop/new', params: { tripId, dayId } });
+  const openPhoto = (id: string) =>
+    router.push({ pathname: '/trip/[tripId]/photo/[photoId]', params: { tripId, photoId: id } });
   const openStop = (id: string) =>
     router.push({ pathname: '/trip/[tripId]/stop/[stopId]', params: { tripId, stopId: id } });
 
@@ -152,7 +157,23 @@ export function Plan({ tripId }: { tripId: string }) {
                 },
               )
             }
-            onMoments={(moments) => update.mutate({ id: item.stop.id, changes: { moments } })}
+            photos={(photos.data ?? []).filter((photo) => photo.stopId === item.stop.id)}
+            onAddPhotos={(picked) =>
+              addPhotos.mutate(
+                picked.map((photo) => ({
+                  ...photo,
+                  stopId: item.stop.id,
+                  lat: item.place.lat,
+                  lng: item.place.lng,
+                  takenAt: new Date().toISOString(),
+                })),
+                {
+                  onSuccess: (added) =>
+                    toast(added.length === 1 ? 'Moment shared' : `${added.length} moments shared`),
+                },
+              )
+            }
+            onOpenPhoto={openPhoto}
           />
         )}
         ListFooterComponent={

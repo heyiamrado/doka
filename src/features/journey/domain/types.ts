@@ -31,6 +31,21 @@ export type CheckIn = {
   at: string;
 };
 
+export type Photo = Coordinate & {
+  id: string;
+  tripId: string;
+  userId: string;
+  sessionId?: string;
+  stopId?: string;
+  takenAt: string;
+  uri: string;
+  width: number;
+  height: number;
+  caption?: string;
+};
+
+export type PhotoInput = Omit<Photo, 'id' | 'tripId' | 'userId'>;
+
 export type Leg = {
   id: string;
   index: number;

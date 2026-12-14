@@ -31,4 +31,25 @@ describe('localJourney', () => {
     const route = await localJourney.demoRoute('trip-tokyo-day-2');
     expect(route.length).toBeGreaterThan(200);
   });
+
+  it('adds, captions, removes and restores photos', async () => {
+    const [photo] = await localJourney.addPhotos('trip-tokyo', 'user-jane', [
+      {
+        lat: 35.71,
+        lng: 139.79,
+        takenAt: '2026-12-13T09:10:00.000Z',
+        uri: 'file://a.jpg',
+        width: 3,
+        height: 4,
+      },
+    ]);
+    if (!photo) throw new Error('no photo');
+    expect(await localJourney.updatePhoto(photo.id, { caption: 'Lanterns' })).toMatchObject({
+      caption: 'Lanterns',
+    });
+    const removed = await localJourney.removePhoto(photo.id);
+    expect(await localJourney.photos('trip-tokyo')).toHaveLength(0);
+    await localJourney.restorePhoto(removed);
+    expect(await localJourney.photos('trip-tokyo')).toHaveLength(1);
+  });
 });

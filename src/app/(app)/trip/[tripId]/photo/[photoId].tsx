@@ -1,5 +1,8 @@
-import { Placeholder } from '@/screens/placeholder';
+import { useLocalSearchParams } from 'expo-router';
+
+import { PhotoViewer } from '@/screens/photo';
 
 export default function PhotoScreen() {
-  return <Placeholder title="Photo" message="Full photo with its place on the map." checkpoint="CP09" />;
+  const { tripId, photoId } = useLocalSearchParams<{ tripId: string; photoId: string }>();
+  return <PhotoViewer tripId={tripId} photoId={photoId} />;
 }

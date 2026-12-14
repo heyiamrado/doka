@@ -3,17 +3,38 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Alert, Platform, StyleSheet, View } from 'react-native';
 
-import { useDayJourney, useSessionAction, useStartDay } from '@/features/journey';
+import {
+  clusterPhotos,
+  legFor,
+  useAddPhotos,
+  useDayJourney,
+  useSessionAction,
+  useStartDay,
+} from '@/features/journey';
 import { useCanEdit, useDays, usePlaces, useStops, useTrip } from '@/features/planning';
 import { toIso } from '@/lib/dates';
 import { useLocationAccess } from '@/lib/location-access';
+import { pickPhotos, takePhoto, type Picked } from '@/lib/media';
 import { formatDistance, formatDuration } from '@/lib/units';
 import { DayStrip } from '@/screens/plan/day-strip';
-import { Button, EmptyState, JourneyMap, Skeleton, Text, legColors, space, toast, useTheme } from '@/ui';
+import {
+  Button,
+  EmptyState,
+  IconButton,
+  JourneyMap,
+  Skeleton,
+  Text,
+  legColors,
+  shadow,
+  space,
+  toast,
+  useTheme,
+} from '@/ui';
 
 import { Banner } from './banner';
 import { Controls } from './controls';
 import { LegRow } from './leg-row';
+import { PhotoGrid } from './photo-grid';
 import { Stats } from './stats';
 
 const peek = 250;
@@ -33,6 +54,7 @@ export function Journey({ tripId }: { tripId: string }) {
   const journey = useDayJourney(tripId, dayId);
   const start = useStartDay(tripId);
   const act = useSessionAction(tripId);
+  const addPhotos = useAddPhotos(tripId);
 
   useEffect(() => {
     if (journey.wasClosed) toast('Route paused while the app was closed');
@@ -84,6 +106,33 @@ export function Journey({ tripId }: { tripId: string }) {
   const name = (placeId: string | undefined, fallback: string) =>
     (placeId && placeById.get(placeId)?.name) ?? fallback;
   const isOpen = !!session && session.status !== 'ended';
+  const openPhoto = (id: string) =>
+    router.push({ pathname: '/trip/[tripId]/photo/[photoId]', params: { tripId, photoId: id } });
+  const openLeg = (id: string) =>
+    router.push({ pathname: '/trip/[tripId]/leg/[legId]', params: { tripId, legId: id } });
+  const place = (picked: Picked[]) => {
+    const point = journey.last;
+    if (!session || !point || picked.length === 0) {
+      if (picked.length > 0) toast('Start walking first, then add photos along the way.');
+      return;
+    }
+    addPhotos.mutate(
+      picked.map((photo, index) => ({
+        ...photo,
+        sessionId: session.id,
+        lat: point.lat,
+        lng: point.lng,
+        takenAt: new Date(Date.parse(point.at) + index * 1000).toISOString(),
+      })),
+      {
+        onSuccess: (added) =>
+          toast(added.length === 1 ? 'Photo pinned to your route' : `${added.length} photos pinned`),
+        onError: () => toast("Couldn't add the photos. Please try again.", { isError: true }),
+      },
+    );
+  };
+  const photoCount = (index: number) =>
+    journey.photos.filter((photo) => legFor(legs, photo.takenAt)?.index === index).length;
 
   const askAccess = () => router.push({ pathname: '/trip/[tripId]/location', params: { tripId, dayId } });
   const startDay = () => {
@@ -118,10 +167,24 @@ export function Journey({ tripId }: { tripId: string }) {
         gaps={gaps}
         flags={flags}
         pins={pins}
+        photos={clusterPhotos(journey.photos).map((cluster) => ({
+          ...cluster,
+          count: cluster.photoIds.length,
+        }))}
+        onPhoto={openPhoto}
         head={journey.head}
         focus={dayId}
         inset={peek}
       />
+      {session?.status === 'active' && canEdit ? (
+        <View style={[styles.camera, { bottom: peek + space.md }]}>
+          <IconButton
+            icon={{ ios: 'camera.fill', android: 'photo_camera' }}
+            label="Take a photo"
+            onPress={async () => place(await takePhoto())}
+          />
+        </View>
+      ) : null}
       {isOpen ? (
         <Banner
           isPaused={session.status === 'paused'}
@@ -173,16 +236,36 @@ export function Journey({ tripId }: { tripId: string }) {
                     color={color(leg.index)}
                     from={name(leg.from, 'Start')}
                     to={name(leg.to, session?.status === 'ended' ? 'End' : 'Now')}
+                    photos={photoCount(leg.index)}
+                    onPress={() => openLeg(leg.id)}
                   />
                 ))}
               </View>
             ) : null}
             {session ? (
               <View style={styles.photos}>
-                <Text variant="headline">Photos</Text>
-                <Text variant="callout" tone="muted">
-                  Photos you take on the way will pin to the map.
-                </Text>
+                <View style={styles.header}>
+                  <Text variant="headline" style={styles.grow}>
+                    Photos
+                  </Text>
+                  {canEdit && journey.last ? (
+                    <Button
+                      title="Add photos"
+                      variant="ghost"
+                      size="sm"
+                      onPress={async () => place(await pickPhotos())}
+                    />
+                  ) : null}
+                </View>
+                {journey.photos.length > 0 ? (
+                  <PhotoGrid photos={journey.photos} onOpen={openPhoto} />
+                ) : (
+                  <Text variant="callout" tone="muted">
+                    {session.status === 'ended'
+                      ? 'No photos this day. Add some and they pin to your route.'
+                      : 'Photos you take on the way pin to the map.'}
+                  </Text>
+                )}
               </View>
             ) : null}
           </View>
@@ -209,6 +292,19 @@ const styles = StyleSheet.create({
     gap: space.lg,
   },
   photos: {
-    gap: space.xs,
+    gap: space.sm,
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  grow: {
+    flex: 1,
+  },
+  camera: {
+    position: 'absolute',
+    left: space.lg,
+    borderRadius: 999,
+    boxShadow: shadow.card,
   },
 });

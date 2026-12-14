@@ -1,40 +1,36 @@
 import { Image } from 'expo-image';
-import * as ImagePicker from 'expo-image-picker';
 import { Pressable, ScrollView, StyleSheet } from 'react-native';
 
+import type { Photo } from '@/features/journey';
+import { pickPhotos, type Picked } from '@/lib/media';
 import { Icon, Text, radius, space, useTheme } from '@/ui';
 
 type Props = {
-  uris: string[];
+  photos: Photo[];
   size?: number;
-  onAdd?: (uris: string[]) => void;
-  onOpen?: (uri: string) => void;
+  onAdd?: (picked: Picked[]) => void;
+  onOpen?: (id: string) => void;
 };
 
-export function Moments({ uris, size = 52, onAdd, onOpen }: Props) {
+export function Moments({ photos, size = 52, onAdd, onOpen }: Props) {
   const { colors } = useTheme();
   const pick = async () => {
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ['images'],
-      allowsMultipleSelection: true,
-      selectionLimit: 6,
-      quality: 0.7,
-    });
-    if (!result.canceled) onAdd?.(result.assets.map((asset) => asset.uri));
+    const picked = await pickPhotos();
+    if (picked.length > 0) onAdd?.(picked);
   };
   const box = { width: size, height: size };
 
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
-      {uris.map((uri, index) => (
+      {photos.map((photo, index) => (
         <Pressable
-          key={uri}
+          key={photo.id}
           accessibilityRole="imagebutton"
-          accessibilityLabel={`Moment ${index + 1}`}
+          accessibilityLabel={photo.caption ?? `Moment ${index + 1}`}
           disabled={!onOpen}
-          onPress={() => onOpen?.(uri)}
+          onPress={() => onOpen?.(photo.id)}
         >
-          <Image source={uri} style={[styles.thumb, box]} contentFit="cover" transition={150} />
+          <Image source={photo.uri} style={[styles.thumb, box]} contentFit="cover" transition={150} />
         </Pressable>
       ))}
       {onAdd ? (
@@ -44,12 +40,12 @@ export function Moments({ uris, size = 52, onAdd, onOpen }: Props) {
           onPress={pick}
           style={({ pressed }) => [
             styles.add,
-            uris.length === 0 ? styles.wide : box,
+            photos.length === 0 ? styles.wide : box,
             { borderColor: colors.sky, backgroundColor: colors.primarySoft, opacity: pressed ? 0.7 : 1 },
           ]}
         >
           <Icon name={{ ios: 'camera.fill', android: 'photo_camera' }} size={18} color={colors.primary} />
-          {uris.length === 0 ? (
+          {photos.length === 0 ? (
             <Text variant="callout" tone="primary">
               Share the moment
             </Text>

@@ -47,6 +47,12 @@ export function splitLegs(sessionId: string, points: TrackPoint[], checkIns: Che
     });
 }
 
+export function legFor(legs: Leg[], at: string) {
+  const first = legs[0];
+  if (!first || at < first.startedAt) return first;
+  return legs.find((leg) => at >= leg.startedAt && at <= leg.endedAt) ?? legs.at(-1);
+}
+
 export function activeSeconds(points: TrackPoint[]) {
   let total = 0;
   points.forEach((point, index) => {

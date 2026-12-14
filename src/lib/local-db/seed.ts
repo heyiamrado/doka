@@ -3,7 +3,7 @@ import { generateNKeysBetween } from 'fractional-indexing';
 import type { Profile } from '@/features/auth/types';
 import type { Day, Member, Place, Stop, Trip, Visit } from '@/features/planning/domain/types';
 
-import type { CheckIn, DaySession, TrackPoint } from '@/features/journey/domain/types';
+import type { CheckIn, DaySession, Photo, TrackPoint } from '@/features/journey/domain/types';
 import type { BudgetCategory, Expense, Settlement, Share } from '@/features/money/domain/types';
 
 import { createJourney } from './journey';
@@ -26,6 +26,7 @@ export type Tables = {
   sessions: Record<string, DaySession>;
   tracks: Record<string, TrackPoint[]>;
   checkIns: Record<string, CheckIn>;
+  photos: Record<string, Photo>;
 };
 
 export const demoUserId = 'user-jane';
@@ -177,5 +178,6 @@ export function createSeed(today = new Date()): Tables {
     sessions: byId(journey.sessions),
     tracks: journey.tracks,
     checkIns: byId(journey.checkIns),
+    photos: {},
   };
 }

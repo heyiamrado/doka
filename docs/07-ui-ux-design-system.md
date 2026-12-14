@@ -74,7 +74,7 @@ Groups `(auth)` and `(app)` have no layout of their own: every route is a screen
 - Stop card: category tile (drawn SVG icons, same style as the money category icons), place name, "Museum · ¥3,800" and, once answered, "✓ Arrived" / "Skipped" (struck name, dimmed card, grey dot; arrived turns the dot green with a check).
 - On today and past days a stop with no answer asks "Made it?" with **Arrived** / **Skipped** chips; the toast ("You made it to teamLab Planets", Doka `cheer`) has Undo.
 - Spend on a stop with linked expenses is a short progress bar plus "¥12,600 / ¥4,000" on one line.
-- Arrived stops offer "Share the moment": pick photos from the library; thumbnails sit in the card.
+- Arrived stops offer "Share the moment": pick photos from the library; thumbnails sit in the card and open the photo viewer.
 - Footer: "Add stop" and a hint about long press. Empty day: Doka `explore` "Day 3 is wide open" + Add stop. Viewers see no add / drag.
 - Map (`RouteMap` adapter in `src/ui/map`, `react-native-maps`): numbered pins, dashed line in stop order, fits the day; web falls back to an SVG sketch of the same route.
 
@@ -83,7 +83,7 @@ Groups `(auth)` and `(app)` have no layout of their own: every route is a screen
 - Step 2: place card with Change, then the stop form: day chips, time (native time picker), expected cost in trip currency, notes. New stops default to two hours after the day's last stop. Add → closes with a toast "Ghibli Museum added to day 5".
 
 ### Stop (form sheet)
-- Place card, a Visit card (Planned / Arrived / Skipped and the moment photos; tap a photo to remove it), then the same form (changing the day moves the stop to the end of that day), Save changes, Remove stop. Remove closes the sheet and shows a toast with **Undo** that restores the stop in place. Viewers get read-only rows.
+- Place card, a Visit card (Planned / Arrived / Skipped and the moment photos; tap a photo to open the viewer), then the same form (changing the day moves the stop to the end of that day), Save changes, Remove stop. Remove closes the sheet and shows a toast with **Undo** that restores the stop in place. Viewers get read-only rows.
 
 ### Toasts
 - `toast(message, { action, isError })` from `@/ui` (`react-native-toast-message` with our own look): dark pill at the bottom, optional action in sky blue, 4 s.
@@ -123,10 +123,19 @@ Groups `(auth)` and `(app)` have no layout of their own: every route is a screen
   - Peek: day strip (Past / Today / Ahead), controls, stats (distance, time, legs, check-ins).
   - Controls: **Start day** today; **Pause** / **Resume** + **End day** while open; "Day complete" when ended; "This day is still ahead" for future days; "No route was recorded this day" for past days without a route; "Location is off" + Turn on when access was denied.
   - Half: legs list (colour bar, "Start → Senso-ji Temple", "1.2 km · 08:40–09:02").
-  - Full: photos section (placeholder until CP09).
+  - Full: Photos with **Add photos** and a 3-column grid; tap opens the viewer.
 - Recording banner over the map: pulsing red dot "Recording · 783 m · 11 min", amber "Paused".
 - Map: one polyline per leg in `legColors`, dotted grey line across a pause, sun flag per check-in, hollow numbered pins for the day's planned stops, live head dot. Camera follows the head until the user pans; **Follow me** button re-centres.
+- Photos: round thumbnail markers on the map (merged with a count when close together); a floating camera button while recording; "Photo pinned to your route" / "3 photos pinned". Leg rows show "1.6 km · 11:10–15:42 · 3 photos" and open the leg.
 - Toasts: "Route paused while the app was closed", "Day saved. Nice walk!" (Doka `cheer`). End day asks to confirm on phones.
+
+### Leg (form sheet)
+- Title "Leg 3 · Sun 13". Card: leg colour bar, "Tokyo Skytree → End", "11:10–15:42", Distance / Moving / Avg speed.
+- Photos grid (or "No photos on this leg."), "Spent on this leg" with total, expense rows and **Add expense**.
+
+### Photo viewer (full screen)
+- Black background, swipe between photos, pinch or double-tap to zoom, pull to close.
+- Top: close, "1 / 3", delete (Undo toast). Bottom: caption field "Add a caption" (read-only text for viewers) and "Sun 13 Dec · 15:42".
 
 ### Location (modal)
 - Doka `explore`, "Let Doka draw your day", three reasons (only while the day is on, the group sees the route, keep the app open), **Allow location** (starts the day) / **Not now**.

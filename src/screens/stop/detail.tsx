@@ -66,7 +66,7 @@ export function StopDetail({ tripId, stopId }: { tripId: string; stopId: string 
     return (
       <Screen>
         <PlaceHeader place={place} />
-        <VisitCard stop={current} canEdit={false} />
+        <VisitCard stop={current} place={place} canEdit={false} />
         <Card>
           <ListRow title="Day" subtitle={day ? `Day ${dayNumber.get(day.id)} · ${dayTitle(day.date)}` : ''} />
           <ListRow title="Time" subtitle={current.time ?? 'Any time'} />
@@ -85,10 +85,11 @@ export function StopDetail({ tripId, stopId }: { tripId: string; stopId: string 
       <PlaceHeader place={place} />
       <VisitCard
         stop={current}
+        place={place}
         canEdit
-        onChange={(changes) =>
+        onVisit={(visit) =>
           update.mutate(
-            { id: current.id, changes },
+            { id: current.id, changes: { visit } },
             { onError: () => toast("Couldn't save the visit. Please try again.", { isError: true }) },
           )
         }

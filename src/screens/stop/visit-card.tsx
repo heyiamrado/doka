@@ -1,13 +1,15 @@
-import { Alert } from 'react-native';
+import { router } from 'expo-router';
 
-import type { Stop, Visit } from '@/features/planning';
+import { useAddPhotos, usePhotos } from '@/features/journey';
+import type { Place, Stop, Visit } from '@/features/planning';
 import { Moments } from '@/screens/plan/moments';
 import { Card, SegmentedControl, Text } from '@/ui';
 
 type Props = {
   stop: Stop;
+  place: Place;
   canEdit: boolean;
-  onChange?: (changes: { visit?: Visit; moments?: string[] }) => void;
+  onVisit?: (visit?: Visit) => void;
 };
 
 const options = [
@@ -16,17 +18,9 @@ const options = [
   { value: 'skipped', label: 'Skipped' },
 ];
 
-export function VisitCard({ stop, canEdit, onChange }: Props) {
-  const moments = stop.moments ?? [];
-  const remove = (uri: string) =>
-    Alert.alert('Remove this moment?', undefined, [
-      { text: 'Keep', style: 'cancel' },
-      {
-        text: 'Remove',
-        style: 'destructive',
-        onPress: () => onChange?.({ moments: moments.filter((item) => item !== uri) }),
-      },
-    ]);
+export function VisitCard({ stop, place, canEdit, onVisit }: Props) {
+  const photos = (usePhotos(stop.tripId).data ?? []).filter((photo) => photo.stopId === stop.id);
+  const add = useAddPhotos(stop.tripId);
 
   return (
     <Card>
@@ -35,19 +29,37 @@ export function VisitCard({ stop, canEdit, onChange }: Props) {
         <SegmentedControl
           options={options}
           value={stop.visit ?? 'planned'}
-          onChange={(value) => onChange?.({ visit: value === 'planned' ? undefined : (value as Visit) })}
+          onChange={(value) => onVisit?.(value === 'planned' ? undefined : (value as Visit))}
         />
       ) : (
         <Text variant="body" tone="muted">
           {stop.visit === 'arrived' ? 'Arrived' : stop.visit === 'skipped' ? 'Skipped' : 'Planned'}
         </Text>
       )}
-      {stop.visit === 'arrived' && (moments.length > 0 || canEdit) ? (
+      {stop.visit === 'arrived' && (photos.length > 0 || canEdit) ? (
         <Moments
-          uris={moments}
+          photos={photos}
           size={88}
-          onAdd={canEdit ? (uris) => onChange?.({ moments: [...moments, ...uris] }) : undefined}
-          onOpen={canEdit ? remove : undefined}
+          onAdd={
+            canEdit
+              ? (picked) =>
+                  add.mutate(
+                    picked.map((photo) => ({
+                      ...photo,
+                      stopId: stop.id,
+                      lat: place.lat,
+                      lng: place.lng,
+                      takenAt: new Date().toISOString(),
+                    })),
+                  )
+              : undefined
+          }
+          onOpen={(id) =>
+            router.push({
+              pathname: '/trip/[tripId]/photo/[photoId]',
+              params: { tripId: stop.tripId, photoId: id },
+            })
+          }
         />
       ) : null}
     </Card>

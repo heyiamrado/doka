@@ -1,4 +1,5 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
+import { Image } from 'expo-image';
 import { StyleSheet, View } from 'react-native';
 import MapView, { Marker, Polyline } from 'react-native-maps';
 
@@ -10,7 +11,36 @@ import type { JourneyMapProps, LatLng } from './types';
 
 const toMap = (point: LatLng) => ({ latitude: point.lat, longitude: point.lng });
 
-export function JourneyMap({ lines, gaps, flags, pins, head, focus, inset }: JourneyMapProps) {
+function PhotoMarker({ photo, onPress }: { photo: JourneyMapProps['photos'][number]; onPress?: () => void }) {
+  const { colors } = useTheme();
+  const [isLoaded, setIsLoaded] = useState(false);
+  return (
+    <Marker coordinate={toMap(photo)} tracksViewChanges={!isLoaded} onPress={onPress}>
+      <View style={[styles.photo, { borderColor: colors.surface, backgroundColor: colors.fill }]}>
+        <Image source={photo.uri} style={styles.thumb} contentFit="cover" onLoad={() => setIsLoaded(true)} />
+      </View>
+      {photo.count > 1 ? (
+        <View style={[styles.count, { backgroundColor: colors.primary, borderColor: colors.surface }]}>
+          <Text variant="caption" tone="onPrimary" style={styles.bold}>
+            {photo.count}
+          </Text>
+        </View>
+      ) : null}
+    </Marker>
+  );
+}
+
+export function JourneyMap({
+  lines,
+  gaps,
+  flags,
+  pins,
+  photos,
+  head,
+  focus,
+  inset,
+  onPhoto,
+}: JourneyMapProps) {
   const { colors, scheme } = useTheme();
   const map = useRef<MapView>(null);
   const [panned, setPanned] = useState<string>();
@@ -82,6 +112,9 @@ export function JourneyMap({ lines, gaps, flags, pins, head, focus, inset }: Jou
             </View>
           </Marker>
         ))}
+        {photos.map((photo) => (
+          <PhotoMarker key={photo.id} photo={photo} onPress={() => onPhoto?.(photo.id)} />
+        ))}
         {head ? (
           <Marker coordinate={toMap(head)} anchor={{ x: 0.5, y: 0.5 }} tracksViewChanges={false}>
             <View style={[styles.halo, { backgroundColor: colors.primarySoft }]}>
@@ -135,6 +168,29 @@ const styles = StyleSheet.create({
     height: 18,
     borderRadius: 9,
     borderWidth: 3,
+  },
+  photo: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    borderWidth: 3,
+    overflow: 'hidden',
+  },
+  thumb: {
+    width: '100%',
+    height: '100%',
+  },
+  count: {
+    position: 'absolute',
+    top: -4,
+    right: -6,
+    minWidth: 20,
+    height: 20,
+    paddingHorizontal: 4,
+    borderRadius: 10,
+    borderWidth: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   recenter: {
     position: 'absolute',

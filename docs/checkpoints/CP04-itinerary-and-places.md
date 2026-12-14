@@ -28,7 +28,7 @@
 - Reorder list: `react-native-reorderable-list` (JS only, Reanimated + Gesture Handler, runs in Expo Go). Positions use `fractional-indexing`; a reorder rewrites the day's keys, add / move append after the last key.
 - Toasts: `react-native-toast-message`. `sonner-native` was tried and dropped: its swipe worklet reads a function before it is defined once the worklets Babel plugin runs, which crashes at startup.
 - Delete has no confirmation dialog; the Undo toast is the safety net.
-- Added after review: `Stop.visit` ('arrived' | 'skipped', unset = planned) and `Stop.moments` (local image URIs). This is the Phase A stand-in: CP10 check-ins will set `arrived` automatically and CP09 moves moments to `Photo` rows with location. Local DB schema v5.
+- Added after review: `Stop.visit` ('arrived' | 'skipped', unset = planned) and `Stop.moments` (local image URIs). This is the Phase A stand-in: CP10 check-ins will set `arrived` automatically. Since CP09 the moments are `photos` rows with `stopId` (local DB v7); `Stop.moments` is gone.
 - Places carry a `city`; the add-stop search shows places of the trip's city (first part of the destination).
 
 ## Later (backend phase)

@@ -4,7 +4,7 @@ import { db, latency } from '@/lib/local-db';
 import { loopAround, walkPath } from '@/lib/local-db/walk';
 
 import { nextStatus } from '../domain/session-machine';
-import type { DaySession } from '../domain/types';
+import type { DaySession, Photo } from '../domain/types';
 import type { JourneyRepository } from './journey-repository';
 
 const findSession = (id: string) => {
@@ -16,6 +16,17 @@ const findSession = (id: string) => {
 const save = (session: DaySession) => {
   db.setState((state) => ({ sessions: { ...state.sessions, [session.id]: session } }));
   return session;
+};
+
+const findPhoto = (id: string) => {
+  const photo = db.getState().photos[id];
+  if (!photo) throw new AppError('not-found', 'Photo not found');
+  return photo;
+};
+
+const savePhoto = (photo: Photo) => {
+  db.setState((state) => ({ photos: { ...state.photos, [photo.id]: photo } }));
+  return photo;
 };
 
 export const localJourney: JourneyRepository = {
@@ -81,5 +92,41 @@ export const localJourney: JourneyRepository = {
     db.setState((state) => ({
       tracks: { ...state.tracks, [sessionId]: [...(state.tracks[sessionId] ?? []), ...points] },
     }));
+  },
+
+  async photos(tripId) {
+    await latency();
+    return Object.values(db.getState().photos)
+      .filter((photo) => photo.tripId === tripId)
+      .sort((a, b) => a.takenAt.localeCompare(b.takenAt));
+  },
+
+  async addPhotos(tripId, userId, inputs) {
+    await latency();
+    const added = inputs.map((input) => ({ ...input, id: newId(), tripId, userId }));
+    db.setState((state) => ({
+      photos: { ...state.photos, ...Object.fromEntries(added.map((photo) => [photo.id, photo])) },
+    }));
+    return added;
+  },
+
+  async updatePhoto(id, changes) {
+    await latency();
+    return savePhoto({ ...findPhoto(id), ...changes });
+  },
+
+  async removePhoto(id) {
+    await latency();
+    const photo = findPhoto(id);
+    db.setState((state) => {
+      const { [id]: _, ...photos } = state.photos;
+      return { photos };
+    });
+    return photo;
+  },
+
+  async restorePhoto(photo) {
+    await latency();
+    return savePhoto(photo);
   },
 };

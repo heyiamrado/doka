@@ -1,4 +1,12 @@
-import type { CheckIn, Coordinate, DaySession, SessionAction, TrackPoint } from '../domain/types';
+import type {
+  CheckIn,
+  Coordinate,
+  DaySession,
+  Photo,
+  PhotoInput,
+  SessionAction,
+  TrackPoint,
+} from '../domain/types';
 
 export type JourneyRepository = {
   sessions(tripId: string, userId: string): Promise<DaySession[]>;
@@ -8,4 +16,9 @@ export type JourneyRepository = {
   start(tripId: string, dayId: string, userId: string): Promise<DaySession>;
   apply(sessionId: string, action: SessionAction): Promise<DaySession>;
   append(sessionId: string, points: TrackPoint[]): Promise<void>;
+  photos(tripId: string): Promise<Photo[]>;
+  addPhotos(tripId: string, userId: string, inputs: PhotoInput[]): Promise<Photo[]>;
+  updatePhoto(id: string, changes: Pick<Photo, 'caption'>): Promise<Photo>;
+  removePhoto(id: string): Promise<Photo>;
+  restorePhoto(photo: Photo): Promise<Photo>;
 };

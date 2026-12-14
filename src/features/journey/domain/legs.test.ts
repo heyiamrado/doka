@@ -1,4 +1,4 @@
-import { activeSeconds, splitLegs } from './legs';
+import { activeSeconds, legFor, splitLegs } from './legs';
 import type { CheckIn, TrackPoint } from './types';
 
 const point = (lat: number, minute: number, gap?: boolean): TrackPoint => ({
@@ -44,5 +44,20 @@ describe('splitLegs', () => {
 
   it('returns nothing for an empty route', () => {
     expect(splitLegs('s', [], [])).toEqual([]);
+  });
+});
+
+describe('legFor', () => {
+  const legs = splitLegs('s', points, [checkIn('temple', 1)]);
+
+  it('picks the leg whose time span holds the photo', () => {
+    expect(legFor(legs, '2026-12-13T09:00:30.000Z')?.index).toBe(0);
+    expect(legFor(legs, '2026-12-13T09:10:30.000Z')?.index).toBe(1);
+  });
+
+  it('falls back to the first or last leg', () => {
+    expect(legFor(legs, '2026-12-13T08:00:00.000Z')?.index).toBe(0);
+    expect(legFor(legs, '2026-12-13T12:00:00.000Z')?.index).toBe(1);
+    expect(legFor([], '2026-12-13T12:00:00.000Z')).toBeUndefined();
   });
 });

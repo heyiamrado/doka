@@ -1,5 +1,5 @@
 import { StyleSheet, View } from 'react-native';
-import Svg, { Circle, G, Polyline, Text as SvgText } from 'react-native-svg';
+import Svg, { Circle, ClipPath, Defs, G, Image, Polyline, Text as SvgText } from 'react-native-svg';
 
 import { useTheme } from '../theme';
 import type { JourneyMapProps, LatLng } from './types';
@@ -7,7 +7,7 @@ import type { JourneyMapProps, LatLng } from './types';
 const size = 1000;
 const inset = 90;
 
-export function JourneyMap({ lines, gaps, flags, pins, head }: JourneyMapProps) {
+export function JourneyMap({ lines, gaps, flags, pins, photos, head, onPhoto }: JourneyMapProps) {
   const { colors } = useTheme();
   const all = [...lines.flatMap((line) => line.segments.flat()), ...pins, ...(head ? [head] : [])];
   const lats = all.map((point) => point.lat);
@@ -78,6 +78,40 @@ export function JourneyMap({ lines, gaps, flags, pins, head }: JourneyMapProps) 
             stroke={colors.surface}
             strokeWidth={6}
           />
+        ))}
+        {photos.map((photo) => (
+          <G key={photo.id} onPress={() => onPhoto?.(photo.id)}>
+            <Defs>
+              <ClipPath id={`clip-${photo.id}`}>
+                <Circle cx={x(photo)} cy={y(photo)} r={34} />
+              </ClipPath>
+            </Defs>
+            <Circle cx={x(photo)} cy={y(photo)} r={40} fill={colors.surface} />
+            <Image
+              href={photo.uri}
+              x={x(photo) - 34}
+              y={y(photo) - 34}
+              width={68}
+              height={68}
+              preserveAspectRatio="xMidYMid slice"
+              clipPath={`url(#clip-${photo.id})`}
+            />
+            {photo.count > 1 ? (
+              <G>
+                <Circle cx={x(photo) + 32} cy={y(photo) - 32} r={20} fill={colors.primary} />
+                <SvgText
+                  x={x(photo) + 32}
+                  y={y(photo) - 23}
+                  fontSize={24}
+                  fontWeight="800"
+                  fill={colors.onPrimary}
+                  textAnchor="middle"
+                >
+                  {photo.count}
+                </SvgText>
+              </G>
+            ) : null}
+          </G>
         ))}
         {head ? (
           <G>

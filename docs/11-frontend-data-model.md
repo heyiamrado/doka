@@ -1,6 +1,6 @@
 # 11 — Frontend Data Model
 
-This file lists every table and field the app stores today, so the Supabase schema ([05](05-database-schema.md)) can be designed from it. The app's own copy is the local DB (`src/lib/local-db`, zustand persisted in expo-sqlite kv-store, schema **v6**). Types live in each feature's `domain/types.ts`.
+This file lists every table and field the app stores today, so the Supabase schema ([05](05-database-schema.md)) can be designed from it. The app's own copy is the local DB (`src/lib/local-db`, zustand persisted in expo-sqlite kv-store, schema **v7**). Types live in each feature's `domain/types.ts`.
 
 **Rule:** any change to a stored type, table, field or device store updates this file in the same change, including a line in the change log at the bottom.
 
@@ -27,6 +27,8 @@ erDiagram
   sessions ||--o{ track_points : has
   sessions ||--o{ check_ins : has
   places ||--o{ check_ins : at
+  sessions |o--o{ photos : "pinned on"
+  stops |o--o{ photos : "moments of"
 ```
 
 ## Tables
@@ -92,7 +94,6 @@ The screen-facing `Member` adds `name`, resolved from the profile or `guestName`
 | notes? | string | | `notes text` |
 | expectedCost | money | trip currency, 0 = free | `expected_cost_minor bigint` |
 | visit? | 'arrived' \| 'skipped' | unset = planned; set by hand now, by check-ins from CP10 | `visit stop_visit null` |
-| moments? | string[] | local photo URIs; moves to `photos` in CP09 | (becomes `photos.stop_id`) |
 
 ### expenses (`Expense`, money)
 | Field | Type | Notes | DB column |
@@ -168,6 +169,22 @@ Locally stored as `Record<sessionId, TrackPoint[]>`; in the backend one row per 
 | placeId | string | | `place_id uuid` |
 | at | timestamp | | `checked_in_at timestamptz` |
 
+### photos (`Photo`, journey)
+| Field | Type | Notes | DB column |
+|---|---|---|---|
+| id | string | | `id uuid` |
+| tripId | string | | `trip_id uuid` |
+| userId | string | who added it | `user_id uuid` |
+| sessionId? | string | set when pinned on a recorded day | `session_id uuid null` |
+| stopId? | string | set when shared as a stop moment on the Plan tab | `stop_id uuid null` |
+| lat / lng | number | walk point (journey) or the stop's place (moment); EXIF from CP15 | `location geography(Point)` |
+| takenAt | timestamp | route time of the point for journey photos, so it falls in the right leg | `taken_at timestamptz` |
+| uri | string | local file URI now | `storage_path text` |
+| width / height | number | pixels, for the viewer's aspect ratio | `width int`, `height int` |
+| caption? | string | up to 140 chars | `caption text` |
+
+The leg of a photo is not stored: the app picks the leg whose time span holds `takenAt` (`legFor`).
+
 Legs are not stored: the app splits a session's track at its check-ins (`splitLegs`). The backend may cache them later (`legs` in [05](05-database-schema.md)).
 
 ## Device-only stores (never synced)
@@ -182,6 +199,7 @@ Legs are not stored: the app splits a session's track at its check-ins (`splitLe
 
 ## Change log
 
+- 2026-12-14 — v7: `photos` table (CP09); `Stop.moments` removed, stop moments are now `photos` rows with `stopId`.
 - 2026-12-14 — v6: `sessions`, `tracks`, `checkIns` tables (CP08 journey); seeded finished Tokyo day 1.
 - 2026-12-14 — v5: `Stop.visit`, `Stop.moments` (Plan arrived / skipped, moment photos).
 - 2026-12-14 — v4: `BudgetCategory.extra`; `limit` optional (CP07).

@@ -1,12 +1,8 @@
-import { Placeholder } from '@/screens/placeholder';
+import { useLocalSearchParams } from 'expo-router';
+
+import { LegDetail } from '@/screens/leg';
 
 export default function LegScreen() {
-  return (
-    <Placeholder
-      heading="Leg"
-      title="Leg details"
-      message="Distance, time and photos for this part of the route."
-      checkpoint="CP09"
-    />
-  );
+  const { tripId, legId } = useLocalSearchParams<{ tripId: string; legId: string }>();
+  return <LegDetail tripId={tripId} legId={legId} />;
 }
