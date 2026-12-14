@@ -125,6 +125,7 @@ export function Plan({ tripId }: { tripId: string }) {
               lat: place.lat,
               lng: place.lng,
               label: place.name,
+              visit: stop.visit,
             })),
           ]}
           onSelect={(id) => id !== 'origin' && openStop(id)}

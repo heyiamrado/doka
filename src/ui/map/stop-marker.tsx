@@ -16,28 +16,41 @@ const center = pad + dot / 2;
 export function StopMarker({ point, mark }: { point: MapPoint; mark: string }) {
   const { colors } = useTheme();
   const isDrawn = useDrawn();
+  const isArrived = point.visit === 'arrived';
+  const isSkipped = point.visit === 'skipped';
+  const fill = point.mark
+    ? colors.text
+    : isArrived
+      ? colors.success
+      : isSkipped
+        ? colors.textMuted
+        : colors.primary;
+  const note = isArrived ? ', arrived' : isSkipped ? ', skipped' : '';
   return (
     <Marker
       identifier={point.id}
       coordinate={{ latitude: point.lat, longitude: point.lng }}
       anchor={{ x: 0.5, y: center / height }}
       centerOffset={{ x: 0, y: height / 2 - center }}
-      accessibilityLabel={point.label}
+      accessibilityLabel={`${point.label}${note}`}
       tracksViewChanges={!isDrawn}
     >
       <View style={styles.stack}>
-        <View
-          style={[
-            styles.dot,
-            { backgroundColor: point.mark ? colors.text : colors.primary, borderColor: colors.surface },
-          ]}
-        >
+        <View style={[styles.dot, { backgroundColor: fill, borderColor: colors.surface }]}>
           <Text variant="caption" style={[styles.bold, { color: colors.onPrimary }]}>
-            {mark}
+            {isArrived ? '✓' : mark}
           </Text>
         </View>
-        <View style={[styles.chip, { backgroundColor: colors.surface, borderColor: colors.primary }]}>
-          <Text variant="callout" numberOfLines={1} style={[styles.name, { color: colors.text }]}>
+        <View style={[styles.chip, { backgroundColor: colors.surface, borderColor: fill }]}>
+          <Text
+            variant="callout"
+            numberOfLines={1}
+            style={[
+              styles.name,
+              { color: isSkipped ? colors.textMuted : colors.text },
+              isSkipped && styles.struck,
+            ]}
+          >
             {point.label}
           </Text>
         </View>
@@ -73,6 +86,9 @@ const styles = StyleSheet.create({
   },
   name: {
     fontWeight: '700',
+  },
+  struck: {
+    textDecorationLine: 'line-through',
   },
   bold: {
     fontWeight: '700',

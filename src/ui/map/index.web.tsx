@@ -25,6 +25,14 @@ export function RouteMap({ points, here, onSelect }: RouteMapProps) {
     const spot = place(point.lat, point.lng);
     return { cx: spot.x, cy: spot.y };
   };
+  const tint = (point: (typeof points)[number]) =>
+    point.mark
+      ? colors.text
+      : point.visit === 'arrived'
+        ? colors.success
+        : point.visit === 'skipped'
+          ? colors.textMuted
+          : colors.primary;
   const numbers = numbered(points);
   const spots = points.map((point) => ({ ...point, ...place(point.lat, point.lng) }));
 
@@ -71,7 +79,7 @@ export function RouteMap({ points, here, onSelect }: RouteMapProps) {
               cx={spot.x}
               cy={spot.y}
               r={40}
-              fill={spot.mark ? colors.text : colors.primary}
+              fill={tint(spot)}
               stroke={colors.surface}
               strokeWidth={10}
             />
@@ -83,7 +91,7 @@ export function RouteMap({ points, here, onSelect }: RouteMapProps) {
               fill={colors.onPrimary}
               textAnchor="middle"
             >
-              {spot.mark ?? numbers.get(spot.id)}
+              {spot.visit === 'arrived' ? '✓' : (spot.mark ?? numbers.get(spot.id))}
             </SvgText>
           </G>
         ))}

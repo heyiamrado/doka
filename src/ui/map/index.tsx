@@ -51,7 +51,11 @@ export function RouteMap({ points, here, onSelect }: RouteMapProps) {
           lineDashPattern={[8, 8]}
         />
         {points.map((point) => (
-          <StopMarker key={point.id} point={point} mark={point.mark ?? String(numbers.get(point.id))} />
+          <StopMarker
+            key={`${point.id}-${point.visit ?? 'open'}`}
+            point={point}
+            mark={point.mark ?? String(numbers.get(point.id))}
+          />
         ))}
         {here ? (
           <Marker

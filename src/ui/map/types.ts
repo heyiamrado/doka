@@ -9,6 +9,7 @@ export type MapPoint = {
   mark?: string;
   glyph?: ReactNode;
   isFeatured?: boolean;
+  visit?: 'arrived' | 'skipped';
 };
 
 export type RouteMapProps = {

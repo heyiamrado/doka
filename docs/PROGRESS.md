@@ -31,6 +31,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done
 
 ## Log
 
+- 2026-12-14 — Plan map pins show visit state: arrived green ✓, skipped grey with struck name (`MapPoint.visit`).
 - 2026-12-14 — Saving screen now reuses the sign-up "Doka is preparing" look via shared `Loader` (`Preparing` and `Busy` both use it). Plan map stop names clearer: bigger bold text in an outlined pill with shadow; web stand-in draws haloed names under the pins and shortens long ones.
 - 2026-12-14 — Plan map stops show the place name in a pill under the number (`StopMarker`); shared `useDrawn` keeps custom markers redrawing for 600 ms on first paint.
 - 2026-12-14 — Map pin taps go through the map (`onMarkerPress`) with a glide before opening; `MapButton` locate-me always visible, riding the Explore sheet; map padding follows the sheet. Plan route map shows your position, a locate button and full-screen expand (`RouteView`). New `Busy` loading card (running Doka, moving road, rotating text) for every mutation via `useIsSaving`; quiet mutations opt out. Reanimated "Dependencies…" warning fixed at the source: `patch-package` patches for `@gorhom/bottom-sheet`, `react-native-reorderable-list`, `react-native-zoom-toolkit` drop the dependency lists native ignores (`postinstall`); LogBox hide removed.
