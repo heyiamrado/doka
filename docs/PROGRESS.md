@@ -31,6 +31,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done
 
 ## Log
 
+- 2026-12-14 — Share receipt trip picker: each trip shows its dates under the place and a Now / Upcoming pill, so the right trip is easy to spot.
 - 2026-12-14 — Share a receipt: always asks which trip after reading (in-progress first, then upcoming, with a hint for costs before you set off like gas or repairs); no more auto-open with one trip. Shared receipts default the expense date to today, not the upcoming trip's start.
 - 2026-12-14 — Plan stop cards: money is a `ProgressBar` (spent / planned, blue → amber → red) with "spent / planned" beside it, instead of text only; free stops keep the text.
 - 2026-12-14 — Smoother app: removed the 150–400 ms fake delay in every local repository (`latency`), local DB saves are async (`setItemAsync`) so they no longer freeze the UI; docs/08 Performance notes (test smoothness on a release build).

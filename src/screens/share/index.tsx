@@ -7,8 +7,9 @@ import { StyleSheet, View } from 'react-native';
 import { readReceipt, type ReceiptGuess } from '@/features/money';
 import { tripGroup, useTrips, type Trip } from '@/features/planning';
 import { formatMoney } from '@/domain/money';
+import { formatRange } from '@/lib/dates';
 import { readText } from '@/lib/read-text';
-import { Card, EmptyState, ListRow, Loader, Screen, Text, radius, space } from '@/ui';
+import { Card, EmptyState, ListRow, Loader, Pill, Screen, Text, radius, space } from '@/ui';
 
 const steps = ['Reading the receipt…', 'Finding the amount…', 'Almost there…'];
 
@@ -95,7 +96,10 @@ export function ShareReceipt() {
           <ListRow
             key={trip.id}
             title={trip.name}
-            subtitle={`${tripGroup(trip) === 'active' ? 'In progress' : 'Upcoming'} · ${trip.destination}`}
+            subtitle={`${trip.destination}\n${formatRange(trip.startDate, trip.endDate)}`}
+            trailing={
+              tripGroup(trip) === 'active' ? <Pill label="Now" tone="primary" /> : <Pill label="Upcoming" />
+            }
             onPress={() => pick(trip)}
           />
         ))}
