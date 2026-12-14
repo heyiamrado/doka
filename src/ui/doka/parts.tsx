@@ -236,9 +236,8 @@ export function Foot({ x }: { x: number }) {
 export function Pack() {
   return (
     <>
-      <Rect x={118} y={132} width={276} height={250} rx={72} fill={c.pack} />
-      <Rect x={150} y={102} width={212} height={58} rx={29} fill={c.roll} />
-      <Path d="M192 102 v58 M320 102 v58" stroke={c.packDeep} strokeWidth={10} />
+      <Rect x={112} y={150} width={288} height={236} rx={76} fill={c.pack} />
+      <Rect x={150} y={136} width={212} height={40} rx={20} fill={c.packDeep} />
     </>
   );
 }
@@ -263,11 +262,5 @@ export function Straps() {
       <Circle cx={134} cy={262} r={7} fill={c.sun} />
       <Circle cx={378} cy={262} r={7} fill={c.sun} />
     </>
-  );
-}
-
-export function Pant() {
-  return (
-    <Path d="M262 318 q12 30 28 0 z" fill={c.ink} stroke={c.ink} strokeWidth={8} strokeLinejoin="round" />
   );
 }

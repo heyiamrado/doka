@@ -58,7 +58,7 @@ export function usePop(trigger: string) {
   useEffect(() => {
     squash.value = withSequence(
       withTiming(1, { duration: 90, easing: Easing.out(Easing.quad), reduceMotion }),
-      withSpring(0, { damping: 7, stiffness: 260, reduceMotion }),
+      withSpring(0, { damping: 13, stiffness: 240, reduceMotion }),
     );
   }, [squash, trigger]);
   return squash;

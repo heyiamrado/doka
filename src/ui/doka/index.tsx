@@ -16,7 +16,6 @@ import {
   HappyEyes,
   LeftWing,
   Pack,
-  Pant,
   Paws,
   RightWing,
   Shadow,
@@ -67,7 +66,7 @@ const face = {
       </>
     ),
   },
-  run: { eyes: <Eyes dx={-14} dy={-2} />, mouth: <Pant />, arms: null },
+  run: { eyes: <Eyes dx={-8} dy={-2} />, mouth: <Grin />, arms: null },
   shy: {
     eyes: <HappyEyes />,
     mouth: <Smile />,
@@ -115,8 +114,8 @@ export function Doka({ pose = 'hello', size = 160, facing = 'left', hasPack = fa
           (isRunning ? -Math.abs(stride.value - 0.5) * size * 0.08 : 0) +
           pop.value * size * 0.03,
       },
-      { scaleY: 1 + breathe.value * 0.03 - pop.value * 0.14 },
-      { scaleX: 1 - breathe.value * 0.015 + pop.value * 0.1 },
+      { scaleY: 1 + breathe.value * 0.03 - pop.value * 0.1 },
+      { scaleX: 1 - breathe.value * 0.015 + pop.value * 0.07 },
     ],
   }));
   const shadow = useAnimatedStyle(() => ({ transform: [{ scaleX: isCheer ? 1 - hop.value * 0.3 : 1 }] }));
@@ -126,13 +125,13 @@ export function Doka({ pose = 'hello', size = 160, facing = 'left', hasPack = fa
   const rightWing = useSwing(flap, -10, 12);
   const leftWave = useSwing(quick, -22, 16);
   const rightWave = useSwing(quick, 22, -16);
-  const leftSwing = useSwing(stride, -28, 28);
-  const rightSwing = useSwing(stride, 28, -28);
+  const leftSwing = useSwing(stride, -20, 20);
+  const rightSwing = useSwing(stride, 20, -20);
   const leftStep = useAnimatedStyle(() => ({
-    transform: [{ translateY: isRunning ? -stride.value * size * 0.06 : 0 }],
+    transform: [{ translateY: isRunning ? -stride.value * size * 0.035 : 0 }],
   }));
   const rightStep = useAnimatedStyle(() => ({
-    transform: [{ translateY: isRunning ? -(1 - stride.value) * size * 0.06 : 0 }],
+    transform: [{ translateY: isRunning ? -(1 - stride.value) * size * 0.035 : 0 }],
   }));
   const flag = useAnimatedStyle(() => ({
     transform: [
@@ -150,6 +149,16 @@ export function Doka({ pose = 'hello', size = 160, facing = 'left', hasPack = fa
   }));
 
   const { eyes: eyesArt, mouth, arms } = face[pose];
+  const feet = (
+    <>
+      <Layer style={leftStep}>
+        <Foot x={212} />
+      </Layer>
+      <Layer style={rightStep}>
+        <Foot x={300} />
+      </Layer>
+    </>
+  );
 
   return (
     <View
@@ -182,11 +191,11 @@ export function Doka({ pose = 'hello', size = 160, facing = 'left', hasPack = fa
         ) : null}
         {isRunning ? (
           <>
-            <Layer style={leftSwing} origin={at(110, 300)}>
-              <Arm x={104} y={330} angle={18} long />
+            <Layer style={leftSwing} origin={at(118, 320)}>
+              <Arm x={112} y={352} angle={12} />
             </Layer>
-            <Layer style={rightSwing} origin={at(402, 300)}>
-              <Arm x={408} y={330} angle={-18} long />
+            <Layer style={rightSwing} origin={at(394, 320)}>
+              <Arm x={400} y={352} angle={-12} />
             </Layer>
           </>
         ) : null}
@@ -204,17 +213,13 @@ export function Doka({ pose = 'hello', size = 160, facing = 'left', hasPack = fa
             <Pack />
           </Layer>
         ) : null}
+        {isRunning ? feet : null}
         <Layer>
           <Body />
           {mouth}
           {hasPack ? <Straps /> : null}
         </Layer>
-        <Layer style={leftStep}>
-          <Foot x={212} />
-        </Layer>
-        <Layer style={rightStep}>
-          <Foot x={300} />
-        </Layer>
+        {isRunning ? null : feet}
         <Layer style={eyes} origin={at(256, 274)}>
           {eyesArt}
         </Layer>
