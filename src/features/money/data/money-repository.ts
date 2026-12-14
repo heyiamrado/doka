@@ -1,5 +1,17 @@
 import type { Balance, Transfer } from '../domain/balances';
-import type { Expense, ExpenseInput, Settlement, Share } from '../domain/types';
+import type {
+  BudgetCategory,
+  Expense,
+  ExpenseCategory,
+  ExpenseInput,
+  Settlement,
+  Share,
+} from '../domain/types';
+
+export type BudgetInput = {
+  total?: number;
+  rows: { category: ExpenseCategory; limit?: number; extra: number }[];
+};
 
 export type Removed = { expense: Expense; shares: Share[] };
 
@@ -13,4 +25,6 @@ export type MoneyRepository = {
   removeExpense(id: string): Promise<Removed>;
   restoreExpense(removed: Removed): Promise<void>;
   settle(tripId: string, transfer: Transfer): Promise<Settlement>;
+  budgets(tripId: string): Promise<BudgetCategory[]>;
+  saveBudget(tripId: string, input: BudgetInput): Promise<void>;
 };

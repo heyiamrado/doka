@@ -1,4 +1,5 @@
 export { Avatar, AvatarStack } from './avatar';
+export { BudgetRing } from './budget-ring';
 export { Button } from './button';
 export { Card } from './card';
 export { Chip, ChipGroup } from './chip';

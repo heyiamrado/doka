@@ -16,14 +16,17 @@ import type { Member, Trip } from '@/features/planning';
 import { moneyText, parseMoney } from '@/domain/money';
 import { toDate } from '@/lib/dates';
 import { CategoryChips, categoryLabels } from '@/screens/money/category-chips';
-import { Button, DateField, MoneyInput, Screen, Text, TextField, space, toast } from '@/ui';
+import { Button, ChipGroup, DateField, MoneyInput, Screen, Text, TextField, space, toast } from '@/ui';
 
 import { PaidBy } from './paid-by';
 import { Receipt } from './receipt';
 import { SplitEditor } from './split-editor';
 
+export type StopOption = { id: string; name: string; date: string };
+
 type Props = {
   trip: Trip;
+  stops: StopOption[];
   members: Member[];
   meId?: string;
   expense?: Expense;
@@ -76,7 +79,7 @@ const defaultDate = (trip: Trip) => {
   return now < start ? start : now;
 };
 
-export function ExpenseForm({ trip, members, meId, expense, shares }: Props) {
+export function ExpenseForm({ trip, stops, members, meId, expense, shares }: Props) {
   const save = useSaveExpense(trip.id);
   const everyone = members.map((member) => member.id);
   const [amount, setAmount] = useState(expense?.amount ?? 0);
@@ -89,6 +92,8 @@ export function ExpenseForm({ trip, members, meId, expense, shares }: Props) {
   const [included, setIncluded] = useState(shares?.map((share) => share.memberId) ?? everyone);
   const [values, setValues] = useState<Record<string, string>>(startValues(expense, shares));
   const [receipt, setReceipt] = useState(expense?.receipt);
+  const [stopId, setStopId] = useState(expense?.stopId);
+  const dayStops = stops.filter((stop) => stop.date === format(date, 'yyyy-MM-dd'));
 
   const split = buildSplit(method, included, values, currency);
   const isReady = amount > 0 && paidBy !== '' && checkSplit(amount, split).isValid;
@@ -107,6 +112,7 @@ export function ExpenseForm({ trip, members, meId, expense, shares }: Props) {
           spentAt: format(date, "yyyy-MM-dd'T'HH:mm:ss"),
           split,
           receipt,
+          stopId: dayStops.some((stop) => stop.id === stopId) ? stopId : undefined,
         },
       },
       {
@@ -166,6 +172,18 @@ export function ExpenseForm({ trip, members, meId, expense, shares }: Props) {
           />
         </View>
         <DateField label="Date" value={date} onChange={setDate} />
+        {dayStops.length > 0 ? (
+          <View style={styles.block}>
+            <Text variant="callout" tone="muted">
+              For a planned stop (optional)
+            </Text>
+            <ChipGroup
+              options={dayStops.map((stop) => ({ value: stop.id, label: stop.name }))}
+              selected={stopId ? [stopId] : []}
+              onChange={([id]) => setStopId(id)}
+            />
+          </View>
+        ) : null}
         <View style={styles.block}>
           <Text variant="callout" tone="muted">
             Receipt

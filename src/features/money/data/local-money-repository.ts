@@ -115,4 +115,21 @@ export const localMoney: MoneyRepository = {
     db.setState((state) => ({ settlements: { ...state.settlements, [settlement.id]: settlement } }));
     return settlement;
   },
+
+  async budgets(tripId) {
+    await latency();
+    return Object.values(db.getState().budgets).filter((budget) => budget.tripId === tripId);
+  },
+
+  async saveBudget(tripId, { total, rows }) {
+    await latency();
+    const trip = db.getState().trips[tripId];
+    if (!trip) throw new AppError('not-found', 'Trip not found');
+    const kept = Object.values(db.getState().budgets).filter((budget) => budget.tripId !== tripId);
+    const next = rows.map((row) => ({ id: `budget-${tripId}-${row.category}`, tripId, ...row }));
+    db.setState((state) => ({
+      trips: { ...state.trips, [tripId]: { ...trip, budget: total } },
+      budgets: Object.fromEntries([...kept, ...next].map((budget) => [budget.id, budget])),
+    }));
+  },
 };

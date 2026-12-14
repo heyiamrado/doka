@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { Text } from './text';
 import { radius, space, useTheme } from './theme';
 
-type Tone = 'primary' | 'neutral' | 'success' | 'warning';
+type Tone = 'primary' | 'neutral' | 'success' | 'warning' | 'danger';
 
 type Props = {
   label: string;
@@ -17,6 +17,7 @@ export function Pill({ label, tone = 'neutral' }: Props) {
     neutral: { background: colors.fill, text: colors.textMuted },
     success: { background: colors.fill, text: colors.success },
     warning: { background: colors.fill, text: colors.warning },
+    danger: { background: colors.fill, text: colors.danger },
   }[tone];
   return (
     <View style={[styles.pill, { backgroundColor: look.background }]}>

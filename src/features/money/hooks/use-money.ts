@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { tripKeys } from '@/lib/query/keys';
 import { repositories } from '@/lib/repositories';
 
-import type { Removed } from '../data/money-repository';
+import type { BudgetInput, Removed } from '../data/money-repository';
 import type { Transfer } from '../domain/balances';
 import type { ExpenseInput } from '../domain/types';
 
@@ -55,3 +55,14 @@ export const useRestoreExpense = (tripId: string) =>
 
 export const useSettle = (tripId: string) =>
   useMoneyMutation(tripId, (transfer: Transfer) => money.settle(tripId, transfer));
+
+export const useBudgets = (tripId: string) =>
+  useQuery(moneyQuery(tripId, 'budgets', () => money.budgets(tripId)));
+
+export function useSaveBudget(tripId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (input: BudgetInput) => money.saveBudget(tripId, input),
+    onSettled: () => client.invalidateQueries({ queryKey: tripKeys.detail(tripId) }),
+  });
+}

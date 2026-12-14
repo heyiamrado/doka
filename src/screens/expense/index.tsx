@@ -1,7 +1,15 @@
 import { Stack } from 'expo-router';
 
 import { useExpense, useShares } from '@/features/money';
-import { useCanEdit, useMembers, useMyMember, useTrip } from '@/features/planning';
+import {
+  useCanEdit,
+  useDays,
+  useMembers,
+  useMyMember,
+  usePlaces,
+  useStops,
+  useTrip,
+} from '@/features/planning';
 import { EmptyState, Screen, Skeleton } from '@/ui';
 
 import { ExpenseForm } from './form';
@@ -13,9 +21,20 @@ export function ExpenseSheet({ tripId, expenseId }: { tripId: string; expenseId?
   const expense = useExpense(tripId, expenseId ?? '');
   const shares = useShares(tripId);
   const canEdit = useCanEdit(tripId);
+  const days = useDays(tripId);
+  const stops = useStops(tripId);
+  const places = usePlaces();
   const title = expenseId ? 'Edit expense' : 'Add expense';
 
-  if (!trip.data || !members.data || !shares.data || (expenseId && !expense.data)) {
+  if (
+    !trip.data ||
+    !members.data ||
+    !shares.data ||
+    !days.data ||
+    !stops.data ||
+    !places.data ||
+    (expenseId && !expense.data)
+  ) {
     return (
       <Screen>
         <Stack.Screen options={{ title }} />
@@ -32,11 +51,20 @@ export function ExpenseSheet({ tripId, expenseId }: { tripId: string; expenseId?
     );
   }
 
+  const dates = new Map(days.data.map((day) => [day.id, day.date]));
+  const names = new Map(places.data.map((place) => [place.id, place.name]));
+  const options = stops.data.map((stop) => ({
+    id: stop.id,
+    name: names.get(stop.placeId) ?? 'Stop',
+    date: dates.get(stop.dayId) ?? '',
+  }));
+
   return (
     <>
       <Stack.Screen options={{ title }} />
       <ExpenseForm
         trip={trip.data}
+        stops={options}
         members={members.data}
         meId={me?.id}
         expense={expense.data}

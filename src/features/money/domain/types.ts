@@ -50,7 +50,8 @@ export type BudgetCategory = {
   id: string;
   tripId: string;
   category: ExpenseCategory;
-  limit: number;
+  limit?: number;
+  extra: number;
 };
 
 export type ExpenseInput = {
@@ -62,4 +63,5 @@ export type ExpenseInput = {
   spentAt: string;
   split: SplitInput;
   receipt?: string;
+  stopId?: string;
 };

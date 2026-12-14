@@ -85,10 +85,16 @@ Groups `(auth)` and `(app)` have no layout of their own: every route is a screen
 - `toast(message, { action, isError })` from `@/ui` (`react-native-toast-message` with our own look): dark pill at the bottom, optional action in sky blue, 4 s.
 
 ### Trip → Budget
-- Header ring: total actual / total budget, % used, colour state (ok < 80 % ≤ warning < 100 % ≤ over).
-- Category rows: icon, label, `actual / expected`, progress bar, variance chip (+$12 / −$5).
-- Per-day bar chart (expected ghost bar behind actual bar).
-- Tap a category → filtered expense list.
+- Hero card: animated `BudgetRing` (spent / limit or plan, %), state badge with icon + words ("On track", "Close to the limit", "Over budget", "No limit set") and "¥147,160 left", time line ("4 days left · about ¥36,790 a day", "Starts in 60 days", "Trip finished"), **Edit budget**.
+- Category rows: tile, label, variance pill ("¥43,200 left" / "¥2,000 over" / "Nothing planned"), progress bar, "¥16,800 of ¥60,000" and, at 80 % or more, an icon + "Close to the limit" / "Over budget". Tap → that category's expenses.
+- By day: planned as a dashed ghost bar, spent as a solid blue bar, "Today" highlighted; each day has a spoken label.
+- No limit and no plan: Doka `explore` "No budget yet" + Set budget.
+- Expected = stop costs (place category → Tickets / Food / Shopping / Other) + each category's "planned" extra (hotel, transport passes).
+- Plan tab stop cards show "¥12,600 spent / ¥4,000 planned" once an expense is linked to the stop (warning tone when over).
+- Budget alerts: crossing 80 % or 100 % (trip or category) shows a toast with Doka (`shy` / `oops`), once per threshold; the first look at a trip only records the current state.
+
+### Edit budget (modal)
+- Trip total (`MoneyInput`), "¥0 not given to a category" / "Category limits are ¥X over the total", per category a Limit and a Planned field, Save budget.
 
 ### Trip → Split
 - Summary card: "You are owed ¥53,820" (green, Doka `cheer`) / "You owe" (red, `shy`) / "You're all square" (`hello`), group total and count, **Settle up** when payments are suggested.
@@ -228,6 +234,7 @@ Import everything from `@/ui`. Built in CP01 unless noted.
 | `MoneyInput`, `Keypad` | Big amount + currency pill; tapping the amount opens a keypad sheet (60 pt keys, decimal key hidden for 0-digit currencies, long-press delete clears, haptic per key); text never becomes a float |
 | `CurrencySheet` | Native page sheet: search by code, name or country; recent currencies (last 5) on top |
 | `CategoryChips`, `CategoryIcon` | Expense categories with chunky 2.4-stroke icons, sky fill when selected (`src/screens/money`) |
+| `BudgetRing` | Animated SVG ring (Reanimated, Reduce Motion aware) with any centre content |
 | `Pill` | Small status / role label (`primary`, `neutral`, `success`, `warning`) |
 | `DateField` | Labelled date or time row (`mode`): native compact picker on iOS, Material dialog on Android |
 | `Doka` | Animated mascot in a pose, decorative (`accessible={false}`) |

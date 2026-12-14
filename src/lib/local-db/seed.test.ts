@@ -47,7 +47,7 @@ describe('createSeed', () => {
   });
 
   it('gives Tokyo a budget per category that sums to the trip budget', () => {
-    const total = Object.values(seed.budgets).reduce((sum, budget) => sum + budget.limit, 0);
+    const total = Object.values(seed.budgets).reduce((sum, budget) => sum + (budget.limit ?? 0), 0);
     expect(total).toBe(seed.trips['trip-tokyo']?.budget);
   });
 });

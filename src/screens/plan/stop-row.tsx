@@ -6,7 +6,7 @@ import type { Place, Stop } from '@/features/planning';
 import { formatMoney } from '@/domain/money';
 import { PlaceTile } from '@/screens/stop/place-tile';
 import { categories } from '@/screens/stop/category';
-import { Text, radius, shadow, space, useTheme } from '@/ui';
+import { Pill, Text, radius, shadow, space, useTheme } from '@/ui';
 
 type Props = {
   stop: Stop;
@@ -15,10 +15,11 @@ type Props = {
   isLast: boolean;
   currency: string;
   canEdit: boolean;
+  actual: number;
   onPress: () => void;
 };
 
-export function StopRow({ stop, place, number, isLast, currency, canEdit, onPress }: Props) {
+export function StopRow({ stop, place, number, isLast, currency, canEdit, actual, onPress }: Props) {
   const { colors } = useTheme();
   const drag = useReorderableDrag();
   const isActive = useIsActive();
@@ -66,6 +67,14 @@ export function StopRow({ stop, place, number, isLast, currency, canEdit, onPres
           <Text variant="caption" tone="muted" numberOfLines={1}>
             {detail}
           </Text>
+          {actual > 0 ? (
+            <View style={styles.pill}>
+              <Pill
+                label={`${formatMoney(actual, currency)} spent / ${cost} planned`}
+                tone={actual > stop.expectedCost ? 'warning' : 'success'}
+              />
+            </View>
+          ) : null}
         </View>
       </Pressable>
     </View>
@@ -117,5 +126,9 @@ const styles = StyleSheet.create({
   text: {
     flex: 1,
     gap: 2,
+  },
+  pill: {
+    flexDirection: 'row',
+    marginTop: space.xs,
   },
 });

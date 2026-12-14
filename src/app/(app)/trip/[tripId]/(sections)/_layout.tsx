@@ -3,6 +3,7 @@ import { Tabs, type BottomTabBarProps } from 'expo-router/js-tabs';
 import { StyleSheet, View } from 'react-native';
 
 import { useTrip } from '@/features/planning';
+import { useBudgetWatch } from '@/screens/budget/use-budget-watch';
 import { TripHeader } from '@/screens/trip-header';
 import { Button, EmptyState, SegmentedControl, space, useTheme } from '@/ui';
 
@@ -31,6 +32,7 @@ function SectionBar({ state, descriptors, tripId }: BottomTabBarProps & { tripId
 export default function SectionsLayout() {
   const { tripId } = useLocalSearchParams<{ tripId: string }>();
   const trip = useTrip(tripId);
+  useBudgetWatch(tripId);
 
   if (trip.isError) {
     return (

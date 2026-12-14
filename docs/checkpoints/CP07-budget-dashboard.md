@@ -22,6 +22,14 @@
 - [ ] Over-budget, on-track and no-budget trips each look intentional.
 - [ ] Checked on the phone in Expo Go, light and dark mode.
 
+## Build notes
+- `computeBudget` exists now in a small tested form (`src/features/money/domain/budget.ts`); CP14 adds server totals and time zones. States: none, ok < 80 %, warning 80–100 %, over > 100 %.
+- `BudgetCategory` gained `extra` (planned costs that are not stops) and `limit` became optional; local DB schema v4 reseeds.
+- Stops map to expense categories by place category: food → Food, shopping → Shopping, other → Other, everything else → Tickets.
+- Expenses can link to a planned stop of the same day (optional chips in the expense form) to feed the stop pill.
+- Alerts remember the highest state reached per trip / category in a persisted store (`src/lib/budget-alerts.ts`), watched from the trip sections layout.
+- Routes: `trip/[tripId]/budget-edit` (modal) and `trip/[tripId]/category/[category]` (push), to avoid clashing with the Budget section path.
+
 ## Later (backend phase)
 - `computeBudgetSummary` with tests and server totals (CP14).
 - Push / local notifications for budget alerts (CP16).

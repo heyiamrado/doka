@@ -1,4 +1,7 @@
 export type { Balance, Transfer } from './domain/balances';
+export { stopCategory, type BudgetLine, type BudgetState, type BudgetSummary } from './domain/budget';
+export type { BudgetInput } from './data/money-repository';
+export { useBudget } from './hooks/use-budget';
 export { checkSplit, type SplitInput } from './domain/split';
 export {
   expenseCategories,
@@ -12,10 +15,12 @@ export {
 } from './domain/types';
 export {
   useBalances,
+  useBudgets,
   useExpense,
   useExpenses,
   useRemoveExpense,
   useRestoreExpense,
+  useSaveBudget,
   useSaveExpense,
   useSettle,
   useSettlements,

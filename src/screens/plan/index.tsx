@@ -13,6 +13,7 @@ import {
   type Place,
   type Stop,
 } from '@/features/planning';
+import { useExpenses } from '@/features/money';
 import { formatMoney } from '@/domain/money';
 import { dayTitle, toIso } from '@/lib/dates';
 import { Button, EmptyState, IconButton, RouteMap, Skeleton, Text, radius, space } from '@/ui';
@@ -40,6 +41,7 @@ export function Plan({ tripId }: { tripId: string }) {
   const places = usePlaces();
   const canEdit = useCanEdit(tripId);
   const reorder = useReorderStops(tripId);
+  const expenses = useExpenses(tripId);
   const [picked, setPicked] = useState<string>();
   const [isMap, setIsMap] = useState(false);
 
@@ -70,6 +72,10 @@ export function Plan({ tripId }: { tripId: string }) {
     const place = placeById.get(stop.placeId);
     return stop.dayId === dayId && place ? [{ stop, place }] : [];
   });
+  const spent = new Map<string, number>();
+  for (const expense of expenses.data ?? []) {
+    if (expense.stopId) spent.set(expense.stopId, (spent.get(expense.stopId) ?? 0) + expense.baseAmount);
+  }
   const total = items.reduce((sum, item) => sum + item.stop.expectedCost, 0);
   const addStop = () => router.push({ pathname: '/trip/[tripId]/stop/new', params: { tripId, dayId } });
   const openStop = (id: string) =>
@@ -121,6 +127,7 @@ export function Plan({ tripId }: { tripId: string }) {
             isLast={index === items.length - 1}
             currency={currency}
             canEdit={canEdit}
+            actual={spent.get(item.stop.id) ?? 0}
             onPress={() => openStop(item.stop.id)}
           />
         )}

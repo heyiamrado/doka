@@ -2,18 +2,19 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import Toast, { type ToastConfigParams } from 'react-native-toast-message';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Doka, type DokaPose } from './doka';
 import { Text } from './text';
 import { radius, shadow, space, useTheme } from './theme';
 
 type Action = { label: string; onPress: () => void };
-type Extra = { action?: Action; isError?: boolean };
+type Extra = { action?: Action; isError?: boolean; pose?: DokaPose };
 
 export const toast = (message: string, extra: Extra = {}) =>
   Toast.show({ type: 'doka', text1: message, props: extra, position: 'bottom', visibilityTime: 4000 });
 
 function Message({ text1, props }: ToastConfigParams<Extra>) {
   const { colors } = useTheme();
-  const { action, isError } = props;
+  const { action, isError, pose } = props;
   return (
     <View
       accessibilityRole="alert"
@@ -22,6 +23,7 @@ function Message({ text1, props }: ToastConfigParams<Extra>) {
         { backgroundColor: isError ? colors.danger : colors.text, boxShadow: shadow.sheet },
       ]}
     >
+      {pose ? <Doka pose={pose} size={40} /> : null}
       <Text variant="callout" style={[styles.text, { color: colors.bg }]}>
         {text1}
       </Text>

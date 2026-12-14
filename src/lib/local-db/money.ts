@@ -92,19 +92,20 @@ export function createMoney(dayDate: (day: number) => string) {
     },
   ];
 
-  const limits: [ExpenseCategory, number][] = [
-    ['stay', 100000],
-    ['food', 60000],
-    ['transport', 25000],
-    ['tickets', 35000],
-    ['shopping', 50000],
-    ['other', 30000],
+  const limits: [ExpenseCategory, number, number][] = [
+    ['stay', 100000, 96000],
+    ['food', 60000, 30000],
+    ['transport', 25000, 18000],
+    ['tickets', 35000, 0],
+    ['shopping', 50000, 0],
+    ['other', 30000, 5000],
   ];
-  const budgets: BudgetCategory[] = limits.map(([category, limit]) => ({
+  const budgets: BudgetCategory[] = limits.map(([category, limit, extra]) => ({
     id: `budget-tokyo-${category}`,
     tripId: 'trip-tokyo',
     category,
     limit,
+    extra,
   }));
 
   return { expenses, shares, settlements, budgets };

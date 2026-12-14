@@ -1,6 +1,6 @@
 # Progress
 
-Current checkpoint: **CP07** (CP00–CP06 waiting for an on-device check)
+Current checkpoint: **CP08** (CP00–CP07 waiting for an on-device check)
 
 Tick a checkpoint only when every acceptance criterion in its file passes and the Definition of Done (doc 09) holds. Add a short note (date, anything surprising, follow-ups).
 
@@ -15,7 +15,7 @@ Order is **frontend first**, and Phase A is **UI/UX only** on demo data. See [AD
 | 04 | [Itinerary & places (UI)](./checkpoints/CP04-itinerary-and-places.md) | A | 🟨 | Built; web-previewed (drag, add, remove + undo, dark, viewer); map + Expo Go need the phone check |
 | 05 | [Money UI](./checkpoints/CP05-money-ui.md) | A | 🟨 | Built; web-previewed in the gallery (light / dark); keypad + VoiceOver / TalkBack need the phone check |
 | 06 | [Expenses & split (UI)](./checkpoints/CP06-expenses-and-split.md) | A | 🟨 | Built; web-previewed (add in 2 taps, edit in USD, delete + undo, settle, empty, dark); camera + phone check pending |
-| 07 | [Budget (UI)](./checkpoints/CP07-budget-dashboard.md) | A | ⬜ | |
+| 07 | [Budget (UI)](./checkpoints/CP07-budget-dashboard.md) | A | 🟨 | Built; web-previewed (ring, categories, by day, category list, edit, alert toast, planned-only trip, dark); phone check pending |
 | 08 | [Journey map (UI)](./checkpoints/CP08-journey-map.md) | A | ⬜ | |
 | 09 | [Photos & legs (UI)](./checkpoints/CP09-photos-and-legs.md) | A | ⬜ | |
 | 10 | [Check-ins & points (UI)](./checkpoints/CP10-check-ins-and-points.md) | A | ⬜ | |
@@ -31,6 +31,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done
 
 ## Log
 
+- 2026-12-14 — CP07: Budget tab (animated ring, state words + icons, categories with variance pills, by-day ghost bars, empty state), category expense list, edit budget modal (total, limits, planned extras, unallocated), stop pills on the Plan tab, optional stop link on expenses, Doka budget alerts once per threshold. Tested `computeBudget`; DB v4. 63 unit tests.
 - 2026-12-14 — CP06: Split tab (summary, balances, feed by day, + Expense), add / edit expense modal (auto keypad, currency, category, paid by, Equal / Exact / % / Shares with live line, date, receipt via `expo-image-picker`), expense detail with delete + Undo, settle-up sheet with Mark paid and Doka cheer. Money repository with demo FX, tested split / balance / transfer helpers. Fixed section tabs losing `tripId`. Currency order USD → KHR. 58 unit tests.
 - 2026-12-14 — CP05: `MoneyText` (compact / signed), `MoneyInput` with keypad sheet and `CurrencySheet` (search, recent), `CategoryChips` + six chunky `CategoryIcon`s, money section in the dev gallery. `src/domain/amount-entry.ts` keypad logic; `formatMoney` pins digits, KHR = 0 digits. Money types in `src/features/money`; Tokyo seed gains expenses, shares, a settlement and budget rows (DB v3). Shared `kvStorage`; persisted recent currencies. Category keys aligned to food / transport / stay / tickets / shopping / other. 45 unit tests.
 - 2026-12-14 — CP04: Plan tab (day strip, timeline with numbered rail, drag to reorder, list / map toggle, Doka empty day), Add stop modal (city search, category chips, stop form), Stop sheet (edit, move day, remove with Undo toast). `RouteMap` adapter (`react-native-maps`, SVG on web), `toast` / `Toaster`, `DateField` time mode. Itinerary repository: places, add / update / move / remove / restore / reorder with `fractional-indexing`; 60 demo places in Tokyo, Paris, Bali (+ Paris stops); local DB schema v2 reseeds. Dropped `sonner-native` (startup crash with the worklets plugin). 34 unit tests.

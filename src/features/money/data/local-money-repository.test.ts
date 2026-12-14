@@ -65,4 +65,14 @@ describe('localMoney', () => {
     expect(await localMoney.transfers('trip-tokyo')).toEqual([]);
     expect((await localMoney.balances('trip-tokyo')).every((item) => item.balance === 0)).toBe(true);
   });
+
+  it('saves a trip total and category limits', async () => {
+    await localMoney.saveBudget('trip-paris', {
+      total: 200000,
+      rows: [{ category: 'food', limit: 50000, extra: 0 }],
+    });
+    expect(await localMoney.budgets('trip-paris')).toEqual([
+      { id: 'budget-trip-paris-food', tripId: 'trip-paris', category: 'food', limit: 50000, extra: 0 },
+    ]);
+  });
 });
