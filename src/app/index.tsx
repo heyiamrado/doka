@@ -8,7 +8,7 @@ export default function PlaceholderScreen() {
     <View style={styles.container}>
       <Image source={mascot} style={styles.mascot} contentFit="contain" />
       <Text style={styles.title}>Trip Planner</Text>
-      <Text style={styles.subtitle}>Hi, I’m Pino. Let’s plan a trip.</Text>
+      <Text style={styles.subtitle}>Hi, I’m Doka. Let’s plan a trip.</Text>
     </View>
   );
 }

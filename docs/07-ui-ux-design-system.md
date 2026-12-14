@@ -103,10 +103,10 @@ Blue, minimalist, playful. One strong blue for actions, soft blue surfaces, and 
 
 | Token | Light | Dark | Use |
 |-------|-------|------|-----|
-| `primary` | `#2A5CF2` | `#6E9BFF` | Primary actions, active tab, mascot body |
+| `primary` | `#2A5CF2` | `#6E9BFF` | Primary actions, active tab, Doka's body |
 | `primarySoft` | `#EAF1FF` | `#16224A` | Chips, selected rows, splash and icon background |
-| `sky` | `#A9C4FF` | `#3A57A8` | Route trail, decorative accents |
-| `sun` | `#FFC83D` | `#FFD466` | Points, badges, check-in flag (never for text on white) |
+| `sky` | `#A9C4FF` | `#3A57A8` | Route trail, Doka's wings and spikes |
+| `sun` | `#FFC83D` | `#FFD466` | Points, badges, check-in flag, Doka's horns and tail pin (never for text on white) |
 | `cheek` | `#FFA6C9` | `#FFA6C9` | Mascot only |
 | `success` | `#15803D` | `#4ADE80` | Under budget, verified |
 | `warning` | `#B45309` | `#FBBF24` | 80 %+ budget |
@@ -133,17 +133,17 @@ Soft and round, Zenly-like: generous radii, pill buttons, chunky bottom sheets, 
 | Elevation | `card: shadow 0 1 3 / 6 %` · `sheet: 0 -4 24 / 10 %` |
 | Motion | `fast 150 ms · base 250 ms · slow 400 ms`, springs `{ damping 18, stiffness 180 }` |
 
-## Mascot — Pino
+## Mascot — Doka
 
-A friendly map pin with feet: the pin stands for every place you plan, check in at and pass through; the feet make it a travel buddy. Source SVGs live in `assets/mascot/` (render with `expo-image`, which supports SVG).
+Doka is a chubby baby dragon and your travel buddy. Wings say adventure, the tail ends in a yellow map pin (every place you plan, check in at and pass through), and the yellow horns tie it to rewards. Big sparkly eyes, pink cheeks and one tiny fang keep it cute rather than scary. Source SVGs live in `assets/mascot/` (render with `expo-image`, which supports SVG).
 
 | File | Pose | Use it for |
 |------|------|------------|
 | `hello.svg` | Waving | Welcome, sign-in, onboarding, profile header |
-| `cheer.svg` | Arms up, sparkles | Check-in success, badge earned, trip completed, settled up |
-| `explore.svg` | Looking at a flag, dotted trail | Empty states, "Start your day", no trips yet |
+| `cheer.svg` | Happy eyes, open grin, sparkles | Check-in success, badge earned, trip completed, settled up |
+| `explore.svg` | Looking at a yellow flag | Empty states, "Start your day", no trips yet |
 | `oops.svg` | Sweat drop, wobbly mouth | Errors, offline, permission denied, sync issues |
-| `mark.svg` | Neutral, no arms | Small spots: tab header, loading, splash |
+| `mark.svg` | Neutral | Small spots: tab header, loading, splash |
 
 Rules:
 - Max one mascot per screen; never next to dense data (budget tables, expense lists).
