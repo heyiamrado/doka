@@ -8,7 +8,7 @@ Before writing any code:
 3. Follow `docs/08-project-structure-and-conventions.md`.
 
 Rules:
-- Frontend first (docs/adr/0006): checkpoints CP00–CP11 use local repositories only; no Supabase code before CP12.
+- Frontend first, UI/UX only in Phase A (docs/adr/0006, 0007): CP00–CP11 build screens and flows on demo data through hooks → local repositories. No backend, domain engines or device services before CP12.
 - Routes live in `src/app/` (routes only). Follow `AGENTS.md` for Expo specifics (`npx expo install`, versioned SDK 58 docs).
 - Build only the current checkpoint's tasks; do not start the next one.
 - No comments or TODOs in code. Keep code clean and solid: SOLID, KISS, YAGNI.

@@ -1,24 +1,25 @@
-# CP10 — Check-ins & Points (UI + local rules)
+# CP10 — Check-ins & Points (UI)
 
-**Goal:** GPS check-ins that split legs and award points with a breakdown. Local rules engine decides for now; server takes over in CP15.
+**Phase A — UI/UX first** ([ADR-0007](../adr/0007-ui-first-phase-a.md)). Screens run on the seeded demo data from CP02; no domain engines, device services or backend work here.
+
+**Goal:** the check-in moment: pick a place, earn points, celebrate with Doka.
 
 ## Read first
 - [features/check-ins-and-points.md](../features/check-ins-and-points.md) → flow, guard rules, points rules
 - [04 Design patterns → Rule engine, Specification](../04-design-patterns.md)
+- [07 UI/UX design system](../07-ui-ux-design-system.md)
 
 ## Tasks
-1. Domain + tests: `check-in-guard.ts`, `points-rules.ts`, `__fixtures__/points-cases.json`.
-2. `CheckInRepository` local: validates with the guard, writes check-in + points ledger entries.
-3. Check-in sheet: today's stops first, then nearby places (MockPlacesProvider by distance), in-range state, disabled reasons.
-4. Success moment: haptic, `PointsBurst`, breakdown list; rejection reasons.
-5. Explore tab: nearby places with quick check-in when a trip is active.
-6. Check-in markers on the journey map; legs split at check-ins.
-7. Dev menu: "Teleport to place" to test check-ins at a desk.
+1. Check-in sheet: today's stops first, then nearby demo places with distance; in-range and out-of-range states with reasons.
+2. Success moment: haptic, `PointsBurst`, Doka cheer, points breakdown list (demo values).
+3. Explore tab: nearby places list and map with quick check-in when a trip is active.
+4. Check-in markers on the journey map.
+5. Dev menu "Teleport to place" so every state can be designed at a desk.
 
 ## Acceptance criteria
-- [ ] Planned museum, on time, first visit, streak day 2 → 60 pts with breakdown.
-- [ ] Second check-in at same place within 6 h → `duplicate`.
-- [ ] All fixture cases pass.
+- [ ] The success moment respects Reduce Motion.
+- [ ] Every disabled reason has clear copy.
+- [ ] Checked on the phone in Expo Go, light and dark mode.
 
-## Out of scope
-Server validation, anti-cheat (CP15).
+## Later (backend phase)
+- Check-in guard and points rules with fixtures, decided on the server (CP15, ADR-0005).

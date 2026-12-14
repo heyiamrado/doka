@@ -1,20 +1,20 @@
 # Build Checkpoints
 
-**Frontend first** ([ADR-0006](../adr/0006-frontend-first-local-repositories.md)): Phase A builds the complete mobile app on local data, Phase B plugs in the Supabase backend behind the same repository interfaces, Phase C hardens and ships.
+**Frontend first** ([ADR-0006](../adr/0006-frontend-first-local-repositories.md), [ADR-0007](../adr/0007-ui-first-phase-a.md)): Phase A designs and builds the complete mobile UI/UX on demo data, Phase B plugs in the Supabase backend behind the same repository interfaces, Phase C hardens and ships.
 
 ```mermaid
 flowchart LR
-  subgraph A["Phase A — Mobile app (local data)"]
+  subgraph A["Phase A — Mobile UI/UX (demo data)"]
     CP00[00 Setup] --> CP01[01 Design system & shell]
     CP01 --> CP02[02 Local data & mock auth]
     CP02 --> CP03[03 Trips & members]
     CP03 --> CP04[04 Itinerary & places]
-    CP00 --> CP05[05 Finance domain core]
+    CP00 --> CP05[05 Money UI]
     CP05 --> CP06[06 Expenses & split]
     CP03 --> CP06
     CP06 --> CP07[07 Budget]
     CP04 --> CP07
-    CP04 --> CP08[08 Journey tracking]
+    CP04 --> CP08[08 Journey map]
     CP08 --> CP09[09 Photos & legs]
     CP08 --> CP10[10 Check-ins & points]
     CP09 --> CP11[11 Badges, leaderboard, replay]

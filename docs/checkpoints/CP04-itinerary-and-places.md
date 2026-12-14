@@ -1,24 +1,29 @@
 # CP04 — Itinerary & Places (UI)
 
-**Goal:** plan days with stops, reorder by drag, see the day on a map.
+**Phase A — UI/UX first** ([ADR-0007](../adr/0007-ui-first-phase-a.md)). Screens run on the seeded demo data from CP02; no domain engines, device services or backend work here.
+
+**Goal:** plan days with stops, reorder them, and see the day on a map, on demo places.
 
 ## Read first
 - [features/trips-and-itinerary.md](../features/trips-and-itinerary.md) → days, stops, ordering, map view
 - [04 Design patterns → Adapter (Places)](../04-design-patterns.md)
 - [ADR-0003 Maps](../adr/0003-maps-library.md)
+- [07 UI/UX design system](../07-ui-ux-design-system.md)
 
 ## Tasks
-1. `PlacesProvider` interface + `MockPlacesProvider` (≈ 60 seeded places in 3 cities with categories and coordinates; fuzzy search by name).
-2. `ItineraryRepository` local implementation; fractional-index `position` (`fractional-indexing` package).
-3. Install `react-native-maps` (`npx expo install`); `src/ui/map` adapter with `MapView`, `PlaceMarker`.
-4. Plan tab: day chips, stops per day, add stop (`stop/new` search → form), stop detail/edit sheet, delete, drag reorder within a day and move to another day.
-5. List/map toggle: numbered markers, dashed connectors, fit to day.
-6. Expected cost per stop with `MoneyInput` (integer minor units).
+1. Plan tab: day chips with dates, a timeline of stop cards (time, place, category icon, expected cost), add-stop button per day.
+2. Add stop: search over the demo places (simple name filter), category chips, then a short form (time, notes, expected cost).
+3. Stop detail sheet: edit, move to another day, delete with undo toast.
+4. Drag to reorder within a day using an existing list library (pick at build time; must run in Expo Go).
+5. List / map toggle: `react-native-maps` with numbered markers, a dashed line in stop order, fit to the day.
+6. Add about 60 demo places in Tokyo, Paris and Bali to the seed.
 
 ## Acceptance criteria
-- [ ] Reordering changes only the moved stop's `position`.
-- [ ] Map shows the selected day's stops in order and fits them on screen.
-- [ ] Works in Expo Go on the phone.
+- [ ] Reordering and adding stops update the timeline and the map immediately.
+- [ ] Map shows the selected day's stops in order and fits them on screen in Expo Go.
+- [ ] Empty day shows a Doka empty state with an add button.
+- [ ] Checked on the phone in Expo Go, light and dark mode.
 
-## Out of scope
-Real place search (Google Places in CP13).
+## Later (backend phase)
+- Fractional `position` and conflict-safe moves (CP13).
+- Real place search provider (ADR-0004) behind `PlacesProvider` (CP13).

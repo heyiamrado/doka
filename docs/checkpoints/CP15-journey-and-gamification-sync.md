@@ -15,6 +15,11 @@
 5. Realtime for check-ins and expenses (leaderboard live on other devices).
 6. "Share my route with group" enforced by RLS.
 
+## Picked up from Phase A ([ADR-0007](../adr/0007-ui-first-phase-a.md))
+- `expo-location` tracking, filter / simplify / distance / leg building with tests.
+- Photo EXIF, compression, storage and upload.
+- Check-in guard, points rules and fixtures, badges, leaderboard and level.
+
 ## Acceptance criteria
 - [ ] Airplane mode mid-walk → points and photos upload on reconnect, no duplicates.
 - [ ] Mock location on Android → `mocked_location`.

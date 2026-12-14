@@ -4,22 +4,22 @@ Current checkpoint: **CP03** (CP00–CP02 waiting for an on-device check)
 
 Tick a checkpoint only when every acceptance criterion in its file passes and the Definition of Done (doc 09) holds. Add a short note (date, anything surprising, follow-ups).
 
-Order is **frontend first** — see [ADR-0006](./adr/0006-frontend-first-local-repositories.md).
+Order is **frontend first**, and Phase A is **UI/UX only** on demo data. See [ADR-0006](./adr/0006-frontend-first-local-repositories.md) and [ADR-0007](./adr/0007-ui-first-phase-a.md).
 
 | CP | Title | Phase | Status | Notes |
 |----|-------|:-----:|:------:|-------|
 | 00 | [Project setup & tooling](./checkpoints/CP00-project-setup.md) | A | 🟨 | Done except opening in Expo Go on the phone |
 | 01 | [Design system & app shell](./checkpoints/CP01-design-system-and-shell.md) | A | 🟨 | Built; needs a look on the phone (light + dark) |
 | 02 | [Local data layer & mock auth](./checkpoints/CP02-local-data-and-mock-auth.md) | A | 🟨 | Built and unit-tested; needs the sign-in / restart / reset check on the phone |
-| 03 | [Trips & members](./checkpoints/CP03-trips-and-members.md) | A | ⬜ | |
-| 04 | [Itinerary & places](./checkpoints/CP04-itinerary-and-places.md) | A | ⬜ | |
-| 05 | [Finance domain core](./checkpoints/CP05-finance-domain-core.md) | A | ⬜ | |
-| 06 | [Expenses & group split](./checkpoints/CP06-expenses-and-split.md) | A | ⬜ | |
-| 07 | [Budget dashboard & alerts](./checkpoints/CP07-budget-dashboard.md) | A | ⬜ | |
-| 08 | [Journey: sessions & route tracking](./checkpoints/CP08-journey-tracking.md) | A | ⬜ | |
-| 09 | [Photos & legs](./checkpoints/CP09-photos-and-legs.md) | A | ⬜ | |
-| 10 | [Check-ins & points](./checkpoints/CP10-check-ins-and-points.md) | A | ⬜ | |
-| 11 | [Badges, leaderboard, summary & replay](./checkpoints/CP11-badges-leaderboard-summary-replay.md) | A | ⬜ | |
+| 03 | [Trips & members (UI)](./checkpoints/CP03-trips-and-members.md) | A | ⬜ | |
+| 04 | [Itinerary & places (UI)](./checkpoints/CP04-itinerary-and-places.md) | A | ⬜ | |
+| 05 | [Money UI](./checkpoints/CP05-money-ui.md) | A | ⬜ | |
+| 06 | [Expenses & split (UI)](./checkpoints/CP06-expenses-and-split.md) | A | ⬜ | |
+| 07 | [Budget (UI)](./checkpoints/CP07-budget-dashboard.md) | A | ⬜ | |
+| 08 | [Journey map (UI)](./checkpoints/CP08-journey-map.md) | A | ⬜ | |
+| 09 | [Photos & legs (UI)](./checkpoints/CP09-photos-and-legs.md) | A | ⬜ | |
+| 10 | [Check-ins & points (UI)](./checkpoints/CP10-check-ins-and-points.md) | A | ⬜ | |
+| 11 | [Badges, leaderboard, summary & replay (UI)](./checkpoints/CP11-badges-leaderboard-summary-replay.md) | A | ⬜ | |
 | 12 | [Supabase & real auth](./checkpoints/CP12-backend-and-auth.md) | B | ⬜ | |
 | 13 | [Planning sync](./checkpoints/CP13-planning-sync.md) | B | ⬜ | |
 | 14 | [Offline outbox & finance sync](./checkpoints/CP14-offline-outbox-and-finance-sync.md) | B | ⬜ | |
@@ -31,6 +31,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done
 
 ## Log
 
+- 2026-12-14 — Phase A re-scoped to UI/UX only (ADR-0007): CP03–CP11 rewritten around screens and flows on demo data; domain engines, GPS, media processing and rules moved to CP13–CP16. CP05 is now Money UI, CP08 Journey map.
 - 2026-12-14 — CP02: zustand store in `src/lib/local-db` persisted to `expo-sqlite/kv-store`, seed with relative dates (Tokyo is always active: yesterday + 4 days, 12 real stops; Paris in 60 days; Bali 90 days ago). Repositories: auth, profiles, trips, itinerary, picked in `src/lib/repositories.ts`. `AppError` codes. TanStack Query provider, `authKeys` and `tripKeys`. Mock auth with the session in `expo-secure-store`, auth gate via `Stack.Protected`, splash held until the session loads. Sign-in and sign-up forms use react-hook-form + zod with a new `TextField`. Profile tab has home currency, links, reset and sign out. Tables for finance, journey and points are added in their own checkpoints (YAGNI). 15 unit tests.
 - 2026-12-14 — Docs drafted (planning → design → system design → build plan).
 - 2026-12-14 — Plan reordered to frontend first (ADR-0006).

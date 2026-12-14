@@ -17,6 +17,9 @@
 7. Account & data deletion flows (doc 10).
 8. Strings centralised in `src/i18n/strings.ts`.
 
+## Picked up from Phase A ([ADR-0007](../adr/0007-ui-first-phase-a.md))
+- Budget alert notifications with `expo-notifications`.
+
 ## Acceptance criteria
 - [ ] Definition of Done checklist (doc 09) holds for the whole app.
 - [ ] 5 Maestro flows green.

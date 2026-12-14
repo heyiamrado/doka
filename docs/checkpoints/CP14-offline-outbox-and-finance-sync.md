@@ -18,6 +18,10 @@
 6. `SupabaseExpenseRepository` writing through the outbox; handlers `expense.upsert`, `expense.delete`, `settlement.upsert`, `receipt.upload`.
 7. pgTAP using CP05 fixtures; client vs server balances agree.
 
+## Picked up from Phase A ([ADR-0007](../adr/0007-ui-first-phase-a.md))
+- Money engine from the old CP05: conversion with half-even rounding, split strategies with largest remainder, balances, settle-up, budget summary, doc 09 cases, coverage ≥ 90 %.
+- Live FX rates.
+
 ## Acceptance criteria
 - [ ] Airplane mode: add 3 expenses, restart, reconnect → synced, no duplicates.
 - [ ] Permanently failing command visible in Sync issues and discardable.

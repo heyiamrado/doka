@@ -15,6 +15,10 @@
 5. Realtime: `useTripRealtime` invalidating stops and members.
 6. pgTAP: non-member can't read; viewer can't write; join by code works.
 
+## Picked up from Phase A ([ADR-0007](../adr/0007-ui-first-phase-a.md))
+- Trip status state machine, `DateRange`, `createTrip` rules (days, categories, owner) with tests.
+- Fractional `position` for stops; real `PlacesProvider` (ADR-0004).
+
 ## Acceptance criteria
 - [ ] Second account joins via link and sees the itinerary update within 2 s.
 - [ ] Places API key absent from the app bundle.

@@ -1,23 +1,27 @@
-# CP06 — Expenses & Group Split (UI)
+# CP06 — Expenses & Split (UI)
 
-**Goal:** log expenses in any currency, split four ways, see balances and settle up.
+**Phase A — UI/UX first** ([ADR-0007](../adr/0007-ui-first-phase-a.md)). Screens run on the seeded demo data from CP02; no domain engines, device services or backend work here.
+
+**Goal:** log an expense in a few taps, see who owes whom, and settle up, on demo data.
 
 ## Read first
 - [features/group-split.md](../features/group-split.md) (all)
 - [07 UI → Trip → Split, Add expense](../07-ui-ux-design-system.md)
 
+
 ## Tasks
-1. `ExpenseRepository` local implementation (list, upsert with shares, soft delete, settlements).
-2. `FxRepository` local: static rate table for ~15 currencies in `src/lib/fx/static-rates.ts` (real rates in CP14).
-3. Hooks: `useExpenses`, `useSaveExpense` (pipeline from feature doc), `useDeleteExpense` (soft + undo), `useBalances` (`computeBalances`), `useSettleUp`, `useRecordSettlement`.
-4. Split tab: summary card ("You are owed / you owe"), member balances, expense feed grouped by day.
-5. Add/Edit expense sheet: amount keypad first, currency pill, category chips, paid by, split with, split method segmented control → dynamic editor with live "Remaining" / "Each pays", link to stop, receipt photo (`expo-image-picker`, stored locally).
-6. Expense detail; settle-up sheet with "Mark paid".
+1. Split tab: summary card ("You are owed" / "You owe"), member balance rows with avatars, expense feed grouped by day.
+2. Add / edit expense sheet: amount keypad first, currency pill, category chips, paid by, split with (avatar toggles), split method segmented control (equal / exact / percent / shares) with a live "Each pays" / "Remaining" line.
+3. Receipt photo: pick or take with `expo-image-picker`, shown as a thumbnail.
+4. Expense detail screen; delete with undo toast.
+5. Settle-up sheet: suggested payments from the demo data, "Mark paid" with a Doka cheer.
 
 ## Acceptance criteria
-- [ ] All acceptance criteria in `features/group-split.md` pass (offline items are trivially true while local).
-- [ ] Logging an expense takes ≤ 3 taps after typing the amount.
-- [ ] Balances always sum to zero.
+- [ ] Logging an equal-split expense takes at most 3 taps after typing the amount.
+- [ ] Feed, balances and settle-up update immediately after saving.
+- [ ] Every state (empty, loading, error) is designed.
+- [ ] Checked on the phone in Expo Go, light and dark mode.
 
-## Out of scope
-Sync, real FX (CP14).
+## Later (backend phase)
+- Exact split allocation, balance and settle-up maths with tests, and server-side validation (CP14).
+- Offline outbox for expenses (CP14).

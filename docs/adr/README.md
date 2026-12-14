@@ -8,6 +8,7 @@
 | [0004](./0004-places-provider.md) | Google Places via Edge Function behind an adapter | Accepted |
 | [0005](./0005-server-authoritative-points.md) | Server-authoritative check-ins and points | Accepted |
 | [0006](./0006-frontend-first-local-repositories.md) | Build the mobile app first on local repositories | Accepted |
+| [0007](./0007-ui-first-phase-a.md) | UI/UX first in Phase A; domain engines and device services move to Phase B | Accepted |
 
 ## Template
 
