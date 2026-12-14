@@ -4,6 +4,10 @@ export const authKeys = {
   profile: (id: string) => ['profile', id] as const,
 };
 
+export const placeKeys = {
+  all: ['places'] as const,
+};
+
 export const tripKeys = {
   all: ['trips'] as const,
   list: () => [...tripKeys.all, 'list'] as const,

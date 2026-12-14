@@ -68,10 +68,21 @@ Groups `(auth)` and `(app)` have no layout of their own: every route is a screen
 - `/join` and `/join/<code>`: code field with Paste, live trip preview (stamp, dates, avatars), Join / Open trip / Sign in to join.
 
 ### Trip → Plan
-- Horizontal day chips (sticky), list of stops per day with time, place name, category icon, expected cost.
-- Long-press + drag to reorder (Reanimated + Gesture Handler).
-- Toggle list/map; map shows numbered pins and a straight-line preview between stops.
-- Footer: "Day total expected: $120".
+- Day strip under the section control: one tile per day ("Day 2 / Mon 14 / 3 stops", "Free" when empty); opens on today during a trip, else day 1.
+- Day summary: "Monday, Dec 14 · 3 stops · ¥9,000 planned" with a list / map icon toggle.
+- Timeline: time column, numbered dot on a dashed rail, stop card (category tile, place name, "Museum · ¥3,800 · notes"). Tap opens the stop sheet; long press (250 ms, haptic) drags to reorder with `react-native-reorderable-list`, updating list and map instantly (optimistic).
+- Footer: "Add stop" and a hint about long press. Empty day: Doka `explore` "Day 3 is wide open" + Add stop. Viewers see no add / drag.
+- Map (`RouteMap` adapter in `src/ui/map`, `react-native-maps`): numbered pins, dashed line in stop order, fits the day; web falls back to an SVG sketch of the same route.
+
+### Add stop (modal)
+- Step 1: "Places in Tokyo" search (accent-insensitive) + category chips, rows with category tile and "Planned on day 2" when already used. Cities without demo places show a Doka empty state.
+- Step 2: place card with Change, then the stop form: day chips, time (native time picker), expected cost in trip currency, notes. New stops default to two hours after the day's last stop. Add → closes with a toast "Ghibli Museum added to day 5".
+
+### Stop (form sheet)
+- Place card + the same form (changing the day moves the stop to the end of that day), Save changes, Remove stop. Remove closes the sheet and shows a toast with **Undo** that restores the stop in place. Viewers get read-only rows.
+
+### Toasts
+- `toast(message, { action, isError })` from `@/ui` (`react-native-toast-message` with our own look): dark pill at the bottom, optional action in sky blue, 4 s.
 
 ### Trip → Budget
 - Header ring: total actual / total budget, % used, colour state (ok < 80 % ≤ warning < 100 % ≤ over).
@@ -205,8 +216,10 @@ Import everything from `@/ui`. Built in CP01 unless noted.
 | `ProgressBar` | Ratio → primary / warning (≥ 80 %) / danger (> 100 %), accessible value |
 | `EmptyState` | Doka pose (default `explore`), title, message, actions as `children` |
 | `Skeleton` | Pulsing placeholder, respects reduced motion |
+| `RouteMap` | Day route map: numbered pins + dashed line, fits to points (`react-native-maps`; SVG sketch on web) |
+| `Toaster`, `toast` | Bottom toast with an optional action such as Undo |
 | `Pill` | Small status / role label (`primary`, `neutral`, `success`, `warning`) |
-| `DateField` | Labelled date row: native compact picker on iOS, Material dialog on Android |
+| `DateField` | Labelled date or time row (`mode`): native compact picker on iOS, Material dialog on Android |
 | `Doka` | Animated mascot in a pose, decorative (`accessible={false}`) |
 | `TabBar`, `TabIcon` | Floating pill tab bar with equal-width slots; the active tab's blue bubble fades and scales in while its label opens to its measured width, all on one `motion.base` (250 ms) ease-out timing, reversed for the tab being left; no springs, siblings never move; selection haptic. Custom chunky rounded icons (`trips`, `explore`, `profile`) on a 24 grid, 2.4 stroke, sky fill when active |
 | `MoneyText`, `MoneyInput` | CP05, built on `src/domain/money.ts` |

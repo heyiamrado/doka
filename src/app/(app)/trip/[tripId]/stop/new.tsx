@@ -1,7 +1,8 @@
-import { Placeholder } from '@/screens/placeholder';
+import { useLocalSearchParams } from 'expo-router';
+
+import { NewStop } from '@/screens/stop/new';
 
 export default function NewStopScreen() {
-  return (
-    <Placeholder title="Find a place" message="Search places and add them to a day." checkpoint="CP04" />
-  );
+  const { tripId, dayId } = useLocalSearchParams<{ tripId: string; dayId?: string }>();
+  return <NewStop tripId={tripId} dayId={dayId} />;
 }

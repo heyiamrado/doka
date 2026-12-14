@@ -1,5 +1,9 @@
+import { generateNKeysBetween } from 'fractional-indexing';
+
 import type { Profile } from '@/features/auth/types';
 import type { Day, Member, Place, Stop, Trip } from '@/features/planning/domain/types';
+
+import { places } from './places';
 
 export type MemberRecord = Omit<Member, 'name'> & { guestName?: string };
 
@@ -36,83 +40,24 @@ const profiles: Profile[] = [
   { id: 'user-mina', name: 'Mina Park', email: 'mina@example.com', homeCurrency: 'KRW' },
 ];
 
-const places: Place[] = [
-  {
-    id: 'place-sensoji',
-    name: 'Senso-ji Temple',
-    category: 'landmark',
-    lat: 35.7148,
-    lng: 139.7967,
-    radius: 150,
-  },
-  {
-    id: 'place-skytree',
-    name: 'Tokyo Skytree',
-    category: 'viewpoint',
-    lat: 35.7101,
-    lng: 139.8107,
-    radius: 150,
-  },
-  { id: 'place-ueno', name: 'Ueno Park', category: 'nature', lat: 35.7156, lng: 139.7745, radius: 250 },
-  {
-    id: 'place-akiba',
-    name: 'Akihabara Electric Town',
-    category: 'shopping',
-    lat: 35.6984,
-    lng: 139.7731,
-    radius: 200,
-  },
-  {
-    id: 'place-tsukiji',
-    name: 'Tsukiji Outer Market',
-    category: 'food',
-    lat: 35.6655,
-    lng: 139.7707,
-    radius: 150,
-  },
-  {
-    id: 'place-teamlab',
-    name: 'teamLab Planets',
-    category: 'museum',
-    lat: 35.6491,
-    lng: 139.7898,
-    radius: 150,
-  },
-  {
-    id: 'place-shibuya',
-    name: 'Shibuya Crossing',
-    category: 'landmark',
-    lat: 35.6595,
-    lng: 139.7005,
-    radius: 150,
-  },
-  { id: 'place-meiji', name: 'Meiji Jingu', category: 'landmark', lat: 35.6764, lng: 139.6993, radius: 250 },
-  {
-    id: 'place-takeshita',
-    name: 'Takeshita Street',
-    category: 'shopping',
-    lat: 35.6716,
-    lng: 139.7031,
-    radius: 150,
-  },
-  { id: 'place-gyoen', name: 'Shinjuku Gyoen', category: 'nature', lat: 35.6852, lng: 139.7101, radius: 300 },
-  { id: 'place-omoide', name: 'Omoide Yokocho', category: 'food', lat: 35.6933, lng: 139.6995, radius: 120 },
-  { id: 'place-tower', name: 'Tokyo Tower', category: 'viewpoint', lat: 35.6586, lng: 139.7454, radius: 150 },
-];
-
-const plan: [day: number, placeId: string, time: string, expectedCost: number][] = [
-  [1, 'place-sensoji', '09:00', 0],
-  [1, 'place-skytree', '11:30', 3100],
-  [1, 'place-ueno', '15:00', 0],
-  [2, 'place-tsukiji', '08:30', 4000],
-  [2, 'place-teamlab', '11:00', 3800],
-  [2, 'place-tower', '17:30', 1200],
-  [3, 'place-meiji', '09:30', 0],
-  [3, 'place-takeshita', '11:30', 5000],
-  [3, 'place-shibuya', '18:00', 0],
-  [4, 'place-akiba', '10:00', 8000],
-  [4, 'place-gyoen', '14:00', 500],
-  [5, 'place-omoide', '19:00', 3500],
+const plan: [trip: string, day: number, placeId: string, time: string, expectedCost: number][] = [
+  ['tokyo', 1, 'place-sensoji', '09:00', 0],
+  ['tokyo', 1, 'place-skytree', '11:30', 3100],
+  ['tokyo', 1, 'place-ueno', '15:00', 0],
+  ['tokyo', 2, 'place-tsukiji', '08:30', 4000],
+  ['tokyo', 2, 'place-teamlab', '11:00', 3800],
+  ['tokyo', 2, 'place-tower', '17:30', 1200],
+  ['tokyo', 3, 'place-meiji', '09:30', 0],
+  ['tokyo', 3, 'place-takeshita', '11:30', 5000],
+  ['tokyo', 3, 'place-shibuya', '18:00', 0],
+  ['tokyo', 4, 'place-akiba', '10:00', 8000],
+  ['tokyo', 4, 'place-gyoen', '14:00', 500],
+  ['tokyo', 5, 'place-omoide', '19:00', 3500],
+  ['paris', 1, 'place-louvre', '09:30', 2200],
+  ['paris', 1, 'place-tuileries', '13:00', 0],
+  ['paris', 1, 'place-angelina', '15:30', 1800],
+  ['paris', 2, 'place-eiffel', '10:00', 2900],
+  ['paris', 2, 'place-trocadero', '12:30', 0],
 ];
 
 export function createSeed(today = new Date()): Tables {
@@ -185,12 +130,13 @@ export function createSeed(today = new Date()): Tables {
     ...tripDays('trip-seoul', today, 30, 4),
   ];
 
-  const stops: Stop[] = plan.map(([day, placeId, time, expectedCost], index) => ({
-    id: `stop-tokyo-${index + 1}`,
-    tripId: 'trip-tokyo',
-    dayId: `trip-tokyo-day-${day}`,
+  const positions = generateNKeysBetween(null, null, plan.length);
+  const stops: Stop[] = plan.map(([trip, day, placeId, time, expectedCost], index) => ({
+    id: `stop-${trip}-${index + 1}`,
+    tripId: `trip-${trip}`,
+    dayId: `trip-${trip}-day-${day}`,
     placeId,
-    position: `a${index}`,
+    position: positions[index] ?? 'a0',
     time,
     expectedCost,
   }));

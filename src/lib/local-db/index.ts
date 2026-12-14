@@ -16,7 +16,7 @@ const storage = createJSONStorage(() => ({
 }));
 
 export const db = createStore<Tables>()(
-  persist(() => createSeed(), { name: 'local-db', version: 1, storage }),
+  persist(() => createSeed(), { name: 'local-db', version: 2, storage, migrate: () => createSeed() }),
 );
 
 export const resetToSeed = () => db.setState(createSeed(), true);

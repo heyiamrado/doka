@@ -3,11 +3,13 @@ import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
+import { StyleSheet } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { useSession } from '@/features/auth';
 import { queryClient } from '@/lib/query/client';
 import { TripSettingsButton } from '@/screens/trip-settings-button';
-import { useTheme } from '@/ui';
+import { Toaster, useTheme } from '@/ui';
 
 const sheet = {
   presentation: 'formSheet' as const,
@@ -20,9 +22,11 @@ SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
   return (
-    <QueryClientProvider client={queryClient}>
-      <Navigator />
-    </QueryClientProvider>
+    <GestureHandlerRootView style={styles.root}>
+      <QueryClientProvider client={queryClient}>
+        <Navigator />
+      </QueryClientProvider>
+    </GestureHandlerRootView>
   );
 }
 
@@ -104,6 +108,13 @@ function Navigator() {
         <Stack.Screen name="join/[code]" options={{ title: 'Join trip' }} />
       </Stack>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
+      <Toaster />
     </ThemeProvider>
   );
 }
+
+const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+  },
+});

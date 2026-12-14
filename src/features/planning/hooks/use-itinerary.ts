@@ -1,0 +1,72 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+
+import { placeKeys, tripKeys } from '@/lib/query/keys';
+import { repositories } from '@/lib/repositories';
+
+import type { StopChanges } from '../data/itinerary-repository';
+import type { Stop, StopInput } from '../domain/types';
+
+const { itinerary } = repositories;
+
+export function useDays(tripId: string) {
+  return useQuery({ queryKey: tripKeys.days(tripId), queryFn: () => itinerary.days(tripId) });
+}
+
+export function useStops(tripId: string) {
+  return useQuery({ queryKey: tripKeys.stops(tripId), queryFn: () => itinerary.stops(tripId) });
+}
+
+export function usePlaces() {
+  return useQuery({ queryKey: placeKeys.all, queryFn: () => itinerary.places(), staleTime: Infinity });
+}
+
+export function useStop(tripId: string, id: string) {
+  const stops = useStops(tripId);
+  return { ...stops, data: stops.data?.find((stop) => stop.id === id) };
+}
+
+function useStopMutation<T, R>(tripId: string, run: (input: T) => Promise<R>) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: run,
+    onSettled: () => client.invalidateQueries({ queryKey: tripKeys.stops(tripId) }),
+  });
+}
+
+export function useAddStop(tripId: string) {
+  return useStopMutation(tripId, (input: StopInput) => itinerary.addStop(tripId, input));
+}
+
+export function useUpdateStop(tripId: string) {
+  return useStopMutation(tripId, ({ id, changes }: { id: string; changes: StopChanges }) =>
+    itinerary.updateStop(id, changes),
+  );
+}
+
+export function useRemoveStop(tripId: string) {
+  return useStopMutation(tripId, (id: string) => itinerary.removeStop(id));
+}
+
+export function useRestoreStop(tripId: string) {
+  return useStopMutation(tripId, (stop: Stop) => itinerary.restoreStop(stop));
+}
+
+export function useReorderStops(tripId: string) {
+  const client = useQueryClient();
+  const key = tripKeys.stops(tripId);
+  return useMutation({
+    mutationFn: ({ dayId, ids }: { dayId: string; ids: string[] }) => itinerary.reorder(dayId, ids),
+    onMutate: async ({ ids }) => {
+      await client.cancelQueries({ queryKey: key });
+      const previous = client.getQueryData<Stop[]>(key);
+      client.setQueryData<Stop[]>(key, (stops = []) => {
+        const moved = new Map(stops.filter((stop) => ids.includes(stop.id)).map((stop) => [stop.id, stop]));
+        const ordered = ids.flatMap((id) => moved.get(id) ?? []);
+        return stops.map((stop) => (moved.has(stop.id) ? (ordered.shift() ?? stop) : stop));
+      });
+      return { previous };
+    },
+    onError: (_, __, context) => client.setQueryData(key, context?.previous),
+    onSettled: () => client.invalidateQueries({ queryKey: key }),
+  });
+}

@@ -11,15 +11,20 @@ type Props = {
   value: Date;
   onChange: (date: Date) => void;
   minimum?: Date;
+  mode?: 'date' | 'time';
 };
 
-export function DateField({ label, value, onChange, minimum }: Props) {
+const formats = { date: ['EEE, MMM d', 'PPP'], time: ['HH:mm', 'p'] } as const;
+
+export function DateField({ label, value, onChange, minimum, mode = 'date' }: Props) {
+  const [short, long] = formats[mode];
   const { colors } = useTheme();
   const open = () =>
     DateTimePickerAndroid.open({
       value,
       minimumDate: minimum,
-      mode: 'date',
+      mode,
+      is24Hour: true,
       onChange: (event, date) => {
         if (event.type === 'set' && date) onChange(date);
       },
@@ -27,7 +32,15 @@ export function DateField({ label, value, onChange, minimum }: Props) {
 
   return (
     <View style={[styles.row, { backgroundColor: colors.fill }]}>
-      <Icon name={{ ios: 'calendar', android: 'calendar_today' }} size={20} color={colors.textMuted} />
+      <Icon
+        name={
+          mode === 'date'
+            ? { ios: 'calendar', android: 'calendar_today' }
+            : { ios: 'clock', android: 'schedule' }
+        }
+        size={20}
+        color={colors.textMuted}
+      />
       <Text variant="callout" tone="muted" style={styles.label}>
         {label}
       </Text>
@@ -35,7 +48,7 @@ export function DateField({ label, value, onChange, minimum }: Props) {
         <DateTimePicker
           value={value}
           minimumDate={minimum}
-          mode="date"
+          mode={mode}
           display="compact"
           accentColor={colors.primary}
           onChange={(_, date) => date && onChange(date)}
@@ -43,11 +56,11 @@ export function DateField({ label, value, onChange, minimum }: Props) {
       ) : (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={`${label}, ${format(value, 'PPP')}`}
+          accessibilityLabel={`${label}, ${format(value, long)}`}
           onPress={open}
         >
           <Text variant="headline" tone="primary">
-            {format(value, 'EEE, MMM d')}
+            {format(value, short)}
           </Text>
         </Pressable>
       )}

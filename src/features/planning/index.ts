@@ -1,6 +1,28 @@
 export { currencies, searchDestinations, type Destination } from './data/destinations';
 export { nextStatus, tripGroup, type TripGroup } from './domain/trip-groups';
-export type { Member, Role, Trip, TripInput, TripStatus } from './domain/types';
+export type {
+  Day,
+  Member,
+  Place,
+  PlaceCategory,
+  Role,
+  Stop,
+  StopInput,
+  Trip,
+  TripInput,
+  TripStatus,
+} from './domain/types';
+export {
+  useAddStop,
+  useDays,
+  usePlaces,
+  useRemoveStop,
+  useReorderStops,
+  useRestoreStop,
+  useStop,
+  useStops,
+  useUpdateStop,
+} from './hooks/use-itinerary';
 export {
   useAddGuest,
   useCanEdit,

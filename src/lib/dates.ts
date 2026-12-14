@@ -1,15 +1,31 @@
 import {
+  addHours,
   differenceInCalendarDays,
   format,
   formatDistanceStrict,
   isSameMonth,
   isSameYear,
+  parse,
   parseISO,
 } from 'date-fns';
 
 export const toDate = (iso: string) => parseISO(iso);
 
 export const toIso = (date: Date) => format(date, 'yyyy-MM-dd');
+
+export const fromTime = (time: string) => parse(time, 'HH:mm', new Date());
+
+export const toTime = (date: Date) => format(date, 'HH:mm');
+
+export const nextTime = (last?: string) => {
+  if (!last) return '09:00';
+  const next = addHours(fromTime(last), 2);
+  return next.getDate() === fromTime(last).getDate() ? toTime(next) : '23:00';
+};
+
+export const dayLabel = (iso: string) => format(toDate(iso), 'EEE d');
+
+export const dayTitle = (iso: string) => format(toDate(iso), 'EEEE, MMM d');
 
 export function formatRange(startIso: string, endIso: string) {
   const start = toDate(startIso);

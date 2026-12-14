@@ -24,6 +24,12 @@
 - [ ] Empty day shows a Doka empty state with an add button.
 - [ ] Checked on the phone in Expo Go, light and dark mode.
 
+## Build notes
+- Reorder list: `react-native-reorderable-list` (JS only, Reanimated + Gesture Handler, runs in Expo Go). Positions use `fractional-indexing`; a reorder rewrites the day's keys, add / move append after the last key.
+- Toasts: `react-native-toast-message`. `sonner-native` was tried and dropped: its swipe worklet reads a function before it is defined once the worklets Babel plugin runs, which crashes at startup.
+- Delete has no confirmation dialog; the Undo toast is the safety net.
+- Places carry a `city`; the add-stop search shows places of the trip's city (first part of the destination).
+
 ## Later (backend phase)
 - Fractional `position` and conflict-safe moves (CP13).
 - Real place search provider (ADR-0004) behind `PlacesProvider` (CP13).

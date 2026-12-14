@@ -43,6 +43,7 @@ export type Day = {
 export type Place = {
   id: string;
   name: string;
+  city: string;
   category: PlaceCategory;
   lat: number;
   lng: number;
@@ -55,6 +56,14 @@ export type Stop = {
   dayId: string;
   placeId: string;
   position: string;
+  time?: string;
+  notes?: string;
+  expectedCost: number;
+};
+
+export type StopInput = {
+  dayId: string;
+  placeId: string;
   time?: string;
   notes?: string;
   expectedCost: number;

@@ -21,10 +21,16 @@ describe('createSeed', () => {
 
   it('places every stop on a known day and place', () => {
     const stops = Object.values(seed.stops);
-    expect(stops).toHaveLength(12);
+    expect(stops).toHaveLength(17);
     for (const stop of stops) {
       expect(seed.days[stop.dayId]).toBeDefined();
       expect(seed.places[stop.placeId]).toBeDefined();
     }
+  });
+
+  it('seeds about sixty places across three cities', () => {
+    const cities = Object.values(seed.places).map((place) => place.city);
+    expect(cities).toHaveLength(60);
+    expect(new Set(cities)).toEqual(new Set(['Tokyo', 'Paris', 'Bali']));
   });
 });
