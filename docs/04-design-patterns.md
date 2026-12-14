@@ -22,7 +22,7 @@ Every pattern here has a concrete home in the codebase. If you can't point to wh
 | Singleton (module-scoped) | supabase client, query client, location service | One instance per app |
 | Factory | `createExpense(input)`, `createCheckIn(...)` | Build valid aggregates with generated ids + invariants |
 | View-model hooks | `features/*/hooks/use-*.ts` | Screens stay dumb; logic composable |
-| Compound components | `src/ui` (e.g. `Card.Header`, `Sheet.Footer`) | Flexible, consistent UI |
+| Composition (`children`) | `src/ui` (`Card`, `EmptyState`) | Flexible UI without content props |
 
 ## Details & sketches
 

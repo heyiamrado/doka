@@ -12,39 +12,42 @@
 
 ```
 src/app/
-├─ _layout.tsx                      Root: providers, auth gate, splash
+├─ _layout.tsx                      Root Stack: theme, header style, modal/sheet presentation for every route below
 ├─ (auth)/
 │  ├─ welcome.tsx
 │  ├─ sign-in.tsx
 │  └─ sign-up.tsx
 ├─ (app)/
-│  ├─ _layout.tsx                   Stack
 │  ├─ (tabs)/
-│  │  ├─ _layout.tsx                Tabs: Trips · Explore · Profile
+│  │  ├─ _layout.tsx                NativeTabs: Trips · Explore · Profile
 │  │  ├─ index.tsx                  My trips (upcoming / active / past)
 │  │  ├─ explore.tsx                Nearby places + quick check-in (active trip)
 │  │  └─ profile.tsx                Profile, lifetime points, badges, settings
 │  ├─ trip/new.tsx                  Create trip wizard (modal)
 │  ├─ trip/[tripId]/
-│  │  ├─ _layout.tsx                Top tabs/segmented: Plan · Budget · Split · Journey · Points
-│  │  ├─ plan.tsx                   Days + stops list, map toggle
-│  │  ├─ budget.tsx                 Expected vs actual dashboard
-│  │  ├─ split.tsx                  Balances, settle up, expense list
-│  │  ├─ journey.tsx                Full map, day picker, legs, photos, record controls
-│  │  ├─ points.tsx                 Leaderboard, my check-ins, badges in this trip
+│  │  ├─ (sections)/
+│  │  │  ├─ _layout.tsx             JS tabs with the bar on top, rendered as a SegmentedControl (no swipe, so the map can pan)
+│  │  │  ├─ plan.tsx                Days + stops list, map toggle
+│  │  │  ├─ budget.tsx              Expected vs actual dashboard
+│  │  │  ├─ split.tsx               Balances, settle up, expense list
+│  │  │  ├─ journey.tsx             Full map, day picker, legs, photos, record controls
+│  │  │  └─ points.tsx              Leaderboard, my check-ins, badges in this trip
 │  │  ├─ settings.tsx               Trip info, members, invite, status, delete
-│  │  ├─ stop/[stopId].tsx          Stop detail (sheet)
+│  │  ├─ stop/[stopId].tsx          Stop detail (form sheet)
 │  │  ├─ stop/new.tsx               Place search → add stop (modal)
 │  │  ├─ expense/new.tsx            Add expense (form sheet)
 │  │  ├─ expense/[expenseId].tsx    Expense detail / edit
-│  │  ├─ settle.tsx                 Settle-up suggestions (sheet)
-│  │  ├─ leg/[legId].tsx            Leg detail: stats + photos (sheet)
-│  │  ├─ photo/[photoId].tsx        Photo viewer
-│  │  ├─ check-in.tsx               Check-in flow (sheet)
-│  │  └─ replay.tsx                 Journey replay (full screen)
-│  └─ sync-issues.tsx               Failed outbox items (sheet)
+│  │  ├─ settle.tsx                 Settle-up suggestions (form sheet)
+│  │  ├─ leg/[legId].tsx            Leg detail: stats + photos (form sheet)
+│  │  ├─ photo/[photoId].tsx        Photo viewer (modal)
+│  │  ├─ check-in.tsx               Check-in flow (form sheet)
+│  │  └─ replay.tsx                 Journey replay (modal)
+│  ├─ sync-issues.tsx               Failed outbox items (form sheet)
+│  └─ dev/gallery.tsx               Component gallery (dev builds only, linked from Profile)
 └─ join/[code].tsx                  Deep link: join trip
 ```
+
+Groups `(auth)` and `(app)` have no layout of their own: every route is a screen of the root Stack, so back buttons and sheets behave the same everywhere. Tab screens show their own large title (`Screen title`); stack screens use the native header.
 
 ## Key screens (wireframe notes)
 
@@ -127,10 +130,10 @@ Soft and round, Zenly-like: generous radii, pill buttons, chunky bottom sheets, 
 
 | Group | Tokens |
 |-------|--------|
-| Space | `xs 4 · sm 8 · md 12 · lg 16 · xl 24 · 2xl 32 · 3xl 48` |
+| Space | `xs 4 · sm 8 · md 12 · lg 16 · xl 24 · xxl 32 · xxxl 48` |
 | Radius | `sm 10 · md 16 · lg 24 · xl 32 · pill 999` |
 | Type | `display 34/41 heavy · title 22/28 bold · headline 17/22 semibold · body 17/22 · callout 15/20 · caption 13/18 · money uses tabular-nums` |
-| Elevation | `card: shadow 0 1 3 / 6 %` · `sheet: 0 -4 24 / 10 %` |
+| Elevation | `card: 0 1 3 / 6 %` · `raised: 0 1 3 / 12 %` · `sheet: 0 -4 24 / 10 %` |
 | Motion | `fast 150 ms · base 250 ms · slow 400 ms`, springs `{ damping 18, stiffness 180 }` |
 
 ## Mascot — Doka
@@ -153,26 +156,30 @@ Rules:
 
 ## Component inventory (`src/ui`)
 
+Import everything from `@/ui`. Built in CP01 unless noted.
+
 | Component | Notes |
 |-----------|-------|
-| `Screen` | Safe area, background, optional large title header |
-| `Text` | Variant prop maps to type tokens |
-| `Button` | `primary / secondary / ghost / danger`, `sm / md / lg`, loading state, haptic |
-| `IconButton` | Requires `accessibilityLabel` |
-| `Card` (compound) | `Card.Header`, `Card.Body`, `Card.Footer` |
-| `Chip`, `ChipGroup` | Single/multi select |
-| `SegmentedControl` | Native via `@expo/ui` where available |
-| `MoneyText` | Formats `Money` with `Intl`, tabular numbers, sign colouring |
-| `MoneyInput` | Keypad-driven integer minor units, never floats |
-| `ProgressBar`, `BudgetRing` | Colour state from ratio |
-| `Avatar`, `AvatarStack` | Initials fallback |
-| `ListRow` | Leading icon/avatar, title, subtitle, trailing value/chevron |
-| `EmptyState` | Mascot pose (default `explore`), message, action |
-| `Skeleton` | Shimmer placeholder |
-| `Sheet` | Wraps native form sheet / bottom sheet |
-| `SyncBadge` | `pending / failed` dot on items |
-| `MapView` + `RoutePolyline`, `PhotoMarker`, `PlaceMarker`, `CheckInMarker` | In `src/ui/map` via adapter |
-| `PointsBurst` | Animated "+N pts" |
+| `Screen` | Scrolling screen with background, padding, optional large rounded `title` (tab screens) |
+| `Text` | `variant` from the type ramp, `tone` for colour (`default · muted · primary · onPrimary · success · warning · danger`) |
+| `Icon` | `expo-symbols`: `name={{ ios: 'map', android: 'map' }}` (SF Symbol + Material Symbol) |
+| `Button` | Pill; `primary / secondary / ghost / danger`, `sm / md / lg`, loading, disabled, light haptic |
+| `IconButton` | Requires `label`; `filled` for the round primary version |
+| `Card` | Rounded surface with padding and soft shadow; content via `children` |
+| `Chip`, `ChipGroup` | Single or `multiple` select, selection haptic |
+| `SegmentedControl` | Pill segments, used for the trip section bar too |
+| `ListRow` | `leading`, title, subtitle, `trailing`, chevron when `onPress` |
+| `Avatar`, `AvatarStack` | Photo or initials; stack shows `+N` |
+| `ProgressBar` | Ratio → primary / warning (≥ 80 %) / danger (> 100 %), accessible value |
+| `EmptyState` | Doka pose (default `explore`), title, message, actions as `children` |
+| `Skeleton` | Pulsing placeholder, respects reduced motion |
+| `Mascot` | Doka in a pose, decorative (`accessible={false}`) |
+| `MoneyText`, `MoneyInput` | CP05, built on `src/domain/money.ts` |
+| `BudgetRing` | CP07 |
+| `MapView` + `RoutePolyline`, `PhotoMarker`, `PlaceMarker`, `CheckInMarker` | CP04/CP08–CP10, in `src/ui/map` via adapter |
+| `PointsBurst` | CP10 |
+
+Sheets are native `formSheet` routes (configured in the root layout), not a component.
 
 ## Empty / error / loading states
 

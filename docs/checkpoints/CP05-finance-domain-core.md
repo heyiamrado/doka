@@ -17,7 +17,7 @@
 5. `finance/domain/settle-up.ts`: greedy suggestions.
 6. `finance/domain/budget-summary.ts`: `computeBudgetSummary`.
 7. Fixtures in `finance/domain/__fixtures__/` (reused later by database tests in CP14).
-8. Finalise `MoneyText` and `MoneyInput` with these functions.
+8. Build `MoneyText` and `MoneyInput` in `src/ui` with these functions.
 
 ## Acceptance criteria
 - [ ] All money/split/settle-up/budget cases in doc 09 pass.

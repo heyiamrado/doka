@@ -1,6 +1,6 @@
 # Progress
 
-Current checkpoint: **CP00** (waiting for on-device check)
+Current checkpoint: **CP02** (CP00 and CP01 waiting for an on-device check)
 
 Tick a checkpoint only when every acceptance criterion in its file passes and the Definition of Done (doc 09) holds. Add a short note (date, anything surprising, follow-ups).
 
@@ -9,7 +9,7 @@ Order is **frontend first** — see [ADR-0006](./adr/0006-frontend-first-local-r
 | CP | Title | Phase | Status | Notes |
 |----|-------|:-----:|:------:|-------|
 | 00 | [Project setup & tooling](./checkpoints/CP00-project-setup.md) | A | 🟨 | Done except opening in Expo Go on the phone |
-| 01 | [Design system & app shell](./checkpoints/CP01-design-system-and-shell.md) | A | ⬜ | |
+| 01 | [Design system & app shell](./checkpoints/CP01-design-system-and-shell.md) | A | 🟨 | Built; needs a look on the phone (light + dark) |
 | 02 | [Local data layer & mock auth](./checkpoints/CP02-local-data-and-mock-auth.md) | A | ⬜ | |
 | 03 | [Trips & members](./checkpoints/CP03-trips-and-members.md) | A | ⬜ | |
 | 04 | [Itinerary & places](./checkpoints/CP04-itinerary-and-places.md) | A | ⬜ | |
@@ -34,5 +34,6 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done
 - 2026-12-14 — Docs drafted (planning → design → system design → build plan).
 - 2026-12-14 — Plan reordered to frontend first (ADR-0006).
 - 2026-12-14 — Mascot Doka (baby dragon, replaced first draft Pino) + blue palette added (doc 07, `assets/mascot/`, app icon/splash); clean-code and naming rules added (doc 08, CLAUDE.md).
+- 2026-12-14 — CP01: theme tokens + `useTheme`, 14 primitives in `src/ui` (import from `@/ui`), designed welcome screen, every route from doc 07 as a placeholder with links, NativeTabs (Trips/Explore/Profile), trip sections as top JS tabs with a SegmentedControl bar, native form sheets, dev gallery. Typecheck, lint, typed routes, web static render of all routes, iOS/Android bundles pass. Dropped `Sheet` (native formSheet) and deferred `MoneyText`/`MoneyInput` to CP05.
 - 2026-12-14 — App renamed to TripWithDoka (name, slug, scheme `tripwithdoka://`, bundle id `com.tripwithdoka.app`).
 - 2026-12-14 — CP00: Expo SDK 58 scaffold, routes in `src/app/`, `app.config.ts`, folder skeleton, Jest + ESLint + Prettier, `env.ts` (zod), `newId()` via `expo-crypto` `randomUUID`. typecheck / lint / tests / expo-doctor (20/20) / iOS + Android bundle export all pass. TS 6 needs `types: ["jest","node"]` in tsconfig.
