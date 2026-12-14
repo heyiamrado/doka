@@ -17,7 +17,7 @@ A share target and on-device text recognition both need native code that Expo Go
 
 ## Consequences
 - One-time native build per platform; JS changes still hot-reload.
-- Android maps in our own build need a Google Maps key (Expo Go ships its own): `GOOGLE_MAPS_ANDROID_KEY` in `.env.local` (never committed) feeds `android.config.googleMaps.apiKey`; restrict the key to package `com.tripwithdoka.app` and the build's SHA-1. Without it any map screen crashes with "API key not found".
+- Android maps in our own build first crashed without a Google Maps key; maps moved to MapLibre + OpenFreeMap (ADR-0011), which need no key.
 - iOS needs a signing team for the app and the share extension (app group), set in Xcode or EAS.
 - The shared file stays where the OS put it (same as photos picked today); moving receipts into app storage belongs with CP14's file upload.
 - Bank layouts vary: the reader is heuristic and tested on common shapes; wrong guesses are edited in the form.

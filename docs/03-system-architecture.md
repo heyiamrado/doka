@@ -51,7 +51,7 @@ flowchart LR
 | Local DB / outbox | `expo-sqlite` | Durable offline queue + cached reads | ✅ |
 | Secure storage | `expo-secure-store` | Auth tokens | ✅ |
 | Backend | Supabase (Postgres + PostGIS, Auth, Storage, Realtime, Edge Functions) | Managed, SQL, geo queries, RLS for groups — see ADR-0001 | — |
-| Maps | `react-native-maps` | Works in Expo Go; Apple Maps on iOS, Google on Android — see ADR-0003 | ✅ |
+| Maps | `@maplibre/maplibre-react-native` + OpenFreeMap tiles | Free, no key or card, same on iOS and Android — see ADR-0011 (replaces ADR-0003) | ❌ dev build |
 | Location | `expo-location` (foreground) ; `expo-task-manager` (background, v1.1) | | ✅ / ❌ |
 | Camera & library | `expo-image-picker` (with `exif: true`), `expo-image-manipulator` | Capture + compress, EXIF GPS | ✅ |
 | Images | `expo-image` | Caching, blurhash placeholders | ✅ |

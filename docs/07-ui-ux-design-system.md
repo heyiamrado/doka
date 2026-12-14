@@ -77,7 +77,7 @@ Groups `(auth)` and `(app)` have no layout of their own: every route is a screen
 - Spend on a stop with linked expenses replaces the cost in the time line: "11:00 · ¥12,600 of ¥4,000", warning colour when over.
 - Arrived stops offer "Share the moment": pick photos from the library; thumbnails sit in the card and open the photo viewer.
 - Footer: "Add stop". Empty day: Doka `explore` "Day 3 is wide open" + Add stop. Viewers see no add / drag.
-- Map (`RouteMap` adapter in `src/ui/map`, `react-native-maps`): numbered pins, dashed line in stop order, fits the day; web falls back to an SVG sketch of the same route.
+- Map (`RouteMap` adapter in `src/ui/map`, MapLibre + OpenFreeMap tiles, ADR-0011): numbered pins, dashed line in stop order, fits the day; web falls back to an SVG sketch of the same route.
 
 ### Add stop (modal)
 - Step 1: "Places in Kampot" search (accent-insensitive) + category chips, rows with category tile and "Planned on day 2" when already used. Cities without demo places show a Doka empty state.
@@ -184,9 +184,9 @@ Groups `(auth)` and `(app)` have no layout of their own: every route is a screen
 
 ### Map markers
 - **You are here** (`Here`): 20 px primary dot with a 3 px white ring and soft shadow, a 34 px `primarySoft` halo, and a primary ring that pulses out to 72 px and fades every 1.8 s (still with Reduce Motion). Always on top.
-- **Place pin** (`PlacePin` in `PinMarker`): a teardrop — round bubble with a 2.5 px white border and the white category icon, and a small tip whose point sits exactly on the place (`anchor` on Android, `centerOffset` on iOS). Normal places 32 px primary; featured 40 px gold foil with a deep-gold tip, drawn above other pins. No drop shadow (Android marker bitmaps clip it). The marker keeps redrawing for 600 ms so the SVG icon is captured, then freezes for performance.
+- **Place pin** (`PlacePin` in `PinMarker`): a teardrop — round bubble with a 2.5 px white border and the white category icon, and a small tip whose point sits exactly on the place (`anchor` on Android, `centerOffset` on iOS). Normal places 32 px primary; featured 40 px gold foil with a deep-gold tip, drawn above other pins. No drop shadow. Markers are live views (MapLibre), so icons draw at once.
 - Tapping a pin opens the place detail: the map catches the tap (`onMarkerPress` + marker `identifier`, more reliable than per-marker `onPress`), glides 250 ms to the pin, then opens.
-- **Locate me** (`MapButton`): a 48 px round white button with a hairline border and soft shadow, always shown when there is a position. Filled arrow while following, outline arrow after you pan; tap glides back to you. On Explore it rides on top of the sheet (follows the sheet's live `animatedPosition`, fades out when the sheet is near the top) and the map padding follows the snap so the Google logo stays above the sheet.
+- **Locate me** (`MapButton`): a 48 px round white button with a hairline border and soft shadow, always shown when there is a position. Filled arrow while following, outline arrow after you pan; tap glides back to you. On Explore it rides on top of the sheet (follows the sheet's live `animatedPosition`, fades out when the sheet is near the top) and the map padding follows the snap so the map attribution (OpenStreetMap ⓘ) stays above the sheet.
 - **Plan map route line** follows real roads (ADR-0009): solid primary line with a white casing; straight dashed line while loading or offline.
 - **Plan map** (`RouteView`): the day's route card shows your position (pulsing `Here`), a locate button and an expand button; expand opens a full-screen map (slide-up modal with a close button). Each stop (`StopMarker`) shows its number circle with the place name underneath in a white pill with a primary outline, bold 15 pt dark text and a soft shadow (one line, max 170 px, ellipsis); the circle's centre sits on the place. Stop state matches the list: **arrived** = green (`success`) circle with ✓ and a green outline on the name; **skipped** = grey (`textMuted`) circle, grey struck-through name; still to visit = blue number. The marker remounts when the state changes so the new color draws on Android. Tapping a stop opens it. Web preview draws the same teardrops in SVG with a white dot.
 
@@ -333,7 +333,7 @@ Import everything from `@/ui`. Built in CP01 unless noted.
 | `ProgressBar` | Ratio → primary / warning (≥ 80 %) / danger (> 100 %), accessible value |
 | `EmptyState` | Doka pose (default `explore`), title, message, actions as `children` |
 | `Skeleton` | Pulsing placeholder, respects reduced motion |
-| `RouteMap` | Day route map: numbered pins + dashed line, fits to points (`react-native-maps`; SVG sketch on web) |
+| `RouteMap` | Day route map: numbered pins + dashed line, fits to points (MapLibre; SVG sketch on web) |
 | `Toaster`, `toast` | Bottom toast with an optional action such as Undo |
 | `MoneyText` | Integer minor units → `Intl.NumberFormat` with the narrow symbol; `compact` ($1.2M) and `signed` (+ green / − red) variants; tabular digits |
 | `MoneyInput`, `Keypad` | Big amount + currency pill; tapping the amount opens a keypad sheet (60 pt keys, decimal key hidden for 0-digit currencies, long-press delete clears, haptic per key); text never becomes a float |

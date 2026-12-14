@@ -1,21 +1,21 @@
-import { StyleSheet, View } from 'react-native';
-import { Marker } from 'react-native-maps';
+import { Marker } from '@maplibre/maplibre-react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Text } from '../text';
 import { radius, space, useTheme } from '../theme';
+import { lngLat } from './base';
 import type { MapPoint } from './types';
-import { useDrawn } from './use-drawn';
 
 const dot = 30;
 const chip = 28;
 const gap = 4;
 const pad = 6;
-const height = pad + dot + gap + chip + pad;
 const center = pad + dot / 2;
 
-export function StopMarker({ point, mark }: { point: MapPoint; mark: string }) {
+type Props = { point: MapPoint; mark: string; onPress?: () => void };
+
+export function StopMarker({ point, mark, onPress }: Props) {
   const { colors } = useTheme();
-  const isDrawn = useDrawn();
   const isArrived = point.visit === 'arrived';
   const isSkipped = point.visit === 'skipped';
   const fill = point.mark
@@ -27,15 +27,13 @@ export function StopMarker({ point, mark }: { point: MapPoint; mark: string }) {
         : colors.primary;
   const note = isArrived ? ', arrived' : isSkipped ? ', skipped' : '';
   return (
-    <Marker
-      identifier={point.id}
-      coordinate={{ latitude: point.lat, longitude: point.lng }}
-      anchor={{ x: 0.5, y: center / height }}
-      centerOffset={{ x: 0, y: height / 2 - center }}
-      accessibilityLabel={`${point.label}${note}`}
-      tracksViewChanges={!isDrawn}
-    >
-      <View style={styles.stack}>
+    <Marker id={point.id} lngLat={lngLat(point)} anchor="top" offset={[0, -center]}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${point.label}${note}`}
+        onPress={onPress}
+        style={styles.stack}
+      >
         <View style={[styles.dot, { backgroundColor: fill, borderColor: colors.surface }]}>
           <Text variant="caption" style={[styles.bold, { color: colors.onPrimary }]}>
             {isArrived ? '✓' : mark}
@@ -54,14 +52,13 @@ export function StopMarker({ point, mark }: { point: MapPoint; mark: string }) {
             {point.label}
           </Text>
         </View>
-      </View>
+      </Pressable>
     </Marker>
   );
 }
 
 const styles = StyleSheet.create({
   stack: {
-    height,
     padding: pad,
     alignItems: 'center',
     gap,

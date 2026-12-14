@@ -17,7 +17,7 @@ Every pattern here has a concrete home in the codebase. If you can't point to wh
 | State Machine | `planning/domain/trip-status.ts`, `journey/domain/session-machine.ts` | Legal transitions only |
 | Command + Outbox | `src/lib/outbox` | Durable offline writes, retries, idempotency |
 | Observer / Pub-Sub | Supabase Realtime → query invalidation; LocationService → store | Live group updates, live route |
-| Adapter | `src/lib/places/places-adapter.ts`, `src/lib/maps` | Swap Google ↔ Mapbox, react-native-maps ↔ expo-maps |
+| Adapter | `src/lib/places/places-adapter.ts`, `src/lib/maps` | Swap Google ↔ Mapbox, MapLibre ↔ other map SDKs (ADR-0011) |
 | Facade | `src/lib/location/location-service.ts`, `src/lib/media/media-service.ts` | Hide permission/filter/buffer complexity |
 | Singleton (module-scoped) | supabase client, query client, location service | One instance per app |
 | Factory | `createExpense(input)`, `createCheckIn(...)` | Build valid aggregates with generated ids + invariants |

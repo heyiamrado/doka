@@ -1,34 +1,34 @@
-import { useEffect, useEffectEvent, useRef, useState } from 'react';
+import { Camera, Map, Marker, type CameraRef } from '@maplibre/maplibre-react-native';
 import { Image } from 'expo-image';
-import { StyleSheet, View } from 'react-native';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { Extrapolation, interpolate, useAnimatedStyle } from 'react-native-reanimated';
-import MapView, { Marker, Polyline } from 'react-native-maps';
 
 import { Icon } from '../icon';
 import { Text } from '../text';
 import { space, useTheme } from '../theme';
+import { Line, boundsOf, lngLat, mapStyle } from './base';
 import { Here } from './here';
 import { MapButton } from './map-button';
 import { PinMarker } from './pin-marker';
-import type { JourneyMapProps, LatLng } from './types';
-
-const toMap = (point: LatLng) => ({ latitude: point.lat, longitude: point.lng });
+import type { JourneyMapProps } from './types';
 
 function PhotoMarker({ photo, onPress }: { photo: JourneyMapProps['photos'][number]; onPress?: () => void }) {
   const { colors } = useTheme();
-  const [isLoaded, setIsLoaded] = useState(false);
   return (
-    <Marker coordinate={toMap(photo)} tracksViewChanges={!isLoaded} onPress={onPress}>
-      <View style={[styles.photo, { borderColor: colors.surface, backgroundColor: colors.fill }]}>
-        <Image source={photo.uri} style={styles.thumb} contentFit="cover" onLoad={() => setIsLoaded(true)} />
-      </View>
-      {photo.count > 1 ? (
-        <View style={[styles.count, { backgroundColor: colors.primary, borderColor: colors.surface }]}>
-          <Text variant="caption" tone="onPrimary" style={styles.bold}>
-            {photo.count}
-          </Text>
+    <Marker id={`photo-${photo.id}`} lngLat={lngLat(photo)} anchor="center">
+      <Pressable accessibilityRole="button" accessibilityLabel="Open photo" onPress={onPress}>
+        <View style={[styles.photo, { borderColor: colors.surface, backgroundColor: colors.fill }]}>
+          <Image source={photo.uri} style={styles.thumb} contentFit="cover" />
         </View>
-      ) : null}
+        {photo.count > 1 ? (
+          <View style={[styles.count, { backgroundColor: colors.primary, borderColor: colors.surface }]}>
+            <Text variant="caption" tone="onPrimary" style={styles.bold}>
+              {photo.count}
+            </Text>
+          </View>
+        ) : null}
+      </Pressable>
     </Marker>
   );
 }
@@ -48,24 +48,26 @@ export function JourneyMap({
   sheetTop,
 }: JourneyMapProps) {
   const { colors, scheme } = useTheme();
-  const map = useRef<MapView>(null);
+  const camera = useRef<CameraRef>(null);
   const [panned, setPanned] = useState<string>();
   const isFollowing = panned !== focus;
-  const all = [...lines.flatMap((line) => line.segments.flat()), ...pins].map(toMap);
+  const all = [...lines.flatMap((line) => line.segments.flat()), ...pins];
+  const bounds = boundsOf(all);
+  const padding = { top: 80, right: 48, bottom: inset + 48, left: 48 };
+  const start = all[0] ?? head;
+  const isMoving = !isStatic;
 
-  const fit = () =>
-    map.current?.fitToCoordinates(all, {
-      edgePadding: { top: 80, right: 48, bottom: inset + 48, left: 48 },
-      animated: true,
-    });
+  const fit = () => {
+    if (bounds) camera.current?.fitBounds(bounds, { padding, duration: 400 });
+  };
 
   const refit = useEffectEvent(fit);
 
-  const openPin = (id?: string) => {
-    const pin = pins.find((item) => item.id === id && item.glyph);
+  const openPin = (id: string) => {
+    const pin = pins.find((item) => item.id === id);
     if (!pin || !onPin) return;
     setPanned(focus);
-    map.current?.animateCamera({ center: toMap(pin) }, { duration: 250 });
+    camera.current?.easeTo({ center: lngLat(pin), duration: 250 });
     setTimeout(() => onPin(pin.id), 200);
   };
 
@@ -80,7 +82,7 @@ export function JourneyMap({
 
   const followMe = () => {
     setPanned(undefined);
-    if (head) map.current?.animateCamera({ center: toMap(head) }, { duration: 350 });
+    if (head) camera.current?.easeTo({ center: lngLat(head), duration: 350 });
   };
 
   useEffect(() => {
@@ -88,33 +90,65 @@ export function JourneyMap({
   }, [focus]);
 
   useEffect(() => {
-    if (head && isFollowing) map.current?.animateCamera({ center: toMap(head) }, { duration: 350 });
+    if (head && isFollowing) camera.current?.easeTo({ center: lngLat(head), duration: 350 });
   }, [head, isFollowing]);
 
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents={isStatic ? 'none' : 'auto'}>
-      <MapView
-        ref={map}
+      <Map
         style={StyleSheet.absoluteFill}
-        userInterfaceStyle={scheme}
-        showsPointsOfInterests={false}
-        toolbarEnabled={false}
-        liteMode={isStatic}
-        scrollEnabled={!isStatic}
-        zoomEnabled={!isStatic}
-        rotateEnabled={!isStatic}
-        pitchEnabled={!isStatic}
-        mapPadding={{ top: 0, right: 0, bottom: inset, left: 0 }}
-        onMapReady={fit}
-        onPanDrag={() => setPanned(focus)}
-        onMarkerPress={({ nativeEvent }) => openPin(nativeEvent.id)}
+        mapStyle={mapStyle(scheme)}
+        logo={false}
+        compass={false}
+        attributionPosition={{ bottom: inset + 8, left: 8 }}
+        dragPan={isMoving}
+        touchZoom={isMoving}
+        doubleTapZoom={isMoving}
+        doubleTapHoldZoom={isMoving}
+        touchRotate={isMoving}
+        touchPitch={isMoving}
+        onRegionWillChange={({ nativeEvent }) => {
+          if (nativeEvent.userInteraction) setPanned(focus);
+        }}
       >
+        <Camera
+          ref={camera}
+          initialViewState={
+            bounds
+              ? { bounds, padding }
+              : { center: start ? lngLat(start) : [104.9282, 11.5564], zoom: 14, padding }
+          }
+        />
+        {gaps.map((gap, index) => (
+          <Line
+            key={`gap-${index}`}
+            id={`gap-${index}`}
+            points={gap}
+            color={colors.textMuted}
+            width={3}
+            dash={[0.7, 3]}
+          />
+        ))}
+        {lines.flatMap((line) =>
+          line.segments.map((segment, index) => (
+            <Line
+              key={`${line.id}-${index}`}
+              id={`${line.id}-${index}`}
+              points={segment}
+              color={line.color}
+              width={5}
+            />
+          )),
+        )}
         {pins.map((pin, index) =>
           pin.glyph ? (
-            <PinMarker key={pin.id} pin={pin} />
+            <PinMarker key={pin.id} pin={pin} onPress={() => openPin(pin.id)} />
           ) : (
-            <Marker key={pin.id} coordinate={toMap(pin)} title={pin.label} tracksViewChanges={false}>
-              <View style={[styles.pin, { backgroundColor: colors.surface, borderColor: colors.sky }]}>
+            <Marker key={pin.id} id={pin.id} lngLat={lngLat(pin)} anchor="center">
+              <View
+                accessibilityLabel={pin.label}
+                style={[styles.pin, { backgroundColor: colors.surface, borderColor: colors.sky }]}
+              >
                 <Text variant="caption" tone="primary" style={styles.bold}>
                   {index + 1}
                 </Text>
@@ -122,30 +156,12 @@ export function JourneyMap({
             </Marker>
           ),
         )}
-        {gaps.map((gap, index) => (
-          <Polyline
-            key={`gap-${index}`}
-            coordinates={gap.map(toMap)}
-            strokeColor={colors.textMuted}
-            strokeWidth={3}
-            lineDashPattern={[2, 10]}
-          />
-        ))}
-        {lines.flatMap((line) =>
-          line.segments.map((segment, index) => (
-            <Polyline
-              key={`${line.id}-${index}`}
-              coordinates={segment.map(toMap)}
-              strokeColor={line.color}
-              strokeWidth={5}
-              lineCap="round"
-              lineJoin="round"
-            />
-          )),
-        )}
         {flags.map((flag) => (
-          <Marker key={flag.id} coordinate={toMap(flag)} title={flag.label} tracksViewChanges={false}>
-            <View style={[styles.flag, { backgroundColor: colors.sun, borderColor: colors.surface }]}>
+          <Marker key={flag.id} id={`flag-${flag.id}`} lngLat={lngLat(flag)} anchor="center">
+            <View
+              accessibilityLabel={flag.label}
+              style={[styles.flag, { backgroundColor: colors.sun, borderColor: colors.surface }]}
+            >
               <Icon name={{ ios: 'flag.fill', android: 'flag' }} size={14} color={colors.text} />
             </View>
           </Marker>
@@ -154,11 +170,11 @@ export function JourneyMap({
           <PhotoMarker key={photo.id} photo={photo} onPress={() => onPhoto?.(photo.id)} />
         ))}
         {head ? (
-          <Marker coordinate={toMap(head)} anchor={{ x: 0.5, y: 0.5 }} zIndex={3} title="You are here">
+          <Marker id="here" lngLat={lngLat(head)} anchor="center">
             <Here />
           </Marker>
         ) : null}
-      </MapView>
+      </Map>
       {head && !isStatic ? (
         <Animated.View
           style={[styles.recenter, sheetTop ? onSheet : { bottom: inset + space.md }]}

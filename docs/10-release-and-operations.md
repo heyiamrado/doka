@@ -16,7 +16,7 @@
   - `NSLocationAlwaysAndWhenInUseUsageDescription` (v1.1): "Keep recording your route while your phone is locked, only during an active trip day."
   - `NSCameraUsageDescription`, `NSPhotoLibraryUsageDescription`.
   - `UIBackgroundModes: ['location']` (v1.1).
-- Android: `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION`, `ACCESS_BACKGROUND_LOCATION` (v1.1), `FOREGROUND_SERVICE_LOCATION` (v1.1); Google Maps API key via `android.config.googleMaps.apiKey`.
+- Android: `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION`, `ACCESS_BACKGROUND_LOCATION` (v1.1), `FOREGROUND_SERVICE_LOCATION` (v1.1); no maps key needed (MapLibre + OpenFreeMap, ADR-0011).
 - Plugins: `expo-location`, `expo-image-picker`, `expo-sqlite`, `expo-notifications`, `@sentry/react-native`.
 
 ## OTA updates

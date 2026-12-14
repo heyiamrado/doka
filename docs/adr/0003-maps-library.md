@@ -1,6 +1,6 @@
 # ADR-0003 — react-native-maps for maps
 
-- Status: Accepted
+- Status: Superseded by ADR-0011 (MapLibre + OpenFreeMap)
 - Date: 2026-12-14
 
 ## Context

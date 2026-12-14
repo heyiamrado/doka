@@ -15,7 +15,7 @@
 2. Add stop: search over the demo places (simple name filter), category chips, then a short form (time, notes, expected cost).
 3. Stop detail sheet: edit, move to another day, delete with undo toast.
 4. Drag to reorder within a day using an existing list library (pick at build time; must run in Expo Go).
-5. List / map toggle: `react-native-maps` with numbered markers, a dashed line in stop order, fit to the day.
+5. List / map toggle: map (`react-native-maps`, MapLibre since ADR-0011) with numbered markers, a dashed line in stop order, fit to the day.
 6. Add about 60 demo places in Tokyo, Paris and Bali to the seed.
 
 ## Acceptance criteria

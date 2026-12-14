@@ -21,4 +21,4 @@ Rules:
 - Every change, however small (a field, a label, a fix), is written into the docs in the same change. Any change to stored data updates `docs/11-frontend-data-model.md` and its change log.
 - When done: verify acceptance criteria, run `npm run typecheck && npm run lint && npm test`, update `docs/PROGRESS.md`.
 
-Stack: Expo SDK 58, Expo Router, TypeScript strict, TanStack Query, Zustand, expo-sqlite, Supabase (Postgres + PostGIS), react-native-maps, expo-location. Preview on phone with a development build (`npm run android:dev` / `ios:dev` once, then `npm run start:dev`) since ADR-0010; Expo Go still runs the app without share-to-app and text reading.
+Stack: Expo SDK 58, Expo Router, TypeScript strict, TanStack Query, Zustand, expo-sqlite, Supabase (Postgres + PostGIS), MapLibre + OpenFreeMap tiles (ADR-0011), expo-location. Preview on phone with a development build (`npm run android:dev` / `ios:dev` once, then `npm run start:dev`) since ADR-0010; Expo Go still runs the app without share-to-app and text reading.

@@ -1,8 +1,9 @@
+import { Camera, Map } from '@maplibre/maplibre-react-native';
 import { StyleSheet, View } from 'react-native';
-import MapView from 'react-native-maps';
 
 import { Icon } from '../icon';
 import { useTheme } from '../theme';
+import { lngLat, mapStyle } from './base';
 import { PlacePin, pinHeight, pinSize } from './place-pin';
 import type { LatLng } from './types';
 
@@ -18,20 +19,17 @@ export function SpotMap({ start, onMove }: Props) {
   const { scheme } = useTheme();
   return (
     <View style={StyleSheet.absoluteFill}>
-      <MapView
+      <Map
         style={StyleSheet.absoluteFill}
-        userInterfaceStyle={scheme}
-        showsUserLocation
-        showsMyLocationButton={false}
-        toolbarEnabled={false}
-        initialRegion={{
-          latitude: start.lat,
-          longitude: start.lng,
-          latitudeDelta: 0.03,
-          longitudeDelta: 0.03,
-        }}
-        onRegionChangeComplete={(region) => onMove({ lat: region.latitude, lng: region.longitude })}
-      />
+        mapStyle={mapStyle(scheme)}
+        logo={false}
+        compass={false}
+        onRegionDidChange={({ nativeEvent }) =>
+          onMove({ lng: nativeEvent.center[0], lat: nativeEvent.center[1] })
+        }
+      >
+        <Camera initialViewState={{ center: lngLat(start), zoom: 14 }} />
+      </Map>
       <View pointerEvents="none" style={styles.center}>
         <PlacePin
           glyph={<Icon name={{ ios: 'house.fill', android: 'home' }} size={20} color="#ffffff" />}

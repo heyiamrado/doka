@@ -1,23 +1,21 @@
-import { Marker } from 'react-native-maps';
+import { Marker } from '@maplibre/maplibre-react-native';
+import { Pressable } from 'react-native';
 
-import { PlacePin, pinHeight } from './place-pin';
+import { lngLat } from './base';
+import { PlacePin } from './place-pin';
 import type { MapPoint } from './types';
-import { useDrawn } from './use-drawn';
 
-export function PinMarker({ pin }: { pin: MapPoint }) {
-  const isDrawn = useDrawn();
-
+export function PinMarker({ pin, onPress }: { pin: MapPoint; onPress: () => void }) {
   return (
-    <Marker
-      coordinate={{ latitude: pin.lat, longitude: pin.lng }}
-      anchor={{ x: 0.5, y: 1 }}
-      centerOffset={{ x: 0, y: -pinHeight(pin.isFeatured) / 2 }}
-      zIndex={pin.isFeatured ? 2 : 1}
-      identifier={pin.id}
-      tracksViewChanges={!isDrawn}
-      accessibilityLabel={`${pin.label}. Opens details.`}
-    >
-      <PlacePin glyph={pin.glyph} isFeatured={pin.isFeatured} />
+    <Marker id={pin.id} lngLat={lngLat(pin)} anchor="bottom">
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${pin.label}. Opens details.`}
+        onPress={onPress}
+        hitSlop={6}
+      >
+        <PlacePin glyph={pin.glyph} isFeatured={pin.isFeatured} />
+      </Pressable>
     </Marker>
   );
 }

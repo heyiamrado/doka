@@ -1,8 +1,9 @@
-import { useEffect, useRef } from 'react';
+import { Camera, Map, Marker, type CameraRef } from '@maplibre/maplibre-react-native';
+import { useEffect, useEffectEvent, useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
-import MapView, { Marker, Polyline } from 'react-native-maps';
 
 import { space, useTheme } from '../theme';
+import { Line, boundsOf, lngLat, mapStyle } from './base';
 import { Here } from './here';
 import { MapButton } from './map-button';
 import { numbered } from './numbered';
@@ -11,83 +12,57 @@ import type { RouteMapProps } from './types';
 
 export type { MapPoint, RouteMapProps } from './types';
 
-const padding = { top: 64, right: 48, bottom: 64, left: 48 };
+const padding = { top: 64, right: 48, bottom: 72, left: 48 };
 
 export function RouteMap({ points, here, path, onSelect }: RouteMapProps) {
   const { colors, scheme } = useTheme();
-  const map = useRef<MapView>(null);
+  const camera = useRef<CameraRef>(null);
   const numbers = numbered(points);
-  const coordinates = points.map((point) => ({ latitude: point.lat, longitude: point.lng }));
-  const road = path?.map((point) => ({ latitude: point.lat, longitude: point.lng })) ?? [];
-  const fit = () => map.current?.fitToCoordinates(coordinates, { edgePadding: padding, animated: true });
+  const bounds = boundsOf(points);
+  const first = points[0];
+  const key = points.map((point) => point.id).join();
+
+  const fit = useEffectEvent(() => {
+    if (bounds) camera.current?.fitBounds(bounds, { padding, duration: 400 });
+  });
 
   useEffect(() => {
-    map.current?.fitToCoordinates(
-      points.map((point) => ({ latitude: point.lat, longitude: point.lng })),
-      { edgePadding: padding, animated: true },
-    );
-  }, [points]);
+    fit();
+  }, [key]);
 
-  const showHere = () =>
-    here &&
-    map.current?.animateCamera({ center: { latitude: here.lat, longitude: here.lng } }, { duration: 350 });
+  const showHere = () => here && camera.current?.easeTo({ center: lngLat(here), duration: 350 });
 
   return (
     <View style={StyleSheet.absoluteFill}>
-      <MapView
-        ref={map}
-        style={StyleSheet.absoluteFill}
-        userInterfaceStyle={scheme}
-        showsPointsOfInterests={false}
-        toolbarEnabled={false}
-        onMapReady={fit}
-        onMarkerPress={({ nativeEvent }) => {
-          if (points.some((point) => point.id === nativeEvent.id)) onSelect?.(nativeEvent.id);
-        }}
-      >
+      <Map style={StyleSheet.absoluteFill} mapStyle={mapStyle(scheme)} logo={false} compass={false}>
+        <Camera
+          ref={camera}
+          initialViewState={
+            bounds ? { bounds, padding } : { center: first ? lngLat(first) : [104.9282, 11.5564], zoom: 14 }
+          }
+        />
         {path ? (
           <>
-            <Polyline
-              coordinates={road}
-              strokeColor={colors.surface}
-              strokeWidth={8}
-              lineCap="round"
-              lineJoin="round"
-            />
-            <Polyline
-              coordinates={road}
-              strokeColor={colors.primary}
-              strokeWidth={5}
-              lineCap="round"
-              lineJoin="round"
-            />
+            <Line id="road-edge" points={path} color={colors.surface} width={8} />
+            <Line id="road" points={path} color={colors.primary} width={5} />
           </>
         ) : (
-          <Polyline
-            coordinates={coordinates}
-            strokeColor={colors.primary}
-            strokeWidth={3}
-            lineDashPattern={[8, 8]}
-          />
+          <Line id="route" points={points} color={colors.primary} width={3} dash={[2, 2]} />
         )}
         {points.map((point) => (
           <StopMarker
             key={`${point.id}-${point.visit ?? 'open'}`}
             point={point}
             mark={point.mark ?? String(numbers.get(point.id))}
+            onPress={() => onSelect?.(point.id)}
           />
         ))}
         {here ? (
-          <Marker
-            coordinate={{ latitude: here.lat, longitude: here.lng }}
-            anchor={{ x: 0.5, y: 0.5 }}
-            zIndex={3}
-            title="You are here"
-          >
+          <Marker id="here" lngLat={lngLat(here)} anchor="center">
             <Here />
           </Marker>
         ) : null}
-      </MapView>
+      </Map>
       {here ? (
         <View style={styles.locate}>
           <MapButton
