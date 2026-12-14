@@ -10,7 +10,7 @@
 
 ## Native configuration (`app.config.ts`)
 
-- `scheme: 'tripplanner'` for deep links (`tripplanner://join/ABC123`).
+- `scheme: 'tripwithdoka'` for deep links (`tripwithdoka://join/ABC123`).
 - iOS `infoPlist`:
   - `NSLocationWhenInUseUsageDescription`: "We use your location to draw your route and verify check-ins during a trip day you start."
   - `NSLocationAlwaysAndWhenInUseUsageDescription` (v1.1): "Keep recording your route while your phone is locked, only during an active trip day."

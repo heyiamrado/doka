@@ -9,7 +9,7 @@
 ## Tasks
 1. `npx create-expo-app@latest trip-planner --template default` inside `~/projects` (keep the existing `docs/` folder: create in a temp dir and move files in, or create first and move `docs/` in).
 2. Remove template demo screens; keep Expo Router entry. Routes live in `src/app/` (SDK 58 template default).
-3. Convert `app.json` → `app.config.ts` with `scheme: 'tripplanner'`, name, slug, bundle ids, plugins placeholder.
+3. Convert `app.json` → `app.config.ts` with `scheme: 'tripwithdoka'`, name, slug, bundle ids, plugins placeholder.
 4. `tsconfig.json`: `strict`, `noUncheckedIndexedAccess`, path alias `@/*` → `src/*`, `types: ["jest", "node"]` (TypeScript 6 no longer auto-includes `@types`).
 5. Install base deps (use `npx expo install` for Expo packages):
    `@tanstack/react-query zustand zod react-hook-form @hookform/resolvers expo-sqlite expo-secure-store @react-native-community/netinfo @shopify/flash-list expo-image expo-haptics expo-crypto` and dev: `jest jest-expo @testing-library/react-native @types/jest @types/node prettier @expo/ngrok`. Ids come from `randomUUID()` in `expo-crypto` (`src/lib/ids.ts`).

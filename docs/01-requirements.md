@@ -53,7 +53,7 @@ IDs are referenced from checkpoints and tests (e.g. `FR-EXP-03`).
 | FR-TRIP-03 | Days auto-generated from date range; editable. |
 | FR-TRIP-04 | Stops: place, day, order, planned start time, duration, notes, expected cost, category. |
 | FR-TRIP-05 | Reorder stops within and across days. |
-| FR-TRIP-06 | Invite via deep link `tripplanner://join/<code>` and code entry. |
+| FR-TRIP-06 | Invite via deep link `tripwithdoka://join/<code>` and code entry. |
 | FR-TRIP-07 | Roles: `owner`, `editor`, `viewer`. Only owner deletes trip / changes roles. |
 
 ### Budget — `FR-BUD`

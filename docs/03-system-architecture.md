@@ -129,7 +129,7 @@ LocationService (singleton)
 | Env | Supabase project | App variant |
 |-----|------------------|-------------|
 | local | `supabase start` (Docker) | Expo Go, `.env.local` |
-| staging | `trip-planner-staging` | EAS `preview` profile |
-| production | `trip-planner-prod` | EAS `production` profile |
+| staging | `trip-with-doka-staging` | EAS `preview` profile |
+| production | `trip-with-doka-prod` | EAS `production` profile |
 
 Config via `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_ANON_KEY` and `app.config.ts`.

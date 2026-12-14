@@ -1,4 +1,4 @@
-# Trip Planner
+# TripWithDoka
 
 Expo (SDK 58) app for planning trips, tracking expected vs actual spend, splitting group expenses, recording the journey on a map with photos, and earning points for check-ins.
 

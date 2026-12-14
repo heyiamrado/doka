@@ -3,7 +3,7 @@
 ## Repository layout
 
 ```
-trip-planner/
+trip-planner/                    (repo folder; app name TripWithDoka)
 ├─ src/
 │  ├─ app/                       Expo Router routes ONLY (every file is a route; thin)
 │  ├─ screens/                   screen bodies rendered by routes once they outgrow the route file

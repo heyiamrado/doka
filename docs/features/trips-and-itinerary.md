@@ -34,7 +34,7 @@ Context: `src/features/planning`. Requirements: FR-TRIP-*, US-01..04.
 
 ## Members & invites
 
-- Invite code (6 chars) and deep link `tripplanner://join/<code>`; share via native share sheet.
+- Invite code (6 chars) and deep link `tripwithdoka://join/<code>`; share via native share sheet.
 - `join/[code]` route: if signed out → auth then continue; calls `join_trip` RPC; navigates into trip.
 - Guests: name-only members for splitting; can later be **claimed** by a real user who joins (owner picks "This is me" mapping) so history stays.
 - Roles: owner can promote/demote; viewers see everything but can't edit plan or add expenses.

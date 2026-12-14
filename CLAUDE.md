@@ -1,4 +1,4 @@
-# Trip Planner — agent instructions
+# TripWithDoka — agent instructions
 
 This project is built checkpoint by checkpoint from the docs in `docs/`.
 

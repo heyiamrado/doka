@@ -4,19 +4,19 @@ const BRAND_SURFACE = '#EAF1FF';
 
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
-  name: 'Trip Planner',
-  slug: 'trip-planner',
+  name: 'TripWithDoka',
+  slug: 'trip-with-doka',
   version: '1.0.0',
   orientation: 'portrait',
   icon: './assets/images/icon.png',
-  scheme: 'tripplanner',
+  scheme: 'tripwithdoka',
   userInterfaceStyle: 'automatic',
   ios: {
-    bundleIdentifier: 'com.tripplanner.app',
+    bundleIdentifier: 'com.tripwithdoka.app',
     supportsTablet: false,
   },
   android: {
-    package: 'com.tripplanner.app',
+    package: 'com.tripwithdoka.app',
     adaptiveIcon: {
       backgroundColor: BRAND_SURFACE,
       foregroundImage: './assets/images/android-icon-foreground.png',
