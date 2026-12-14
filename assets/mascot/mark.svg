@@ -6,7 +6,7 @@
     </linearGradient>
   </defs>
   <ellipse cx="256" cy="472" rx="120" ry="12" fill="#0F1B3D" opacity="0.1"/>
-  <path d="M372 412 C432 424 470 394 462 336" fill="none" stroke="#2A5CF2" stroke-width="30" stroke-linecap="round"/>
+  <path d="M330 388 C420 404 454 392 459 350 L465 350 C474 412 430 440 330 430 Z" fill="#2A5CF2" stroke="#2A5CF2" stroke-width="4" stroke-linejoin="round"/>
   <path d="M462 268 C434 268 420 292 432 314 L462 352 L492 314 C504 292 490 268 462 268 Z" fill="#FFC83D"/>
   <circle cx="462" cy="300" r="9" fill="#FFFFFF"/>
   <path d="M128 226 C96 176 52 170 38 190 C52 196 58 206 58 218 C72 214 84 220 88 232 C100 228 112 234 116 246 Z" fill="#A9C4FF"/>
@@ -25,8 +25,8 @@
   <circle cx="321" cy="256" r="10" fill="#FFFFFF"/>
   <circle cx="201" cy="285" r="4.5" fill="#FFFFFF"/>
   <circle cx="305" cy="285" r="4.5" fill="#FFFFFF"/>
+  <path d="M262 314 L274 314 L268 324 Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round"/>
   <path d="M236 310 q10 12 20 0 q10 12 20 0" fill="none" stroke="#0F1B3D" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M263 317 l5 11 l6 -9 z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round"/>
   <ellipse cx="160" cy="316" rx="20" ry="11" fill="#FF9EC4"/>
   <ellipse cx="352" cy="316" rx="20" ry="11" fill="#FF9EC4"/>
   <ellipse cx="190" cy="366" rx="15" ry="26" transform="rotate(34 190 366)" fill="#2A5CF2"/>
