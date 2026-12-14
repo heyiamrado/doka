@@ -16,6 +16,7 @@ import { Button, Card, EmptyState, ListRow, Screen, Skeleton, toast } from '@/ui
 
 import { StopForm } from './form';
 import { PlaceHeader } from './place-header';
+import { VisitCard } from './visit-card';
 
 export function StopDetail({ tripId, stopId }: { tripId: string; stopId: string }) {
   const trip = useTrip(tripId);
@@ -65,6 +66,7 @@ export function StopDetail({ tripId, stopId }: { tripId: string; stopId: string 
     return (
       <Screen>
         <PlaceHeader place={place} />
+        <VisitCard stop={current} canEdit={false} />
         <Card>
           <ListRow title="Day" subtitle={day ? `Day ${dayNumber.get(day.id)} · ${dayTitle(day.date)}` : ''} />
           <ListRow title="Time" subtitle={current.time ?? 'Any time'} />
@@ -81,6 +83,16 @@ export function StopDetail({ tripId, stopId }: { tripId: string; stopId: string 
   return (
     <Screen>
       <PlaceHeader place={place} />
+      <VisitCard
+        stop={current}
+        canEdit
+        onChange={(changes) =>
+          update.mutate(
+            { id: current.id, changes },
+            { onError: () => toast("Couldn't save the visit. Please try again.", { isError: true }) },
+          )
+        }
+      />
       <StopForm
         days={days.data}
         currency={currency}

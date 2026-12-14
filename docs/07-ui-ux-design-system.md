@@ -71,6 +71,10 @@ Groups `(auth)` and `(app)` have no layout of their own: every route is a screen
 - Day strip under the section control: one tile per day ("Day 2 / Mon 14 / 3 stops", "Free" when empty); opens on today during a trip, else day 1.
 - Day summary: "Monday, Dec 14 · 3 stops · ¥9,000 planned" with a list / map icon toggle.
 - Timeline: time column, numbered dot on a dashed rail, stop card (category tile, place name, "Museum · ¥3,800 · notes"). Tap opens the stop sheet; long press (250 ms, haptic) drags to reorder with `react-native-reorderable-list`, updating list and map instantly (optimistic).
+- Stop card: category tile (drawn SVG icons, same style as the money category icons), place name, "Museum · ¥3,800" and, once answered, "✓ Arrived" / "Skipped" (struck name, dimmed card, grey dot; arrived turns the dot green with a check).
+- On today and past days a stop with no answer asks "Made it?" with **Arrived** / **Skipped** chips; the toast ("You made it to teamLab Planets", Doka `cheer`) has Undo.
+- Spend on a stop with linked expenses is a short progress bar plus "¥12,600 / ¥4,000" on one line.
+- Arrived stops offer "Share the moment": pick photos from the library; thumbnails sit in the card.
 - Footer: "Add stop" and a hint about long press. Empty day: Doka `explore` "Day 3 is wide open" + Add stop. Viewers see no add / drag.
 - Map (`RouteMap` adapter in `src/ui/map`, `react-native-maps`): numbered pins, dashed line in stop order, fits the day; web falls back to an SVG sketch of the same route.
 
@@ -79,7 +83,7 @@ Groups `(auth)` and `(app)` have no layout of their own: every route is a screen
 - Step 2: place card with Change, then the stop form: day chips, time (native time picker), expected cost in trip currency, notes. New stops default to two hours after the day's last stop. Add → closes with a toast "Ghibli Museum added to day 5".
 
 ### Stop (form sheet)
-- Place card + the same form (changing the day moves the stop to the end of that day), Save changes, Remove stop. Remove closes the sheet and shows a toast with **Undo** that restores the stop in place. Viewers get read-only rows.
+- Place card, a Visit card (Planned / Arrived / Skipped and the moment photos; tap a photo to remove it), then the same form (changing the day moves the stop to the end of that day), Save changes, Remove stop. Remove closes the sheet and shows a toast with **Undo** that restores the stop in place. Viewers get read-only rows.
 
 ### Toasts
 - `toast(message, { action, isError })` from `@/ui` (`react-native-toast-message` with our own look): dark pill at the bottom, optional action in sky blue, 4 s.

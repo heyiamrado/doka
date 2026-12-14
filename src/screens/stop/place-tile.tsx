@@ -1,15 +1,15 @@
 import { StyleSheet, View } from 'react-native';
 
 import type { PlaceCategory } from '@/features/planning';
-import { Icon, radius, useTheme } from '@/ui';
+import { radius, useTheme } from '@/ui';
 
-import { categories } from './category';
+import { PlaceIcon } from './place-icon';
 
 export function PlaceTile({ category, size = 44 }: { category: PlaceCategory; size?: number }) {
   const { colors } = useTheme();
   return (
     <View style={[styles.tile, { width: size, height: size, backgroundColor: colors.primarySoft }]}>
-      <Icon name={categories[category].icon} size={size / 2} color={colors.primary} />
+      <PlaceIcon category={category} size={size * 0.55} color={colors.primary} />
     </View>
   );
 }

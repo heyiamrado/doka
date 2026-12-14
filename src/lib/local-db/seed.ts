@@ -1,7 +1,7 @@
 import { generateNKeysBetween } from 'fractional-indexing';
 
 import type { Profile } from '@/features/auth/types';
-import type { Day, Member, Place, Stop, Trip } from '@/features/planning/domain/types';
+import type { Day, Member, Place, Stop, Trip, Visit } from '@/features/planning/domain/types';
 
 import type { BudgetCategory, Expense, Settlement, Share } from '@/features/money/domain/types';
 
@@ -137,6 +137,12 @@ export function createSeed(today = new Date()): Tables {
     ...tripDays('trip-seoul', today, 30, 4),
   ];
 
+  const visits: Record<string, Visit> = {
+    'stop-tokyo-1': 'arrived',
+    'stop-tokyo-2': 'arrived',
+    'stop-tokyo-3': 'skipped',
+    'stop-tokyo-4': 'arrived',
+  };
   const positions = generateNKeysBetween(null, null, plan.length);
   const stops: Stop[] = plan.map(([trip, day, placeId, time, expectedCost], index) => ({
     id: `stop-${trip}-${index + 1}`,
@@ -146,6 +152,7 @@ export function createSeed(today = new Date()): Tables {
     position: positions[index] ?? 'a0',
     time,
     expectedCost,
+    visit: visits[`stop-${trip}-${index + 1}`],
   }));
 
   const money = createMoney((day) => shift(today, day - 2));

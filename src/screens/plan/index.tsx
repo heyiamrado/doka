@@ -10,13 +10,14 @@ import {
   useReorderStops,
   useStops,
   useTrip,
+  useUpdateStop,
   type Place,
   type Stop,
 } from '@/features/planning';
 import { useExpenses } from '@/features/money';
 import { formatMoney } from '@/domain/money';
 import { dayTitle, toIso } from '@/lib/dates';
-import { Button, EmptyState, IconButton, RouteMap, Skeleton, Text, radius, space } from '@/ui';
+import { Button, EmptyState, IconButton, RouteMap, Skeleton, Text, radius, space, toast } from '@/ui';
 
 import { DayStrip } from './day-strip';
 import { StopRow } from './stop-row';
@@ -41,6 +42,7 @@ export function Plan({ tripId }: { tripId: string }) {
   const places = usePlaces();
   const canEdit = useCanEdit(tripId);
   const reorder = useReorderStops(tripId);
+  const update = useUpdateStop(tripId);
   const expenses = useExpenses(tripId);
   const [picked, setPicked] = useState<string>();
   const [isMap, setIsMap] = useState(false);
@@ -125,10 +127,32 @@ export function Plan({ tripId }: { tripId: string }) {
             place={item.place}
             number={index + 1}
             isLast={index === items.length - 1}
+            isDue={!!day && day.date <= today}
             currency={currency}
             canEdit={canEdit}
             actual={spent.get(item.stop.id) ?? 0}
             onPress={() => openStop(item.stop.id)}
+            onVisit={(visit) =>
+              update.mutate(
+                { id: item.stop.id, changes: { visit } },
+                {
+                  onSuccess: () =>
+                    toast(
+                      visit === 'arrived'
+                        ? `You made it to ${item.place.name}`
+                        : `${item.place.name} skipped`,
+                      {
+                        pose: visit === 'arrived' ? 'cheer' : undefined,
+                        action: {
+                          label: 'Undo',
+                          onPress: () => update.mutate({ id: item.stop.id, changes: { visit: undefined } }),
+                        },
+                      },
+                    ),
+                },
+              )
+            }
+            onMoments={(moments) => update.mutate({ id: item.stop.id, changes: { moments } })}
           />
         )}
         ListFooterComponent={

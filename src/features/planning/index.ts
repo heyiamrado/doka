@@ -11,6 +11,7 @@ export type {
   Trip,
   TripInput,
   TripStatus,
+  Visit,
 } from './domain/types';
 export {
   useAddStop,

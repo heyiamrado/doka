@@ -59,7 +59,11 @@ export type Stop = {
   time?: string;
   notes?: string;
   expectedCost: number;
+  visit?: Visit;
+  moments?: string[];
 };
+
+export type Visit = 'arrived' | 'skipped';
 
 export type StopInput = {
   dayId: string;

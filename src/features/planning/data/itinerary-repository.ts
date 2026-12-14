@@ -1,6 +1,6 @@
 import type { Day, Place, Stop, StopInput } from '../domain/types';
 
-export type StopChanges = Partial<Pick<Stop, 'dayId' | 'time' | 'notes' | 'expectedCost'>>;
+export type StopChanges = Partial<Pick<Stop, 'dayId' | 'time' | 'notes' | 'expectedCost' | 'visit' | 'moments'>>;
 
 export type ItineraryRepository = {
   days(tripId: string): Promise<Day[]>;
