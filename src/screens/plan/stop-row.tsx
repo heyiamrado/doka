@@ -63,7 +63,7 @@ export function StopRow(props: Props) {
       </View>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${number}. ${place.name}${stop.time ? ` at ${stop.time}` : ''}${isArrived ? ', arrived' : isSkipped ? ', skipped' : ''}`}
+        accessibilityLabel={`${number}. ${place.name}${stop.time ? ` at ${stop.time}` : ''}${isArrived ? ', arrived' : isSkipped ? ', skipped' : ''}${stop.source === 'check-in' ? ', added from a check-in' : ''}`}
         accessibilityHint={canEdit ? 'Long press to move' : undefined}
         onPress={props.onPress}
         onLongPress={canEdit ? startDrag : undefined}
@@ -91,6 +91,18 @@ export function StopRow(props: Props) {
                 </Text>
               ) : null}
             </Text>
+            {stop.source === 'check-in' ? (
+              <View style={styles.source}>
+                <Icon
+                  name={{ ios: 'mappin.and.ellipse', android: 'where_to_vote' }}
+                  size={12}
+                  color={colors.primary}
+                />
+                <Text variant="caption" tone="primary">
+                  Added from check-in
+                </Text>
+              </View>
+            ) : null}
           </View>
         </View>
 
@@ -137,6 +149,11 @@ export function StopRow(props: Props) {
 }
 
 const styles = StyleSheet.create({
+  source: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.xs,
+  },
   row: {
     flexDirection: 'row',
     paddingHorizontal: space.lg,

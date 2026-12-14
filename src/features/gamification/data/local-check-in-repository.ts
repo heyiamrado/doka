@@ -1,13 +1,19 @@
+import { format } from 'date-fns';
+import { generateKeyBetween } from 'fractional-indexing';
 import { getDistance } from 'geolib';
 
 import { AppError } from '@/lib/app-error';
 import { newId } from '@/lib/ids';
-import { db, latency } from '@/lib/local-db';
+import { db, isoDate, latency, type Tables } from '@/lib/local-db';
+import type { Stop } from '@/features/planning/domain/types';
 
 import { earnedBy, type Badge } from '../domain/badges';
 import { blockReason } from '../domain/check-in-guard';
 import { scoreCheckIn } from '../domain/points-rules';
 import type { CheckInRepository } from './check-in-repository';
+
+const dayOf = ({ days }: Tables, tripId: string, at: string) =>
+  Object.values(days).find((day) => day.tripId === tripId && day.date === isoDate(new Date(at)));
 
 export const localCheckIns: CheckInRepository = {
   async checkIns(tripId) {
@@ -43,7 +49,8 @@ export const localCheckIns: CheckInRepository = {
 
   async checkIn(tripId, userId, input) {
     await latency();
-    const { trips, places, stops, checkIns, badges } = db.getState();
+    const state = db.getState();
+    const { trips, places, stops, checkIns, badges } = state;
     const trip = trips[tripId];
     const place = places[input.placeId];
     if (!trip || !place) throw new AppError('not-found', 'Place not found');
@@ -65,7 +72,10 @@ export const localCheckIns: CheckInRepository = {
     });
     if (reason) throw new AppError('validation', reason);
 
-    const stop = input.stopId ? stops[input.stopId] : undefined;
+    const day = dayOf(state, tripId, input.at);
+    const stop = input.stopId
+      ? stops[input.stopId]
+      : Object.values(stops).find((item) => item.dayId === day?.id && item.placeId === place.id);
     const checkIn = {
       id: newId(),
       tripId,
@@ -98,5 +108,39 @@ export const localCheckIns: CheckInRepository = {
       badges: { ...state.badges, ...Object.fromEntries(earned.map((badge) => [badge.id, badge])) },
     }));
     return { checkIn, badges: earned };
+  },
+
+  async addToPlan(checkInId) {
+    await latency();
+    const state = db.getState();
+    const checkIn = state.checkIns[checkInId];
+    if (!checkIn) throw new AppError('not-found', 'Check-in not found');
+    const linked = checkIn.stopId ? state.stops[checkIn.stopId] : undefined;
+    if (linked) return linked;
+    const day = dayOf(state, checkIn.tripId, checkIn.at);
+    if (!day) throw new AppError('validation', "This day isn't part of the trip.");
+    const time = format(checkIn.at, 'HH:mm');
+    const dayStops = Object.values(state.stops)
+      .filter((stop) => stop.dayId === day.id)
+      .sort((a, b) => (a.position < b.position ? -1 : 1));
+    const next = dayStops.findIndex((stop) => (stop.time ?? '99:99') > time);
+    const before = next === -1 ? dayStops.at(-1) : dayStops[next - 1];
+    const after = next === -1 ? undefined : dayStops[next];
+    const stop: Stop = {
+      id: newId(),
+      tripId: checkIn.tripId,
+      dayId: day.id,
+      placeId: checkIn.placeId,
+      position: generateKeyBetween(before?.position ?? null, after?.position ?? null),
+      time,
+      expectedCost: 0,
+      visit: 'arrived',
+      source: 'check-in',
+    };
+    db.setState((current) => ({
+      stops: { ...current.stops, [stop.id]: stop },
+      checkIns: { ...current.checkIns, [checkIn.id]: { ...checkIn, stopId: stop.id } },
+    }));
+    return stop;
   },
 };

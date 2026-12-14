@@ -25,6 +25,11 @@ export function VisitCard({ stop, place, canEdit, onVisit }: Props) {
   return (
     <Card>
       <Text variant="headline">Visit</Text>
+      {stop.source === 'check-in' ? (
+        <Text variant="callout" tone="primary">
+          Added from a check-in{stop.time ? ` at ${stop.time}` : ''}. It wasn&apos;t on the plan before.
+        </Text>
+      ) : null}
       {canEdit ? (
         <SegmentedControl
           options={options}

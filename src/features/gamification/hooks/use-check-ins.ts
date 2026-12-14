@@ -86,9 +86,9 @@ export function useCandidates(tripId: string) {
     )
     .sort(byDistance);
   const nearby = local
-    .filter((place) => !plannedIds.has(place.id) && !place.blurb)
+    .filter((place) => !plannedIds.has(place.id))
     .map((place) => candidate(place))
-    .filter((item) => item.distance === undefined || item.distance <= nearbyLimit)
+    .filter((item) => item.place.blurb || item.distance === undefined || item.distance <= nearbyLimit)
     .sort(byDistance)
     .slice(0, position ? 12 : 0);
 
@@ -129,4 +129,16 @@ export function useTripPoints(tripId: string) {
   return (checkIns.data ?? [])
     .filter((checkIn) => checkIn.userId === userId)
     .reduce((sum, checkIn) => sum + totalPoints(checkIn.points), 0);
+}
+
+export function useAddToPlan(tripId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (checkInId: string) => repositories.checkIns.addToPlan(checkInId),
+    onSettled: () =>
+      Promise.all([
+        client.invalidateQueries({ queryKey: tripKeys.journey(tripId) }),
+        client.invalidateQueries({ queryKey: tripKeys.stops(tripId) }),
+      ]),
+  });
 }

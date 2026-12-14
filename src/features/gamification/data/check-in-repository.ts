@@ -1,4 +1,5 @@
 import type { CheckIn } from '@/features/journey/domain/types';
+import type { Stop } from '@/features/planning/domain/types';
 
 import type { Badge } from '../domain/badges';
 
@@ -21,4 +22,5 @@ export type CheckInRepository = {
   ): Promise<{ checkIn: CheckIn; badges: Badge[] }>;
   badges(userId: string): Promise<Badge[]>;
   seeBadge(id: string): Promise<void>;
+  addToPlan(checkInId: string): Promise<Stop>;
 };

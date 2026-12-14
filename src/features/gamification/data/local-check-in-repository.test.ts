@@ -73,4 +73,42 @@ describe('localCheckIns', () => {
       (await localCheckIns.badges('user-jane')).find((badge) => badge.key === 'day_explorer')?.seenAt,
     ).toBeDefined();
   });
+
+  it('matches a place on today’s plan without being told the stop', async () => {
+    const { checkIn } = await localCheckIns.checkIn('trip-kampot', 'user-jane', {
+      placeId: 'place-bridge',
+      lat: 10.6124,
+      lng: 104.1792,
+      at: new Date().toISOString(),
+    });
+    expect(checkIn.stopId).toBe('stop-kampot-4');
+    expect(checkIn.points.map((line) => line.key)).toContain('planned_stop');
+    expect(db.getState().stops['stop-kampot-4']?.visit).toBe('arrived');
+  });
+
+  it('adds an unplanned check-in to the day in time order, marked as from a check-in', async () => {
+    const at = new Date();
+    at.setHours(14, 32, 0, 0);
+    const { checkIn } = await localCheckIns.checkIn('trip-kampot', 'user-jane', {
+      placeId: 'place-nightmarket',
+      lat: 10.6092,
+      lng: 104.1797,
+      at: at.toISOString(),
+    });
+    expect(checkIn.stopId).toBeUndefined();
+    const stop = await localCheckIns.addToPlan(checkIn.id);
+    expect(stop).toMatchObject({
+      dayId: 'trip-kampot-day-2',
+      time: '14:32',
+      visit: 'arrived',
+      source: 'check-in',
+    });
+    expect(db.getState().checkIns[checkIn.id]?.stopId).toBe(stop.id);
+    const day = Object.values(db.getState().stops)
+      .filter((item) => item.dayId === 'trip-kampot-day-2')
+      .sort((a, b) => (a.position < b.position ? -1 : 1))
+      .map((item) => item.time);
+    expect(day).toEqual(['08:30', '11:00', '14:32', '17:30']);
+    expect((await localCheckIns.addToPlan(checkIn.id)).id).toBe(stop.id);
+  });
 });

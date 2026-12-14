@@ -19,7 +19,13 @@ export function CandidateRow({ candidate, number, isBusy, onCheckIn }: Props) {
   const { place, stop, distance, reason } = candidate;
   const block = reasonText(candidate);
   const detail = [
-    stop ? `Planned${stop.time ? ` ${stop.time}` : ''}` : number ? `#${number}` : 'Nearby',
+    stop
+      ? `Planned${stop.time ? ` ${stop.time}` : ''}`
+      : place.blurb
+        ? '★ Featured'
+        : number
+          ? `#${number}`
+          : 'Nearby',
     distance !== undefined ? formatDistance(distance) : undefined,
   ]
     .filter(Boolean)

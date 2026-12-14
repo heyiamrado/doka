@@ -71,7 +71,7 @@ Groups `(auth)` and `(app)` have no layout of their own: every route is a screen
 - Day strip under the section control: one tile per day ("Day 2 / Mon 14 / 3 stops", "Free" when empty); opens on today during a trip, else day 1.
 - Day summary: "Monday, Dec 14 · 3 stops · ¥9,000 planned" with a list / map icon toggle.
 - Timeline: time column, numbered dot on a dashed rail, stop card (category tile, place name, "Museum · ¥3,800 · notes"). Tap opens the stop sheet; long press (250 ms, haptic) drags to reorder with `react-native-reorderable-list`, updating list and map instantly (optimistic).
-- Stop card: category tile (drawn SVG icons, same style as the money category icons), place name, "Museum · ¥3,800" and, once answered, "✓ Arrived" / "Skipped" (struck name, dimmed card, grey dot; arrived turns the dot green with a check).
+- Stop card: category tile (drawn SVG icons, same style as the money category icons), place name, "Museum · ¥3,800" and, once answered, "✓ Arrived" / "Skipped" (struck name, dimmed card, grey dot; arrived turns the dot green with a check). A stop created from a check-in has its own line "Added from check-in" (primary colour, pin icon), and its stop sheet says "Added from a check-in at 15:00. It wasn't on the plan before."
 - On today and past days a stop with no answer asks "Made it?" with **Arrived** / **Skipped** chips; the toast ("You made it to teamLab Planets", Doka `cheer`) has Undo.
 - Spend on a stop with linked expenses is a short progress bar plus "¥12,600 / ¥4,000" on one line.
 - Arrived stops offer "Share the moment": pick photos from the library; thumbnails sit in the card and open the photo viewer.
@@ -151,6 +151,9 @@ Groups `(auth)` and `(app)` have no layout of their own: every route is a screen
 - Screen readers hear the full sentence ("Get within 150 metres to check in").
 - Success: success haptic, Doka `cheer`, "Checked in at teamLab Planets", `PointsBurst` "+45 pts" (sun badge springs in, five sparks; static with Reduce Motion), breakdown (Museum visit +20 · First visit +15 · Planned stop +10 · On time +5), "Your trip total 150 pts", **Done**.
 - Refusals from the repository show an error toast ("You're too far away to check in here.").
+- Plan matching: a check-in at a place that is on that day's plan marks the stop Arrived (and earns the planned-stop bonus) even from a Nearby row. The success sheet confirms "Marked arrived on today's plan · Planned 08:30 · now Arrived".
+- Not on the plan: the success sheet asks "Not on today's plan — Add Kampot Old Market to today's plan at 15:00?" with **Not now** / **Add to plan**. Adding creates an arrived stop at the check-in time, placed in time order, and the card turns into "Added to today's plan · from this check-in".
+- Rows for featured places say "★ Featured · 17 km"; featured places are always in the Nearby list, even past 3 km.
 - Opened from the Journey tab (**Check in** on today's day of an active trip) and from Explore.
 
 ### Explore (tab)

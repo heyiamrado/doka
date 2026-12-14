@@ -94,7 +94,8 @@ The screen-facing `Member` adds `name`, resolved from the profile or `guestName`
 | time? | 'HH:mm' | planned time | `planned_time time` |
 | notes? | string | | `notes text` |
 | expectedCost | money | trip currency, 0 = free | `expected_cost_minor bigint` |
-| visit? | 'arrived' \| 'skipped' | unset = planned; set by hand now, by check-ins from CP10 | `visit stop_visit null` |
+| visit? | 'arrived' \| 'skipped' | unset = planned; set by hand or by a check-in | `visit stop_visit null` |
+| source? | 'check-in' | the stop was created from a check-in that wasn't on the plan ("Added from check-in") | `source stop_source null` |
 
 ### expenses (`Expense`, money)
 | Field | Type | Notes | DB column |
@@ -167,7 +168,7 @@ Locally stored as `Record<sessionId, TrackPoint[]>`; in the backend one row per 
 | tripId | string | | `trip_id uuid` |
 | userId | string | | `user_id uuid` |
 | sessionId? | string | open recording day at check-in time; splits the route into legs | `session_id uuid null` |
-| stopId? | string | planned stop it matches; marks that stop `visit = arrived` | `stop_id uuid null` |
+| stopId? | string | stop it matches: the one passed in, else the same place on the check-in's day; marks it `visit = arrived`. Set later when the user adds an unplanned check-in to the plan | `stop_id uuid null` |
 | placeId | string | | `place_id uuid` |
 | at | timestamp | route time while a walk is live, else now | `checked_in_at timestamptz` |
 | points | `{ key, points }[]` | breakdown; keys `base`, `first_visit`, `planned_stop`, `on_time` | rows in `points_ledger (check_in_id, rule_key, points)` |
@@ -229,6 +230,7 @@ Legs are not stored: the app splits a session's track at its check-ins (`splitLe
 
 ## Change log
 
+- 2026-12-14 — v10 (no reseed): `Stop.source = 'check-in'`; check-ins match the day's stop for the place by themselves; `addToPlan(checkInId)` creates an arrived stop at the check-in time and links it.
 - 2026-12-14 — v10: `badges` table (CP11); `Place.blurb` marks featured places; friends' check-ins seeded for the leaderboard.
 - 2026-12-14 — v9: active demo trip moves from Tokyo (JPY) to Kampot, Cambodia (USD with riel expenses); ids `*-tokyo-*` become `*-kampot-*`; Tokyo places replaced by Kampot places. No field changes.
 - 2026-12-14 — v8: `CheckIn.stopId`, `CheckIn.points`, `sessionId` optional (CP10); device store `demo-position`.

@@ -61,6 +61,7 @@ export type Stop = {
   notes?: string;
   expectedCost: number;
   visit?: Visit;
+  source?: 'check-in';
 };
 
 export type Visit = 'arrived' | 'skipped';

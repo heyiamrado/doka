@@ -31,6 +31,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done
 
 ## Log
 
+- 2026-12-14 — Check-ins match the day's plan by place (stop marked Arrived). Unplanned check-ins offer "Add to today's plan at 15:00"; the new stop is arrived and tagged "Added from check-in". Featured places also listed in Nearby (any distance). 97 unit tests.
 - 2026-12-14 — CP11: Points tab (hero, leaderboard, trip badges, check-in timeline), badge sheet with one-time celebration, Profile level + badges grid, Trip summary, Replay (Reanimated player, scrubber, speeds, photo pop-ups), Explore featured places first. Tested badges, levels, leaderboard, badge awarding. DB v10. 95 unit tests.
 - 2026-12-14 — Demo: active trip is now Kampot, Cambodia (USD, riel expenses, 20 Kampot places, day 1 walk in town), local DB v9. Trips: active card is animated glass (gradient, drifting orbs, sheen, light sweep; static with Reduce Motion); swipe left / right between Upcoming, Active and Past.
 - 2026-12-14 — CP10: check-in sheet (today's plan + nearby, one-line reasons), success moment (haptic, Doka cheer, `PointsBurst`, breakdown, trip total), Explore tab (map + quick check-in), Dev teleport, check-ins split live routes and mark stops arrived. Tested guard, points rules, check-in repository. DB v8. 88 unit tests.

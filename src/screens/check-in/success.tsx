@@ -9,6 +9,7 @@ import type { Place } from '@/features/planning';
 import { useCelebrate } from '@/screens/badges/use-celebrate';
 
 import { lineLabel } from './lines';
+import { PlanCard } from './plan-card';
 import { Button, Card, Doka, PointsBurst, Screen, Text, space } from '@/ui';
 
 export function Success({ checkIn, place }: { checkIn: CheckIn; place: Place }) {
@@ -47,6 +48,7 @@ export function Success({ checkIn, place }: { checkIn: CheckIn; place: Place }) 
           </Text>
         </View>
       </Card>
+      <PlanCard checkIn={checkIn} place={place} />
       <Button title="Done" onPress={() => router.back()} />
     </Screen>
   );
