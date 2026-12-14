@@ -1,29 +1,39 @@
 import * as Location from 'expo-location';
 import { useEffect } from 'react';
+import { AppState } from 'react-native';
 import { create } from 'zustand';
 
-import { useLocationAccess } from './location-access';
+import { useLocationAccess, type Access } from './location-access';
 
 export type Fix = { lat: number; lng: number; at: string };
 
 export const useGps = create<{ fix?: Fix }>(() => ({ fix: undefined }));
 
-export async function askLocation() {
-  const { status } = await Location.requestForegroundPermissionsAsync();
-  const access = status === 'granted' ? 'granted' : 'denied';
+const accessOf = ({ status, canAskAgain }: Location.LocationPermissionResponse): Access =>
+  status === 'granted' ? 'granted' : status === 'denied' && !canAskAgain ? 'denied' : 'unknown';
+
+const remember = (response: Location.LocationPermissionResponse) => {
+  const access = accessOf(response);
   useLocationAccess.getState().setAccess(access);
   return access;
-}
+};
+
+export const askLocation = async () => remember(await Location.requestForegroundPermissionsAsync());
+
+const syncLocation = () =>
+  Location.getForegroundPermissionsAsync()
+    .then(remember)
+    .catch(() => undefined);
 
 export function useGpsWatch() {
   const access = useLocationAccess((state) => state.access);
 
   useEffect(() => {
-    Location.getForegroundPermissionsAsync()
-      .then(({ status }) => {
-        if (status === 'granted') useLocationAccess.getState().setAccess('granted');
-      })
-      .catch(() => undefined);
+    syncLocation();
+    const listener = AppState.addEventListener('change', (state) => {
+      if (state === 'active') syncLocation();
+    });
+    return () => listener.remove();
   }, []);
 
   useEffect(() => {

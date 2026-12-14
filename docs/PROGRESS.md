@@ -31,6 +31,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done
 
 ## Log
 
+- 2026-12-14 — Fix: Explore kept showing "Open Settings" after turning location on; permission is re-read when the app becomes active.
 - 2026-12-14 — Real foreground GPS (ADR-0008): `expo-location` watch → `usePosition` (teleport → walk → GPS); Explore "Use my location"; Featured and Nearby follow the city you are in; 5 Phnom Penh places (DB v13). Place detail: category and city on one line.
 - 2026-12-14 — Trip "Starting from" (`Trip.origin`, DB v12): picked in New trip from your position or a city; Day 1 of the Plan shows the start card and a ⌂ start pin on the route map.
 - 2026-12-14 — Explore: removed the "Explore Kampot" title and its hint from the sheet; it opens on Featured.

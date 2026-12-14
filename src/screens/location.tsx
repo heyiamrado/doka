@@ -20,21 +20,18 @@ const reasons: { icon: IconName; text: string }[] = [
 
 export function LocationAccess({ tripId, dayId }: { tripId: string; dayId: string }) {
   const { colors } = useTheme();
-  const { access, setAccess } = useLocationAccess();
+  const access = useLocationAccess((state) => state.access);
   const start = useStartDay(tripId);
   const isDenied = access === 'denied';
 
   const allow = async () => {
-    if ((await askLocation()) === 'denied') return;
+    if ((await askLocation()) !== 'granted') return;
     start.mutate(dayId, {
       onSuccess: () => router.back(),
       onError: (error) => toast(error.message || "Couldn't start the day.", { isError: true }),
     });
   };
-  const later = () => {
-    setAccess('denied');
-    router.back();
-  };
+  const later = () => router.back();
 
   return (
     <Screen>

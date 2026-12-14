@@ -41,7 +41,7 @@ function Nearby({ trip }: { trip: Trip }) {
   const access = useLocationAccess((state) => state.access);
   const locate = async () => {
     if (access === 'denied') return Linking.openSettings();
-    if ((await askLocation()) === 'denied') toast('Location is off. You can turn it on in Settings.');
+    if ((await askLocation()) !== 'granted') toast('Location is off. You can turn it on in Settings.');
   };
 
   if (isLoading)
