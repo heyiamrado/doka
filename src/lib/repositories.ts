@@ -5,6 +5,7 @@ import { localJourney } from '@/features/journey/data/local-journey-repository';
 import { localMoney } from '@/features/money/data/local-money-repository';
 import { localItinerary } from '@/features/planning/data/local-itinerary-repository';
 import { localTrips } from '@/features/planning/data/local-trip-repository';
+import { localPlaces } from '@/features/places/data/local-place-repository';
 import { resetToSeed } from '@/lib/local-db';
 
 export const repositories = {
@@ -15,5 +16,6 @@ export const repositories = {
   money: localMoney,
   journey: localJourney,
   checkIns: localCheckIns,
+  places: localPlaces,
   demo: { reset: async () => resetToSeed() },
 };

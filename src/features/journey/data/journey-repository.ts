@@ -9,7 +9,7 @@ export type JourneyRepository = {
   append(sessionId: string, points: TrackPoint[]): Promise<void>;
   photos(tripId: string): Promise<Photo[]>;
   addPhotos(tripId: string, userId: string, inputs: PhotoInput[]): Promise<Photo[]>;
-  updatePhoto(id: string, changes: Pick<Photo, 'caption'>): Promise<Photo>;
+  updatePhoto(id: string, changes: Partial<Pick<Photo, 'caption' | 'isPublic'>>): Promise<Photo>;
   removePhoto(id: string): Promise<Photo>;
   restorePhoto(photo: Photo): Promise<Photo>;
 };

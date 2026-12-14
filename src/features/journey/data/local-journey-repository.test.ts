@@ -46,9 +46,10 @@ describe('localJourney', () => {
     expect(await localJourney.updatePhoto(photo.id, { caption: 'Lanterns' })).toMatchObject({
       caption: 'Lanterns',
     });
+    const ids = async () => (await localJourney.photos('trip-kampot')).map((item) => item.id);
     const removed = await localJourney.removePhoto(photo.id);
-    expect(await localJourney.photos('trip-kampot')).toHaveLength(0);
+    expect(await ids()).not.toContain(photo.id);
     await localJourney.restorePhoto(removed);
-    expect(await localJourney.photos('trip-kampot')).toHaveLength(1);
+    expect(await ids()).toContain(photo.id);
   });
 });

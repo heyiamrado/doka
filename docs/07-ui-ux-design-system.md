@@ -167,13 +167,19 @@ Groups `(auth)` and `(app)` have no layout of their own: every route is a screen
 
 ### Place detail (`trip/[tripId]/place/[placeId]`, full screen, no header)
 - Opened by tapping a featured card or any Explore row.
-- Top: a 420 px full-bleed photo with a soft scrim, a round dark-glass back button, and a gold-outlined "★ Featured" chip for featured places; the photo credit ("Photo: author · license") sits small at the bottom right.
-- A rounded sheet (28 px top corners) slides over the photo and holds the title: "LANDMARK · KAMPOT" kicker, name (display), blurb (muted).
+- Top: a 420 px full-bleed photo with a soft scrim; the photo credit ("Photo: author · license") sits small at the bottom right.
+- Scroll: the photo stays full width (no shrink, corners or dim) and moves up at half speed while the content slides over it (parallax); pulling down stretches it (Reanimated scroll handler, UI thread).
+- Fixed top bar over everything: round dark-glass back button; **Star** pill on the right ("Star · 4", turns gold foil "Starred · 5" when on, selection haptic, toast).
+- A rounded sheet (28 px top corners) holds the title: gold-outlined "★ Featured" chip for featured places, "LANDMARK · KAMPOT" kicker, name (display), blurb (muted).
 - Stats card: Away · Check-in range · You could earn (+45), with the points chips (Landmark visit +20 · First visit +15 · Planned stop +10).
 - "On your plan": every planned day for the place ("Tue, Dec 15 at 09:30 · Planned / Arrived / Skipped"), or "Not on your plan. Check in here and Doka will offer to add it."
 - "Check-ins here": who from the trip checked in, how long ago, points; or "Be the first!".
 - Small map with the pin and your position.
+- "Moments from travelers" (last): 2-column grid of public moment photos, caption and "Lena Hoffmann · 12 days ago" on a bottom shade; empty: "No public moments yet. Share a photo from your stop and switch it to Public."
 - Bottom bar: **Check in · +45 pts** (gold for featured, primary otherwise) or the one-line reason.
+
+### Photo viewer sharing
+- Your own stop moments show a pill next to the date: "🔒 Only trip" or "🌐 Public" (filled). Public moments appear on the place page for every traveler; toast "Shared on the place page" / "Only your trip can see it".
 
 ### Sample pictures
 - `assets/images/places/*.jpg`: eight real photos (Old Bridge Kampot, Bokor church, La Plantation pepper farm, Kep crab market, Eiffel Tower at night, Louvre, Tanah Lot, Tegallalang) from Wikimedia Commons, 1280 px wide, under CC0 / CC BY / CC BY-SA. Authors, licenses and sources are in `assets/images/places/CREDITS.md` and in `src/screens/place/image.ts` (`placePhoto(key) → { source, credit }`); the credit is shown on the detail screen.

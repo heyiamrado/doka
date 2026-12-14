@@ -29,6 +29,9 @@ erDiagram
   places ||--o{ check_ins : at
   sessions |o--o{ photos : "pinned on"
   stops |o--o{ photos : "moments of"
+  places |o--o{ photos : "public moments at"
+  profiles ||--o{ stars : gives
+  places ||--o{ stars : gets
 ```
 
 ## Tables
@@ -203,6 +206,18 @@ Lifetime points and level are not stored: points = sum of the user's check-in po
 | uri | string | local file URI now | `storage_path text` |
 | width / height | number | pixels, for the viewer's aspect ratio | `width int`, `height int` |
 | caption? | string | up to 140 chars | `caption text` |
+| placeId? | string | the stop's place, filled from `stopId` when the moment is added or shared | `place_id uuid null` |
+| isPublic? | boolean | moment shared on the place page for every traveler (owner toggles Public / Only trip in the viewer) | `is_public boolean default false` |
+
+### stars (`Star`, places)
+| Field | Type | Notes | DB column |
+|---|---|---|---|
+| id | string | `userId:placeId`, one star per user and place | `primary key (user_id, place_id)` |
+| userId | string | | `user_id uuid` |
+| placeId | string | | `place_id uuid` |
+| at | timestamp | when starred | `created_at timestamptz` |
+
+Public moments are not a table: they are `photos` with `isPublic` and a `placeId`, newest first, with the owner's profile name (`PlaceRepository.moments`).
 
 The leg of a photo is not stored: the app picks the leg whose time span holds `takenAt` (`legFor`).
 
@@ -216,6 +231,7 @@ Legs are not stored: the app splits a session's track at its check-ins (`splitLe
 - Day 1 walk: riverside hotel → Durian Roundabout → Old Market, then back to the hotel after a gap; check-ins at both. Dara (3 check-ins, 135 pts) and Mina (1, 50 pts) also checked in on day 1, so the leaderboard has Dara first and Jane second.
 - Featured places (with a blurb): Old French Bridge, Bokor Hill Station, La Plantation, Kep Crab Market; two each in Paris and Bali.
 - Badges: everyone has `first_steps` (Kampot); Jane has `budget_hero` and `all_square` from Bali.
+- Public moments (`moments.ts`): 7 CC0 Wikimedia Commons photos (remote URLs) by Lena, Arun and Sofia (travelers outside the trip, profiles only) and Dara and Mina: 4 at Bokor, 1 each at Kep Crab Market, La Plantation and Old Market (Mina's, a stop moment on Kampot day 1). 9 stars, e.g. Bokor has 4.
 - Other trips: Paris (planning), Bali (completed), Seoul (Mina's, joinable with `SEOUL1`).
 
 ## Device-only stores (never synced)
@@ -231,6 +247,7 @@ Legs are not stored: the app splits a session's track at its check-ins (`splitLe
 
 ## Change log
 
+- 2026-12-14 — v11 (reseed): `Photo.placeId`, `Photo.isPublic` (public moments on the place page); `stars` table; 3 traveler profiles and seeded public moments + stars.
 - 2026-12-14 — v10 (no reseed needed for old data, reset demo to see pictures): `Place.image` on the 8 featured places, with sample photos (credited).
 - 2026-12-14 — v10 (no reseed): `Stop.source = 'check-in'`; check-ins match the day's stop for the place by themselves; `addToPlan(checkInId)` creates an arrived stop at the check-in time and links it.
 - 2026-12-14 — v10: `badges` table (CP11); `Place.blurb` marks featured places; friends' check-ins seeded for the leaderboard.

@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 
 import { useSession } from '@/features/auth';
 import { useDemoPosition } from '@/lib/demo-position';
-import { tripKeys } from '@/lib/query/keys';
+import { placeKeys, tripKeys } from '@/lib/query/keys';
 import { repositories } from '@/lib/repositories';
 
 import { activeSeconds, distanceOf, legFor, segmentsOf, splitLegs } from '../domain/legs';
@@ -150,7 +150,11 @@ function usePhotoMutation<T, R>(tripId: string, run: (input: T) => Promise<R>) {
   const client = useQueryClient();
   return useMutation({
     mutationFn: run,
-    onSettled: () => client.invalidateQueries({ queryKey: [...tripKeys.journey(tripId), 'photos'] }),
+    onSettled: () =>
+      Promise.all([
+        client.invalidateQueries({ queryKey: [...tripKeys.journey(tripId), 'photos'] }),
+        client.invalidateQueries({ queryKey: placeKeys.root }),
+      ]),
   });
 }
 
@@ -160,8 +164,8 @@ export function useAddPhotos(tripId: string) {
 }
 
 export const useUpdatePhoto = (tripId: string) =>
-  usePhotoMutation(tripId, ({ id, caption }: { id: string; caption?: string }) =>
-    journey.updatePhoto(id, { caption }),
+  usePhotoMutation(tripId, ({ id, ...changes }: Pick<Photo, 'id' | 'caption' | 'isPublic'>) =>
+    journey.updatePhoto(id, changes),
   );
 
 export const useRemovePhoto = (tripId: string) =>

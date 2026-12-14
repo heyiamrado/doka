@@ -6,6 +6,7 @@ import { Pressable, StyleSheet, TextInput, View, useWindowDimensions } from 'rea
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Gallery, fitContainer } from 'react-native-zoom-toolkit';
 
+import { useSession } from '@/features/auth';
 import { usePhotos, useRemovePhoto, useRestorePhoto, useUpdatePhoto, type Photo } from '@/features/journey';
 import { useCanEdit } from '@/features/planning';
 import { EmptyState, Button, Icon, Text, radius, space, toast } from '@/ui';
@@ -51,6 +52,7 @@ export function PhotoViewer({ tripId, photoId }: { tripId: string; photoId: stri
   const insets = useSafeAreaInsets();
   const photos = usePhotos(tripId);
   const canEdit = useCanEdit(tripId);
+  const userId = useSession().data?.userId;
   const update = useUpdatePhoto(tripId);
   const remove = useRemovePhoto(tripId);
   const restore = useRestorePhoto(tripId);
@@ -139,9 +141,41 @@ export function PhotoViewer({ tripId, photoId }: { tripId: string; photoId: stri
               )
             }
           />
-          <Text variant="caption" style={styles.muted}>
-            {format(photo.takenAt, 'EEE d MMM · HH:mm')}
-          </Text>
+          <View style={styles.meta}>
+            <Text variant="caption" style={styles.muted}>
+              {format(photo.takenAt, 'EEE d MMM · HH:mm')}
+            </Text>
+            {photo.stopId && photo.userId === userId ? (
+              <Pressable
+                accessibilityRole="switch"
+                accessibilityLabel="Show on the place page"
+                accessibilityHint="Public moments are visible to every traveler"
+                accessibilityState={{ checked: !!photo.isPublic }}
+                onPress={() =>
+                  update.mutate(
+                    { id: photo.id, isPublic: !photo.isPublic },
+                    {
+                      onSuccess: (saved) =>
+                        toast(saved.isPublic ? 'Shared on the place page' : 'Only your trip can see it'),
+                      onError: () => toast("Couldn't change sharing.", { isError: true }),
+                    },
+                  )
+                }
+                style={[styles.share, photo.isPublic ? styles.shared : null]}
+              >
+                <Icon
+                  name={
+                    photo.isPublic ? { ios: 'globe', android: 'public' } : { ios: 'lock', android: 'lock' }
+                  }
+                  size={14}
+                  color={photo.isPublic ? dark : light}
+                />
+                <Text variant="caption" style={photo.isPublic ? styles.darkText : styles.light}>
+                  {photo.isPublic ? 'Public' : 'Only trip'}
+                </Text>
+              </Pressable>
+            ) : null}
+          </View>
         </View>
       ) : null}
     </View>
@@ -191,5 +225,26 @@ const styles = StyleSheet.create({
   },
   spacer: {
     width: 22,
+  },
+  meta: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  share: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.xs,
+    paddingHorizontal: space.md,
+    paddingVertical: space.xs,
+    borderRadius: radius.pill,
+    backgroundColor: 'rgba(255,255,255,0.15)',
+  },
+  shared: {
+    backgroundColor: light,
+  },
+  darkText: {
+    color: dark,
+    fontWeight: '700',
   },
 });

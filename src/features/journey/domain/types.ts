@@ -51,6 +51,8 @@ export type Photo = Coordinate & {
   width: number;
   height: number;
   caption?: string;
+  placeId?: string;
+  isPublic?: boolean;
 };
 
 export type PhotoInput = Omit<Photo, 'id' | 'tripId' | 'userId'>;

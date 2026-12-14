@@ -12,6 +12,10 @@ export const playerKeys = {
 
 export const placeKeys = {
   all: ['places'] as const,
+  root: ['place'] as const,
+  one: (id: string) => [...placeKeys.root, id] as const,
+  stars: (id: string) => [...placeKeys.one(id), 'stars'] as const,
+  moments: (id: string) => [...placeKeys.one(id), 'moments'] as const,
 };
 
 export const tripKeys = {

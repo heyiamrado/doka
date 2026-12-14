@@ -1,7 +1,8 @@
 import { format, formatDistanceToNowStrict } from 'date-fns';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { scoreCheckIn, totalPoints, useCandidates } from '@/features/gamification';
@@ -29,6 +30,9 @@ import {
 
 import { PlaceBackdrop } from './hero';
 import { placePhoto } from './image';
+import { Moments } from './moments';
+import { Parallax, heroHeight } from './parallax';
+import { TopBar } from './top-bar';
 
 export function PlaceDetail({ tripId, placeId }: { tripId: string; placeId: string }) {
   const { colors } = useTheme();
@@ -43,6 +47,10 @@ export function PlaceDetail({ tripId, placeId }: { tripId: string; placeId: stri
     router.push({ pathname: '/trip/[tripId]/check-in', params: { tripId, doneId: id } }),
   );
   const candidate = find(placeId);
+  const scroll = useSharedValue(0);
+  const onScroll = useAnimatedScrollHandler((event) => {
+    scroll.set(event.contentOffset.y);
+  });
 
   if (isLoading || !checkIns.data || !stops.data || !days.data) {
     return (
@@ -75,18 +83,22 @@ export function PlaceDetail({ tripId, placeId }: { tripId: string; placeId: stri
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.bg }]}>
-      <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 120 }}>
-        <View style={styles.hero}>
-          <PlaceBackdrop place={place} />
-          <View style={[styles.heroTop, { paddingTop: insets.top + space.sm }]}>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Back"
-              onPress={() => router.back()}
-              style={({ pressed }) => [styles.round, { opacity: pressed ? 0.7 : 1 }]}
-            >
-              <Icon name={{ ios: 'chevron.left', android: 'arrow_back' }} size={20} color="#ffffff" />
-            </Pressable>
+      <Parallax scroll={scroll}>
+        <PlaceBackdrop place={place} />
+        {photo ? (
+          <Text variant="caption" style={styles.credit}>
+            Photo: {photo.credit}
+          </Text>
+        ) : null}
+      </Parallax>
+      <Animated.ScrollView
+        onScroll={onScroll}
+        scrollEventThrottle={16}
+        contentContainerStyle={{ paddingBottom: insets.bottom + 120 }}
+      >
+        <View style={styles.spacer} />
+        <View style={[styles.sheet, { backgroundColor: colors.bg }]}>
+          <View style={styles.title}>
             {isFeatured ? (
               <View style={styles.featured}>
                 <Text variant="caption" style={styles.featuredText}>
@@ -94,16 +106,6 @@ export function PlaceDetail({ tripId, placeId }: { tripId: string; placeId: stri
                 </Text>
               </View>
             ) : null}
-          </View>
-          {photo ? (
-            <Text variant="caption" style={styles.credit}>
-              Photo: {photo.credit}
-            </Text>
-          ) : null}
-        </View>
-
-        <View style={[styles.sheet, { backgroundColor: colors.bg }]}>
-          <View style={styles.title}>
             <Text variant="caption" tone="muted" style={styles.kind}>
               {categories[place.category].label} · {place.city}
             </Text>
@@ -195,8 +197,10 @@ export function PlaceDetail({ tripId, placeId }: { tripId: string; placeId: stri
               inset={0}
             />
           </View>
+          <Moments placeId={place.id} />
         </View>
-      </ScrollView>
+      </Animated.ScrollView>
+      <TopBar placeId={place.id} />
 
       <View
         style={[
@@ -240,39 +244,27 @@ const styles = StyleSheet.create({
     padding: space.lg,
     gap: space.lg,
   },
-  hero: {
-    height: 420,
-    justifyContent: 'space-between',
-    backgroundColor: gold.black,
-  },
-  heroTop: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: space.lg,
-  },
-  round: {
-    width: 40,
-    height: 40,
-    borderRadius: radius.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: 'rgba(0, 0, 0, 0.35)',
+  spacer: {
+    height: heroHeight - 28,
   },
   featured: {
+    alignSelf: 'flex-start',
+    marginBottom: space.xs,
     paddingHorizontal: space.md,
     paddingVertical: space.xs,
     borderRadius: radius.pill,
     borderWidth: 1,
     borderColor: gold.base,
-    backgroundColor: 'rgba(0, 0, 0, 0.35)',
+    backgroundColor: gold.night,
   },
   featuredText: {
     color: gold.light,
     fontWeight: '700',
   },
   credit: {
-    alignSelf: 'flex-end',
+    position: 'absolute',
+    right: 0,
+    bottom: 0,
     marginBottom: 36,
     marginRight: space.lg,
     color: 'rgba(255, 255, 255, 0.7)',

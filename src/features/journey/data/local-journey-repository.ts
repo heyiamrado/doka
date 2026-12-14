@@ -96,7 +96,14 @@ export const localJourney: JourneyRepository = {
 
   async addPhotos(tripId, userId, inputs) {
     await latency();
-    const added = inputs.map((input) => ({ ...input, id: newId(), tripId, userId }));
+    const { stops } = db.getState();
+    const added = inputs.map((input) => ({
+      ...input,
+      id: newId(),
+      tripId,
+      userId,
+      placeId: input.stopId ? stops[input.stopId]?.placeId : undefined,
+    }));
     db.setState((state) => ({
       photos: { ...state.photos, ...Object.fromEntries(added.map((photo) => [photo.id, photo])) },
     }));
@@ -105,7 +112,9 @@ export const localJourney: JourneyRepository = {
 
   async updatePhoto(id, changes) {
     await latency();
-    return savePhoto({ ...findPhoto(id), ...changes });
+    const photo = findPhoto(id);
+    const placeId = photo.placeId ?? (photo.stopId ? db.getState().stops[photo.stopId]?.placeId : undefined);
+    return savePhoto({ ...photo, placeId, ...changes });
   },
 
   async removePhoto(id) {

@@ -5,8 +5,10 @@ import type { Day, Member, Place, Stop, Trip, Visit } from '@/features/planning/
 
 import type { Badge } from '@/features/gamification/domain/badges';
 import type { CheckIn, DaySession, Photo, TrackPoint } from '@/features/journey/domain/types';
+import type { Star } from '@/features/places/domain/types';
 import type { BudgetCategory, Expense, Settlement, Share } from '@/features/money/domain/types';
 
+import { createMoments } from './moments';
 import { createJourney } from './journey';
 import { createMoney } from './money';
 import { places } from './places';
@@ -29,6 +31,7 @@ export type Tables = {
   checkIns: Record<string, CheckIn>;
   photos: Record<string, Photo>;
   badges: Record<string, Badge>;
+  stars: Record<string, Star>;
 };
 
 export const demoUserId = 'user-jane';
@@ -53,6 +56,9 @@ const profiles: Profile[] = [
   { id: demoUserId, name: 'Jane Traveler', email: 'jane@example.com', homeCurrency: 'USD' },
   { id: 'user-dara', name: 'Sok Dara', email: 'dara@example.com', homeCurrency: 'KHR' },
   { id: 'user-mina', name: 'Mina Park', email: 'mina@example.com', homeCurrency: 'KRW' },
+  { id: 'user-lena', name: 'Lena Hoffmann', email: 'lena@example.com', homeCurrency: 'EUR' },
+  { id: 'user-arun', name: 'Arun Mehta', email: 'arun@example.com', homeCurrency: 'INR' },
+  { id: 'user-sofia', name: 'Sofia Reyes', email: 'sofia@example.com', homeCurrency: 'USD' },
 ];
 
 const plan: [trip: string, day: number, placeId: string, time: string, expectedCost: number][] = [
@@ -164,6 +170,7 @@ export function createSeed(today = new Date()): Tables {
   }));
 
   const money = createMoney((day) => shift(today, day - 2));
+  const moments = createMoments((day, time) => `${shift(today, day)}T${time}:00`, byId(places));
   const journey = createJourney(shift(today, -1), byId(places), demoUserId, shift(today, -87));
 
   return {
@@ -180,7 +187,8 @@ export function createSeed(today = new Date()): Tables {
     sessions: byId(journey.sessions),
     tracks: journey.tracks,
     checkIns: byId(journey.checkIns),
-    photos: {},
+    photos: byId(moments.photos),
     badges: byId(journey.badges),
+    stars: byId(moments.stars),
   };
 }
