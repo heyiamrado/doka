@@ -31,6 +31,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done
 
 ## Log
 
+- 2026-12-14 — New trip "Starting from" defaults to your current location (fills in when the GPS fix arrives, named by reverse geocoding), with a chip to ask permission or open Settings.
 - 2026-12-14 — Plan page decluttered: two-line day tiles, one-line day summary, no time column (time joins the cost line), no category / status / check-in text (icon and dot say it), spend as "X of Y" text, round ✓ / ✕ buttons instead of "Made it?" chips, no long-press hint.
 - 2026-12-14 — Plan map line follows roads via public OSRM (`features/routing`, `useRoad`, ADR-0009); falls back to the dashed straight line.
 - 2026-12-14 — Plan map pins show visit state: arrived green ✓, skipped grey with struck name (`MapPoint.visit`).

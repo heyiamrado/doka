@@ -34,3 +34,7 @@ export const roadKeys = {
   all: ['road'] as const,
   path: (key: string) => [...roadKeys.all, key] as const,
 };
+
+export const geoKeys = {
+  name: (key: string) => ['geo-name', key] as const,
+};

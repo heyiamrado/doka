@@ -11,7 +11,7 @@ import { dayCount, toIso } from '@/lib/dates';
 import { parseMoney } from '@/domain/money';
 import { Button, Doka, ProgressBar, Text, space, useTheme, type DokaPose } from '@/ui';
 
-import { Money, Review, When, Where, Who, useHere, type Draft } from './steps';
+import { Money, Review, When, Where, Who, startOf, useHere, type Draft } from './steps';
 
 const steps: { title: string; subtitle: string; pose: DokaPose }[] = [
   { title: 'Where to?', subtitle: 'Pick a city or type your own.', pose: 'explore' },
@@ -40,8 +40,8 @@ export function NewTrip() {
       budget: '',
       guests: [],
       name: '',
-      from: here?.name ?? '',
-      origin: here,
+      from: '',
+      isHere: true,
     };
   });
   const change = (changes: Partial<Draft>) => setDraft((current) => ({ ...current, ...changes }));
@@ -71,7 +71,7 @@ export function NewTrip() {
         endDate: toIso(draft.end),
         currency: draft.currency,
         budget,
-        origin: draft.origin,
+        origin: startOf(draft, here),
         guests: draft.guests,
       },
       { onSuccess: (trip) => router.replace(`/trip/${trip.id}/plan`) },

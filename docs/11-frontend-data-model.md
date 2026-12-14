@@ -55,7 +55,7 @@ erDiagram
 | status | 'planning' \| 'active' \| 'completed' \| 'archived' | | `status trip_status` |
 | inviteCode | string | 6 chars, unique | `invite_code text unique` |
 | budget? | money | trip total limit | `budget_minor bigint` |
-| origin? | `{ name, lat, lng }` | "Starting from": where the trip begins (e.g. Phnom Penh); picked in New trip from your current position (nearest known city) or a city chip; shown on Day 1 | `origin_name text null`, `origin geography(Point) null` |
+| origin? | `{ name, lat, lng }` | "Starting from": where the trip begins (e.g. Phnom Penh); defaults in New trip to your exact current position, named by reverse geocoding ("Tuol Kouk, Phnom Penh", nearest known city as fallback), or a city chip; shown on Day 1 | `origin_name text null`, `origin geography(Point) null` |
 | createdBy | string | user id | `created_by uuid` |
 
 ### members (`MemberRecord`, planning)
@@ -252,6 +252,7 @@ Legs are not stored: the app splits a session's track at its check-ins (`splitLe
 - 2026-12-14 — Fix: `location-access` re-syncs with the system permission when the app returns from Settings; `denied` means "can't ask again".
 - 2026-12-14 — v13 (reseed): 5 Phnom Penh places (Royal Palace and Wat Phnom featured; Royal Palace photo). Device: real GPS fix store (ADR-0008).
 - 2026-12-14 — v12 (reseed): `Trip.origin` ("Starting from"); Kampot starts from Phnom Penh. Destinations catalogue gained `lat` / `lng` (`nearestCity`).
+- 2026-12-14 — no version bump: `Trip.origin` from "my location" now stores the exact GPS point and a reverse-geocoded name instead of the nearest city's.
 - 2026-12-14 — v11 (reseed): `Photo.placeId`, `Photo.isPublic` (public moments on the place page); `stars` table; 3 traveler profiles and seeded public moments + stars.
 - 2026-12-14 — v10 (no reseed needed for old data, reset demo to see pictures): `Place.image` on the 8 featured places, with sample photos (credited).
 - 2026-12-14 — v10 (no reseed): `Stop.source = 'check-in'`; check-ins match the day's stop for the place by themselves; `addToPlan(checkInId)` creates an arrived stop at the check-in time and links it.

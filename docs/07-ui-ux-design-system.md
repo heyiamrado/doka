@@ -158,7 +158,7 @@ Groups `(auth)` and `(app)` have no layout of their own: every route is a screen
 - Opened from the Journey tab (**Check in** on today's day of an active trip) and from Explore.
 
 ### Starting from (trip origin)
-- New trip, Where step: under the destination, a "Starting from" field (house icon) with chips: "📍 My location · Phnom Penh" (current demo position, named after the nearest known city; preselected when there is a position) and city chips that filter as you type. Review shows a "Starting from" row. Trip settings shows it read-only.
+- New trip, Where step: under the destination, a "Starting from" field (house icon). By default it **is your current location** (`Draft.isHere`): the field fills itself as soon as a position arrives, named by reverse geocoding (`usePlaceName`, expo-location, "Tuol Kouk, Phnom Penh"; falls back to the nearest known city). The first chip shows the state: "📍 Tuol Kouk, Phnom Penh" (selected), "📍 Finding you…" (permission given, waiting for a fix), "📍 Use my current location" (asks permission, then selects), "📍 Turn on location" (denied → Settings). Typing or picking a city chip switches to that city; tapping the 📍 chip switches back. Saved as `Trip.origin` (name + exact lat/lng). Review shows a "Starting from" row. Trip settings shows it read-only.
 - Plan, Day 1 only: a dashed card above the first stop — house icon, "Starting from", **Phnom Penh**, "≈ 133 km to Durian Roundabout" (straight-line). The route map adds a dark ⌂ start pin; stop numbers stay 1, 2, 3 (`MapPoint.mark`).
 
 ### Explore (tab)
