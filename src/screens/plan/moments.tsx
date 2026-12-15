@@ -36,20 +36,22 @@ export function Moments({ photos, size = 52, onAdd, onOpen }: Props) {
       {onAdd ? (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Share a moment"
+          accessibilityLabel="Add photos"
           onPress={pick}
+          hitSlop={6}
           style={({ pressed }) => [
             styles.add,
-            photos.length === 0 ? styles.wide : box,
-            { borderColor: colors.sky, backgroundColor: colors.primarySoft, opacity: pressed ? 0.7 : 1 },
+            photos.length === 0 ? styles.wide : [box, { backgroundColor: colors.fill }],
+            { opacity: pressed ? 0.6 : 1 },
           ]}
         >
-          <Icon name={{ ios: 'camera.fill', android: 'photo_camera' }} size={18} color={colors.primary} />
           {photos.length === 0 ? (
-            <Text variant="callout" tone="primary">
-              Share the moment
+            <Text variant="callout" tone="primary" style={styles.label}>
+              Add photos
             </Text>
-          ) : null}
+          ) : (
+            <Icon name={{ ios: 'plus', android: 'add' }} size={18} color={colors.textMuted} />
+          )}
         </Pressable>
       ) : null}
     </ScrollView>
@@ -64,16 +66,14 @@ const styles = StyleSheet.create({
     borderRadius: radius.sm,
   },
   add: {
-    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: space.xs,
-    borderWidth: 1.5,
-    borderStyle: 'dashed',
     borderRadius: radius.sm,
   },
   wide: {
-    height: 40,
-    paddingHorizontal: space.md,
+    height: 32,
+  },
+  label: {
+    fontWeight: '600',
   },
 });

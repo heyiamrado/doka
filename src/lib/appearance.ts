@@ -26,6 +26,6 @@ export function useApplyAppearance() {
   const mode = useAppearance((state) => state.mode);
 
   useEffect(() => {
-    Appearance.setColorScheme(mode);
+    Appearance.setColorScheme?.(mode);
   }, [mode]);
 }

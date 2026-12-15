@@ -68,15 +68,17 @@ Groups `(auth)` and `(app)` have no layout of their own: every route is a screen
 - `/join` and `/join/<code>`: code field with Paste, live trip preview (stamp, dates, avatars), Join / Open trip / Sign in to join.
 
 ### Trip → Plan
-- Kept quiet on purpose: one line per fact, no repeated labels.
-- Day strip under the section control: one tile per day, two lines ("Day 2 / Mon 14"); the stop count is only in the accessibility label. Shared with Journey. Opens on today during a trip, else day 1.
-- Day summary: one muted line "3 stops · ¥9,000 planned" with a list / map icon toggle (no repeated day title).
-- Timeline: numbered dot on a dashed rail, stop card (category tile, place name, time line "08:30", and for stops with a planned cost a money bar: `ProgressBar` of spent / planned with "¥1,200 / ¥3,800" beside it; free stops show "· Free" on the time line). Tap opens the stop sheet; long press (250 ms, haptic) drags to reorder with `react-native-reorderable-list`, updating list and map instantly (optimistic).
-- Stop card: category tile (drawn SVG icons) says the category, so the text does not. Answered stops show it by the dot only: arrived = green dot with a check; skipped = grey dot, struck name, dimmed card. A stop created from a check-in has a small pin icon before its time line; its stop sheet says "Added from a check-in at 15:00. It wasn't on the plan before."
-- On today and past days a stop with no answer shows two small round buttons on the right: green ✓ (arrived) and grey ✕ (skipped), labelled "Mark … arrived/skipped" for screen readers; the toast ("You made it to teamLab Planets", Doka `cheer`) has Undo.
-- Spend on a stop with linked expenses replaces the cost in the time line: "11:00 · ¥12,600 of ¥4,000", warning colour when over.
-- Arrived stops offer "Share the moment": pick photos from the library; thumbnails sit in the card and open the photo viewer.
-- Footer: "Add stop". Empty day: Doka `explore` "Day 3 is wide open" + Add stop. Viewers see no add / drag.
+- Professional and quiet: one primary action on screen at a time, flat cards, few icons, no filler text.
+- Day strip (shared with Journey): calendar style, weekday small ("Tue") over the date large ("15"); only the selected day is filled; a 4 px dot under the date marks today. "Day 2" and the stop count are in the accessibility label only. Opens on today during a trip, else day 1.
+- Day bar: one muted line "3 stops · ¥9,000 planned" and a **List · Map** segmented switch (text, no icons).
+- Timeline rail: 26 px dots on a dashed line. Upcoming stop = outlined number; the **next** stop = filled blue; arrived = filled green check; skipped = faint outline, struck name, dimmed card.
+- Stop card: flat surface with a hairline border (blue border on the next stop), no shadow except while dragging. Content: place name (up to 2 lines) with the time at the right; one muted line of notes when there are notes (or a pin + "Added from a check-in"); a money bar when the stop has a planned cost: `ProgressBar` of spent / planned (blue, amber from 80 %, red when over) with "¥1,200 / ¥3,800" beside it (red when over). No planned cost: the spent amount as text, else nothing. No category tile.
+- Actions live in their own strip under a hairline at the bottom of the card:
+  - Only the next unanswered stop on today or a past day shows **Skip** (ghost) and **Arrived** (primary). Toast ("You made it to …", Doka `cheer`) with Undo.
+  - Arrived stops show their photos with a "+" tile, or a quiet "Add photos" text button.
+- Between stops: travel by road, "8 min · 3.1 km" with a small car icon, from the same OSRM route as the map (ADR-0009). Day 1 starts with a "Starting from Phnom Penh" row (home dot) and its leg to the first stop.
+- Tap a card opens the stop sheet; long press (250 ms, haptic) drags to reorder (`react-native-reorderable-list`, optimistic).
+- Footer: "Add stop". Empty day: Doka `explore` "Day 3 is wide open" + Add stop. Viewers see no add / drag / actions.
 - Map (`RouteMap` adapter in `src/ui/map`, MapLibre + OpenFreeMap tiles, ADR-0011): numbered pins, dashed line in stop order, fits the day; web falls back to an SVG sketch of the same route.
 
 ### Add stop (modal)
@@ -95,7 +97,7 @@ Groups `(auth)` and `(app)` have no layout of their own: every route is a screen
 - By day: planned as a dashed ghost bar, spent as a solid blue bar, "Today" highlighted; each day has a spoken label.
 - No limit and no plan: Doka `explore` "No budget yet" + Set budget.
 - Expected = stop costs (place category → Tickets / Food / Shopping / Other) + each category's "planned" extra (hotel, transport passes).
-- Plan tab stop cards show a money bar once the stop has a planned cost: fill = spent / planned (blue, amber from 80 %, red when over) and "¥12,600 / ¥4,000" beside it (warning tone when over). Stops with no planned cost show the spent amount or "Free" as text.
+- Plan tab stop cards show a money bar once the stop has a planned cost: fill = spent / planned (blue, amber from 80 %, red when over) and "¥12,600 / ¥4,000" beside it (red when over). Stops with no planned cost show the spent amount as text.
 - Budget alerts: crossing 80 % or 100 % (trip or category) shows a toast with Doka (`shy` / `oops`), once per threshold; the first look at a trip only records the current state.
 
 ### Edit budget (modal)

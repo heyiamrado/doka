@@ -1,8 +1,9 @@
+import { format } from 'date-fns';
 import * as Haptics from 'expo-haptics';
-import { Pressable, ScrollView, StyleSheet } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import type { Day } from '@/features/planning';
-import { dayLabel } from '@/lib/dates';
+import { dayLabel, toDate, toIso } from '@/lib/dates';
 import { Text, radius, space, useTheme } from '@/ui';
 
 type Props = {
@@ -14,6 +15,7 @@ type Props = {
 
 export function DayStrip({ days, value, caption, onChange }: Props) {
   const { colors } = useTheme();
+  const today = toIso(new Date());
   return (
     <ScrollView
       horizontal
@@ -29,19 +31,28 @@ export function DayStrip({ days, value, caption, onChange }: Props) {
             key={day.id}
             accessibilityRole="tab"
             accessibilityState={{ selected: isActive }}
-            accessibilityLabel={`Day ${index + 1}, ${dayLabel(day.date)}, ${label}`}
+            accessibilityLabel={`Day ${index + 1}${day.date === today ? ', today' : ''}, ${dayLabel(day.date)}, ${label}`}
             onPress={() => {
               Haptics.selectionAsync();
               onChange(day.id);
             }}
-            style={[styles.day, { backgroundColor: isActive ? colors.primary : colors.surface }]}
+            style={[styles.day, isActive ? { backgroundColor: colors.primary } : undefined]}
           >
             <Text variant="caption" tone={isActive ? 'onPrimary' : 'muted'}>
-              Day {index + 1}
+              {format(toDate(day.date), 'EEE')}
             </Text>
-            <Text variant="headline" tone={isActive ? 'onPrimary' : 'default'}>
-              {dayLabel(day.date)}
+            <Text variant="title" tone={isActive ? 'onPrimary' : 'default'} style={styles.date}>
+              {format(toDate(day.date), 'd')}
             </Text>
+            <View
+              style={[
+                styles.mark,
+                {
+                  backgroundColor:
+                    day.date === today ? (isActive ? colors.onPrimary : colors.primary) : 'transparent',
+                },
+              ]}
+            />
           </Pressable>
         );
       })}
@@ -56,15 +67,24 @@ const styles = StyleSheet.create({
   },
   strip: {
     paddingHorizontal: space.lg,
-    gap: space.sm,
+    gap: space.xs,
     alignItems: 'flex-start',
   },
   day: {
-    minWidth: 76,
-    paddingVertical: space.sm,
-    paddingHorizontal: space.md,
+    width: 48,
+    paddingTop: space.sm,
+    paddingBottom: space.xs,
     borderRadius: radius.md,
     borderCurve: 'continuous',
     alignItems: 'center',
+    gap: 2,
+  },
+  date: {
+    fontVariant: ['tabular-nums'],
+  },
+  mark: {
+    width: 4,
+    height: 4,
+    borderRadius: 2,
   },
 });

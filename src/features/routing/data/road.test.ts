@@ -1,4 +1,4 @@
-import { roadUrl, toPath } from './road';
+import { roadUrl, toRoad } from './road';
 
 describe('road', () => {
   it('builds an OSRM url with lng,lat pairs', () => {
@@ -10,8 +10,8 @@ describe('road', () => {
     expect(url).toContain('geometries=geojson');
   });
 
-  it('turns the route geometry into points', () => {
-    const path = toPath({
+  it('turns the route into points and legs', () => {
+    const road = toRoad({
       code: 'Ok',
       routes: [
         {
@@ -21,16 +21,18 @@ describe('road', () => {
               [104.2, 10.7],
             ],
           },
+          legs: [{ distance: 3100, duration: 480 }],
         },
       ],
     });
-    expect(path).toEqual([
+    expect(road.legs).toEqual([{ meters: 3100, seconds: 480 }]);
+    expect(road.path).toEqual([
       { lat: 10.6, lng: 104.1 },
       { lat: 10.7, lng: 104.2 },
     ]);
   });
 
   it('fails when there is no route', () => {
-    expect(() => toPath({ code: 'NoRoute' })).toThrow();
+    expect(() => toRoad({ code: 'NoRoute' })).toThrow();
   });
 });

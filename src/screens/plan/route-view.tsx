@@ -10,7 +10,7 @@ export function RouteView({ points, onSelect }: Omit<RouteMapProps, 'here'>) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const here = usePosition();
-  const path = useRoad(points);
+  const path = useRoad(points)?.path;
   const [isFull, setFull] = useState(false);
 
   const open = (id: string) => {

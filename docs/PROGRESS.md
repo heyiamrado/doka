@@ -31,6 +31,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done
 
 ## Log
 
+- 2026-12-15 — Plan page redesign (minimal, professional): only the next stop shows Skip / Arrived in its own card strip; flat hairline cards, outlined number dots (next = blue, arrived = green check); no category tile or "Free"; notes line added; road travel time and distance between stops (OSRM legs, `toRoad`); compact "Starting from" row; List · Map text switch; calendar day strip with a today dot (Journey too); "Add photos" text button replaces the dashed chip. Web: theme reads the saved appearance (fixes a crash: `Appearance.setColorScheme` is missing on web).
 - 2026-12-14 — Share receipt trip picker: each trip shows its dates under the place and a Now / Upcoming pill, so the right trip is easy to spot.
 - 2026-12-14 — Share a receipt: always asks which trip after reading (in-progress first, then upcoming, with a hint for costs before you set off like gas or repairs); no more auto-open with one trip. Shared receipts default the expense date to today, not the upcoming trip's start.
 - 2026-12-14 — Plan stop cards: money is a `ProgressBar` (spent / planned, blue → amber → red) with "spent / planned" beside it, instead of text only; free stops keep the text.

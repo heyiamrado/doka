@@ -1,2 +1,2 @@
 export { useRoad } from './hooks/use-road';
-export type { Point } from './data/road';
+export type { Leg, Point, Road } from './data/road';

@@ -1,34 +1,26 @@
-import { getDistance } from 'geolib';
 import { StyleSheet, View } from 'react-native';
 
-import type { Origin, Place } from '@/features/planning';
-import { formatDistance } from '@/lib/units';
-import { Icon, Text, radius, space, useTheme } from '@/ui';
+import type { Origin } from '@/features/planning';
+import type { Leg } from '@/features/routing';
+import { Icon, Text, space, useTheme } from '@/ui';
 
-export function StartRow({ origin, first }: { origin: Origin; first?: Place }) {
+import { LegLine } from './leg-line';
+
+export function StartRow({ origin, leg }: { origin: Origin; leg?: Leg }) {
   const { colors } = useTheme();
-  const away = first ? getDistance(origin, first) : undefined;
-  const detail = first && away !== undefined ? `≈ ${formatDistance(away)} to ${first.name}` : undefined;
-
   return (
-    <View
-      style={[styles.row, { backgroundColor: colors.surface, borderColor: colors.border }]}
-      accessible
-      accessibilityLabel={`Trip starts from ${origin.name}${detail ? `, ${detail}` : ''}`}
-    >
-      <View style={[styles.badge, { backgroundColor: colors.primarySoft }]}>
-        <Icon name={{ ios: 'house.fill', android: 'home' }} size={18} color={colors.primary} />
+    <View style={styles.row}>
+      <View style={styles.rail}>
+        <View style={[styles.dot, { backgroundColor: colors.primarySoft }]}>
+          <Icon name={{ ios: 'house.fill', android: 'home' }} size={14} color={colors.primary} />
+        </View>
+        <View style={[styles.line, { borderColor: colors.sky }]} />
       </View>
       <View style={styles.text}>
-        <Text variant="caption" tone="muted">
-          Starting from
+        <Text variant="callout" tone="muted" accessibilityLabel={`Trip starts from ${origin.name}`}>
+          Starting from <Text variant="callout">{origin.name}</Text>
         </Text>
-        <Text variant="headline">{origin.name}</Text>
-        {detail ? (
-          <Text variant="caption" tone="muted">
-            {detail}
-          </Text>
-        ) : null}
+        {leg ? <LegLine leg={leg} /> : null}
       </View>
     </View>
   );
@@ -37,23 +29,29 @@ export function StartRow({ origin, first }: { origin: Origin; first?: Place }) {
 const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.md,
-    padding: space.md,
-    marginBottom: space.md,
-    borderRadius: radius.lg,
-    borderCurve: 'continuous',
-    borderWidth: 1,
-    borderStyle: 'dashed',
+    gap: space.sm,
   },
-  badge: {
-    width: 40,
-    height: 40,
-    borderRadius: radius.pill,
+  rail: {
+    width: 28,
+    alignItems: 'center',
+  },
+  dot: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
   },
+  line: {
+    flex: 1,
+    minHeight: space.md,
+    borderLeftWidth: 2,
+    borderStyle: 'dashed',
+    marginTop: space.xs,
+  },
   text: {
     flex: 1,
+    paddingTop: 5,
+    paddingBottom: space.sm,
   },
 });

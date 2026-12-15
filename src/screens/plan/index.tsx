@@ -16,9 +16,10 @@ import {
 } from '@/features/planning';
 import { useAddPhotos, usePhotos } from '@/features/journey';
 import { useExpenses } from '@/features/money';
+import { useRoad } from '@/features/routing';
 import { formatMoney } from '@/domain/money';
 import { toIso } from '@/lib/dates';
-import { Button, EmptyState, IconButton, Skeleton, Text, space, toast } from '@/ui';
+import { Button, EmptyState, SegmentedControl, Skeleton, Text, space, toast, type MapPoint } from '@/ui';
 
 import { DayStrip } from './day-strip';
 import { RouteView } from './route-view';
@@ -26,6 +27,11 @@ import { StartRow } from './start-row';
 import { StopRow } from './stop-row';
 
 type Item = { stop: Stop; place: Place };
+
+const views = [
+  { value: 'list' as const, label: 'List' },
+  { value: 'map' as const, label: 'Map' },
+];
 
 function Loading() {
   return (
@@ -50,7 +56,31 @@ export function Plan({ tripId }: { tripId: string }) {
   const addPhotos = useAddPhotos(tripId);
   const expenses = useExpenses(tripId);
   const [picked, setPicked] = useState<string>();
-  const [isMap, setIsMap] = useState(false);
+  const [view, setView] = useState<'list' | 'map'>('list');
+
+  const today = toIso(new Date());
+  const placeById = new Map((places.data ?? []).map((place) => [place.id, place]));
+  const dayId = picked ?? days.data?.find((day) => day.date === today)?.id ?? days.data?.[0]?.id ?? '';
+  const dayNumber = (days.data ?? []).findIndex((item) => item.id === dayId) + 1;
+  const items: Item[] = (stops.data ?? []).flatMap((stop) => {
+    const place = placeById.get(stop.placeId);
+    return stop.dayId === dayId && place ? [{ stop, place }] : [];
+  });
+  const origin = dayNumber === 1 ? trip.data?.origin : undefined;
+  const points: MapPoint[] = [
+    ...(origin
+      ? [{ id: 'origin', lat: origin.lat, lng: origin.lng, label: `Start · ${origin.name}`, mark: '⌂' }]
+      : []),
+    ...items.map(({ stop, place }) => ({
+      id: stop.id,
+      lat: place.lat,
+      lng: place.lng,
+      label: place.name,
+      visit: stop.visit,
+    })),
+  ];
+  const legs = useRoad(points)?.legs ?? [];
+  const offset = origin ? 1 : 0;
 
   if (days.isError || stops.isError) {
     return (
@@ -68,22 +98,14 @@ export function Plan({ tripId }: { tripId: string }) {
   if (!trip.data || !days.data || !stops.data || !places.data) return <Loading />;
 
   const currency = trip.data.currency;
-  const placeById = new Map(places.data.map((place) => [place.id, place]));
   const counts = new Map<string, number>();
   for (const stop of stops.data) counts.set(stop.dayId, (counts.get(stop.dayId) ?? 0) + 1);
-  const today = toIso(new Date());
-  const dayId = picked ?? days.data.find((day) => day.date === today)?.id ?? days.data[0]?.id ?? '';
   const day = days.data.find((item) => item.id === dayId);
-  const dayNumber = days.data.findIndex((item) => item.id === dayId) + 1;
-  const items: Item[] = stops.data.flatMap((stop) => {
-    const place = placeById.get(stop.placeId);
-    return stop.dayId === dayId && place ? [{ stop, place }] : [];
-  });
   const spent = new Map<string, number>();
   for (const expense of expenses.data ?? []) {
     if (expense.stopId) spent.set(expense.stopId, (spent.get(expense.stopId) ?? 0) + expense.baseAmount);
   }
-  const origin = dayNumber === 1 ? trip.data.origin : undefined;
+  const nextId = items.find((item) => !item.stop.visit)?.stop.id;
   const total = items.reduce((sum, item) => sum + item.stop.expectedCost, 0);
   const addStop = () => router.push({ pathname: '/trip/[tripId]/stop/new', params: { tripId, dayId } });
   const openPhoto = (id: string) =>
@@ -105,32 +127,8 @@ export function Plan({ tripId }: { tripId: string }) {
         </EmptyState>
       );
     }
-    if (isMap) {
-      return (
-        <RouteView
-          points={[
-            ...(origin
-              ? [
-                  {
-                    id: 'origin',
-                    lat: origin.lat,
-                    lng: origin.lng,
-                    label: `Start · ${origin.name}`,
-                    mark: '⌂',
-                  },
-                ]
-              : []),
-            ...items.map(({ stop, place }) => ({
-              id: stop.id,
-              lat: place.lat,
-              lng: place.lng,
-              label: place.name,
-              visit: stop.visit,
-            })),
-          ]}
-          onSelect={(id) => id !== 'origin' && openStop(id)}
-        />
-      );
+    if (view === 'map') {
+      return <RouteView points={points} onSelect={(id) => id !== 'origin' && openStop(id)} />;
     }
     return (
       <ReorderableList
@@ -141,15 +139,16 @@ export function Plan({ tripId }: { tripId: string }) {
           reorder.mutate({ dayId, ids: reorderItems(items, from, to).map((item) => item.stop.id) })
         }
         contentContainerStyle={styles.list}
-        ListHeaderComponent={origin ? <StartRow origin={origin} first={items[0]?.place} /> : undefined}
+        ListHeaderComponent={origin ? <StartRow origin={origin} leg={legs[0]} /> : undefined}
         ListHeaderComponentStyle={styles.start}
         renderItem={({ item, index }) => (
           <StopRow
             stop={item.stop}
             place={item.place}
             number={index + 1}
+            leg={legs[index + offset]}
             isLast={index === items.length - 1}
-            isDue={!!day && day.date <= today}
+            isNext={!!day && day.date <= today && item.stop.id === nextId}
             currency={currency}
             canEdit={canEdit}
             actual={spent.get(item.stop.id) ?? 0}
@@ -224,11 +223,9 @@ export function Plan({ tripId }: { tripId: string }) {
           </Text>
         </View>
         {items.length > 0 ? (
-          <IconButton
-            icon={isMap ? { ios: 'list.bullet', android: 'list' } : { ios: 'map', android: 'map' }}
-            label={isMap ? 'Show list' : 'Show map'}
-            onPress={() => setIsMap(!isMap)}
-          />
+          <View style={styles.switch}>
+            <SegmentedControl options={views} value={view} onChange={setView} />
+          </View>
         ) : null}
       </View>
       {body()}
@@ -253,6 +250,9 @@ const styles = StyleSheet.create({
   },
   text: {
     flex: 1,
+  },
+  switch: {
+    width: 140,
   },
   list: {
     paddingBottom: space.xxxl,
