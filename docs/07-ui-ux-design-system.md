@@ -33,7 +33,8 @@ src/app/
 │  │  │  ├─ journey.tsx             Full map, day picker, legs, photos, record controls
 │  │  │  └─ points.tsx              Leaderboard, my check-ins, badges in this trip
 │  │  ├─ settings.tsx               Trip info, members, invite, status, delete
-│  │  ├─ stop/[stopId].tsx          Stop detail (form sheet)
+│  │  ├─ stop/[stopId].tsx          Stop page (pushed card)
+│  │  ├─ navigate/[stopId].tsx      Turn-by-turn to a stop (full screen)
 │  │  ├─ stop/new.tsx               Place search → add stop (modal)
 │  │  ├─ expense/new.tsx            Add / edit expense (modal, ?expenseId= to edit)
 │  │  ├─ expense/[expenseId].tsx    Expense detail / edit
@@ -74,10 +75,10 @@ Groups `(auth)` and `(app)` have no layout of their own: every route is a screen
 - Timeline rail: 26 px dots on a dashed line. Upcoming stop = outlined number; the **next** stop = filled blue; arrived = filled green check; skipped = faint outline, struck name, dimmed card.
 - Stop card: flat surface with a hairline border (blue border on the next stop), no shadow except while dragging. Content: place name (up to 2 lines) with the time at the right; one muted line of notes when there are notes (or a pin + "Added from a check-in"); a money bar when the stop has a planned cost: `ProgressBar` of spent / planned (blue, amber from 80 %, red when over) with "¥1,200 / ¥3,800" beside it (red when over). No planned cost: the spent amount as text, else nothing. No category tile.
 - Actions live in their own strip under a hairline at the bottom of the card:
-  - Only the next unanswered stop on today or a past day shows **Skip** (ghost), **Navigate** (soft) and **Arrived** (primary). Toast ("You made it to …", Doka `cheer`) with Undo.
+  - Only the next unanswered stop on today or a past day shows **Skip** (ghost), **Navigate** (soft, directions icon) and **Arrived** (primary). Toast ("You made it to …", Doka `cheer`) with Undo.
   - Arrived stops show their photos with a "+" tile, or a quiet "Add photos" text button.
 - Between stops: travel by road, "8 min · 3.1 km" with a small car icon, from the same OSRM route as the map (ADR-0009). Day 1 starts with a "Starting from Phnom Penh" row (home dot) and its leg to the first stop.
-- Tap a card opens the stop sheet; long press (250 ms, haptic) drags to reorder (`react-native-reorderable-list`, optimistic).
+- Tap a card opens the stop page; long press (250 ms, haptic) drags to reorder (`react-native-reorderable-list`, optimistic).
 - Footer: "Add stop". Empty day: Doka `explore` "Day 3 is wide open" + Add stop. Viewers see no add / drag / actions.
 - Map (`RouteMap` adapter in `src/ui/map`, MapLibre + OpenFreeMap tiles, ADR-0011): numbered pins, dashed line in stop order, fits the day; web falls back to an SVG sketch of the same route.
 
@@ -85,14 +86,14 @@ Groups `(auth)` and `(app)` have no layout of their own: every route is a screen
 - Step 1: "Places in Kampot" search (accent-insensitive) + category chips, rows with category tile and "Planned on day 2" when already used. Cities without demo places show a Doka empty state.
 - Step 2: place card with Change, then the stop form: day chips, time (native time picker), expected cost in trip currency, notes. New stops default to two hours after the day's last stop. Add → closes with a toast "Ghibli Museum added to day 5".
 
-### Stop (form sheet)
-- Place card, a Visit card (Planned / Arrived / Skipped and the moment photos; tap a photo to open the viewer), then the same form (changing the day moves the stop to the end of that day), Save changes, Remove stop. Remove closes the sheet and shows a toast with **Undo** that restores the stop in place. Viewers get read-only rows.
+### Stop page
+- Stop page (a normal pushed page titled "Stop", not a sheet, since the sheet glitched when dragged to full height and when returning from Navigate): place name (title) and "Food · Kampot"; **Navigate** (primary, with a directions icon); **Status** section: Planned / Arrived / Skipped segmented control, the check-in note, and the moment photos when arrived; **Details** section: day chips ("Tue 15"), time, expected cost, notes, and **Save changes**, which stays disabled until something changes (changing the day moves the stop to the end of that day); **Remove stop**. Remove goes back and shows a toast with **Undo** that restores the stop in place. Viewers get the same layout with read-only rows.
 
 ### Toasts
 - `toast(message, { action, isError })` from `@/ui` (`react-native-toast-message` with our own look): dark pill at the bottom, optional action in sky blue, 4 s.
 
 ### Navigate to a stop (`trip/[tripId]/navigate/[stopId]`)
-- Opens from **Navigate** on the Plan's next stop or in any stop sheet (viewers too). Full-screen, no header; the screen stays awake (`expo-keep-awake`).
+- Opens from **Navigate** on the Plan's next stop or on any stop page (viewers too). Full-screen, no header; the screen stays awake (`expo-keep-awake`).
 - Map (`NavMap`, MapLibre): follows you at street zoom with the road route (6 px blue on a white casing) and the stop pin; pan to look around, **Follow me** brings the camera back.
 - Top card (blue): turn icon, distance to the next turn ("200 m") and the instruction ("Turn left onto Street 1", "Take exit 2 at the roundabout", "Arrive at Epic Arts Café"). Built from OSRM steps (ADR-0009); the route is re-asked whenever you move about 100 m, keeping the old one on screen meanwhile.
 - Bottom panel: place name; "8 min · 3.1 km · arrive 11:42"; **End**. Within the place radius (at least 50 m) the top card says "You're at …" and **Arrived** marks the stop arrived, toasts and closes.
@@ -337,7 +338,7 @@ Import everything from `@/ui`. Built in CP01 unless noted.
 | `Screen` | Scrolling screen with background, padding, optional large rounded `title` (tab screens) |
 | `Text` | `variant` from the type ramp, `tone` for colour (`default · muted · primary · onPrimary · success · warning · danger`) |
 | `Icon` | `expo-symbols` for small in-screen icons: `name={{ ios: 'map', android: 'map' }}` |
-| `Button` | Pill; `primary / secondary / ghost / danger`, `sm / md / lg`, loading, disabled, light haptic |
+| `Button` | Pill; `primary / secondary / ghost / danger`, `sm / md / lg`, optional leading `icon`, loading, disabled, light haptic |
 | `IconButton` | Requires `label`; `filled` for the round primary version |
 | `Card` | Rounded surface with padding and soft shadow; content via `children` |
 | `Chip`, `ChipGroup` | Single or `multiple` select, selection haptic |

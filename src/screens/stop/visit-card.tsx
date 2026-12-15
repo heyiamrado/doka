@@ -3,7 +3,9 @@ import { router } from 'expo-router';
 import { useAddPhotos, usePhotos } from '@/features/journey';
 import type { Place, Stop, Visit } from '@/features/planning';
 import { Moments } from '@/screens/plan/moments';
-import { Card, SegmentedControl, Text } from '@/ui';
+import { StyleSheet, View } from 'react-native';
+
+import { SegmentedControl, Text, space } from '@/ui';
 
 type Props = {
   stop: Stop;
@@ -23,10 +25,9 @@ export function VisitCard({ stop, place, canEdit, onVisit }: Props) {
   const add = useAddPhotos(stop.tripId);
 
   return (
-    <Card>
-      <Text variant="headline">Visit</Text>
+    <View style={styles.box}>
       {stop.source === 'check-in' ? (
-        <Text variant="callout" tone="primary">
+        <Text variant="callout" tone="muted">
           Added from a check-in{stop.time ? ` at ${stop.time}` : ''}. It wasn&apos;t on the plan before.
         </Text>
       ) : null}
@@ -44,7 +45,7 @@ export function VisitCard({ stop, place, canEdit, onVisit }: Props) {
       {stop.visit === 'arrived' && (photos.length > 0 || canEdit) ? (
         <Moments
           photos={photos}
-          size={88}
+          size={72}
           onAdd={
             canEdit
               ? (picked) =>
@@ -67,6 +68,12 @@ export function VisitCard({ stop, place, canEdit, onVisit }: Props) {
           }
         />
       ) : null}
-    </Card>
+    </View>
   );
 }
+
+const styles = StyleSheet.create({
+  box: {
+    gap: space.md,
+  },
+});

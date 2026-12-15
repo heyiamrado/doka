@@ -2,17 +2,15 @@ import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import type { Place } from '@/features/planning';
-import { Card, Text, space } from '@/ui';
+import { Text, space } from '@/ui';
 
 import { categories } from './category';
-import { PlaceTile } from './place-tile';
 
 export function PlaceHeader({ place, action }: { place: Place; action?: ReactNode }) {
   return (
-    <Card style={styles.card}>
-      <PlaceTile category={place.category} size={52} />
+    <View style={styles.row}>
       <View style={styles.text}>
-        <Text variant="title" numberOfLines={2}>
+        <Text variant="title" numberOfLines={2} accessibilityRole="header">
           {place.name}
         </Text>
         <Text variant="callout" tone="muted">
@@ -20,14 +18,15 @@ export function PlaceHeader({ place, action }: { place: Place; action?: ReactNod
         </Text>
       </View>
       {action}
-    </Card>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  card: {
+  row: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: space.md,
   },
   text: {
     flex: 1,

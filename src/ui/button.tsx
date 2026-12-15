@@ -1,6 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import { ActivityIndicator, Pressable, type StyleProp, type ViewStyle } from 'react-native';
 
+import { Icon, type IconName } from './icon';
 import { Text, type TextTone } from './text';
 import { gold, radius, space, touch, useTheme, type Colors } from './theme';
 
@@ -25,6 +26,7 @@ type Props = {
   loading?: boolean;
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
+  icon?: IconName;
 };
 
 export function Button({
@@ -35,10 +37,17 @@ export function Button({
   loading,
   disabled,
   style,
+  icon,
 }: Props) {
   const { colors } = useTheme();
   const { background, tone } = look[variant];
   const isInactive = disabled || loading;
+  const ink =
+    variant === 'gold'
+      ? gold.ink
+      : background === 'primary'
+        ? colors.onPrimary
+        : colors[tone === 'danger' ? 'danger' : 'primary'];
 
   const press = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -58,6 +67,8 @@ export function Button({
           minHeight: height[size],
           paddingHorizontal: size === 'sm' ? space.md : space.xl,
           borderRadius: radius.pill,
+          flexDirection: 'row',
+          gap: space.xs,
           alignItems: 'center',
           justifyContent: 'center',
           backgroundColor: background ? colors[background] : 'transparent',
@@ -69,17 +80,18 @@ export function Button({
       ]}
     >
       {loading ? (
-        <ActivityIndicator
-          color={variant === 'gold' ? gold.ink : background === 'primary' ? colors.onPrimary : colors.primary}
-        />
+        <ActivityIndicator color={ink} />
       ) : (
-        <Text
-          variant={size === 'sm' ? 'callout' : 'headline'}
-          tone={tone}
-          style={variant === 'gold' ? { color: gold.ink, fontWeight: '800' } : undefined}
-        >
-          {title}
-        </Text>
+        <>
+          {icon ? <Icon name={icon} size={size === 'sm' ? 16 : 20} color={ink} /> : null}
+          <Text
+            variant={size === 'sm' ? 'callout' : 'headline'}
+            tone={tone}
+            style={variant === 'gold' ? { color: gold.ink, fontWeight: '800' } : undefined}
+          >
+            {title}
+          </Text>
+        </>
       )}
     </Pressable>
   );

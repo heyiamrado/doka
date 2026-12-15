@@ -12,11 +12,14 @@ import {
 } from '@/features/planning';
 import { formatMoney } from '@/domain/money';
 import { dayTitle } from '@/lib/dates';
-import { Button, Card, EmptyState, ListRow, Screen, Skeleton, toast } from '@/ui';
+import { Button, EmptyState, ListRow, Screen, Skeleton, toast, type IconName } from '@/ui';
 
 import { StopForm } from './form';
 import { PlaceHeader } from './place-header';
+import { Section } from './section';
 import { VisitCard } from './visit-card';
+
+const navigateIcon: IconName = { ios: 'arrow.triangle.turn.up.right.diamond.fill', android: 'directions' };
 
 export function StopDetail({ tripId, stopId }: { tripId: string; stopId: string }) {
   const trip = useTrip(tripId);
@@ -62,21 +65,21 @@ export function StopDetail({ tripId, stopId }: { tripId: string; stopId: string 
       onError: () => toast("Couldn't remove the stop. Please try again.", { isError: true }),
     });
 
+  const navigate = () =>
+    router.push({
+      pathname: '/trip/[tripId]/navigate/[stopId]',
+      params: { tripId, stopId: current.id },
+    });
+
   if (!canEdit) {
     return (
       <Screen>
         <PlaceHeader place={place} />
-        <Button
-          title="Navigate"
-          onPress={() =>
-            router.push({
-              pathname: '/trip/[tripId]/navigate/[stopId]',
-              params: { tripId, stopId: current.id },
-            })
-          }
-        />
-        <VisitCard stop={current} place={place} canEdit={false} />
-        <Card>
+        <Button title="Navigate" icon={navigateIcon} onPress={navigate} />
+        <Section title="Status">
+          <VisitCard stop={current} place={place} canEdit={false} />
+        </Section>
+        <Section title="Details">
           <ListRow title="Day" subtitle={day ? `Day ${dayNumber.get(day.id)} · ${dayTitle(day.date)}` : ''} />
           <ListRow title="Time" subtitle={current.time ?? 'Any time'} />
           <ListRow
@@ -84,7 +87,7 @@ export function StopDetail({ tripId, stopId }: { tripId: string; stopId: string 
             subtitle={current.expectedCost ? formatMoney(current.expectedCost, currency) : 'Free'}
           />
           {current.notes ? <ListRow title="Notes" subtitle={current.notes} /> : null}
-        </Card>
+        </Section>
       </Screen>
     );
   }
@@ -92,47 +95,46 @@ export function StopDetail({ tripId, stopId }: { tripId: string; stopId: string 
   return (
     <Screen>
       <PlaceHeader place={place} />
-      <Button
-        title="Navigate"
-        onPress={() =>
-          router.push({
-            pathname: '/trip/[tripId]/navigate/[stopId]',
-            params: { tripId, stopId: current.id },
-          })
-        }
-      />
-      <VisitCard
-        stop={current}
-        place={place}
-        canEdit
-        onVisit={(visit) =>
-          update.mutate(
-            { id: current.id, changes: { visit } },
-            { onError: () => toast("Couldn't save the visit. Please try again.", { isError: true }) },
-          )
-        }
-      />
-      <StopForm
-        days={days.data}
-        currency={currency}
-        initial={current}
-        submitLabel="Save changes"
-        loading={update.isPending}
-        onSubmit={(changes) =>
-          update.mutate(
-            { id: current.id, changes },
-            {
-              onSuccess: (saved) => {
-                router.back();
-                toast(
-                  saved.dayId === current.dayId ? 'Stop saved' : `Moved to day ${dayNumber.get(saved.dayId)}`,
-                );
+      <Button title="Navigate" icon={navigateIcon} onPress={navigate} />
+      <Section title="Status">
+        <VisitCard
+          stop={current}
+          place={place}
+          canEdit
+          onVisit={(visit) =>
+            update.mutate(
+              { id: current.id, changes: { visit } },
+              { onError: () => toast("Couldn't save the visit. Please try again.", { isError: true }) },
+            )
+          }
+        />
+      </Section>
+      <Section title="Details">
+        <StopForm
+          days={days.data}
+          currency={currency}
+          initial={current}
+          submitLabel="Save changes"
+          isEdit
+          loading={update.isPending}
+          onSubmit={(changes) =>
+            update.mutate(
+              { id: current.id, changes },
+              {
+                onSuccess: (saved) => {
+                  router.back();
+                  toast(
+                    saved.dayId === current.dayId
+                      ? 'Stop saved'
+                      : `Moved to day ${dayNumber.get(saved.dayId)}`,
+                  );
+                },
+                onError: () => toast("Couldn't save the stop. Please try again.", { isError: true }),
               },
-              onError: () => toast("Couldn't save the stop. Please try again.", { isError: true }),
-            },
-          )
-        }
-      />
+            )
+          }
+        />
+      </Section>
       <Button title="Remove stop" variant="danger" loading={remove.isPending} onPress={removeStop} />
     </Screen>
   );

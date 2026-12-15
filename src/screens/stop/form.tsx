@@ -14,15 +14,21 @@ type Props = {
   initial: StopValues;
   submitLabel: string;
   loading?: boolean;
+  isEdit?: boolean;
   onSubmit: (values: StopValues) => void;
 };
 
-export function StopForm({ days, currency, initial, submitLabel, loading, onSubmit }: Props) {
+export function StopForm({ days, currency, initial, submitLabel, loading, isEdit, onSubmit }: Props) {
   const [dayId, setDayId] = useState(initial.dayId);
   const [time, setTime] = useState(fromTime(initial.time ?? '09:00'));
   const [notes, setNotes] = useState(initial.notes ?? '');
   const [cost, setCost] = useState(initial.expectedCost ? moneyText(initial.expectedCost, currency) : '');
   const parsed = cost === '' ? 0 : parseMoney(cost, currency);
+  const isChanged =
+    dayId !== initial.dayId ||
+    toTime(time) !== (initial.time ?? '09:00') ||
+    (notes.trim() || undefined) !== initial.notes ||
+    parsed !== initial.expectedCost;
 
   return (
     <View style={styles.form}>
@@ -31,10 +37,7 @@ export function StopForm({ days, currency, initial, submitLabel, loading, onSubm
           Day
         </Text>
         <ChipGroup
-          options={days.map((day, index) => ({
-            value: day.id,
-            label: `Day ${index + 1} · ${dayLabel(day.date)}`,
-          }))}
+          options={days.map((day) => ({ value: day.id, label: dayLabel(day.date) }))}
           selected={[dayId]}
           onChange={([id]) => id && setDayId(id)}
         />
@@ -59,7 +62,7 @@ export function StopForm({ days, currency, initial, submitLabel, loading, onSubm
       <Button
         title={submitLabel}
         loading={loading}
-        disabled={parsed === undefined}
+        disabled={parsed === undefined || (isEdit && !isChanged)}
         onPress={() =>
           parsed !== undefined &&
           onSubmit({ dayId, time: toTime(time), notes: notes.trim() || undefined, expectedCost: parsed })

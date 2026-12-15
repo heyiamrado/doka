@@ -144,6 +144,7 @@ export function StopRow(props: Props) {
               />
               <Button
                 title="Navigate"
+                icon={{ ios: 'arrow.triangle.turn.up.right.diamond.fill', android: 'directions' }}
                 variant="secondary"
                 size="sm"
                 style={styles.action}
