@@ -44,3 +44,10 @@ export type JourneyMapProps = {
   onPin?: (id: string) => void;
   sheetTop?: SharedValue<number>;
 };
+
+export type NavMapProps = {
+  here?: LatLng;
+  path?: LatLng[];
+  target: MapPoint;
+  inset: number;
+};

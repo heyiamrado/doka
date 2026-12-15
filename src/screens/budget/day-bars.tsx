@@ -15,11 +15,14 @@ export function DayBars({ days, currency }: { days: BudgetSummary['days']; curre
   return (
     <View style={styles.wrap}>
       <View style={styles.legend}>
-        <View style={[styles.key, { backgroundColor: colors.primarySoft, borderColor: colors.sky }]} />
+        <Text variant="headline" style={styles.title}>
+          By day
+        </Text>
+        <View style={[styles.key, { backgroundColor: colors.primarySoft }]} />
         <Text variant="caption" tone="muted">
           Planned
         </Text>
-        <View style={[styles.key, { backgroundColor: colors.primary, borderColor: colors.primary }]} />
+        <View style={[styles.key, { backgroundColor: colors.primary }]} />
         <Text variant="caption" tone="muted">
           Spent
         </Text>
@@ -41,7 +44,6 @@ export function DayBars({ days, currency }: { days: BudgetSummary['days']; curre
                     {
                       height: (day.expected / max) * height,
                       backgroundColor: colors.primarySoft,
-                      borderColor: colors.sky,
                     },
                   ]}
                 />
@@ -79,11 +81,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: space.xs,
   },
+  title: {
+    flex: 1,
+  },
   key: {
-    width: 12,
-    height: 12,
-    borderRadius: 3,
-    borderWidth: 1,
+    width: 10,
+    height: 10,
+    borderRadius: 2,
     marginLeft: space.sm,
   },
   chart: {
@@ -105,8 +109,6 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: 0,
     width: '100%',
-    borderWidth: 1,
-    borderStyle: 'dashed',
     borderRadius: radius.sm,
   },
   bar: {

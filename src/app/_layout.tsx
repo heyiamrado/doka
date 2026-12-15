@@ -95,6 +95,10 @@ function Navigator() {
           />
           <Stack.Screen name="(app)/trip/[tripId]/stop/[stopId]" options={sheet} />
           <Stack.Screen
+            name="(app)/trip/[tripId]/navigate/[stopId]"
+            options={{ headerShown: false, presentation: 'fullScreenModal' }}
+          />
+          <Stack.Screen
             name="(app)/trip/[tripId]/expense/new"
             options={{ presentation: 'modal', title: 'Add expense' }}
           />

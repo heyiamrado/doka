@@ -24,6 +24,7 @@ type Props = {
   actual: number;
   onPress: () => void;
   onVisit: (visit: Visit) => void;
+  onNavigate: () => void;
   photos: Photo[];
   onAddPhotos: (picked: Picked[]) => void;
   onOpenPhoto: (id: string) => void;
@@ -140,6 +141,13 @@ export function StopRow(props: Props) {
                 size="sm"
                 style={styles.action}
                 onPress={() => props.onVisit('skipped')}
+              />
+              <Button
+                title="Navigate"
+                variant="secondary"
+                size="sm"
+                style={styles.action}
+                onPress={props.onNavigate}
               />
               <Button
                 title="Arrived"

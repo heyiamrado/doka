@@ -74,7 +74,7 @@ Groups `(auth)` and `(app)` have no layout of their own: every route is a screen
 - Timeline rail: 26 px dots on a dashed line. Upcoming stop = outlined number; the **next** stop = filled blue; arrived = filled green check; skipped = faint outline, struck name, dimmed card.
 - Stop card: flat surface with a hairline border (blue border on the next stop), no shadow except while dragging. Content: place name (up to 2 lines) with the time at the right; one muted line of notes when there are notes (or a pin + "Added from a check-in"); a money bar when the stop has a planned cost: `ProgressBar` of spent / planned (blue, amber from 80 %, red when over) with "¥1,200 / ¥3,800" beside it (red when over). No planned cost: the spent amount as text, else nothing. No category tile.
 - Actions live in their own strip under a hairline at the bottom of the card:
-  - Only the next unanswered stop on today or a past day shows **Skip** (ghost) and **Arrived** (primary). Toast ("You made it to …", Doka `cheer`) with Undo.
+  - Only the next unanswered stop on today or a past day shows **Skip** (ghost), **Navigate** (soft) and **Arrived** (primary). Toast ("You made it to …", Doka `cheer`) with Undo.
   - Arrived stops show their photos with a "+" tile, or a quiet "Add photos" text button.
 - Between stops: travel by road, "8 min · 3.1 km" with a small car icon, from the same OSRM route as the map (ADR-0009). Day 1 starts with a "Starting from Phnom Penh" row (home dot) and its leg to the first stop.
 - Tap a card opens the stop sheet; long press (250 ms, haptic) drags to reorder (`react-native-reorderable-list`, optimistic).
@@ -91,10 +91,18 @@ Groups `(auth)` and `(app)` have no layout of their own: every route is a screen
 ### Toasts
 - `toast(message, { action, isError })` from `@/ui` (`react-native-toast-message` with our own look): dark pill at the bottom, optional action in sky blue, 4 s.
 
+### Navigate to a stop (`trip/[tripId]/navigate/[stopId]`)
+- Opens from **Navigate** on the Plan's next stop or in any stop sheet (viewers too). Full-screen, no header; the screen stays awake (`expo-keep-awake`).
+- Map (`NavMap`, MapLibre): follows you at street zoom with the road route (6 px blue on a white casing) and the stop pin; pan to look around, **Follow me** brings the camera back.
+- Top card (blue): turn icon, distance to the next turn ("200 m") and the instruction ("Turn left onto Street 1", "Take exit 2 at the roundabout", "Arrive at Epic Arts Café"). Built from OSRM steps (ADR-0009); the route is re-asked whenever you move about 100 m, keeping the old one on screen meanwhile.
+- Bottom panel: place name; "8 min · 3.1 km · arrive 11:42"; **End**. Within the place radius (at least 50 m) the top card says "You're at …" and **Arrived** marks the stop arrived, toasts and closes.
+- No position: "Finding you…" / "Location is off" with **Use my location** or **Open Settings**. Offline / no route: "Can't load directions" + **Try again**.
+
 ### Trip → Budget
-- Hero card: animated `BudgetRing` (spent / limit or plan, %), state badge with icon + words ("On track", "Close to the limit", "Over budget", "No limit set") and "¥147,160 left", time line ("4 days left · about ¥36,790 a day", "Starts in 60 days", "Trip finished"), **Edit budget**.
-- Category rows: tile, label, variance pill ("¥43,200 left" / "¥2,000 over" / "Nothing planned"), progress bar, "¥16,800 of ¥60,000" and, at 80 % or more, an icon + "Close to the limit" / "Over budget". Tap → that category's expenses.
-- By day: planned as a dashed ghost bar, spent as a solid blue bar, "Today" highlighted; each day has a spoken label.
+- Same quiet language as Plan: flat hairline cards, no icons, whole amounts drop ".00" (`formatMoney(…, { whole: true })`).
+- Summary card: "Left to spend" (or "Over budget" in red, or "Spent" with no limit or plan) with a quiet **Edit** link at the top right; the amount large (display); one `ProgressBar` (blue, amber from 80 %, red when over); "¥296 of ¥1,500" (+ " planned" when there is no limit) on the left and "¥301 a day · 4 days left" on the right during the trip.
+- Categories card: one row per category that has a limit, plan or spending (empty ones are hidden): label and "¥36 / ¥350" (red when over) on one line, the bar under it; no bar when there is no limit or plan. Tap → that category's expenses.
+- By day: "By day" title with the Planned / Spent keys on the same row; planned as a soft solid bar behind the solid blue spent bar, "Today" highlighted; each day has a spoken label.
 - No limit and no plan: Doka `explore` "No budget yet" + Set budget.
 - Expected = stop costs (place category → Tickets / Food / Shopping / Other) + each category's "planned" extra (hotel, transport passes).
 - Plan tab stop cards show a money bar once the stop has a planned cost: fill = spent / planned (blue, amber from 80 %, red when over) and "¥12,600 / ¥4,000" beside it (red when over). Stops with no planned cost show the spent amount as text.

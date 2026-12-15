@@ -23,6 +23,7 @@ export {
 } from './map';
 export { MapButton } from './map/map-button';
 export { SpotMap } from './map/spot-map';
+export { NavMap } from './map/nav-map';
 export { Doka, type DokaPose } from './doka';
 export { Glass } from './glass';
 export { Medal } from './medal';

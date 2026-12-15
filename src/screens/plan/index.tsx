@@ -153,6 +153,12 @@ export function Plan({ tripId }: { tripId: string }) {
             canEdit={canEdit}
             actual={spent.get(item.stop.id) ?? 0}
             onPress={() => openStop(item.stop.id)}
+            onNavigate={() =>
+              router.push({
+                pathname: '/trip/[tripId]/navigate/[stopId]',
+                params: { tripId, stopId: item.stop.id },
+              })
+            }
             onVisit={(visit) =>
               update.mutate(
                 { id: item.stop.id, changes: { visit } },

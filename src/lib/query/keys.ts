@@ -33,6 +33,7 @@ export const tripKeys = {
 export const roadKeys = {
   all: ['road'] as const,
   path: (key: string) => [...roadKeys.all, key] as const,
+  directions: (from: string, to: string) => [...roadKeys.all, 'directions', from, to] as const,
 };
 
 export const geoKeys = {

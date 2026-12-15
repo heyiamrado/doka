@@ -24,6 +24,8 @@ describe('formatMoney', () => {
     expect(formatMoney(123456, 'USD')).toBe('$1,234.56');
     expect(formatMoney(123456, 'JPY')).toBe('¥123,456');
     expect(formatMoney(40000, 'KHR')).toBe('៛40,000');
+    expect(formatMoney(120400, 'USD', { whole: true })).toBe('$1,204');
+    expect(formatMoney(120450, 'USD', { whole: true })).toBe('$1,204.50');
     expect(formatMoney(-2500, 'KHR', { signed: true })).toBe('-៛2,500');
     expect(formatMoney(12000000, 'KHR', { compact: true })).toBe('៛12M');
   });

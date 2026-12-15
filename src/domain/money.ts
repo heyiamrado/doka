@@ -7,10 +7,10 @@ export const digits = (currency: string) =>
   new Intl.NumberFormat('en', { style: 'currency', currency }).resolvedOptions().maximumFractionDigits ??
   2;
 
-type Format = { compact?: boolean; signed?: boolean };
+type Format = { compact?: boolean; signed?: boolean; whole?: boolean };
 
-const formatter = (currency: string, { compact, signed }: Format) => {
-  const places = digits(currency);
+const formatter = (currency: string, { compact, signed, whole }: Format) => {
+  const places = whole ? 0 : digits(currency);
   return new Intl.NumberFormat(undefined, {
     style: 'currency',
     currency,
@@ -23,7 +23,9 @@ const formatter = (currency: string, { compact, signed }: Format) => {
 };
 
 export function formatMoney(minor: number, currency: string, format: Format = {}) {
-  const parts = formatter(currency, format).formatToParts(minor / 10 ** digits(currency));
+  const unit = 10 ** digits(currency);
+  const isWhole = format.whole === true && minor % unit === 0;
+  const parts = formatter(currency, { ...format, whole: isWhole }).formatToParts(minor / unit);
   const symbol = symbols[currency];
   if (!symbol) return parts.map((part) => part.value).join('');
   return parts

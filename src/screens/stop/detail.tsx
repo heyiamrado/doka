@@ -66,6 +66,15 @@ export function StopDetail({ tripId, stopId }: { tripId: string; stopId: string 
     return (
       <Screen>
         <PlaceHeader place={place} />
+        <Button
+          title="Navigate"
+          onPress={() =>
+            router.push({
+              pathname: '/trip/[tripId]/navigate/[stopId]',
+              params: { tripId, stopId: current.id },
+            })
+          }
+        />
         <VisitCard stop={current} place={place} canEdit={false} />
         <Card>
           <ListRow title="Day" subtitle={day ? `Day ${dayNumber.get(day.id)} · ${dayTitle(day.date)}` : ''} />
@@ -83,6 +92,15 @@ export function StopDetail({ tripId, stopId }: { tripId: string; stopId: string 
   return (
     <Screen>
       <PlaceHeader place={place} />
+      <Button
+        title="Navigate"
+        onPress={() =>
+          router.push({
+            pathname: '/trip/[tripId]/navigate/[stopId]',
+            params: { tripId, stopId: current.id },
+          })
+        }
+      />
       <VisitCard
         stop={current}
         place={place}
