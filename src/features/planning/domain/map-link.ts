@@ -4,6 +4,7 @@ export type LinkSpot = {
   lng: number;
   name?: string;
   address?: string;
+  code?: string;
   isExact?: boolean;
 };
 

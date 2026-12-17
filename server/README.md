@@ -100,7 +100,7 @@ Phone share links often open to a place link with no coordinates. For a link wit
 | GET | `/api/v1/places/search?q=&lat=&lng=&session=` | session | Autocomplete suggestions `{ id, name, address }`; `q` 2–100 chars; `lat`/`lng` = nearest first; `countries` (ISO codes like `KH,TH`, up to 10) limits results to those countries; `session` = one UUID per search |
 | GET | `/api/v1/places/:placeId?session=` | session | Place `{ id, name, city, category, lat, lng, radius }`; served from the `places` table when refreshed in the last 30 days, else one Place Details call |
 | GET | `/api/v1/places/nearby?lat=&lng=` | session | what's within 150 m of a map pin: traveller places, then the provider's, nearest first, with `distance` in metres (counts as a search) |
-| GET | `/api/v1/places/similar?name=&lat=&lng=` | session | visible places within 150 m with a similar name (pg_trgm similarity > 0.3), checked before adding |
+| GET | `/api/v1/places/similar?name=&lat=&lng=` | session | visible places within 150 m with a similar name (pg_trgm similarity > 0.3) or any place within 25 m (same spot), best name match first then nearest, max 3; checked before adding |
 | POST | `/api/v1/places` | session | traveller place `{ id?, name, city?, category, lat, lng }` → 201 `doka:<uuid>`, private; idempotent on id; `PLACES_ADD_DAILY` (default 10) per account per day |
 | POST | `/api/v1/places/:placeId/report` | session | `{ reason: wrong_spot \| closed \| not_real \| duplicate }` → 204; traveller places only (422 otherwise); 3 reports hide it |
 | GET | `/api/v1/trips/:tripId/places` | member | places used by the trip's stops (refreshes up to 20 that are over 30 days old) |

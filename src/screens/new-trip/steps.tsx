@@ -177,6 +177,7 @@ export function Where({ draft, change }: StepProps) {
         <TextField
           label="Where to?"
           icon={{ ios: 'magnifyingglass', android: 'search' }}
+          clearable
           placeholder="Country, province or city"
           value={draft.destination}
           onChangeText={(destination) => change({ destination, place: undefined })}

@@ -2,7 +2,6 @@ import { getDistance } from 'geolib';
 import { useState } from 'react';
 import {
   ActivityIndicator,
-  Alert,
   Keyboard,
   Modal,
   Pressable,
@@ -50,6 +49,7 @@ import {
 
 import { DistanceTag, useDistanceFrom } from './distance-tag';
 import { KindPicker } from './kind-picker';
+import { SimilarList } from './similar-list';
 
 type Props = {
   start: LatLng;
@@ -96,6 +96,7 @@ export function MapPick({ start, area, name: typed, onClose, onPick }: Props) {
   const isSearching = query.trim().length >= 2;
   const pick = usePickPlace();
   const similar = useSimilarPlaces();
+  const [matches, setMatches] = useState<Place[]>();
   const add = useAddPlace();
   const distanceTo = useDistanceFrom();
   const isSaving = similar.isPending || add.isPending;
@@ -142,20 +143,15 @@ export function MapPick({ start, area, name: typed, onClose, onPick }: Props) {
   };
 
   const save = () =>
-    similar.mutate(
-      { name: name.trim(), spot: center },
-      {
-        onSuccess: (found) => {
-          const [match] = found;
-          if (!match) return create();
-          Alert.alert(`Is it ${match.name}?`, 'A place with a similar name is already right here.', [
-            { text: 'No, it’s different', onPress: create },
-            { text: 'Use that one', onPress: () => onPick(match) },
-          ]);
-        },
-        onError: create,
-      },
-    );
+    matches?.length
+      ? create()
+      : similar.mutate(
+          { name: name.trim(), spot: center },
+          {
+            onSuccess: (found) => (found.length ? setMatches(found) : create()),
+            onError: create,
+          },
+        );
 
   const list = () => {
     if (nearby.isPending) return <Skeleton height={56} />;
@@ -218,8 +214,8 @@ export function MapPick({ start, area, name: typed, onClose, onPick }: Props) {
     if (!pasted.spot) {
       return (
         <Text variant="callout" tone="muted" style={styles.note}>
-          Couldn’t read a place from that link. Paste a Google Maps share link or coordinates like “10.4833,
-          104.3167”.
+          Couldn’t read a place from that. Paste a Google Maps link, coordinates like “10.4833, 104.3167”, or
+          a Plus Code with its town like “J59F+GJ Kampot”.
         </Text>
       );
     }
@@ -234,10 +230,11 @@ export function MapPick({ start, area, name: typed, onClose, onPick }: Props) {
         <Icon name={{ ios: 'link', android: 'link' }} size={22} color={colors.primary} />
         <View style={styles.grow}>
           <Text variant="headline" numberOfLines={1}>
-            {spot.name ?? 'Go to this spot'}
+            {spot.name ?? spot.code ?? 'Go to this spot'}
           </Text>
           <Text variant="caption" tone="muted" numberOfLines={1}>
-            From your map link · {spot.lat.toFixed(5)}, {spot.lng.toFixed(5)}
+            {spot.code ? `Plus Code${spot.address ? ` in ${spot.address}` : ''}` : 'From your map link'} ·{' '}
+            {spot.lat.toFixed(5)}, {spot.lng.toFixed(5)}
           </Text>
         </View>
       </Pressable>
@@ -331,17 +328,21 @@ export function MapPick({ start, area, name: typed, onClose, onPick }: Props) {
       <TextField
         label="Name"
         value={name}
-        onChangeText={setName}
+        onChangeText={(text) => {
+          setName(text);
+          setMatches(undefined);
+        }}
         placeholder="Bamboo Café"
         autoCapitalize="words"
       />
       <KindPicker value={category} onChange={setCategory} />
+      {matches?.length ? <SimilarList places={matches} from={center} onUse={onPick} /> : null}
       <View style={styles.actions}>
         {typed === undefined ? (
           <Button title="Cancel" variant="ghost" onPress={() => setNew(false)} style={styles.grow} />
         ) : null}
         <Button
-          title="Save place"
+          title={matches?.length ? 'No, add mine' : 'Save place'}
           onPress={save}
           loading={isSaving}
           disabled={name.trim().length < 2 || !category}
@@ -406,7 +407,7 @@ export function MapPick({ start, area, name: typed, onClose, onPick }: Props) {
               <TextInput
                 value={query}
                 onChangeText={setQuery}
-                placeholder="Search or paste a map link"
+                placeholder="Search, link or Plus Code"
                 placeholderTextColor={colors.textMuted}
                 autoCorrect={false}
                 returnKeyType="search"

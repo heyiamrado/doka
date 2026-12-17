@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { useShareIntentContext } from 'expo-share-intent';
 import { useState } from 'react';
-import { Alert, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import {
   guessCategory,
@@ -22,6 +22,7 @@ import { SpotPicker } from '@/screens/new-trip/spot-picker';
 import { PlaceIcon } from '@/screens/stop/place-icon';
 import { AddressLines, hasAddress } from '@/screens/place/address-lines';
 import { KindPicker } from '@/screens/stop/kind-picker';
+import { SimilarList } from '@/screens/stop/similar-list';
 import {
   Button,
   EmptyState,
@@ -125,6 +126,7 @@ export function SharePlace({ text }: { text: string }) {
     pinned ?? (spot && spot.isExact !== false ? { lat: spot.lat, lng: spot.lng } : undefined),
   );
   const similar = useSimilarPlaces();
+  const [matches, setMatches] = useState<Place[]>();
   const add = useAddPlace();
 
   if (saved) return <Saved place={saved} onDone={resetShareIntent} />;
@@ -177,19 +179,15 @@ export function SharePlace({ text }: { text: string }) {
   };
 
   const save = () =>
-    similar.mutate(
-      { name: placeName, spot: spotPoint },
-      {
-        onSuccess: ([match]) => {
-          if (!match) return create();
-          Alert.alert(`${match.name} is already in DokaTrip`, 'Use that one instead of adding it again?', [
-            { text: 'Add mine anyway', onPress: create },
-            { text: 'Use that one', onPress: () => setSaved(match) },
-          ]);
-        },
-        onError: create,
-      },
-    );
+    matches?.length
+      ? create()
+      : similar.mutate(
+          { name: placeName, spot: spotPoint },
+          {
+            onSuccess: (found) => (found.length ? setMatches(found) : create()),
+            onError: create,
+          },
+        );
 
   return (
     <Screen>
@@ -232,13 +230,17 @@ export function SharePlace({ text }: { text: string }) {
           onPick={({ lat, lng }) => {
             setPinning(false);
             setPinned({ lat, lng });
+            setMatches(undefined);
           }}
         />
       ) : null}
       <TextField
         label="Name"
         value={name ?? spot.name ?? ''}
-        onChangeText={setName}
+        onChangeText={(text) => {
+          setName(text);
+          setMatches(undefined);
+        }}
         placeholder="Bamboo Café"
         autoCapitalize="words"
       />
@@ -273,8 +275,9 @@ export function SharePlace({ text }: { text: string }) {
         </Text>
         <KindPicker value={chosen} onChange={setCategory} />
       </View>
+      {matches?.length ? <SimilarList places={matches} from={spotPoint} onUse={setSaved} /> : null}
       <Button
-        title="Add to DokaTrip"
+        title={matches?.length ? 'No, add mine' : 'Add to DokaTrip'}
         icon={{ ios: 'plus', android: 'add' }}
         onPress={save}
         loading={similar.isPending || add.isPending}

@@ -10,6 +10,7 @@ type Props = TextInputProps & {
   icon?: IconName;
   error?: string;
   hint?: string;
+  clearable?: boolean;
 };
 
 export function TextField({
@@ -17,6 +18,7 @@ export function TextField({
   icon,
   error,
   hint,
+  clearable,
   secureTextEntry,
   onFocus,
   onBlur,
@@ -57,6 +59,16 @@ export function TextField({
           style={[styles.input, type.body, { color: colors.text }, style]}
           {...props}
         />
+        {clearable && props.value ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Clear ${label}`}
+            hitSlop={10}
+            onPress={() => props.onChangeText?.('')}
+          >
+            <Icon name={{ ios: 'xmark.circle.fill', android: 'cancel' }} size={20} color={colors.textMuted} />
+          </Pressable>
+        ) : null}
         {secureTextEntry ? (
           <Pressable
             accessibilityRole="button"

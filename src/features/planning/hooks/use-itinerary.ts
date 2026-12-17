@@ -8,6 +8,8 @@ import { useDebounce } from 'use-debounce';
 import type { Spot, StopChanges } from '../data/itinerary-repository';
 import { readMapLink, shareTitle, type LinkSpot } from '../domain/map-link';
 import type { Area } from '../domain/search-area';
+import { findDestination } from '../data/destinations';
+import { readPlusCode } from '../domain/plus-code';
 import type { Address, PlaceInput, ReportReason, Stop, StopInput } from '../domain/types';
 
 const { itinerary } = repositories;
@@ -50,6 +52,7 @@ export function useNearbyPlaces(spot?: Spot, radius = 150) {
 
 export function usePastedSpot(text: string, near?: Spot) {
   const link = readMapLink(text);
+  const code = link ? undefined : readPlusCode(text, findDestination, near);
   const url = link?.kind === 'open' ? link.url : '';
   const opened = useQuery({
     queryKey: placeKeys.link(url, near),
@@ -63,15 +66,17 @@ export function usePastedSpot(text: string, near?: Spot) {
   const read: LinkSpot | undefined =
     link?.kind === 'spot'
       ? link
-      : fromUrl?.kind === 'spot'
-        ? fromUrl
-        : place
-          ? { kind: 'spot', ...place }
-          : undefined;
+      : code
+        ? code
+        : fromUrl?.kind === 'spot'
+          ? fromUrl
+          : place
+            ? { kind: 'spot', ...place }
+            : undefined;
   const title = shareTitle(text);
   const spot = read && { ...read, name: read.name ?? title };
   return {
-    isLink: !!link,
+    isLink: !!link || !!code,
     spot,
     isOpening: opened.isFetching,
     isBroken: !!link && !spot && !opened.isFetching,

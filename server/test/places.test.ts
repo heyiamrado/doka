@@ -445,6 +445,14 @@ describe('traveller places', () => {
       .get(`/api/v1/places/similar?name=kep stall market&lat=${kep.lat + 0.05}&lng=${kep.lng}`)
       .set('Cookie', cookie);
     expect(far.body).toEqual([]);
+    const sameSpot = await api()
+      .get(`/api/v1/places/similar?name=Sunset Bungalows&lat=${kep.lat + 0.0001}&lng=${kep.lng}`)
+      .set('Cookie', cookie);
+    expect(sameSpot.body.map((item: { name: string }) => item.name)).toEqual(['Kep Crab Market']);
+    const nextDoor = await api()
+      .get(`/api/v1/places/similar?name=Sunset Bungalows&lat=${kep.lat + 0.0005}&lng=${kep.lng}`)
+      .set('Cookie', cookie);
+    expect(nextDoor.body).toEqual([]);
   });
 
   it('lists what is around a map pin, nearest first', async () => {

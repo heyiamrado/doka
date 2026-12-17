@@ -182,14 +182,17 @@ export function PlacePicker({ places, planned, area, onPick }: Props) {
   const link = () => {
     if (pasted.isOpening) return <Skeleton height={64} />;
     if (pasted.spot) {
-      const { lat, lng, name } = pasted.spot;
+      const { lat, lng, name, code } = pasted.spot;
+      const source = code
+        ? `Plus Code${pasted.spot.address ? ` in ${pasted.spot.address}` : ''}`
+        : 'From your map link';
       return (
         <Row
-          title={name ?? 'Spot from your map link'}
+          title={name ?? code ?? 'Spot from your map link'}
           detail={
             pasted.spot.isExact === false
-              ? `From your map link · near ${pasted.spot.address?.split(', ').at(-1) ?? 'the town'}, you’ll set the pin`
-              : `From your map link · ${lat.toFixed(5)}, ${lng.toFixed(5)}`
+              ? `${source} · near ${pasted.spot.address?.split(', ').at(-1) ?? 'the town'}, you’ll set the pin`
+              : `${source} · ${lat.toFixed(5)}, ${lng.toFixed(5)}`
           }
           category="other"
           metres={distanceTo({ lat, lng })}
@@ -199,8 +202,8 @@ export function PlacePicker({ places, planned, area, onPick }: Props) {
     }
     return (
       <Text tone="muted" style={styles.center}>
-        Couldn’t read a place from that link. Open the place in Google Maps, tap Share, copy the link and
-        paste it here, or paste its coordinates like “10.4833, 104.3167”.
+        Couldn’t read a place from that. Paste a Google Maps link, coordinates like “10.4833, 104.3167”, or a
+        Plus Code with its town like “J59F+GJ Kampot”.
       </Text>
     );
   };
@@ -235,7 +238,8 @@ export function PlacePicker({ places, planned, area, onPick }: Props) {
             <TextField
               label="Find a place"
               icon={{ ios: 'magnifyingglass', android: 'search' }}
-              placeholder="Search, or paste a Google Maps link"
+              clearable
+              placeholder="Search, paste a map link or Plus Code"
               value={query}
               onChangeText={setQuery}
               autoCorrect={false}

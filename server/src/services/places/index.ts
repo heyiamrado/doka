@@ -44,6 +44,8 @@ export const travellerPrefix = 'doka:';
 
 const range = 150;
 
+const sameSpot = 25;
+
 const isTraveller = (id: string) => id.startsWith(travellerPrefix);
 
 const providerFor = (id: string) => (id.startsWith(prefix) ? tomtom : google);
@@ -210,11 +212,13 @@ export async function similar(userId: string, name: string, spot: Near) {
     .where(
       and(
         visibleTo(userId),
-        within(spot, range),
-        sql`similarity(lower(${place.name}), lower(${name})) > 0.3`,
+        or(
+          and(within(spot, range), sql`similarity(lower(${place.name}), lower(${name})) > 0.3`),
+          within(spot, sameSpot),
+        ),
       ),
     )
-    .orderBy(desc(sql`similarity(lower(${place.name}), lower(${name}))`))
+    .orderBy(desc(sql`similarity(lower(${place.name}), lower(${name}))`), metresFrom(spot))
     .limit(3);
   return rows.map(present);
 }

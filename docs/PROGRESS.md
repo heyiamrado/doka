@@ -31,6 +31,8 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done
 
 ## Log
 
+- 2026-12-17 — Plus Codes like Grab (“J59F+GJ Kampot”) in stop search and Pick on map, decoded on the phone. Adding a place lists every match already there (similar name within 150 m or anything within 25 m) with **Use**, and **No, add mine** still adds it. Clear ✕ on search fields.
+
 - 2026-12-17 — Places now keep a full address like Google: street, village, commune/Sangkat, district/Khan, city, province, postal code (OpenStreetMap, free). Shown on the share screen before saving and in place Details; migration `0013_address_parts`; `GET /places/address`. Checked: Royal Palace → Street 184, Sangkat Phsar Kandal Ti Pir, Khan Daun Penh, Phnom Penh 120206.
 
 - 2026-12-17 — Fix: moving a trip to today (Wed 16–19) left it “Planning” and kept an empty Fri 1 day after its stops were removed. Status now follows the dates, and empty out-of-range days are hidden (server and phone).
