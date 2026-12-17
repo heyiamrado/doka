@@ -66,9 +66,7 @@ export function CandidateRow({ candidate, number, isBusy, onCheckIn, onOpen }: P
           </View>
         ) : null}
       </View>
-      {reason ? null : (
-        <Button title="Check in" variant="secondary" size="sm" loading={isBusy} onPress={onCheckIn} />
-      )}
+      {reason ? null : <Button title="Check in" size="sm" loading={isBusy} onPress={onCheckIn} />}
     </Pressable>
   );
 }

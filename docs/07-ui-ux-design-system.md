@@ -158,7 +158,7 @@ Groups `(auth)` and `(app)` have no layout of their own: every route is a screen
 
 ### Check-in sheet
 - "Today's plan" (stops in order), then "Nearby" (places in the trip city within 3 km, nearest first, up to 12).
-- Row: place tile, name, "Planned 11:00 · 20 m" / "Nearby · 1.4 km", and either a soft **Check in** or one reason line with an icon (warning colour), never colour alone:
+- Row (check-in sheet, `CandidateRow`): place tile, name, "Planned 11:00 · 20 m" / "Nearby · 1.4 km", and either **Check in** (primary) or one reason line with an icon (warning colour), never colour alone:
   - "Get within 150 m to check in" (the distance is already on the line above)
   - "Checked in just now · again in 6 hours" (green check)
   - "Trip isn't on today"
@@ -179,9 +179,10 @@ Groups `(auth)` and `(app)` have no layout of their own: every route is a screen
 - No active trip: Doka `explore` "No trip on right now".
 - Active trip: a full-screen **interactive** map (pan, zoom) with pins for the featured, planned and nearby places **of the city you are in** and your position with a bottom sheet over it (`@gorhom/bottom-sheet`, like Journey). Snap points: peek (Featured heading, just above the tab bar) · 50 % (opens here) · 92 %. Drag down for the map, up for places. Content clears the floating tab bar. In the sheet, top to bottom:
   - **Featured in {city}** (section label, no subtitle): featured places (`Place.blurb`) of the city you are in (closest known place within 30 km, `areaCity`), else of the trip's destination; Nearby uses the same city; your position also sets distance and whether **Check in** shows. A horizontal row that snaps per card (gesture-handler `ScrollView` so it works inside the sheet).
-  - `FeaturedCard` (220 × 260, editorial, tap → place detail): the place photo fills the card (`PlaceBackdrop`: `Place.image`, else a blue-to-navy gradient with the place icon) under a soft top / bottom scrim; a small spaced index "01 / 04" top-left; white name (headline) and "Landmark · 267 m" at the bottom. No border, chip, button, points or shimmer: the section label already says Featured.
+  - `FeaturedCard` is a postcard (196 wide, tap → place detail): cream paper frame (`#FFFDF8`, same in dark mode, like a real card) with a soft drop shadow, tilted −1.5° / +1.5° alternately; the photo (`PlaceBackdrop`) inset 8 px; a postage stamp in the photo corner (dashed border in the place's accent colour from `colorFor`, category icon); caption strip with the name and "LANDMARK · 267 M" in spaced caps. The row has vertical padding so tilt and shadow are not clipped.
   - No position: one compact row (location-off icon, "Turn on location to see places near you", soft **Turn on**); after a no it reads "Location is off in Settings" with **Settings**.
-  - "Today's plan" and "Nearby": muted section labels above one card of rows each (same rows as the check-in sheet) with a soft **Check in** that opens the success sheet.
+  - "Today's plan" is an itinerary (`PlanRow`), no card: time first (tabular), a ring dot on a dashed rail (green check when already checked in, name dimmed), name, then distance or the reason ("Get within 100 m to check in" in warning colour), soft **Check in** when allowed.
+  - "Nearby" is distance-first (`NearRow`), no card: hairline-separated rows led by the distance in 22 pt heavy numerals with a small unit ("187 m", "1.4 km"), then name and category (or the reason), soft **Check in** when allowed. Both open the place on tap; check-in opens the success sheet.
 
 ### Place detail (`trip/[tripId]/place/[placeId]`, full screen, no header)
 - Opened by tapping a featured card or any Explore row.

@@ -9,13 +9,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCandidates, type Candidate } from '@/features/gamification';
 import { useTrips, type Trip } from '@/features/planning';
 import { useRunCheckIn } from '@/screens/check-in';
-import { CandidateRow } from '@/screens/check-in/candidate-row';
 import { PlaceIcon } from '@/screens/stop/place-icon';
 import { askLocation } from '@/lib/gps';
 import { useLocationAccess } from '@/lib/location-access';
 import {
   Button,
-  Card,
   EmptyState,
   Icon,
   JourneyMap,
@@ -32,6 +30,8 @@ import {
 } from '@/ui';
 
 import { FeaturedCard, featuredWidth } from './featured-card';
+import { NearRow } from './near-row';
+import { PlanRow } from './plan-row';
 
 function Nearby({ trip }: { trip: Trip }) {
   const { isLoading, city, featured, planned, nearby, position } = useCandidates(trip.id);
@@ -65,22 +65,12 @@ function Nearby({ trip }: { trip: Trip }) {
     (item, index, all) =>
       item.place.city === city && all.findIndex((other) => other.place.id === item.place.id) === index,
   );
-  const list = (title: string, items: Candidate[]) =>
-    items.length > 0 ? (
-      <Section title={title}>
-        <Card style={styles.rows}>
-          {items.map((candidate) => (
-            <CandidateRow
-              key={candidate.place.id}
-              candidate={candidate}
-              isBusy={busy === candidate.place.id}
-              onCheckIn={() => run(candidate)}
-              onOpen={() => open(candidate.place.id)}
-            />
-          ))}
-        </Card>
-      </Section>
-    ) : null;
+  const props = (candidate: Candidate) => ({
+    candidate,
+    isBusy: busy === candidate.place.id,
+    onCheckIn: () => run(candidate),
+    onOpen: () => open(candidate.place.id),
+  });
 
   return (
     <View style={styles.screen}>
@@ -128,7 +118,6 @@ function Nearby({ trip }: { trip: Trip }) {
                     key={candidate.place.id}
                     candidate={candidate}
                     index={index}
-                    count={featured.length}
                     onOpen={() => open(candidate.place.id)}
                   />
                 ))}
@@ -155,8 +144,28 @@ function Nearby({ trip }: { trip: Trip }) {
               />
             </View>
           )}
-          {list("Today's plan", planned)}
-          {list('Nearby', nearby)}
+          {planned.length > 0 ? (
+            <Section title="Today's plan">
+              <View>
+                {planned.map((candidate, index) => (
+                  <PlanRow
+                    key={candidate.place.id}
+                    {...props(candidate)}
+                    isLast={index === planned.length - 1}
+                  />
+                ))}
+              </View>
+            </Section>
+          ) : null}
+          {nearby.length > 0 ? (
+            <Section title="Nearby">
+              <View>
+                {nearby.map((candidate) => (
+                  <NearRow key={candidate.place.id} {...props(candidate)} />
+                ))}
+              </View>
+            </Section>
+          ) : null}
         </BottomSheetScrollView>
       </BottomSheet>
     </View>
@@ -193,10 +202,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.lg,
     gap: space.lg,
   },
-  rows: {
-    paddingVertical: space.xs,
-    gap: 0,
-  },
   locate: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -215,6 +220,6 @@ const styles = StyleSheet.create({
   featured: {
     gap: space.md,
     paddingHorizontal: space.lg,
-    paddingBottom: space.sm,
+    paddingVertical: space.md,
   },
 });
