@@ -83,6 +83,7 @@ Groups `(auth)` and `(app)` have no layout of their own: every route is a screen
 - Tap a card opens the stop page; long press (250 ms, haptic) drags to reorder (`react-native-reorderable-list`, optimistic).
 - Footer: "Add stop". Empty day: Doka `explore` "Day 3 is wide open" + Add stop. Viewers see no add / drag / actions.
 - Map (`RouteMap` adapter in `src/ui/map`, MapLibre + OpenFreeMap tiles, ADR-0011): numbered pins, dashed line in stop order, fits the day; web falls back to an SVG sketch of the same route.
+- Tap a stop pin on the map (inline or full screen): a floating card at the bottom with the place name, "Stop 2 · 11:00 · 1.2 km away" (straight-line distance from your current position, when known), a close button, **Details** (soft, opens the stop page) and **Navigate** (primary, directions icon, opens turn-by-turn from where you are now). Tapping another pin swaps the card; the start pin shows nothing.
 
 ### Add stop (modal)
 - Step 1: "Places in Kampot" search (accent-insensitive) + category chips, rows with category tile and "Planned on day 2" when already used. Cities without demo places show a Doka empty state.

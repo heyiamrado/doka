@@ -112,6 +112,13 @@ export function Plan({ tripId }: { tripId: string }) {
     router.push({ pathname: '/trip/[tripId]/photo/[photoId]', params: { tripId, photoId: id } });
   const openStop = (id: string) =>
     router.push({ pathname: '/trip/[tripId]/stop/[stopId]', params: { tripId, stopId: id } });
+  const navigate = (id: string) =>
+    router.push({ pathname: '/trip/[tripId]/navigate/[stopId]', params: { tripId, stopId: id } });
+  const describe = (id: string) => {
+    const index = items.findIndex((item) => item.stop.id === id);
+    const time = items[index]?.stop.time;
+    return [`Stop ${index + 1}`, time].filter(Boolean).join(' · ');
+  };
 
   const body = () => {
     if (items.length === 0) {
@@ -128,7 +135,7 @@ export function Plan({ tripId }: { tripId: string }) {
       );
     }
     if (view === 'map') {
-      return <RouteView points={points} onSelect={(id) => id !== 'origin' && openStop(id)} />;
+      return <RouteView points={points} describe={describe} onOpen={openStop} onNavigate={navigate} />;
     }
     return (
       <ReorderableList
@@ -153,12 +160,7 @@ export function Plan({ tripId }: { tripId: string }) {
             canEdit={canEdit}
             actual={spent.get(item.stop.id) ?? 0}
             onPress={() => openStop(item.stop.id)}
-            onNavigate={() =>
-              router.push({
-                pathname: '/trip/[tripId]/navigate/[stopId]',
-                params: { tripId, stopId: item.stop.id },
-              })
-            }
+            onNavigate={() => navigate(item.stop.id)}
             onVisit={(visit) =>
               update.mutate(
                 { id: item.stop.id, changes: { visit } },
