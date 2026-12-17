@@ -247,6 +247,8 @@ Legs are not stored: the app splits a session's track at its check-ins (`splitLe
 
 ## Change log
 
+- 2026-12-17 — `Destination.code` (ISO country). Place search sends an `Area { lat, lng, countries[] }` (`searchArea`); not stored.
+
 - 2026-12-17 — Demo places (`place-…`) stay in the local `places` map so old stops still show, but the stop picker no longer lists them; `localItinerary.searchPlaces` searches them by name, nearest first, in demo mode only.
 
 - 2026-12-17 — Place ids from search can start with `tomtom:` (TomTom is the first provider; Google later). No app change.

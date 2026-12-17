@@ -31,6 +31,8 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done
 
 ## Log
 
+- 2026-12-17 — Smart search area (owner rule): only the countries the trip touches (destination, start, where you are), nearest to you once you're at the destination.
+
 - 2026-12-17 — Map labels: broken Khmer text fixed by showing one English/Latin name (bundled OpenFreeMap styles, `npm run map:styles`).
 
 - 2026-12-17 — Stop picker (owner feedback): no more demo catalogue or category chips; it lists the trip's own places and search results only.
