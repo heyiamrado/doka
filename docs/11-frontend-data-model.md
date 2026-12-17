@@ -237,6 +237,7 @@ Legs are not stored: the app splits a session's track at its check-ins (`splitLe
 
 ## Change log
 
+- 2026-12-17 — v16 (reseed): three private demo photos on the Kampot trip (Jane ×1, Dara ×2) dated 2–9 h before seeding, so trip stories have content. Stories are derived from `photos` (by `userId`, `takenAt` within 24 h) plus featured places; no new table. Viewed story slides are session-only UI state (`useSeen`, not persisted).
 - 2026-12-17 — v14 (reseed): `badges` table removed, check-in results no longer return badges, no level (ADR-0012). Device: `gps` store gains `precise`; location is watched in battery-saver mode (Balanced, 25 m / 15 s) except on Navigate (best accuracy, 5 m / 2 s) and stops in the background.
 - 2026-12-14 — Storage: kv-store writes are async (`setItemAsync` / `removeItemAsync`) so saving the local DB no longer blocks the UI; reads stay sync at launch. No shape change.
 - 2026-12-14 — New device-only store `appearance` (`mode: 'auto' | 'light' | 'dark'`, default `auto`) for the Profile dark mode choice.

@@ -27,6 +27,7 @@ import {
 } from '@/ui';
 
 import { ActiveCard } from './active-card';
+import { Stories } from './stories';
 import { TripCard } from './trip-card';
 
 const segments: { value: TripGroup; label: string }[] = [
@@ -120,7 +121,8 @@ export function Trips() {
   const { colors } = useTheme();
   const { width } = useWindowDimensions();
   const trips = useTrips();
-  const hasActive = (trips.data ?? []).some((trip) => tripGroup(trip) === 'active');
+  const live = (trips.data ?? []).find((trip) => tripGroup(trip) === 'active');
+  const hasActive = !!live;
   const [picked, setPicked] = useState<TripGroup | null>(null);
   const group = picked ?? (hasActive ? 'active' : 'upcoming');
   const index = segments.findIndex((segment) => segment.value === group);
@@ -157,6 +159,7 @@ export function Trips() {
             onPress={() => router.push('/join')}
           />
         </View>
+        {live ? <Stories tripId={live.id} /> : null}
         <SegmentedControl options={segments} value={group} onChange={pick} />
       </SafeAreaView>
       {trips.isPending ? (

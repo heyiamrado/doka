@@ -31,6 +31,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done
 
 ## Log
 
+- 2026-12-17 — Trip stories above the Trips tabs while a trip is active: a gold "★ TOP" Featured story (destination's featured places, View place button), then members' photos from the last 24 h. NEW pill on unseen; viewed ones dim and move last until they expire. Full-screen viewer with per-slide 5 s timer bars, tap next / previous, hold to pause, swipe down to close. Passport gets a guilloche security pattern; Doka moved into the machine-readable strip so it no longer overlaps text. Local DB v16.
 - 2026-12-17 — Corners tightened app-wide (radius sm 6 · md 10 · lg 14 · xl 18, was 10 / 16 / 24 / 32); pills unchanged. Profile passport gets Doka as a faint background watermark. New "Rewards · Coming soon" info pill on Profile points and the Points tab: tapping explains points will be exchangeable for rewards in a later release.
 - 2026-12-17 — Profile redesigned as a travel passport: cream ID page (photo box, NAME / EMAIL / HOME CURRENCY, machine-readable zone), big lifetime points with check-ins and trips, and a Stamps section with a tilted ink stamp per trip (tap to open). `InkStamp` extracted from the past-trip ticket and shared.
 - 2026-12-17 — Explore: more space under the featured postcards (bottom padding 16 → 32 px).

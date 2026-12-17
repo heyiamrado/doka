@@ -2,6 +2,8 @@ import { Platform, StyleSheet, View } from 'react-native';
 
 import { Doka, Text, radius, space } from '@/ui';
 
+import { Guilloche } from './guilloche';
+
 const paper = '#FFFDF8';
 const ink = '#0F1B3D';
 const faint = '#7A86A3';
@@ -41,9 +43,6 @@ export function Passport({ name, email, home }: { name: string; email: string; h
   const family = rest.join(' ') || given;
   return (
     <View style={styles.page}>
-      <View style={styles.mark} pointerEvents="none">
-        <Doka pose="hello" size={200} hasPack />
-      </View>
       <View style={styles.band}>
         <Text variant="caption" style={styles.title}>
           PASSPORT
@@ -53,6 +52,7 @@ export function Passport({ name, email, home }: { name: string; email: string; h
         </Text>
       </View>
       <View style={styles.body}>
+        <Guilloche />
         <View style={styles.photo}>
           <Text style={styles.initials}>{initials(name)}</Text>
         </View>
@@ -63,24 +63,23 @@ export function Passport({ name, email, home }: { name: string; email: string; h
         </View>
       </View>
       <View style={styles.zone}>
-        <Text numberOfLines={1} style={styles.mono}>
-          {zone(`P<TWD<${family}<<${given}`)}
-        </Text>
-        <Text numberOfLines={1} style={styles.mono}>
-          {zone(`${email.split('@')[0] ?? ''}<<${home}`)}
-        </Text>
+        <View style={styles.lines}>
+          <Text numberOfLines={1} ellipsizeMode="clip" style={styles.mono}>
+            {zone(`P<TWD<${family}<<${given}`)}
+          </Text>
+          <Text numberOfLines={1} ellipsizeMode="clip" style={styles.mono}>
+            {zone(`${email.split('@')[0] ?? ''}<<${home}`)}
+          </Text>
+        </View>
+        <View style={styles.seal}>
+          <Doka pose="hello" size={64} hasPack />
+        </View>
       </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  mark: {
-    position: 'absolute',
-    right: -36,
-    bottom: -28,
-    opacity: 0.12,
-  },
   page: {
     backgroundColor: paper,
     borderRadius: radius.md,
@@ -137,12 +136,26 @@ const styles = StyleSheet.create({
     letterSpacing: 1.2,
     fontWeight: '600',
   },
+  lines: {
+    flex: 1,
+    gap: 2,
+    overflow: 'hidden',
+  },
+  seal: {
+    width: 64,
+    height: 56,
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+    overflow: 'visible',
+  },
   zone: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.sm,
     paddingHorizontal: space.md,
     paddingVertical: space.sm,
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: '#E3DCCB',
-    gap: 2,
   },
   mono: {
     fontFamily: mono,

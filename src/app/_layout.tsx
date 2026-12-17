@@ -121,6 +121,10 @@ function Navigator() {
             options={{ presentation: 'fullScreenModal', animation: 'fade', headerShown: false }}
           />
           <Stack.Screen
+            name="(app)/trip/[tripId]/story/[userId]"
+            options={{ presentation: 'transparentModal', animation: 'fade', headerShown: false }}
+          />
+          <Stack.Screen
             name="(app)/trip/[tripId]/replay"
             options={{ presentation: 'modal', title: 'Replay' }}
           />

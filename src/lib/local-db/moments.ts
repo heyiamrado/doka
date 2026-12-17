@@ -4,7 +4,7 @@ import type { Star } from '@/features/places/domain/types';
 
 const commons = 'https://upload.wikimedia.org/wikipedia/commons';
 
-const rows: [
+type Row = [
   id: string,
   userId: string,
   placeId: string,
@@ -15,7 +15,9 @@ const rows: [
   caption: string,
   tripId?: string,
   stopId?: string,
-][] = [
+];
+
+const rows: Row[] = [
   [
     'bokor-church',
     'user-lena',
@@ -90,6 +92,42 @@ const rows: [
   ],
 ];
 
+const tripRows: Row[] = [
+  [
+    'kampot-clouds',
+    'user-jane',
+    'place-bokor',
+    `${commons}/thumb/f/fb/Bokor_Church_2020_-_2.jpg/960px-Bokor_Church_2020_-_2.jpg`,
+    720,
+    -1,
+    '10:30',
+    'Clouds rolling over Bokor',
+    'trip-kampot',
+  ],
+  [
+    'kampot-crab',
+    'user-dara',
+    'place-crabmarket',
+    `${commons}/thumb/d/de/Krong_Kep_Blue_Crab_Statue.jpg/960px-Krong_Kep_Blue_Crab_Statue.jpg`,
+    640,
+    -1,
+    '17:40',
+    'Sunset with the big crab',
+    'trip-kampot',
+  ],
+  [
+    'kampot-pepper',
+    'user-dara',
+    'place-plantation',
+    `${commons}/8/87/%E1%9E%9A%E1%9E%84%E1%9E%98%E1%9F%92%E1%9E%9A%E1%9F%81%E1%9E%85%E1%9E%8A%E1%9F%82%E1%9E%9B%E1%9E%82%E1%9F%81%E1%9E%94%E1%9F%84%E1%9F%87%E1%9E%94%E1%9E%84%E1%9F%8B%E1%9E%85%E1%9F%84%E1%9E%9B.jpg`,
+    714,
+    0,
+    '08:20',
+    'Pepper farm before breakfast',
+    'trip-kampot',
+  ],
+];
+
 const starRows: [userId: string, placeId: string][] = [
   ['user-lena', 'place-bokor'],
   ['user-arun', 'place-bokor'],
@@ -103,14 +141,15 @@ const starRows: [userId: string, placeId: string][] = [
 ];
 
 export function createMoments(at: (day: number, time: string) => string, places: Record<string, Place>) {
-  const photos: Photo[] = rows.map(
-    ([id, userId, placeId, uri, height, day, time, caption, tripId, stopId]) => ({
+  const photo =
+    (isPublic: boolean) =>
+    ([id, userId, placeId, uri, height, day, time, caption, tripId, stopId]: Row): Photo => ({
       id: `photo-${id}`,
       tripId: tripId ?? `trip-${userId}`,
       userId,
       stopId,
       placeId,
-      isPublic: true,
+      isPublic,
       takenAt: at(day, time),
       uri,
       width: 960,
@@ -118,8 +157,10 @@ export function createMoments(at: (day: number, time: string) => string, places:
       caption,
       lat: places[placeId]?.lat ?? 0,
       lng: places[placeId]?.lng ?? 0,
-    }),
-  );
+    });
+  const hoursAgo = (hours: number) => new Date(Date.now() - hours * 3600 * 1000).toISOString();
+  const story = tripRows.map((row, index) => ({ ...photo(false)(row), takenAt: hoursAgo(2 + index * 3.5) }));
+  const photos = [...rows.map(photo(true)), ...story];
   const stars: Star[] = starRows.map(([userId, placeId], index) => ({
     id: `${userId}:${placeId}`,
     userId,
