@@ -31,6 +31,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done
 
 ## Log
 
+- 2026-12-17 — Explore cleanup: featured cards are larger editorial photo cards (220 × 260) with a "01 / 04" index, no gold border or "★ Featured" chip, no subtitle; location prompt is one compact row; Today's plan / Nearby use section labels; **Check in** buttons are soft; too-far hint reads "Get within 100 m to check in" instead of repeating the distance.
 - 2026-12-17 — Budget categories: each row leads with its category icon inside a thin progress ring (blue, amber when close, red when over) instead of a plain label and bar; "10% used" / "$12 over" under the name, spent "of" plan on the right.
 - 2026-12-17 — Plan map: tapping a stop pin no longer jumps straight to the stop page; it opens a bottom card (name, stop number and time, distance from you) with **Details** and **Navigate** (turn-by-turn from your current location), on the inline and full-screen map.
 - 2026-12-17 — Trips page cards redesigned as boarding passes: active trip is a big pass (blue top with `PHN → KAM` route codes, tear notches, stub with day segments and actions); upcoming and past trips are horizontal tickets with an accent edge, destination code and a stub with a days-to-go countdown or a tilted "VISITED" stamp. Static, no animation.

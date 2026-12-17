@@ -158,8 +158,8 @@ Groups `(auth)` and `(app)` have no layout of their own: every route is a screen
 
 ### Check-in sheet
 - "Today's plan" (stops in order), then "Nearby" (places in the trip city within 3 km, nearest first, up to 12).
-- Row: place tile, name, "Planned 11:00 · 20 m" / "Nearby · 1.4 km", and either **Check in** or one reason line with an icon (warning colour), never colour alone:
-  - "Too far · 2.5 km (150 m needed)"
+- Row: place tile, name, "Planned 11:00 · 20 m" / "Nearby · 1.4 km", and either a soft **Check in** or one reason line with an icon (warning colour), never colour alone:
+  - "Get within 150 m to check in" (the distance is already on the line above)
   - "Checked in just now · again in 6 hours" (green check)
   - "Trip isn't on today"
   - "Location unknown · start your day"
@@ -178,10 +178,10 @@ Groups `(auth)` and `(app)` have no layout of their own: every route is a screen
 ### Explore (tab)
 - No active trip: Doka `explore` "No trip on right now".
 - Active trip: a full-screen **interactive** map (pan, zoom) with pins for the featured, planned and nearby places **of the city you are in** and your position with a bottom sheet over it (`@gorhom/bottom-sheet`, like Journey). Snap points: peek (Featured heading, just above the tab bar) · 50 % (opens here) · 92 %. Drag down for the map, up for places. Content clears the floating tab bar. In the sheet, top to bottom:
-  - **Featured in {city}** ("Hand-picked highlights for your trip"): featured places (`Place.blurb`) of the city you are in (closest known place within 30 km, `areaCity`), else of the trip's destination; Nearby uses the same city; your position also sets distance and whether **Check in** shows. A horizontal row that snaps per card (gesture-handler `ScrollView` so it works inside the sheet).
-  - `FeaturedCard` (180 × 200, minimal, tap → place detail): the place photo fills the card (`PlaceBackdrop`: `Place.image`, else a blue-to-navy gradient with the place icon) under a soft top / bottom scrim; a thin 1.5 px gold border; a small "★ Featured" chip (gold text on dark glass) top-left; white bold name (callout) and "Landmark · 20 m" at the bottom. No button, points or shimmer on the card: checking in happens on the detail screen.
-  - "Where are you?" card when there is no position: "Use my location" asks the real permission; after a no it reads "Open Settings".
-  - "Today's plan" and "Nearby" lists (same rows as the check-in sheet) with quick **Check in** that opens the success sheet.
+  - **Featured in {city}** (section label, no subtitle): featured places (`Place.blurb`) of the city you are in (closest known place within 30 km, `areaCity`), else of the trip's destination; Nearby uses the same city; your position also sets distance and whether **Check in** shows. A horizontal row that snaps per card (gesture-handler `ScrollView` so it works inside the sheet).
+  - `FeaturedCard` (220 × 260, editorial, tap → place detail): the place photo fills the card (`PlaceBackdrop`: `Place.image`, else a blue-to-navy gradient with the place icon) under a soft top / bottom scrim; a small spaced index "01 / 04" top-left; white name (headline) and "Landmark · 267 m" at the bottom. No border, chip, button, points or shimmer: the section label already says Featured.
+  - No position: one compact row (location-off icon, "Turn on location to see places near you", soft **Turn on**); after a no it reads "Location is off in Settings" with **Settings**.
+  - "Today's plan" and "Nearby": muted section labels above one card of rows each (same rows as the check-in sheet) with a soft **Check in** that opens the success sheet.
 
 ### Place detail (`trip/[tripId]/place/[placeId]`, full screen, no header)
 - Opened by tapping a featured card or any Explore row.

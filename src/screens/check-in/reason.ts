@@ -9,7 +9,7 @@ const ago = (iso: string) =>
 export function reasonText({ reason, distance, place, lastAt }: Candidate) {
   if (reason === 'too_far' && distance !== undefined) {
     return {
-      title: `Too far · ${formatDistance(distance)} (${place.radius} m needed)`,
+      title: `Get within ${place.radius} m to check in`,
       spoken: `Too far, ${formatDistance(distance)} away. Get within ${place.radius} metres to check in.`,
     };
   }

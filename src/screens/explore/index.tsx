@@ -17,10 +17,13 @@ import {
   Button,
   Card,
   EmptyState,
+  Icon,
   JourneyMap,
   Screen,
+  Section,
   Skeleton,
   Text,
+  radius,
   space,
   tabBarGap,
   tabBarHeight,
@@ -64,18 +67,19 @@ function Nearby({ trip }: { trip: Trip }) {
   );
   const list = (title: string, items: Candidate[]) =>
     items.length > 0 ? (
-      <Card>
-        <Text variant="headline">{title}</Text>
-        {items.map((candidate) => (
-          <CandidateRow
-            key={candidate.place.id}
-            candidate={candidate}
-            isBusy={busy === candidate.place.id}
-            onCheckIn={() => run(candidate)}
-            onOpen={() => open(candidate.place.id)}
-          />
-        ))}
-      </Card>
+      <Section title={title}>
+        <Card style={styles.rows}>
+          {items.map((candidate) => (
+            <CandidateRow
+              key={candidate.place.id}
+              candidate={candidate}
+              isBusy={busy === candidate.place.id}
+              onCheckIn={() => run(candidate)}
+              onOpen={() => open(candidate.place.id)}
+            />
+          ))}
+        </Card>
+      </Section>
     ) : null;
 
   return (
@@ -110,13 +114,7 @@ function Nearby({ trip }: { trip: Trip }) {
       >
         <BottomSheetScrollView contentContainerStyle={[styles.sheet, { paddingBottom: bar + space.lg }]}>
           {featured.length > 0 ? (
-            <View style={styles.section}>
-              <View>
-                <Text variant="headline">Featured in {city}</Text>
-                <Text variant="caption" tone="muted">
-                  Hand-picked highlights for your trip
-                </Text>
-              </View>
+            <Section title={`Featured in ${city}`}>
               <ScrollView
                 horizontal
                 showsHorizontalScrollIndicator={false}
@@ -125,31 +123,37 @@ function Nearby({ trip }: { trip: Trip }) {
                 contentContainerStyle={styles.featured}
                 style={styles.bleed}
               >
-                {featured.map((candidate) => (
+                {featured.map((candidate, index) => (
                   <FeaturedCard
                     key={candidate.place.id}
                     candidate={candidate}
+                    index={index}
+                    count={featured.length}
                     onOpen={() => open(candidate.place.id)}
                   />
                 ))}
               </ScrollView>
-            </View>
+            </Section>
           ) : null}
           {position ? null : (
-            <Card>
-              <Text variant="headline">Where are you?</Text>
-              <Text variant="callout" tone="muted">
+            <View style={[styles.locate, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+              <Icon
+                name={{ ios: 'location.slash', android: 'location_off' }}
+                size={20}
+                color={colors.textMuted}
+              />
+              <Text variant="callout" tone="muted" style={styles.grow}>
                 {access === 'denied'
-                  ? 'Location is off for TripWithDoka. Turn it on in Settings to see places around you.'
-                  : 'Share your location so Doka can find places around you.'}
+                  ? 'Location is off in Settings'
+                  : 'Turn on location to see places near you'}
               </Text>
               <Button
-                title={access === 'denied' ? 'Open Settings' : 'Use my location'}
+                title={access === 'denied' ? 'Settings' : 'Turn on'}
                 variant="secondary"
                 size="sm"
                 onPress={locate}
               />
-            </Card>
+            </View>
           )}
           {list("Today's plan", planned)}
           {list('Nearby', nearby)}
@@ -189,8 +193,21 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.lg,
     gap: space.lg,
   },
-  section: {
-    gap: space.sm,
+  rows: {
+    paddingVertical: space.xs,
+    gap: 0,
+  },
+  locate: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.md,
+    padding: space.md,
+    borderRadius: radius.md,
+    borderCurve: 'continuous',
+    borderWidth: StyleSheet.hairlineWidth,
+  },
+  grow: {
+    flex: 1,
   },
   bleed: {
     marginHorizontal: -space.lg,
