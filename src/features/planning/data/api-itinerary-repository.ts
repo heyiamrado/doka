@@ -41,8 +41,8 @@ export const apiItinerary: ItineraryRepository = {
     return request<PlaceSuggestion[]>(`/api/v1/places/search?${params}`);
   },
 
-  nearbyPlaces({ lat, lng }: Spot) {
-    return request<PlaceSuggestion[]>(`/api/v1/places/nearby?lat=${lat}&lng=${lng}`);
+  nearbyPlaces({ lat, lng }: Spot, radius = 150) {
+    return request<PlaceSuggestion[]>(`/api/v1/places/nearby?lat=${lat}&lng=${lng}&radius=${radius}`);
   },
 
   openMapLink(url: string) {

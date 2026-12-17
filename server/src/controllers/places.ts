@@ -13,8 +13,8 @@ export const search: RequestHandler = async (_req, res) => {
 };
 
 export const nearby: RequestHandler = async (_req, res) => {
-  const { lat, lng } = res.locals.input.query as Spot;
-  res.json(await places.nearby(userOf(res.locals), { lat, lng }));
+  const { lat, lng, radius } = res.locals.input.query as Spot & { radius: number };
+  res.json(await places.nearby(userOf(res.locals), { lat, lng }, radius));
 };
 
 export const around: RequestHandler = async (_req, res) => {

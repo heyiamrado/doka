@@ -119,15 +119,15 @@ export async function search(userId: string, input: string, session?: string, ne
   );
 }
 
-export async function nearby(userId: string, spot: Near) {
+export async function nearby(userId: string, spot: Near, radius = range) {
   const ours = await db
     .select({ row: place, distance: metresFrom(spot) })
     .from(place)
-    .where(and(sql`${place.id} like ${`${travellerPrefix}%`}`, visibleTo(userId), within(spot, range)))
+    .where(and(sql`${place.id} like ${`${travellerPrefix}%`}`, visibleTo(userId), within(spot, radius)))
     .orderBy(metresFrom(spot))
     .limit(5);
   await spend('search', env.PLACES_SEARCH_DAILY);
-  const theirs = await searcher().nearby(spot, range);
+  const theirs = await searcher().nearby(spot, radius);
   return withoutDuplicates(
     ours.map(({ row, distance }) => asSuggestion(row, distance)),
     theirs.sort((a, b) => (a.distance ?? 0) - (b.distance ?? 0)),

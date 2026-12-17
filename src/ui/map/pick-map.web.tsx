@@ -11,7 +11,8 @@ type Props = {
   start: LatLng;
   spots: PickSpot[];
   selected?: string;
-  focus?: LatLng;
+  focus?: LatLng & { zoom?: number };
+  ring?: LatLng & { radius: number };
   glyph: ReactNode;
   onMove: (point: LatLng) => void;
   onSelect: (id?: string) => void;

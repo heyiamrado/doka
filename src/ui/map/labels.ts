@@ -1,6 +1,6 @@
 type Spot = { id: string; lat: number; lng: number };
 
-export const labelZoom = 15.5;
+export const labelZoom = 14.5;
 
 const most = 5;
 const wide = 160;

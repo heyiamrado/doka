@@ -38,10 +38,10 @@ export function usePlaceSearch(query: string, session: string, area?: Area) {
   });
 }
 
-export function useNearbyPlaces(spot?: Spot) {
+export function useNearbyPlaces(spot?: Spot, radius = 150) {
   return useQuery({
-    queryKey: placeKeys.nearby(spot),
-    queryFn: () => (spot ? itinerary.nearbyPlaces(spot) : []),
+    queryKey: placeKeys.nearby(spot, radius),
+    queryFn: () => (spot ? itinerary.nearbyPlaces(spot, radius) : []),
     enabled: !!spot,
     staleTime: 5 * 60_000,
     placeholderData: keepPreviousData,

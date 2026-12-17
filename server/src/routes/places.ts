@@ -6,6 +6,7 @@ import { signedIn } from '../middleware/session.js';
 import { validate } from '../middleware/validate.js';
 import {
   mapLink,
+  nearbyQuery,
   newPlace,
   placeParams,
   placeQuery,
@@ -19,7 +20,7 @@ export const placeRoutes = Router();
 
 placeRoutes.use(signedIn, placeLimits);
 placeRoutes.get('/search', validate({ query: placeSearch }), places.search);
-placeRoutes.get('/nearby', validate({ query: spot }), places.nearby);
+placeRoutes.get('/nearby', validate({ query: nearbyQuery }), places.nearby);
 placeRoutes.get('/link', validate({ query: mapLink }), places.link);
 placeRoutes.get('/around', validate({ query: spot }), places.around);
 placeRoutes.get('/similar', validate({ query: similarQuery }), places.similar);

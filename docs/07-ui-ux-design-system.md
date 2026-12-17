@@ -105,6 +105,11 @@ Groups `(auth)` and `(app)` have no layout of their own: every route is a screen
 ### Explore: saved places
 - The Explore map and its Nearby list also show places saved in DokaTrip within 20 km of you (provider places someone picked, and traveller places you're allowed to see), not only the trip's city. Loaded from our database only (no TomTom call), refreshed when you move ~1 km, kept on the phone.
 
+### Pick on map: search size (owner request)
+- Bottom card title “Places within 150 m”; under it chips **150 m · 500 m · 1 km · 2 km** (default 150 m). Picking a size zooms the map to fit (16.5 / 15 / 14 / 13) and looks again at the same spot; up to 10 places in the scrolling list.
+- The searched area is drawn on the map as a light blue circle with a dashed edge (`@turf/circle`), centred where the last lookup happened.
+- Each size is its own cached request; the 0.7 s / 120 m rule still applies to dragging.
+
 ### Paste a map link (owner request)
 - Both the stop search (“Search, or paste a Google Maps link”) and the map's search bar (“Search or paste a map link”) understand a pasted Google Maps place link, a view link (`@lat,lng`), a `?q=lat,lng` link, plain coordinates “10.4833, 104.3167”, and short share links (`maps.app.goo.gl/…`, opened by the server). A link never runs a paid place search.
 - Stop search: one row, the place name from the link (or “Spot from your map link”), “From your map link · lat, lng”, distance from you. Tapping opens Pick on map at that spot: with a name it goes straight to the new-place form with the name filled in (the similar-name check still runs on save); without a name it shows what's around the pin.
@@ -113,7 +118,7 @@ Groups `(auth)` and `(app)` have no layout of their own: every route is a screen
 
 ### Pick on map (round 2, owner request)
 - Top bar: round close button + pill search field “Search a place” (✕ clears). Typing (2+ letters, 350 ms debounce, same session token and trip area as the picker) drops a scrolling result panel (max 320 px) under the bar: pin icon, name, address, distance from the pin. Tapping one closes the keyboard and shows it on the map for **Add this stop** (Google results without a position open straight away).
-- Names on the map: a white name pill beside a dot (max 150 px, one line), only when zoomed in to 15.5 or closer, only for the 5 nearest places, and never two overlapping: going nearest first, a name is skipped if its pill would land within 160 × 26 px of one already shown (`labelled`). Dots always show their number. The chosen place always shows a dark name pill above the big pin.
+- Names on the map: a white name pill beside a dot (max 150 px, one line), only when zoomed in to 14.5 or closer, only for the 5 nearest places, and never two overlapping: going nearest first, a name is skipped if its pill would land within 160 × 26 px of one already shown (`labelled`). Dots always show their number. The chosen place always shows a dark name pill above the big pin.
 - Nearby list holds up to 8 places in a scrolling area (max 248 px) inside the bottom card.
 - Request saving: the lookup waits until the map has been still for 0.7 s, then only asks again when the pin is more than 120 m from the last lookup (`nextLookup`). Results are cached per ~11 m spot for 5 minutes.
 

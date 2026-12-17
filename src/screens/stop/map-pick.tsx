@@ -64,6 +64,15 @@ type Props = {
   onPick: (place: Place) => void;
 };
 
+const sizes = [
+  { value: '150', label: '150 m' },
+  { value: '500', label: '500 m' },
+  { value: '1000', label: '1 km' },
+  { value: '2000', label: '2 km' },
+];
+
+const zoomFor: Record<number, number> = { 150: 16.5, 500: 15, 1000: 14, 2000: 13 };
+
 const snap = (point: LatLng) => ({ lat: Number(point.lat.toFixed(4)), lng: Number(point.lng.toFixed(4)) });
 
 export function MapPick({ start, area, name: typed, onClose, onPick }: Props) {
@@ -79,14 +88,15 @@ export function MapPick({ start, area, name: typed, onClose, onPick }: Props) {
   }
   const [picked, setPicked] = useState<PlaceSuggestion>();
   const [query, setQuery] = useState('');
-  const [focus, setFocus] = useState<LatLng>();
+  const [focus, setFocus] = useState<LatLng & { zoom?: number }>();
+  const [radius, setRadius] = useState(150);
   const pasted = usePastedSpot(query);
   const [isNew, setNew] = useState(typed !== undefined);
   const [name, setName] = useState(typed ?? '');
   const [category, setCategory] = useState<PlaceCategory>();
   const [session] = useState(newId);
   const city = usePlaceName(center);
-  const nearby = useNearbyPlaces(isNew || !lookup ? undefined : snap(lookup));
+  const nearby = useNearbyPlaces(isNew || !lookup ? undefined : snap(lookup), radius);
   const search = usePlaceSearch(pasted.isLink ? '' : query, session, area ?? { ...start, countries: [] });
   const isSearching = query.trim().length >= 2;
   const pick = usePickPlace();
@@ -94,7 +104,7 @@ export function MapPick({ start, area, name: typed, onClose, onPick }: Props) {
   const add = useAddPlace();
   const distanceTo = useDistanceFrom();
   const isSaving = similar.isPending || add.isPending;
-  const places = (nearby.data ?? []).slice(0, 8);
+  const places = (nearby.data ?? []).slice(0, 10);
   const shown = picked && !places.some((item) => item.id === picked.id) ? [...places, picked] : places;
   const spots: PickSpot[] = shown.flatMap((item, index) =>
     item.lat !== undefined && item.lng !== undefined
@@ -353,7 +363,7 @@ export function MapPick({ start, area, name: typed, onClose, onPick }: Props) {
   const browse = () => (
     <>
       <View style={styles.title}>
-        <Text variant="headline">Places around the pin</Text>
+        <Text variant="headline">Places within {formatDistance(radius)}</Text>
         {nearby.isFetching && !nearby.isPending ? <ActivityIndicator color={colors.primary} /> : null}
       </View>
       {city ? (
@@ -361,6 +371,17 @@ export function MapPick({ start, area, name: typed, onClose, onPick }: Props) {
           Drag the map to look around {city}
         </Text>
       ) : null}
+      <ChipGroup
+        options={sizes}
+        selected={[String(radius)]}
+        onChange={([value]) => {
+          if (!value) return;
+          const size = Number(value);
+          setRadius(size);
+          setPicked(undefined);
+          setFocus({ ...(lookup ?? center), zoom: zoomFor[size] });
+        }}
+      />
       <ScrollView style={styles.rows} nestedScrollEnabled keyboardShouldPersistTaps="handled">
         {list()}
       </ScrollView>
@@ -381,6 +402,7 @@ export function MapPick({ start, area, name: typed, onClose, onPick }: Props) {
           spots={isNew ? [] : spots}
           selected={picked?.id}
           focus={focus}
+          ring={lookup && !isNew ? { ...lookup, radius } : undefined}
           onMove={setCenter}
           onSelect={select}
           glyph={<Icon name={{ ios: 'mappin', android: 'location_on' }} size={20} color="#ffffff" />}

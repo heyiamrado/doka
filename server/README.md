@@ -65,6 +65,10 @@ Trip routes answer 404 to anyone who isn't a member (the trip's existence isn't 
 
 Sign-in and sign-up are limited to 10 attempts per IP per 15 minutes; all of `/api` to 300 requests per minute.
 
+## Nearby size
+
+`GET /api/v1/places/nearby` takes an optional `radius` of 150 (default), 500, 1000 or 2000 metres; any other value answers 400. It applies to both traveller places and the provider lookup.
+
 ## Map share links
 
 `GET /api/v1/places/link?url=https://maps.app.goo.gl/…` (signed in) follows the short link's redirects (max 5, 5 s each) and answers `{ url }` with the full Google Maps link; the app reads the spot from it. Only `https` Google hosts are followed (`maps.app.goo.gl`, `goo.gl`, `google.com`, `www.google.com`, `maps.google.com`, `consent.google.com`); anything else answers 422 `bad_link`. No Google API key, no cost.

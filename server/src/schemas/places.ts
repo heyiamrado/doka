@@ -29,6 +29,19 @@ const lng = z.coerce.number().min(-180).max(180);
 
 export const spot = z.object({ lat, lng }).strict();
 
+export const radii = [150, 500, 1000, 2000] as const;
+
+export const nearbyQuery = z
+  .object({
+    lat,
+    lng,
+    radius: z.coerce
+      .number()
+      .refine((value) => radii.some((radius) => radius === value), 'Use 150, 500, 1000 or 2000')
+      .default(150),
+  })
+  .strict();
+
 export const mapLink = z
   .object({
     url: z

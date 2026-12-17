@@ -355,6 +355,23 @@ describe('traveller places', () => {
     expect(url.searchParams.get('radius')).toBe('150');
   });
 
+  it('looks further around the pin when asked, within the allowed sizes', async () => {
+    const { cookie } = await signUp();
+    await add(cookie);
+    const near = (radius: string | number) =>
+      api()
+        .get('/api/v1/places/nearby')
+        .query({ lat: kep.lat + 0.004, lng: kep.lng, radius })
+        .set('Cookie', cookie);
+    google.mockReturnValue({ body: { results: [] } });
+    expect((await near(150)).body).toEqual([]);
+    const wide = await near(1000);
+    expect(wide.status).toBe(200);
+    expect(wide.body.map((item: { name: string }) => item.name)).toEqual(['Kep Crab Market']);
+    expect(new URL(google.mock.calls.at(-1)?.[0] as string).searchParams.get('radius')).toBe('1000');
+    expect((await near(700)).status).toBe(400);
+  });
+
   it('lists saved places around you from the database only, hiding other people’s private ones', async () => {
     const maker = await signUp();
     const stranger = await signUp();

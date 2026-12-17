@@ -13,6 +13,7 @@
     "@react-native-community/slider": "5.2.1",
     "@shopify/flash-list": "~2.3.2",
     "@tanstack/react-query": "^5.108.7",
+    "@turf/circle": "^7.5.1",
     "better-auth": "1.7.30",
     "currency-codes": "^2.2.0",
     "date-fns": "^4.4.0",

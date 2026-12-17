@@ -31,6 +31,8 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done
 
 ## Log
 
+- 2026-12-17 — Pick on map: choose how far to look around the pin (150 m–2 km), circle drawn on the map; names show from zoom 14.5.
+
 - 2026-12-17 — Paste a Google Maps link or coordinates in the stop search or the map search to jump there and add the place (`readMapLink`, server `/places/link` for short links).
 
 - 2026-12-17 — Map name labels: only when zoomed in, top 5, no overlaps.

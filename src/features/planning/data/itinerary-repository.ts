@@ -11,7 +11,7 @@ export type ItineraryRepository = {
   places(): Promise<Place[]>;
   searchPlaces(query: string, session: string, area?: Area): Promise<PlaceSuggestion[]>;
   place(id: string, session?: string): Promise<Place>;
-  nearbyPlaces(spot: Spot): Promise<PlaceSuggestion[]>;
+  nearbyPlaces(spot: Spot, radius?: number): Promise<PlaceSuggestion[]>;
   savedAround(spot: Spot): Promise<Place[]>;
   openMapLink(url: string): Promise<{ url: string }>;
   similarPlaces(name: string, spot: Spot): Promise<Place[]>;

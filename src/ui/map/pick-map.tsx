@@ -1,4 +1,5 @@
-import { Camera, Map, Marker, type CameraRef } from '@maplibre/maplibre-react-native';
+import { Camera, GeoJSONSource, Layer, Map, Marker, type CameraRef } from '@maplibre/maplibre-react-native';
+import { circle } from '@turf/circle';
 import * as Haptics from 'expo-haptics';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -17,7 +18,8 @@ type Props = {
   start: LatLng;
   spots: PickSpot[];
   selected?: string;
-  focus?: LatLng;
+  focus?: LatLng & { zoom?: number };
+  ring?: LatLng & { radius: number };
   glyph: ReactNode;
   onMove: (point: LatLng) => void;
   onSelect: (id?: string) => void;
@@ -28,7 +30,7 @@ const height = pinHeight(true);
 const raise = 14;
 const dot = 26;
 
-export function PickMap({ start, spots, selected, focus, glyph, onMove, onSelect }: Props) {
+export function PickMap({ start, spots, selected, focus, ring, glyph, onMove, onSelect }: Props) {
   const { scheme, colors } = useTheme();
   const camera = useRef<CameraRef>(null);
   const lift = useSharedValue(0);
@@ -42,7 +44,7 @@ export function PickMap({ start, spots, selected, focus, glyph, onMove, onSelect
   }));
 
   useEffect(() => {
-    if (focus) camera.current?.easeTo({ center: lngLat(focus), zoom: 17, duration: 600 });
+    if (focus) camera.current?.easeTo({ center: lngLat(focus), zoom: focus.zoom ?? 17, duration: 600 });
   }, [focus]);
 
   useEffect(() => {
@@ -70,6 +72,20 @@ export function PickMap({ start, spots, selected, focus, glyph, onMove, onSelect
         }}
       >
         <Camera ref={camera} initialViewState={{ center: lngLat(start), zoom: 16 }} />
+        {ring ? (
+          <GeoJSONSource id="pick-ring" data={circle(lngLat(ring), ring.radius / 1000, { steps: 64 })}>
+            <Layer
+              id="pick-ring-fill"
+              type="fill"
+              paint={{ 'fill-color': colors.primary, 'fill-opacity': 0.08 }}
+            />
+            <Layer
+              id="pick-ring-line"
+              type="line"
+              paint={{ 'line-color': colors.primary, 'line-width': 1.5, 'line-dasharray': [2, 2] }}
+            />
+          </GeoJSONSource>
+        ) : null}
         {spots.map((spot) =>
           spot.id === selected ? (
             <Marker key={spot.id} id={spot.id} lngLat={lngLat(spot)} anchor="bottom">

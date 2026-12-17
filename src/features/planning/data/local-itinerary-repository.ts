@@ -109,13 +109,20 @@ export const localItinerary: ItineraryRepository = {
       .map(({ place }) => place);
   },
 
-  async nearbyPlaces(spot) {
+  async nearbyPlaces(spot, radius = nearbyRange) {
     return Object.values(db.getState().places)
       .map((place) => ({ place, distance: getDistance(spot, place) }))
-      .filter(({ distance }) => distance <= nearbyRange)
+      .filter(({ distance }) => distance <= radius)
       .sort((a, b) => a.distance - b.distance)
-      .slice(0, 8)
-      .map(({ place, distance }) => ({ id: place.id, name: place.name, address: place.city, distance }));
+      .slice(0, 10)
+      .map(({ place, distance }) => ({
+        id: place.id,
+        name: place.name,
+        address: place.city,
+        distance,
+        lat: place.lat,
+        lng: place.lng,
+      }));
   },
 
   async similarPlaces(name, spot) {
