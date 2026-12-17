@@ -42,6 +42,15 @@ Built after the TomTom check. Done as planned, except: going public on a check-i
 - App: picker row "＋ Add “name” as a new place" once you've typed; new screen with a map and draggable pin (starts at your spot or the trip area), name and category; before saving, "Is it *X*?" with **Use that one** / **No, it's different**; saved place opens in the stop form; Doka places marked "added by travellers"; **Report** on the place screen (wrong spot, closed, not real, duplicate).
 - Docs: 05, 06, 07, 11 + change log, ADR-0004, this file, PROGRESS, server README.
 
+## Step 6 (planned, owner request 2026-12-17): our own places from OpenStreetMap
+Design in [ADR-0014](../adr/0014-own-places-from-openstreetmap.md). Waiting for the owner's go.
+1. **Import script** (`server/src/osm/`): download the Cambodia extract, keep named traveller places (tag list in ADR-0014), map tags to category and details, upsert `osm:` places in batches inside a transaction, stamp `seen_at`; remove or hide what OSM dropped. Migration: `places.seen_at`. Tests with a tiny fixture `.osm.pbf`: tag → category, details mapping, re-run is idempotent, dropped place used by a stop is hidden not deleted.
+2. **Search order**: `search` and `nearby` read Doka + OSM places from our table first; TomTom only below 3 matches. Results say where they came from (“OpenStreetMap”, “Added by travellers”, “TomTom”). Tests: no provider call when our data has enough; provider call when it doesn't.
+3. **Provider copies**: TomTom rows only for picked stops, hidden from others' Explore and around-the-pin, deleted 30 days after their last stop is gone (daily clean-up). Tests.
+4. **Credits**: attribution on the pick, preview and spot maps; Profile → About “Map data © OpenStreetMap contributors”.
+5. **VPS**: weekly host cron for the import; server README steps.
+6. Docs: 05, 06, 07, 11 + change log, server README, PROGRESS.
+
 ## Acceptance criteria
 - [ ] Second account joins via link and sees the itinerary update within 2 s.
 - [x] Places API key absent from the app bundle (only `server/.env`; the app calls `/api/v1/places`).

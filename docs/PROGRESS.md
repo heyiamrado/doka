@@ -31,6 +31,8 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done
 
 ## Log
 
+- 2026-12-17 — Proposed ADR-0014 (own places from OpenStreetMap, Grab-style) and planned CP13 step 6; waiting for the owner's go.
+
 - 2026-12-17 — Places store full details (migration 0011: address, province, country, phone, website, hours, tags, link); place screen shows a Details card. New build installed with the Share → DokaTrip target for text and links.
 
 - 2026-12-17 — Share a place from Google Maps into DokaTrip: auto-filled Add a place (pin, name, area, guessed kind), duplicate check, then add to a trip or see it on Explore. Add stop takes `placeId`. Needs the new native build (text share filter). Checked with a real short link: Monyda boutique → 10.61023, 104.17208.
