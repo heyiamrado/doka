@@ -30,6 +30,16 @@ describe('map share links', () => {
     expect(calls).toEqual(['https://maps.app.goo.gl/AbC123xyz']);
   });
 
+  it('tries a short link twice, then says so instead of guessing', async () => {
+    const fetcher = vi.fn(async () => new Response('<html></html>', { status: 200 }));
+    globalThis.fetch = fetcher as typeof fetch;
+    const { cookie } = await signUp();
+    const response = await open('https://maps.app.goo.gl/AbC123xyz', cookie);
+    expect(response.status).toBe(502);
+    expect(response.body.code).toBe('link_unavailable');
+    expect(fetcher).toHaveBeenCalledTimes(2);
+  });
+
   it('stops at a redirect away from Google', async () => {
     const fetcher = vi.fn(async () => hop('https://evil.example/steal'));
     globalThis.fetch = fetcher as typeof fetch;

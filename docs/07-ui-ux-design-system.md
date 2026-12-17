@@ -113,6 +113,7 @@ Groups `(auth)` and `(app)` have no layout of their own: every route is a screen
 ### Links without coordinates (fix, 2026-12-17)
 - Links shared from the Google Maps phone app open to `…/maps/place/<Plus Code> <name>, <town>/…` or `…/maps/place/<name>, <street>, <town>/…`, with no coordinates. The server reads that part: a Plus Code (“J56C+5R7”) is decoded next to the town (`open-location-code`, town from the world list) → exact spot; a name + address only → looked up by name near the town (our places, then OpenStreetMap, then TomTom), exact when a matching name is found, else the town's centre marked not exact. Pasted full place links go the same way without any fetch.
 - Add a place, when not exact: a soft blue notice “Google didn’t share the exact spot, so the pin is on Kampot. Put it on the place before saving.” and a primary **Set the exact spot** (full-screen map, “Use this spot”); **Add to DokaTrip** stays off until the pin is set. When exact: caption “From Google Maps · lat, lng” (or “Pin set by you”) and a ghost **Adjust the pin**. The address from the link fills `address`.
+- Couldn’t read: Doka oops “Google Maps may be slow to answer. Try again, or share the place once more.” with a **Try again** button; the app retries once by itself and never remembers a failed answer.
 - Stop search paste row for a town-only spot: “From your map link · near Kampot, you’ll set the pin”.
 
 ### Place details

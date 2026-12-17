@@ -134,9 +134,15 @@ export function SharePlace({ text }: { text: string }) {
       <Screen>
         <EmptyState
           title="Couldn’t read that place"
-          message="In Google Maps open the place, tap Share and choose DokaTrip. Shared lists and routes aren’t supported."
+          message="Google Maps may be slow to answer. Try again, or share the place once more. Shared lists and routes aren’t supported."
           pose="oops"
-        />
+        >
+          <Button
+            title="Try again"
+            icon={{ ios: 'arrow.clockwise', android: 'refresh' }}
+            onPress={pasted.retry}
+          />
+        </EmptyState>
       </Screen>
     );
   }

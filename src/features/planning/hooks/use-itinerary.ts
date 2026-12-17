@@ -56,7 +56,7 @@ export function usePastedSpot(text: string) {
     queryFn: () => itinerary.openMapLink(url),
     enabled: !!url,
     staleTime: Infinity,
-    retry: false,
+    retry: 1,
   });
   const fromUrl = opened.data && readMapLink(opened.data.url);
   const place = opened.data?.place;
@@ -75,6 +75,7 @@ export function usePastedSpot(text: string) {
     spot,
     isOpening: opened.isFetching,
     isBroken: !!link && !spot && !opened.isFetching,
+    retry: () => opened.refetch(),
   };
 }
 

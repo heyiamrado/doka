@@ -31,6 +31,8 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done
 
 ## Log
 
+- 2026-12-17 — Fix: a one-off missed Google redirect was remembered by the app, so re-sharing Monyda kept failing. Server retries the short link and answers 502 `link_unavailable` instead of a bare link; app retries once, keeps no failed answer, and shows **Try again**.
+
 - 2026-12-17 — Fix: share links with only a name and street (most guesthouses) now find the exact spot by name near the town: our places → OpenStreetMap (Nominatim) → TomTom. Fallback pin is the town, not the province. Checked: Kampot View Boutique and The River Lodge land on their real pins.
 
 - 2026-12-17 — Fix: Google Maps phone share links (no coordinates) now work: Plus Code decoded near the town for the exact spot, otherwise the town with a “Set the exact spot” step. Checked on the owner's two real links.

@@ -85,7 +85,9 @@ export function readPlace(url: string): LinkPlace | undefined {
   return area ? { ...extra, lat: area.lat, lng: area.lng, isExact: false } : undefined;
 }
 
-export async function openLink(userId: string, link: string) {
+const isShort = (url: URL) => url.hostname === 'maps.app.goo.gl' || url.hostname === 'goo.gl';
+
+async function follow(link: string) {
   let url = new URL(link);
   for (let hop = 0; hop < hops; hop += 1) {
     if (!allowed(url) || url.pathname.startsWith('/maps/place/')) break;
@@ -94,7 +96,15 @@ export async function openLink(userId: string, link: string) {
     if (response.status < 300 || response.status >= 400 || !next) break;
     url = new URL(next, url);
   }
+  return url;
+}
+
+export async function openLink(userId: string, link: string) {
+  let url = await follow(link);
+  if (isShort(url)) url = await follow(link);
   if (!allowed(url)) throw new AppError(422, 'bad_link', 'That link doesn’t lead to a Google Maps place');
+  if (isShort(url))
+    throw new AppError(502, 'link_unavailable', 'Google Maps didn’t open that link, try again');
   const place = readPlace(url.toString());
   if (!place || place.isExact || !place.name) return { url: url.toString(), ...(place ? { place } : {}) };
   const found = await findByName(userId, place.name, {
