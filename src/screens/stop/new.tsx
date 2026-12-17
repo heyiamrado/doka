@@ -11,10 +11,11 @@ import {
   type Place,
 } from '@/features/planning';
 import { nextTime } from '@/lib/dates';
-import { Button, Screen, Skeleton, toast } from '@/ui';
+import { Button, PlaceMap, Screen, Skeleton, toast } from '@/ui';
 
 import { StopForm } from './form';
 import { PlaceHeader } from './place-header';
+import { PlaceIcon } from './place-icon';
 import { PlacePicker } from './place-picker';
 
 export function NewStop({ tripId, dayId }: { tripId: string; dayId?: string }) {
@@ -67,6 +68,11 @@ export function NewStop({ tripId, dayId }: { tripId: string; dayId?: string }) {
       <PlaceHeader
         place={place}
         action={<Button title="Change" variant="ghost" size="sm" onPress={() => setPlace(undefined)} />}
+      />
+      <PlaceMap
+        point={place}
+        glyph={<PlaceIcon category={place.category} color="#ffffff" size={18} />}
+        label={`Map of ${place.name}, ${place.city}`}
       />
       <StopForm
         days={days.data}

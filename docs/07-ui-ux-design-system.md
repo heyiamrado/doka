@@ -81,6 +81,8 @@ Groups `(auth)` and `(app)` have no layout of their own: every route is a screen
 ### Add stop → place picker
 - Search field “Search any place”. The list shows the trip city's places and places already in the plan (with category chips when there are any). From 2 typed letters (350 ms pause) a **More places** section (caption names the provider: “results from TomTom” or “results from Google”) section lists Google suggestions (name + address) under them; tapping one shows a spinner on that row, then opens the stop form. Empty list hint: “Type a name, like “Kep Crab Market”.” Errors (daily cap, offline, not set up) show as one muted line. Results cover the trip's whole country, nearest to the destination city first (from the destination list), so Angkor Wat shows on a Kampot trip but palaces in Germany don't. If the destination isn't in that list: nearest to the middle of the planned stops, else the trip's starting point, without a country limit.
 
+- After picking a place: name + “Category · City” with **Change**, then a 180 px rounded map (still: no drag or zoom, so the form scrolls freely) centred on the place at street zoom with a blue pin showing its category icon, then the stop form.
+
 ### Trip → Plan
 - Live: while a trip is open, a change by another member (plan, members, trip details) refreshes it within a moment, with no banner. After a reconnect the whole trip refreshes.
 - Professional and quiet: one primary action on screen at a time, flat cards, few icons, no filler text.

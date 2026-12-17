@@ -22,6 +22,7 @@ export {
   type RouteMapProps,
 } from './map';
 export { MapButton } from './map/map-button';
+export { PlaceMap } from './map/place-map';
 export { SpotMap } from './map/spot-map';
 export { NavMap } from './map/nav-map';
 export { Doka, type DokaPose } from './doka';
