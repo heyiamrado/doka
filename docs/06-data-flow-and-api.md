@@ -31,7 +31,7 @@ Invalidating `tripKeys.detail(id)` refreshes everything for one trip.
 | `AuthRepository` | `signUp`, `signIn`, `signOut`, `getSession`, `onAuthChange` |
 | `ProfileRepository` | `get`, `update`, `checkUsername`, `setAvatar`, `removeAvatar` |
 | `TripRepository` | `list`, `get`, `findByCode → { trip, members } \| null`, `create`, `update`, `setStatus`, `remove`, `join`, `members`, `addGuest`, `setRole(tripId, memberId, role)`, `removeMember(tripId, memberId)` |
-| `ItineraryRepository` | `days`, `stops`, `upsertStop`, `moveStop(id, dayId, position)`, `deleteStop` |
+| `ItineraryRepository` | `days`, `stops`, `places`, `addStop(tripId, input)`, `updateStop(tripId, id, changes)`, `removeStop(tripId, id)`, `restoreStop(stop)`, `reorder(tripId, dayId, ids)` — `apiItinerary` when the API is on |
 | `PlacesRepository` | `search`, `details`, `nearby`, `ensurePlace(summary) → Place` |
 | `BudgetRepository` | `categories`, `upsertCategory`, `setTotal` |
 | `ExpenseRepository` | `list`, `upsert(expense, shares)`, `softDelete`, `balances`, `settlements`, `upsertSettlement` |

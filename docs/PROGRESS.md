@@ -31,6 +31,8 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done
 
 ## Log
 
+- 2026-12-17 — CP13 steps 2–3: itinerary (days, stops, reorder, undo) on the API with migration `0008_stops`; live updates over Socket.IO so members see each other's changes. Invite QR code + **Scan QR code** on Join (owner request). New dev build for expo-camera.
+
 - 2026-12-17 — Invite codes hardened (owner request: never guessable): 10 characters shown `KX7P2-MQ9RT`, per-account wrong-code limit, owner **Get a new code**. Local DB v18.
 
 - 2026-12-17 — CP13 follow-ups (owner requests): deleting a trip removes everything linked to it, server and phone, after a clear confirmation (“Delete for everyone”, can’t be undone); invite codes are never reused (ledger table); traveler lists and avatar stacks show profile photos.

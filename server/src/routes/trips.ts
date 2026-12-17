@@ -1,10 +1,13 @@
 import { Router } from 'express';
 
 import * as members from '../controllers/members.js';
+import * as stops from '../controllers/stops.js';
 import * as trips from '../controllers/trips.js';
 import { member } from '../middleware/access.js';
+import { announces } from '../middleware/announce.js';
 import { signedIn } from '../middleware/session.js';
 import { validate } from '../middleware/validate.js';
+import { dayParams, newStop, order, savedStop, stopChanges, stopParams } from '../schemas/stops.js';
 import { guest, memberParams, newTrip, roleChange, tripChanges, tripParams } from '../schemas/trips.js';
 
 export const tripRoutes = Router();
@@ -15,28 +18,84 @@ tripRoutes.post('/', validate({ body: newTrip }), trips.create);
 tripRoutes.get('/:tripId', member(), validate({ params: tripParams }), trips.show);
 tripRoutes.patch(
   '/:tripId',
+  announces('trip'),
   member('owner', 'editor'),
   validate({ params: tripParams, body: tripChanges }),
   trips.update,
 );
-tripRoutes.delete('/:tripId', member('owner'), validate({ params: tripParams }), trips.destroy);
-tripRoutes.post('/:tripId/invite-code', member('owner'), validate({ params: tripParams }), trips.newCode);
+tripRoutes.delete(
+  '/:tripId',
+  announces('trip'),
+  member('owner'),
+  validate({ params: tripParams }),
+  trips.destroy,
+);
+tripRoutes.post(
+  '/:tripId/invite-code',
+  announces('trip'),
+  member('owner'),
+  validate({ params: tripParams }),
+  trips.newCode,
+);
 tripRoutes.get('/:tripId/members', member(), validate({ params: tripParams }), members.index);
 tripRoutes.post(
   '/:tripId/members',
+  announces('members'),
   member('owner', 'editor'),
   validate({ params: tripParams, body: guest }),
   members.add,
 );
 tripRoutes.patch(
   '/:tripId/members/:memberId',
+  announces('members'),
   member('owner'),
   validate({ params: memberParams, body: roleChange }),
   members.update,
 );
 tripRoutes.delete(
   '/:tripId/members/:memberId',
+  announces('members'),
   member('owner'),
   validate({ params: memberParams }),
   members.destroy,
+);
+
+const editors = member('owner', 'editor');
+
+tripRoutes.get('/:tripId/days', member(), validate({ params: tripParams }), stops.days);
+tripRoutes.put(
+  '/:tripId/days/:dayId/order',
+  announces('itinerary'),
+  editors,
+  validate({ params: dayParams, body: order }),
+  stops.reorder,
+);
+tripRoutes.get('/:tripId/stops', member(), validate({ params: tripParams }), stops.index);
+tripRoutes.post(
+  '/:tripId/stops',
+  announces('itinerary'),
+  editors,
+  validate({ params: tripParams, body: newStop }),
+  stops.create,
+);
+tripRoutes.patch(
+  '/:tripId/stops/:stopId',
+  announces('itinerary'),
+  editors,
+  validate({ params: stopParams, body: stopChanges }),
+  stops.update,
+);
+tripRoutes.put(
+  '/:tripId/stops/:stopId',
+  announces('itinerary'),
+  editors,
+  validate({ params: stopParams, body: savedStop }),
+  stops.save,
+);
+tripRoutes.delete(
+  '/:tripId/stops/:stopId',
+  announces('itinerary'),
+  editors,
+  validate({ params: stopParams }),
+  stops.destroy,
 );

@@ -1,10 +1,10 @@
 import { randomInt, randomUUID } from 'node:crypto';
 
 import { addDays, differenceInCalendarDays, format, parseISO } from 'date-fns';
-import { and, asc, eq, notInArray } from 'drizzle-orm';
+import { and, asc, eq, notExists, notInArray } from 'drizzle-orm';
 
 import { db } from '../db/client.js';
-import { day, inviteCode, trip, tripMember } from '../db/schema.js';
+import { day, inviteCode, stop, trip, tripMember } from '../db/schema.js';
 import { AppError, notFound } from '../errors.js';
 import { dateMessage, fits, type NewTrip, type TripChanges } from '../schemas/trips.js';
 
@@ -48,7 +48,8 @@ const datesOf = (start: string, end: string) =>
 
 async function syncDays(tx: Tx, tripId: string, start: string, end: string) {
   const dates = datesOf(start, end);
-  await tx.delete(day).where(and(eq(day.tripId, tripId), notInArray(day.date, dates)));
+  const used = tx.select({ id: stop.id }).from(stop).where(eq(stop.dayId, day.id));
+  await tx.delete(day).where(and(eq(day.tripId, tripId), notInArray(day.date, dates), notExists(used)));
   await tx
     .insert(day)
     .values(dates.map((date) => ({ tripId, date })))

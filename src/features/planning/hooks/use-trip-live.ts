@@ -1,0 +1,22 @@
+import { useQueryClient } from '@tanstack/react-query';
+import { useEffect } from 'react';
+
+import { watchTrip, type Topic } from '@/lib/api/live';
+import { hasApi } from '@/lib/env';
+import { tripKeys } from '@/lib/query/keys';
+
+const keysFor = (tripId: string, topic: Topic) => {
+  if (topic === 'members') return [tripKeys.members(tripId)];
+  if (topic === 'itinerary') return [tripKeys.days(tripId), tripKeys.stops(tripId)];
+  return [tripKeys.detail(tripId), tripKeys.list()];
+};
+
+export function useTripLive(tripId: string) {
+  const client = useQueryClient();
+  useEffect(() => {
+    if (!hasApi() || !tripId) return;
+    return watchTrip(tripId, (topic) =>
+      Promise.all(keysFor(tripId, topic).map((queryKey) => client.invalidateQueries({ queryKey }))),
+    );
+  }, [client, tripId]);
+}

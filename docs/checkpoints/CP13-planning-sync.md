@@ -26,7 +26,10 @@
 - Delete is permanent and cascades (owner's choice); the app confirms with a clear “for everyone, can’t be undone” alert. Invite codes come from a never-emptied `invite_codes` ledger, so a code is never reissued. Member lists include each traveler's profile photo. 58 API tests.
 - Invite codes can't practically be guessed: 10 characters (≈ 10¹⁵), 10 wrong codes per hour per account plus a per-address limit, and the owner can replace a leaked code. 59 API tests.
 - App: `apiTrips` behind `hasApi()`; it copies loaded trips and members into the local DB so the plan, money and journey screens (still local) keep working until steps 2+.
-- Next: step 2 itinerary (days, stops, reorder) on the API; step 3 live updates (Socket.IO room per trip); step 4 place search (provider to pick: Google Places or OpenStreetMap).
+- Step 2 done: **itinerary on the API**. Table `stops` (migration `0008_stops`); routes for days, stops, reorder and undo (see server README). Viewers read only. App `apiItinerary` behind `hasApi()`; check-ins mark planned stops arrived on the server and **Add to plan** saves there.
+- Step 3 done: **live updates**. Socket.IO on `/live`, cookie session checked on connect, `watch` checks membership; every successful trip, member and itinerary write announces `{ tripId, topic }` to the trip room; joins announce `members`. App `useTripLive` in the trip layout refetches the matching queries. Tested: another member's stop reaches a watcher in under 2 s; strangers get `false` and no events; no cookie → `unauthenticated`. 72 API tests, 131 app tests.
+- Invites are also easier to share: QR code on the invite card, **Scan QR code** on Join (expo-camera, needs the new dev build).
+- Next: step 4 place search (provider to pick: Google Places or OpenStreetMap).
 
 ## Acceptance criteria
 - [ ] Second account joins via link and sees the itinerary update within 2 s.

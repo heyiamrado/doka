@@ -39,12 +39,12 @@ export function useAddStop(tripId: string) {
 
 export function useUpdateStop(tripId: string) {
   return useStopMutation(tripId, ({ id, changes }: { id: string; changes: StopChanges }) =>
-    itinerary.updateStop(id, changes),
+    itinerary.updateStop(tripId, id, changes),
   );
 }
 
 export function useRemoveStop(tripId: string) {
-  return useStopMutation(tripId, (id: string) => itinerary.removeStop(id));
+  return useStopMutation(tripId, (id: string) => itinerary.removeStop(tripId, id));
 }
 
 export function useRestoreStop(tripId: string) {
@@ -56,7 +56,7 @@ export function useReorderStops(tripId: string) {
   const key = tripKeys.stops(tripId);
   return useMutation({
     meta: { quiet: true },
-    mutationFn: ({ dayId, ids }: { dayId: string; ids: string[] }) => itinerary.reorder(dayId, ids),
+    mutationFn: ({ dayId, ids }: { dayId: string; ids: string[] }) => itinerary.reorder(tripId, dayId, ids),
     onMutate: async ({ ids }) => {
       await client.cancelQueries({ queryKey: key });
       const previous = client.getQueryData<Stop[]>(key);

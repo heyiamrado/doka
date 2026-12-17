@@ -48,6 +48,13 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
           'Doka uses your location to show places near you, check you in and draw the route you walk.',
       },
     ],
+    [
+      'expo-camera',
+      {
+        cameraPermission: 'Doka uses the camera to scan trip invite QR codes.',
+        recordAudioAndroid: false,
+      },
+    ],
     'expo-dev-client',
     '@maplibre/maplibre-react-native',
     [

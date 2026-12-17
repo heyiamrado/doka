@@ -130,6 +130,9 @@ export function useCheckIn(tripId: string) {
         at: isLive && position.at ? position.at : new Date().toISOString(),
       });
     },
+    onSuccess: async (_, { stop }) => {
+      if (stop) await repositories.itinerary.updateStop(tripId, stop.id, { visit: 'arrived' });
+    },
     onSettled: () =>
       Promise.all([
         client.invalidateQueries({ queryKey: tripKeys.journey(tripId) }),
@@ -150,7 +153,8 @@ export function useTripPoints(tripId: string) {
 export function useAddToPlan(tripId: string) {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: (checkInId: string) => repositories.checkIns.addToPlan(checkInId),
+    mutationFn: async (checkInId: string) =>
+      repositories.itinerary.restoreStop(await repositories.checkIns.addToPlan(checkInId)),
     onSettled: () =>
       Promise.all([
         client.invalidateQueries({ queryKey: tripKeys.journey(tripId) }),

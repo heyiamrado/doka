@@ -22,18 +22,22 @@ describe('localItinerary', () => {
   });
 
   it('reorders a day', async () => {
-    await localItinerary.reorder('trip-kampot-day-1', ['stop-kampot-3', 'stop-kampot-1', 'stop-kampot-2']);
+    await localItinerary.reorder('trip-kampot', 'trip-kampot-day-1', [
+      'stop-kampot-3',
+      'stop-kampot-1',
+      'stop-kampot-2',
+    ]);
     expect(await dayIds('trip-kampot-day-1')).toEqual(['stop-kampot-3', 'stop-kampot-1', 'stop-kampot-2']);
   });
 
   it('moves a stop to the end of another day', async () => {
-    await localItinerary.updateStop('stop-kampot-1', { dayId: 'trip-kampot-day-2' });
+    await localItinerary.updateStop('trip-kampot', 'stop-kampot-1', { dayId: 'trip-kampot-day-2' });
     expect(await dayIds('trip-kampot-day-1')).not.toContain('stop-kampot-1');
     expect((await dayIds('trip-kampot-day-2')).at(-1)).toBe('stop-kampot-1');
   });
 
   it('removes and restores a stop in place', async () => {
-    const stop = await localItinerary.removeStop('stop-kampot-2');
+    const stop = await localItinerary.removeStop('trip-kampot', 'stop-kampot-2');
     expect(await dayIds('trip-kampot-day-1')).toEqual(['stop-kampot-1', 'stop-kampot-3']);
     await localItinerary.restoreStop(stop);
     expect(await dayIds('trip-kampot-day-1')).toEqual(['stop-kampot-1', 'stop-kampot-2', 'stop-kampot-3']);

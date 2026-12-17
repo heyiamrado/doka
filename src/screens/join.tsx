@@ -94,6 +94,7 @@ export function Join({ code: initial = '' }: { code?: string }) {
         </View>
         <Button title="Paste" variant="secondary" onPress={paste} style={styles.paste} />
       </View>
+      <Button title="Scan QR code" variant="secondary" onPress={() => router.push('/join/scan')} />
       {found.isFetching ? <Skeleton height={160} /> : null}
       {found.isSuccess && found.data ? <Preview invite={found.data} /> : null}
       {found.isSuccess && !found.data && !found.isFetching ? (

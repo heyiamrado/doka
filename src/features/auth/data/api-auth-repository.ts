@@ -1,5 +1,6 @@
 import { authClient } from '@/lib/api/client';
 import { failure, offline } from '@/lib/api/errors';
+import { closeLive } from '@/lib/api/live';
 import { AppError } from '@/lib/app-error';
 
 import type { AuthRepository } from './auth-repository';
@@ -39,6 +40,7 @@ export const apiAuth: AuthRepository = {
   },
 
   async signOut() {
+    await closeLive();
     await authClient().signOut();
   },
 };

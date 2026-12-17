@@ -2,7 +2,7 @@ import { router, Stack, useLocalSearchParams, type Href } from 'expo-router';
 import { Tabs, type BottomTabBarProps } from 'expo-router/js-tabs';
 import { StyleSheet, View } from 'react-native';
 
-import { useTrip } from '@/features/planning';
+import { useTrip, useTripLive } from '@/features/planning';
 import { useBudgetWatch } from '@/screens/budget/use-budget-watch';
 import { SectionTabs } from '@/screens/section-tabs';
 import { TripHeader } from '@/screens/trip-header';
@@ -34,6 +34,7 @@ export default function SectionsLayout() {
   const { tripId } = useLocalSearchParams<{ tripId: string }>();
   const trip = useTrip(tripId);
   useBudgetWatch(tripId);
+  useTripLive(tripId);
 
   if (trip.isError) {
     return (

@@ -75,9 +75,11 @@ Groups `(auth)` and `(app)` have no layout of their own: every route is a screen
 
 ### Join trip
 - `/join` and `/join/<code>`: code field with Paste (accepts `KX7P2-MQ9RT`, `kx7p2mq9rt`, spaces; shows the dash as you type), live trip preview once all 10 characters are in (stamp, dates, avatars), Join / Open trip / Sign in to join.
-- Invite card (trip settings): the code in two groups of five (`KX7P2-MQ9RT`, shrinks to fit one line), **Copy code**, **Share invite**; for the owner a ghost **Get a new code** that asks first (“The current code and link stop working. Friends who haven’t joined yet need the new one.”).
+- `/join` also has **Scan QR code**: a full-screen camera (`/join/scan`, expo-camera) with a white rounded frame, “Point at the trip’s QR code” and a close button; it reads the invite link or a bare code and opens `/join/<code>`. Without camera permission it shows Doka with **Allow camera** (or **Open Settings**) and **Type the code instead**.
+- Invite card (trip settings): a QR code of the invite link (176 px, navy on white) above the code in two groups of five (`KX7P2-MQ9RT`, shrinks to fit one line), **Copy code**, **Share invite**; for the owner a ghost **Get a new code** that asks first (“The current code and link stop working. Friends who haven’t joined yet need the new one.”).
 
 ### Trip → Plan
+- Live: while a trip is open, a change by another member (plan, members, trip details) refreshes it within a moment, with no banner. After a reconnect the whole trip refreshes.
 - Professional and quiet: one primary action on screen at a time, flat cards, few icons, no filler text.
 - Day strip (shared with Journey): calendar style, weekday small ("Tue") over the date large ("15"); only the selected day is filled; a 4 px dot under the date marks today. "Day 2" and the stop count are in the accessibility label only. Opens on today during a trip, else day 1.
 - Day bar: one muted line "3 stops · ¥9,000 planned" and a **List · Map** segmented switch (text, no icons).

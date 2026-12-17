@@ -96,9 +96,9 @@ The screen-facing `Member` adds `name`, resolved from the profile or `guestName`
 | id | string | | `id uuid` |
 | tripId | string | | `trip_id uuid` |
 | dayId | string | | `day_id uuid` |
-| placeId | string | | `place_id uuid` |
-| position | string | fractional index, sort ascending | `position text` |
-| time? | 'HH:mm' | planned time | `planned_time time` |
+| placeId | string | catalog place id; the server keeps it as text until place search (CP13 step 4) | `place_id text` |
+| position | string | fractional index, sort ascending; new and moved stops go to the end of their day | `position text collate "C"` |
+| time? | 'HH:mm' | planned time; clearing sends `null` to the API | `time text` (checked `HH:mm`) |
 | notes? | string | | `notes text` |
 | expectedCost | money | trip currency, 0 = free | `expected_cost_minor bigint` |
 | visit? | 'arrived' \| 'skipped' | unset = planned; set by hand or by a check-in | `visit stop_visit null` |
@@ -239,6 +239,8 @@ Legs are not stored: the app splits a session's track at its check-ins (`splitLe
 | walk (memory only) | `{ sessionId, live, total, isMoving }` | simulated walk; points flush to `tracks` every 10 |
 
 ## Change log
+
+- 2026-12-17 — CP13 steps 2–3, no version bump: with the API on, days and stops load from the server and replace that trip's local copy (`keepDays`, `keepStops`). `ItineraryRepository.updateStop`, `removeStop` and `reorder` now take `tripId` first. A check-in on a planned stop also marks it arrived on the server, and **Add to plan** saves the new stop there. Another member's change refreshes the trip, members or plan live.
 
 - 2026-12-17 — v18 (reseed): invite codes are 10 characters (`KPT27ARVR4`, `PRS4LVSEN8`, `BALUBUD3SK`, `SEOULHAN26`); new ones come from `expo-crypto` random bytes on the phone (demo) or the server. `TripRepository.newInviteCode(tripId)`.
 

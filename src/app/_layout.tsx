@@ -157,6 +157,7 @@ function Navigator() {
         </Stack.Protected>
         <Stack.Screen name="join/index" options={{ title: 'Join trip' }} />
         <Stack.Screen name="join/[code]" options={{ title: 'Join trip' }} />
+        <Stack.Screen name="join/scan" options={{ headerShown: false, presentation: 'fullScreenModal' }} />
       </Stack>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
       <Toaster />

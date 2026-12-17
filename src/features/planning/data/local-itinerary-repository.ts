@@ -4,7 +4,7 @@ import { AppError } from '@/lib/app-error';
 import { newId } from '@/lib/ids';
 import { db } from '@/lib/local-db';
 
-import type { Stop } from '../domain/types';
+import type { Day, Stop } from '../domain/types';
 import type { ItineraryRepository } from './itinerary-repository';
 
 const byPosition = (a: Stop, b: Stop) => (a.position < b.position ? -1 : a.position > b.position ? 1 : 0);
@@ -22,7 +22,27 @@ const findStop = (id: string) => {
   return stop;
 };
 
-const save = (stop: Stop) => {
+export const keepDays = (tripId: string, days: Day[]) => {
+  db.setState((state) => ({
+    days: {
+      ...Object.fromEntries(Object.entries(state.days).filter(([, day]) => day.tripId !== tripId)),
+      ...Object.fromEntries(days.map((day) => [day.id, day])),
+    },
+  }));
+  return days;
+};
+
+export const keepStops = (tripId: string, stops: Stop[]) => {
+  db.setState((state) => ({
+    stops: {
+      ...Object.fromEntries(Object.entries(state.stops).filter(([, stop]) => stop.tripId !== tripId)),
+      ...Object.fromEntries(stops.map((stop) => [stop.id, stop])),
+    },
+  }));
+  return stops;
+};
+
+export const keepStop = (stop: Stop) => {
   db.setState((state) => ({ stops: { ...state.stops, [stop.id]: stop } }));
   return stop;
 };
@@ -45,20 +65,20 @@ export const localItinerary: ItineraryRepository = {
   },
 
   async addStop(tripId, input) {
-    return save({ id: newId(), tripId, ...input, position: lastPosition(input.dayId) });
+    return keepStop({ id: newId(), tripId, ...input, position: lastPosition(input.dayId) });
   },
 
-  async updateStop(id, changes) {
+  async updateStop(_tripId, id, changes) {
     const stop = findStop(id);
     const isMove = changes.dayId !== undefined && changes.dayId !== stop.dayId;
-    return save({
+    return keepStop({
       ...stop,
       ...changes,
       position: isMove && changes.dayId ? lastPosition(changes.dayId) : stop.position,
     });
   },
 
-  async removeStop(id) {
+  async removeStop(_tripId, id) {
     const stop = findStop(id);
     db.setState((state) => {
       const { [id]: _, ...stops } = state.stops;
@@ -68,10 +88,10 @@ export const localItinerary: ItineraryRepository = {
   },
 
   async restoreStop(stop) {
-    return save(stop);
+    return keepStop(stop);
   },
 
-  async reorder(dayId, ids) {
+  async reorder(_tripId, dayId, ids) {
     const positions = generateNKeysBetween(null, null, ids.length);
     db.setState((state) => ({
       stops: {

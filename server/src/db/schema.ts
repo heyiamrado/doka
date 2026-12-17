@@ -5,6 +5,7 @@ import {
   char,
   check,
   date,
+  foreignKey,
   geometry,
   index,
   pgEnum,
@@ -152,5 +153,42 @@ export const day = pgTable(
       .references(() => trip.id, { onDelete: 'cascade' }),
     date: date('date', { mode: 'string' }).notNull(),
   },
-  (table) => [unique('days_trip_date_unique').on(table.tripId, table.date)],
+  (table) => [
+    unique('days_trip_date_unique').on(table.tripId, table.date),
+    unique('days_id_trip_unique').on(table.id, table.tripId),
+  ],
+);
+
+export const stopVisit = pgEnum('stop_visit', ['arrived', 'skipped']);
+
+export const stopSource = pgEnum('stop_source', ['check-in']);
+
+export const stop = pgTable(
+  'stops',
+  {
+    id: uuid('id').primaryKey(),
+    tripId: uuid('trip_id')
+      .notNull()
+      .references(() => trip.id, { onDelete: 'cascade' }),
+    dayId: uuid('day_id').notNull(),
+    placeId: text('place_id').notNull(),
+    position: text('position').notNull(),
+    time: text('time'),
+    notes: text('notes'),
+    expectedCost: bigint('expected_cost_minor', { mode: 'number' }).notNull().default(0),
+    visit: stopVisit('visit'),
+    source: stopSource('source'),
+    ...timestamps,
+  },
+  (table) => [
+    foreignKey({
+      name: 'stops_day_trip_fk',
+      columns: [table.dayId, table.tripId],
+      foreignColumns: [day.id, day.tripId],
+    }).onDelete('cascade'),
+    index('stops_day_position_idx').on(table.dayId, table.position),
+    index('stops_trip_id_idx').on(table.tripId),
+    check('stops_cost_check', sql`${table.expectedCost} >= 0`),
+    check('stops_time_check', sql`${table.time} ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$'`),
+  ],
 );

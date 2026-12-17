@@ -7,8 +7,8 @@ export type ItineraryRepository = {
   stops(tripId: string): Promise<Stop[]>;
   places(): Promise<Place[]>;
   addStop(tripId: string, input: StopInput): Promise<Stop>;
-  updateStop(id: string, changes: StopChanges): Promise<Stop>;
-  removeStop(id: string): Promise<Stop>;
+  updateStop(tripId: string, id: string, changes: StopChanges): Promise<Stop>;
+  removeStop(tripId: string, id: string): Promise<Stop>;
   restoreStop(stop: Stop): Promise<Stop>;
-  reorder(dayId: string, ids: string[]): Promise<void>;
+  reorder(tripId: string, dayId: string, ids: string[]): Promise<void>;
 };

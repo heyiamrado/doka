@@ -43,6 +43,15 @@ Tests run against the `doka_test` database (migrated and emptied before each run
 | PATCH | `/api/v1/trips/:tripId` | owner, editor | any trip field, `budget` / `origin` may be `null`; days follow the dates |
 | DELETE | `/api/v1/trips/:tripId` | owner | 204; permanent, removes members and days with it |
 | POST | `/api/v1/trips/:tripId/invite-code` | owner | replaces the invite code; the old one never works again |
+| GET | `/api/v1/trips/:tripId/days` | member | ordered by date |
+| PUT | `/api/v1/trips/:tripId/days/:dayId/order` | owner, editor | `{ ids }` → 204; ids from other days are ignored |
+| GET | `/api/v1/trips/:tripId/stops` | member | ordered by position, max 2000 |
+| POST | `/api/v1/trips/:tripId/stops` | owner, editor | 201; added at the end of its day; idempotent on `id` |
+| PATCH | `/api/v1/trips/:tripId/stops/:stopId` | owner, editor | `dayId`, `time`, `notes`, `expectedCost`, `visit`; `null` clears; a new day puts it last |
+| PUT | `/api/v1/trips/:tripId/stops/:stopId` | owner, editor | saves the whole stop with its position (undo, check-in) |
+| DELETE | `/api/v1/trips/:tripId/stops/:stopId` | owner, editor | returns the removed stop for undo |
+
+Live updates: Socket.IO at path `/live`, signed in with the session cookie. Emit `watch` with a trip id (ack `true` for members, `false` otherwise) to join that trip's room; after every successful write members get `changed` `{ tripId, topic }`, topic `trip`, `members` or `itinerary`. Events carry no data, so the app refetches through the normal API with its own access checks.
 | GET | `/api/v1/trips/:tripId/members` | member | owner first; `name` from the account or the guest name; `photo` = 1 h signed link when the traveler has one |
 | POST | `/api/v1/trips/:tripId/members` | owner, editor | `{ name }` adds a guest → 201 |
 | PATCH | `/api/v1/trips/:tripId/members/:memberId` | owner | `{ role: 'editor' \| 'viewer' }`; the owner can't change (403 `owner_locked`) |
