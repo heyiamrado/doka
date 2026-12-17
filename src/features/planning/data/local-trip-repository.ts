@@ -6,15 +6,16 @@ import { newId } from '@/lib/ids';
 import { db, type MemberRecord, type Tables } from '@/lib/local-db';
 
 import { newCode } from '../domain/invite-code';
+import { fresh, redated, statusFor } from '../domain/trip-status';
 import type { Day, Member, Trip } from '../domain/types';
 import type { TripRepository } from './trip-repository';
 
-const live = () => Object.values(db.getState().trips);
+const live = () => Object.values(db.getState().trips).map(fresh);
 
 const find = (id: string) => {
   const trip = db.getState().trips[id];
   if (!trip) throw new AppError('not-found', 'Trip not found.');
-  return trip;
+  return fresh(trip);
 };
 
 const toMember = (record: MemberRecord, profiles: Tables['profiles']): Member => ({
@@ -36,9 +37,8 @@ const daysFor = (trip: Trip, existing: Day[], hasStops: (dayId: string) => boole
   return [...inRange, ...kept];
 };
 
-export const statusFor = (startDate: string) => (startDate <= toIso(new Date()) ? 'active' : 'planning');
-
-export const keepTrip = (trip: Trip) => {
+export const keepTrip = (stored: Trip) => {
+  const trip = fresh(stored);
   db.setState((state) => {
     const existing = Object.values(state.days).filter((day) => day.tripId === trip.id);
     const usedDays = new Set(Object.values(state.stops).map((stop) => stop.dayId));
@@ -94,7 +94,8 @@ export const localTrips: TripRepository = {
   },
 
   async update(id, changes) {
-    return keepTrip({ ...find(id), ...changes });
+    const current = find(id);
+    return keepTrip({ ...current, ...changes, ...redated(current.status, changes.startDate) });
   },
 
   async setStatus(id, status) {

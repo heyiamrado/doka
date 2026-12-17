@@ -65,8 +65,13 @@ export const keepStop = (stop: Stop) => {
 
 export const localItinerary: ItineraryRepository = {
   async days(tripId) {
-    return Object.values(db.getState().days)
-      .filter((day) => day.tripId === tripId)
+    const { days, stops, trips } = db.getState();
+    const trip = trips[tripId];
+    const used = new Set(Object.values(stops).map((stop) => stop.dayId));
+    const shown = (day: Day) =>
+      used.has(day.id) || !trip || (day.date >= trip.startDate && day.date <= trip.endDate);
+    return Object.values(days)
+      .filter((day) => day.tripId === tripId && shown(day))
       .sort((a, b) => a.date.localeCompare(b.date));
   },
 

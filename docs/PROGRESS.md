@@ -31,6 +31,8 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done
 
 ## Log
 
+- 2026-12-17 — Fix: moving a trip to today (Wed 16–19) left it “Planning” and kept an empty Fri 1 day after its stops were removed. Status now follows the dates, and empty out-of-range days are hidden (server and phone).
+
 - 2026-12-17 — Fix: the 18-kind picker wrapped to five rows and the “New place at the pin” panel covered the pin; it is now one sideways-scrolling row that brings the chosen kind into view.
 
 - 2026-12-17 — Place kinds 7 → 18, Google Maps style (Restaurant, Café, Bar, Hotel, Temple, Landmark, Museum, Nature, Beach, Viewpoint, Activity, Market, Shop, Transport, Gas, ATM & bank, Health, Other) with Material/SF icons and colours; new `KindPicker`; migration `0012_more_categories`; points and pin radius per kind; smarter name guess.

@@ -63,6 +63,20 @@ describe('days and stops', () => {
     expect(idsOn(await list(), dayId ?? '')).toEqual([id, second.body.id]);
   });
 
+  it('drops an empty day that is outside new trip dates', async () => {
+    const { owner, path, days, add } = await setup();
+    const stop = (await add({ id: randomUUID(), dayId: days[0]?.id, placeId: 'place-durian' })).body as Stop;
+    await api()
+      .patch(path)
+      .set('Cookie', owner.cookie)
+      .send({ startDate: '2027-01-12', endDate: '2027-01-15' });
+    const dates = async () =>
+      ((await api().get(`${path}/days`).set('Cookie', owner.cookie)).body as Day[]).map((day) => day.date);
+    expect(await dates()).toEqual(['2027-01-10', '2027-01-12', '2027-01-13', '2027-01-14', '2027-01-15']);
+    await api().delete(`${path}/stops/${stop.id}`).set('Cookie', owner.cookie);
+    expect(await dates()).toEqual(['2027-01-12', '2027-01-13', '2027-01-14', '2027-01-15']);
+  });
+
   it('rejects bad input and days from another trip', async () => {
     const { days, add, owner } = await setup();
     const dayId = days[0]?.id;

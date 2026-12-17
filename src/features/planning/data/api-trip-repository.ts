@@ -3,7 +3,10 @@ import { AppError } from '@/lib/app-error';
 import { newId } from '@/lib/ids';
 
 import type { Member, Trip } from '../domain/types';
-import { dropTrip, keepMembers, keepTrip, statusFor } from './local-trip-repository';
+import { db } from '@/lib/local-db';
+
+import { redated, statusFor } from '../domain/trip-status';
+import { dropTrip, keepMembers, keepTrip } from './local-trip-repository';
 import type { Invite, TripRepository } from './trip-repository';
 
 const json = (method: string, body?: unknown) => ({
@@ -44,7 +47,9 @@ export const apiTrips: TripRepository = {
   },
 
   async update(id, changes) {
-    return remember(await request<Trip>(path(id), json('PATCH', changes)));
+    const status = db.getState().trips[id]?.status;
+    const body = { ...changes, ...(status ? redated(status, changes.startDate) : {}) };
+    return remember(await request<Trip>(path(id), json('PATCH', body)));
   },
 
   async setStatus(id, status) {

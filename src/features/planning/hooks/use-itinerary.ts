@@ -137,7 +137,11 @@ function useStopMutation<T, R>(tripId: string, run: (input: T) => Promise<R>) {
   const client = useQueryClient();
   return useMutation({
     mutationFn: run,
-    onSettled: () => client.invalidateQueries({ queryKey: tripKeys.stops(tripId) }),
+    onSettled: () =>
+      Promise.all([
+        client.invalidateQueries({ queryKey: tripKeys.stops(tripId) }),
+        client.invalidateQueries({ queryKey: tripKeys.days(tripId) }),
+      ]),
   });
 }
 

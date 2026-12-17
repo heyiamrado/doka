@@ -1,10 +1,10 @@
 import { randomUUID } from 'node:crypto';
 
-import { and, asc, desc, eq } from 'drizzle-orm';
+import { and, asc, desc, eq, exists, gte, lte, or } from 'drizzle-orm';
 import { generateKeyBetween, generateNKeysBetween } from 'fractional-indexing';
 
 import { db } from '../db/client.js';
-import { day, stop } from '../db/schema.js';
+import { day, stop, trip } from '../db/schema.js';
 import { AppError, notFound } from '../errors.js';
 import type { NewStop, SavedStop, StopChanges } from '../schemas/stops.js';
 
@@ -54,10 +54,17 @@ async function load(tx: Tx, tripId: string, id: string) {
 }
 
 export async function days(tripId: string) {
+  const used = db.select({ id: stop.id }).from(stop).where(eq(stop.dayId, day.id));
   return db
     .select({ id: day.id, tripId: day.tripId, date: day.date })
     .from(day)
-    .where(eq(day.tripId, tripId))
+    .innerJoin(trip, eq(trip.id, day.tripId))
+    .where(
+      and(
+        eq(day.tripId, tripId),
+        or(and(gte(day.date, trip.startDate), lte(day.date, trip.endDate)), exists(used)),
+      ),
+    )
     .orderBy(asc(day.date));
 }
 

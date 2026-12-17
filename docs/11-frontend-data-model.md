@@ -54,7 +54,7 @@ erDiagram
 | destination | string | "Kampot, Cambodia" | `destination text` |
 | startDate / endDate | date | inclusive | `start_date`, `end_date date` |
 | currency | string | trip base currency; all `baseAmount` values use it | `currency char(3)` |
-| status | 'planning' \| 'active' \| 'completed' \| 'archived' | | `status trip_status` |
+| status | 'planning' \| 'active' \| 'completed' \| 'archived' | follows the dates: a planning trip shows as active from its first day (phone's date, `fresh`); changing the start date re-sets planning/active and saves it (`redated`); completed and archived stay as chosen; Start trip early still works | `status trip_status` |
 | inviteCode | string | 10 chars from `A–Z 2–9` without I O 0 1, shown as `KX7P2-MQ9RT`; unique and never reissued (server `invite_codes` ledger); the owner can replace it | `invite_code text unique` → `invite_codes.code` |
 | budget? | money | trip total limit | `budget_minor bigint` |
 | origin? | `{ name, lat, lng }` | "Starting from": where the trip begins (e.g. Phnom Penh); defaults in New trip to your exact current position, named by reverse geocoding ("Tuol Kouk, Phnom Penh", nearest known city as fallback), or a city chip; shown on Day 1 | `origin_name text null`, `origin geography(Point) null` |
@@ -76,7 +76,7 @@ The screen-facing `Member` adds `name`, resolved from the profile or `guestName`
 |---|---|---|---|
 | id | string | | `id uuid` |
 | tripId | string | | `trip_id uuid` |
-| date | date | one row per trip date | `date date`, unique (trip_id, date) |
+| date | date | one row per trip date; a day outside new trip dates is kept only while it has stops, and the days list hides it once empty (row kept so undo still works) | `date date`, unique (trip_id, date) |
 
 ### places (`Place`, planning)
 | Field | Type | Notes | DB column |
@@ -265,6 +265,8 @@ Legs are not stored: the app splits a session's track at its check-ins (`splitLe
 | walk (memory only) | `{ sessionId, live, total, isMoving }` | simulated walk; points flush to `tracks` every 10 |
 
 ## Change log
+
+- 2026-12-17 — Trip status follows the dates (planning → active on the first day, re-set when the start date changes); `GET /days` and the local days list hide empty days outside the trip dates. No schema change.
 
 - 2026-12-17 — Server migration `0012_more_categories`: `place_category` gains `cafe`, `bar`, `stay`, `temple`, `beach`, `activity`, `market`, `transport`, `fuel`, `money`, `health` (18 kinds). Provider types map to them (temples, hotels, ATMs, pharmacies… no longer land in landmark/other); existing rows keep their kind until the next provider refresh. No local DB version bump (wider union only).
 
