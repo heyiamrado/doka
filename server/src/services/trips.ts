@@ -1,0 +1,127 @@
+import { randomInt, randomUUID } from 'node:crypto';
+
+import { addDays, differenceInCalendarDays, format, parseISO } from 'date-fns';
+import { and, asc, eq, notInArray } from 'drizzle-orm';
+
+import { db } from '../db/client.js';
+import { day, trip, tripMember } from '../db/schema.js';
+import { AppError, notFound } from '../errors.js';
+import { dateMessage, fits, type NewTrip, type TripChanges } from '../schemas/trips.js';
+
+type Row = typeof trip.$inferSelect;
+type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
+type Origin = { name: string; lat: number; lng: number };
+
+const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
+const newCode = () => Array.from({ length: 6 }, () => alphabet[randomInt(alphabet.length)]).join('');
+
+export const present = (row: Row) => ({
+  id: row.id,
+  name: row.name,
+  destination: row.destination,
+  startDate: row.startDate,
+  endDate: row.endDate,
+  currency: row.currency,
+  status: row.status,
+  inviteCode: row.inviteCode,
+  createdBy: row.createdBy,
+  ...(row.budget === null ? {} : { budget: row.budget }),
+  ...(row.origin && row.originName
+    ? { origin: { name: row.originName, lat: row.origin.y, lng: row.origin.x } }
+    : {}),
+});
+
+const place = (origin: Origin | null | undefined) =>
+  origin === undefined
+    ? {}
+    : origin === null
+      ? { origin: null, originName: null }
+      : { origin: { x: origin.lng, y: origin.lat }, originName: origin.name };
+
+const datesOf = (start: string, end: string) =>
+  Array.from({ length: differenceInCalendarDays(end, start) + 1 }, (_, index) =>
+    format(addDays(parseISO(start), index), 'yyyy-MM-dd'),
+  );
+
+async function syncDays(tx: Tx, tripId: string, start: string, end: string) {
+  const dates = datesOf(start, end);
+  await tx.delete(day).where(and(eq(day.tripId, tripId), notInArray(day.date, dates)));
+  await tx
+    .insert(day)
+    .values(dates.map((date) => ({ tripId, date })))
+    .onConflictDoNothing();
+}
+
+async function load(tx: Tx | typeof db, id: string) {
+  const [found] = await tx.select().from(trip).where(eq(trip.id, id));
+  if (!found) throw notFound('Trip not found');
+  return found;
+}
+
+export async function list(userId: string) {
+  const rows = await db
+    .select({ trip })
+    .from(trip)
+    .innerJoin(tripMember, eq(tripMember.tripId, trip.id))
+    .where(eq(tripMember.userId, userId))
+    .orderBy(asc(trip.startDate), asc(trip.id))
+    .limit(200);
+  return rows.map((row) => present(row.trip));
+}
+
+export async function find(id: string) {
+  return present(await load(db, id));
+}
+
+async function insert(tx: Tx, values: Omit<typeof trip.$inferInsert, 'inviteCode'>) {
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    const [row] = await tx
+      .insert(trip)
+      .values({ ...values, inviteCode: newCode() })
+      .onConflictDoNothing({ target: trip.inviteCode })
+      .returning();
+    if (row) return row;
+  }
+  throw new AppError(500, 'internal', 'Could not create an invite code');
+}
+
+export async function create(userId: string, { id = randomUUID(), guests, origin, ...fields }: NewTrip) {
+  return db.transaction(async (tx) => {
+    const [existing] = await tx.select().from(trip).where(eq(trip.id, id));
+    if (existing) {
+      if (existing.createdBy !== userId) throw new AppError(409, 'id_taken', 'This trip id is already used');
+      return present(existing);
+    }
+    const row = await insert(tx, { ...fields, ...place(origin), id, createdBy: userId });
+    await tx
+      .insert(tripMember)
+      .values([
+        { tripId: id, userId, role: 'owner' as const },
+        ...guests.map((guestName) => ({ tripId: id, guestName, role: 'editor' as const })),
+      ]);
+    await syncDays(tx, id, row.startDate, row.endDate);
+    return present(row);
+  });
+}
+
+export async function update(id: string, { origin, ...changes }: TripChanges) {
+  return db.transaction(async (tx) => {
+    const current = await load(tx, id);
+    const startDate = changes.startDate ?? current.startDate;
+    const endDate = changes.endDate ?? current.endDate;
+    if (!fits({ startDate, endDate })) throw new AppError(400, 'invalid_dates', dateMessage);
+    const [row] = await tx
+      .update(trip)
+      .set({ ...changes, ...place(origin) })
+      .where(eq(trip.id, id))
+      .returning();
+    if (!row) throw notFound('Trip not found');
+    if (changes.startDate || changes.endDate) await syncDays(tx, id, startDate, endDate);
+    return present(row);
+  });
+}
+
+export async function remove(id: string) {
+  await db.delete(trip).where(eq(trip.id, id));
+}

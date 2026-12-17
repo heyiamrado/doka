@@ -5,7 +5,7 @@ import { StyleSheet, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { useSession } from '@/features/auth';
-import { useJoinTrip, useMembers, useTripByCode, type Trip } from '@/features/planning';
+import { useJoinTrip, useTripByCode, type Invite } from '@/features/planning';
 import { formatRange } from '@/lib/dates';
 import { AvatarStack, Button, Card, Doka, Screen, Skeleton, Text, TextField, space } from '@/ui';
 
@@ -17,9 +17,8 @@ const clean = (text: string) =>
     .slice(0, 6)
     .toUpperCase();
 
-function Preview({ trip }: { trip: Trip }) {
+function Preview({ invite: { trip, members } }: { invite: Invite }) {
   const session = useSession().data;
-  const members = useMembers(trip.id).data ?? [];
   const join = useJoinTrip();
   const isMember = members.some((member) => member.userId === session?.userId);
   const open = () => router.replace(`/trip/${trip.id}/plan`);
@@ -95,7 +94,7 @@ export function Join({ code: initial = '' }: { code?: string }) {
         <Button title="Paste" variant="secondary" onPress={paste} style={styles.paste} />
       </View>
       {found.isFetching ? <Skeleton height={160} /> : null}
-      {found.isSuccess && found.data ? <Preview trip={found.data} /> : null}
+      {found.isSuccess && found.data ? <Preview invite={found.data} /> : null}
       {found.isSuccess && !found.data && !found.isFetching ? (
         <Text tone="danger" style={styles.center}>
           No trip uses this code. Check it with your friend.

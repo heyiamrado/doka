@@ -240,6 +240,8 @@ Legs are not stored: the app splits a session's track at its check-ins (`splitLe
 
 ## Change log
 
+- 2026-12-17 — CP13 step 1, no version bump: with the API on, trips and members come from the server; the app keeps a copy of each loaded trip (and its local days) and of each loaded member list in the local DB so screens still on local data (plan, money, journey) keep working. Copied members store the display name in `guestName`. `findByCode` returns `{ trip, members }` (the invite preview: no `budget`, no `origin`). Trip ids are made on the phone and sent with the create, so a retried create doesn't duplicate.
+
 - 2026-12-17 — v17 (reseed): `Profile.username` and `Profile.avatarUrl`. Demo profiles get usernames (`jane.traveler`, `sokdara`, `mina.park`, `lena.h`, `arun.m`, `sofia.reyes`). Server: `users.username` (unique, migration `0003_username`); `users.image` now stores the avatar object key and `GET /api/v1/me` returns `{ id, name, email, username, homeCurrency, avatarUrl }`.
 
 - 2026-12-17 — With the API on, the session is Better Auth's cookie in SecureStore (`tripwithdoka_cookie`, `tripwithdoka_session_data`) instead of the demo `session` key; the signed-in user's profile is copied into the local `profiles` table on load and save. Demo mode (no `EXPO_PUBLIC_API_URL`) unchanged.

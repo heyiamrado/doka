@@ -21,7 +21,7 @@ Order is **frontend first**, and Phase A is **UI/UX only** on demo data. See [AD
 | 10 | [Check-ins & points (UI)](./checkpoints/CP10-check-ins-and-points.md) | A | 🟨 | Built; web-previewed (Explore no position / teleport, reasons, success, duplicate, journey check-in, dark + Reduce Motion); phone check pending |
 | 11 | [Badges, leaderboard, summary & replay (UI)](./checkpoints/CP11-badges-leaderboard-summary-replay.md) | A | 🟨 | Built; web-previewed (Points, badge celebration, Profile progress, Summary, Replay, Explore featured); phone UX review pending |
 | 12 | [Express API & real auth](./checkpoints/CP12-backend-and-auth.md) | B | ✅ | Done 2026-12-17: API auth, usernames, profile photos; phone-checked |
-| 13 | [Planning sync](./checkpoints/CP13-planning-sync.md) | B | ⬜ | |
+| 13 | [Planning sync](./checkpoints/CP13-planning-sync.md) | B | 🟨 | Step 1 (trips + members on the API) done 2026-12-17 |
 | 14 | [Offline outbox & finance sync](./checkpoints/CP14-offline-outbox-and-finance-sync.md) | B | ⬜ | |
 | 15 | [Journey & gamification sync](./checkpoints/CP15-journey-and-gamification-sync.md) | B | ⬜ | |
 | 16 | [Hardening](./checkpoints/CP16-hardening.md) | C | ⬜ | |
@@ -30,6 +30,8 @@ Order is **frontend first**, and Phase A is **UI/UX only** on demo data. See [AD
 Legend: ⬜ not started · 🟨 in progress · ✅ done
 
 ## Log
+
+- 2026-12-17 — CP13 step 1: trips, members and invites on the Express API (Drizzle tables `trips`, `trip_members`, `days`; role checks; idempotent create; 90-day limit; invite code rate limit; 55 API tests). App uses it when the API is on and mirrors trips + members locally for screens not moved yet. Found and fixed: PostGIS was never created by migration `0000` (comment line); `0004` creates it. Trips: the floating **New trip** button hides while the open segment is empty, so there's only one button (user report).
 
 - 2026-12-17 — CP12 done: owner confirmed on the Android phone — sign up, Make it yours (username + photo upload), app restart keeps the session, sign out and sign in again. Next: CP13 step 1, trips and members on the API.
 

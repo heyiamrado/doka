@@ -9,7 +9,9 @@ import { errors, missing } from './middleware/errors.js';
 import { limits, signInLimits } from './middleware/limits.js';
 import { logger } from './middleware/logger.js';
 import { healthRoutes } from './routes/health.js';
+import { inviteRoutes } from './routes/invites.js';
 import { meRoutes } from './routes/me.js';
+import { tripRoutes } from './routes/trips.js';
 import { usernameRoutes } from './routes/usernames.js';
 
 export const app = express();
@@ -26,5 +28,7 @@ app.all('/api/auth/{*path}', toNodeHandler(auth));
 app.use(express.json({ limit: '100kb' }));
 app.use('/api/v1/me', meRoutes);
 app.use('/api/v1/usernames', usernameRoutes);
+app.use('/api/v1/trips', tripRoutes);
+app.use('/api/v1/invites', inviteRoutes);
 app.use(missing);
 app.use(errors);

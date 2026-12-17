@@ -24,3 +24,11 @@ export const signInLimits = rateLimit({
   legacyHeaders: false,
   handler: tooMany('Too many sign-in attempts, try again in 15 minutes'),
 });
+
+export const inviteLimits = rateLimit({
+  windowMs: 10 * 60_000,
+  limit: 30,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  handler: tooMany('Too many invite code tries, try again in 10 minutes'),
+});

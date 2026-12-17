@@ -21,6 +21,11 @@
 - Trip status state machine, `DateRange`, `createTrip` rules (days, categories, owner) with tests.
 - Fractional `position` for stops; real `PlacesProvider` (ADR-0004).
 
+## Status (2026-12-17)
+- Step 1 done: **trips and members on the API**. Tables `trips`, `trip_members`, `days` (migration `0004_trips`). Routes: `GET/POST /api/v1/trips`, `GET/PATCH/DELETE /api/v1/trips/:tripId`, `GET/POST /api/v1/trips/:tripId/members`, `PATCH/DELETE /api/v1/trips/:tripId/members/:memberId`, `GET /api/v1/invites/:code`, `POST /api/v1/invites/:code/join`. Access: `member(roles)` — any member reads; owner + editor edit the trip and add guests; only the owner deletes the trip, changes roles and removes members; the owner can't be changed or removed; joining by code makes you an editor; invite lookups limited to 30 per 10 minutes per address. 36 new API tests (55 total).
+- App: `apiTrips` behind `hasApi()`; it copies loaded trips and members into the local DB so the plan, money and journey screens (still local) keep working until steps 2+.
+- Next: step 2 itinerary (days, stops, reorder) on the API; step 3 live updates (Socket.IO room per trip); step 4 place search (provider to pick: Google Places or OpenStreetMap).
+
 ## Acceptance criteria
 - [ ] Second account joins via link and sees the itinerary update within 2 s.
 - [ ] Places API key absent from the app bundle.

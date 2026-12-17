@@ -1,7 +1,7 @@
 import { eq } from 'drizzle-orm';
-import { DatabaseError } from 'pg';
 
 import { db } from '../db/client.js';
+import { violates } from '../db/errors.js';
 import { user } from '../db/schema.js';
 import { AppError, notFound } from '../errors.js';
 import type { UpdateMe } from '../schemas/me.js';
@@ -25,10 +25,7 @@ const present = async ({ image, ...row }: Row) => ({
   avatarUrl: image ? await link(image) : null,
 });
 
-const isTaken = (error: unknown): boolean =>
-  error instanceof DatabaseError
-    ? error.code === '23505' && error.constraint === 'users_username_unique'
-    : error instanceof Error && error.cause !== undefined && isTaken(error.cause);
+const isTaken = (error: unknown) => violates(error, 'users_username_unique');
 
 async function load(id: string) {
   const [found] = await db.select(columns).from(user).where(eq(user.id, id));

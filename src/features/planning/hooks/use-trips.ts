@@ -119,7 +119,8 @@ export function useAddGuest(tripId: string) {
 export function useSetRole(tripId: string) {
   const refresh = useRefresh();
   return useMutation({
-    mutationFn: ({ memberId, role }: { memberId: string; role: Role }) => trips.setRole(memberId, role),
+    mutationFn: ({ memberId, role }: { memberId: string; role: Role }) =>
+      trips.setRole(tripId, memberId, role),
     onSuccess: () => refresh(tripId),
   });
 }
@@ -127,7 +128,7 @@ export function useSetRole(tripId: string) {
 export function useRemoveMember(tripId: string) {
   const refresh = useRefresh();
   return useMutation({
-    mutationFn: (memberId: string) => trips.removeMember(memberId),
+    mutationFn: (memberId: string) => trips.removeMember(tripId, memberId),
     onSuccess: () => refresh(tripId),
   });
 }

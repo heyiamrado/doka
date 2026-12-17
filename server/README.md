@@ -37,6 +37,19 @@ Tests run against the `doka_test` database (migrated and emptied before each run
 | GET | `/api/v1/usernames/:username` | session | `{ available: true }` or `{ available: false, reason }` |
 | POST | `/api/v1/me/avatar` | session | multipart field `avatar`, one image up to 8 MB; re-encoded to a 512 px WebP without metadata; 413 too large, 415 not an image |
 | DELETE | `/api/v1/me/avatar` | session | removes the photo and its stored file |
+| GET | `/api/v1/trips` | session | my trips, by start date (max 200) |
+| POST | `/api/v1/trips` | session | `{ id?, name, destination, startDate, endDate, currency, status?, budget?, origin?, guests? }` → 201; same `id` again returns the same trip; ≤ 90 days |
+| GET | `/api/v1/trips/:tripId` | member | |
+| PATCH | `/api/v1/trips/:tripId` | owner, editor | any trip field, `budget` / `origin` may be `null`; days follow the dates |
+| DELETE | `/api/v1/trips/:tripId` | owner | 204 |
+| GET | `/api/v1/trips/:tripId/members` | member | owner first; `name` from the account or the guest name |
+| POST | `/api/v1/trips/:tripId/members` | owner, editor | `{ name }` adds a guest → 201 |
+| PATCH | `/api/v1/trips/:tripId/members/:memberId` | owner | `{ role: 'editor' \| 'viewer' }`; the owner can't change (403 `owner_locked`) |
+| DELETE | `/api/v1/trips/:tripId/members/:memberId` | owner | 204; not the owner |
+| GET | `/api/v1/invites/:code` | session | `{ trip, members }` preview without budget or starting point |
+| POST | `/api/v1/invites/:code/join` | session | joins as editor (again = no change) |
+
+Trip routes answer 404 to anyone who isn't a member (the trip's existence isn't revealed) and 403 when a member's role can't do the action. Invite lookups: 30 per 10 minutes per address.
 
 `/api/auth/*` is Better Auth's; its errors use Better Auth's shape `{ code, message }`. Everything under `/api/v1` uses `{ error, code }`.
 

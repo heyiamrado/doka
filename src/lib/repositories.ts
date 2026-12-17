@@ -5,6 +5,7 @@ import { localProfiles } from '@/features/auth/data/local-profile-repository';
 import { localCheckIns } from '@/features/gamification/data/local-check-in-repository';
 import { localJourney } from '@/features/journey/data/local-journey-repository';
 import { localMoney } from '@/features/money/data/local-money-repository';
+import { apiTrips } from '@/features/planning/data/api-trip-repository';
 import { localItinerary } from '@/features/planning/data/local-itinerary-repository';
 import { localTrips } from '@/features/planning/data/local-trip-repository';
 import { localPlaces } from '@/features/places/data/local-place-repository';
@@ -14,7 +15,7 @@ import { resetToSeed } from '@/lib/local-db';
 export const repositories = {
   auth: hasApi() ? apiAuth : localAuth,
   profiles: hasApi() ? apiProfiles : localProfiles,
-  trips: localTrips,
+  trips: hasApi() ? apiTrips : localTrips,
   itinerary: localItinerary,
   money: localMoney,
   journey: localJourney,

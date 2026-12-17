@@ -126,6 +126,7 @@ export function Trips() {
   const [picked, setPicked] = useState<TripGroup | null>(null);
   const group = picked ?? (hasActive ? 'active' : 'upcoming');
   const index = segments.findIndex((segment) => segment.value === group);
+  const isEmpty = trips.isSuccess && !trips.data.some((trip) => tripGroup(trip) === group);
   const pager = useRef<ComponentRef<typeof ScrollView>>(null);
   const target = useRef<number | null>(null);
 
@@ -182,7 +183,7 @@ export function Trips() {
           ))}
         </ScrollView>
       )}
-      <NewTripButton />
+      {isEmpty ? null : <NewTripButton />}
     </View>
   );
 }

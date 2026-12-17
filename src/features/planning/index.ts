@@ -1,4 +1,5 @@
 export { currencies, nearestCity, searchDestinations, type Destination } from './data/destinations';
+export type { Invite } from './data/trip-repository';
 export { nextStatus, tripGroup, type TripGroup } from './domain/trip-groups';
 export type {
   Day,
