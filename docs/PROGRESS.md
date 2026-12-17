@@ -31,6 +31,8 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done
 
 ## Log
 
+- 2026-12-17 — Fix: the 18-kind picker wrapped to five rows and the “New place at the pin” panel covered the pin; it is now one sideways-scrolling row that brings the chosen kind into view.
+
 - 2026-12-17 — Place kinds 7 → 18, Google Maps style (Restaurant, Café, Bar, Hotel, Temple, Landmark, Museum, Nature, Beach, Viewpoint, Activity, Market, Shop, Transport, Gas, ATM & bank, Health, Other) with Material/SF icons and colours; new `KindPicker`; migration `0012_more_categories`; points and pin radius per kind; smarter name guess.
 
 - 2026-12-17 — Share links with no town (“Kep Beach”, Khmer names) are searched near the traveller's position (sent with the link). Google's place page was checked and not used: coordinates aren't in it and scraping is against Google's terms. Places nobody lists (e.g. Long Lina Guest House) still need the pin set.

@@ -487,5 +487,5 @@ Every list screen defines all three. Copy examples:
 - Blue, shops & getting around: Market, Shop, Transport.
 - Grey, services: Gas, ATM & bank, Other. Red: Health.
 
-`KindPicker` shows them as wrapping pills (icon + label); the chosen pill fills with its colour and a white icon. Place tiles use the kind colour at 12% behind the icon in full colour. The name guess picks a kind from words like hotel, guesthouse, boutique, temple/wat, beach, café, bank, pharmacy.
+`KindPicker` shows them as one sideways-scrolling row of pills (icon + label), so the panel stays short and never covers the map pin; it scrolls the chosen or guessed kind into view; the chosen pill fills with its colour and a white icon. Place tiles use the kind colour at 12% behind the icon in full colour. The name guess picks a kind from words like hotel, guesthouse, boutique, temple/wat, beach, café, bank, pharmacy.
 
