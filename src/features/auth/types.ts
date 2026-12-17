@@ -7,4 +7,6 @@ export type Profile = {
   name: string;
   email: string;
   homeCurrency: string;
+  username?: string | null;
+  avatarUrl?: string | null;
 };

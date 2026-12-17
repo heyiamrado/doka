@@ -17,5 +17,30 @@ services:
       timeout: 3s
       retries: 30
 
+  storage:
+    image: chrislusf/seaweedfs:latest
+    command: server -dir=/data -s3 -s3.port=9000 -s3.config=/etc/seaweedfs/s3.json -ip.bind=0.0.0.0
+    ports:
+      - '127.0.0.1:9100:9000'
+    volumes:
+      - storage:/data
+      - ./docker/s3.json:/etc/seaweedfs/s3.json:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -q -O /dev/null http://localhost:9333/cluster/status']
+      interval: 2s
+      timeout: 3s
+      retries: 60
+
+  buckets:
+    image: chrislusf/seaweedfs:latest
+    depends_on:
+      storage:
+        condition: service_healthy
+    entrypoint: >
+      sh -c "sleep 3 &&
+             echo 's3.bucket.create -name doka' | weed shell -master=storage:9333 &&
+             echo 's3.bucket.create -name doka-test' | weed shell -master=storage:9333"
+
 volumes:
   db:
+  storage:

@@ -7,7 +7,8 @@ import { StyleSheet } from 'react-native';
 import { ShareIntentProvider } from 'expo-share-intent';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
-import { useSession } from '@/features/auth';
+import { useProfile, useSession, useSignOut } from '@/features/auth';
+import { AppError } from '@/lib/app-error';
 import { queryClient } from '@/lib/query/client';
 import { useOpenShare } from '@/screens/share/use-open-share';
 import { TripSettingsButton } from '@/screens/trip-settings-button';
@@ -45,13 +46,22 @@ function Navigator() {
   const session = useSession();
   const isReady = !session.isPending;
   const isSignedIn = !!session.data;
+  const profile = useProfile();
+  const isWaiting = isSignedIn && profile.isPending;
+  const needsSetup = isSignedIn && !!profile.data && !profile.data.username;
+  const { mutate: leave } = useSignOut();
+  const isExpired = profile.error instanceof AppError && profile.error.code === 'auth';
+
+  useEffect(() => {
+    if (isExpired) leave();
+  }, [isExpired, leave]);
   useOpenShare(isReady && isSignedIn);
 
   useEffect(() => {
-    if (isReady) SplashScreen.hideAsync();
-  }, [isReady]);
+    if (isReady && !isWaiting) SplashScreen.hideAsync();
+  }, [isReady, isWaiting]);
 
-  if (!isReady) return null;
+  if (!isReady || isWaiting) return null;
 
   const base = scheme === 'dark' ? DarkTheme : DefaultTheme;
   const navigationTheme = {
@@ -78,7 +88,13 @@ function Navigator() {
           contentStyle: { backgroundColor: colors.bg },
         }}
       >
-        <Stack.Protected guard={isSignedIn} redirectTo="(auth)/welcome">
+        <Stack.Protected guard={needsSetup} redirectTo="(app)/(tabs)">
+          <Stack.Screen name="(app)/setup" options={{ headerShown: false, gestureEnabled: false }} />
+        </Stack.Protected>
+        <Stack.Protected
+          guard={isSignedIn && !needsSetup}
+          redirectTo={needsSetup ? '(app)/setup' : '(auth)/welcome'}
+        >
           <Stack.Screen name="(app)/(tabs)" options={{ headerShown: false }} />
           <Stack.Screen name="(app)/trip/new" options={{ presentation: 'modal', title: 'New trip' }} />
           <Stack.Screen
@@ -134,7 +150,7 @@ function Navigator() {
           <Stack.Screen name="(app)/dev/gallery" options={{ title: 'Gallery' }} />
           <Stack.Screen name="(app)/dev/teleport" options={{ title: 'Teleport' }} />
         </Stack.Protected>
-        <Stack.Protected guard={!isSignedIn} redirectTo="(app)/(tabs)">
+        <Stack.Protected guard={!isSignedIn} redirectTo={needsSetup ? '(app)/setup' : '(app)/(tabs)'}>
           <Stack.Screen name="(auth)/welcome" options={{ headerShown: false }} />
           <Stack.Screen name="(auth)/sign-in" options={{ headerShown: false }} />
           <Stack.Screen name="(auth)/sign-up" options={{ headerShown: false }} />

@@ -14,6 +14,7 @@ export const user = pgTable('users', {
   email: text('email').notNull().unique(),
   emailVerified: boolean('email_verified').notNull().default(false),
   image: text('image'),
+  username: text('username').unique(),
   homeCurrency: char('home_currency', { length: 3 }).notNull().default('USD'),
   ...timestamps,
 });

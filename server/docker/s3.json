@@ -1,0 +1,9 @@
+{
+  "identities": [
+    {
+      "name": "doka",
+      "credentials": [{ "accessKey": "doka", "secretKey": "doka-local-only" }],
+      "actions": ["Admin", "Read", "Write", "List", "Tagging"]
+    }
+  ]
+}

@@ -51,12 +51,36 @@ const tripDays = (tripId: string, today: Date, from: number, count: number): Day
   }));
 
 const profiles: Profile[] = [
-  { id: demoUserId, name: 'Jane Traveler', email: 'jane@example.com', homeCurrency: 'USD' },
-  { id: 'user-dara', name: 'Sok Dara', email: 'dara@example.com', homeCurrency: 'KHR' },
-  { id: 'user-mina', name: 'Mina Park', email: 'mina@example.com', homeCurrency: 'KRW' },
-  { id: 'user-lena', name: 'Lena Hoffmann', email: 'lena@example.com', homeCurrency: 'EUR' },
-  { id: 'user-arun', name: 'Arun Mehta', email: 'arun@example.com', homeCurrency: 'INR' },
-  { id: 'user-sofia', name: 'Sofia Reyes', email: 'sofia@example.com', homeCurrency: 'USD' },
+  {
+    id: demoUserId,
+    name: 'Jane Traveler',
+    email: 'jane@example.com',
+    homeCurrency: 'USD',
+    username: 'jane.traveler',
+  },
+  { id: 'user-dara', name: 'Sok Dara', email: 'dara@example.com', homeCurrency: 'KHR', username: 'sokdara' },
+  {
+    id: 'user-mina',
+    name: 'Mina Park',
+    email: 'mina@example.com',
+    homeCurrency: 'KRW',
+    username: 'mina.park',
+  },
+  {
+    id: 'user-lena',
+    name: 'Lena Hoffmann',
+    email: 'lena@example.com',
+    homeCurrency: 'EUR',
+    username: 'lena.h',
+  },
+  { id: 'user-arun', name: 'Arun Mehta', email: 'arun@example.com', homeCurrency: 'INR', username: 'arun.m' },
+  {
+    id: 'user-sofia',
+    name: 'Sofia Reyes',
+    email: 'sofia@example.com',
+    homeCurrency: 'USD',
+    username: 'sofia.reyes',
+  },
 ];
 
 const plan: [trip: string, day: number, placeId: string, time: string, expectedCost: number][] = [

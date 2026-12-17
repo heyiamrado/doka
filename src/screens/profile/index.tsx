@@ -1,17 +1,15 @@
-import { format } from 'date-fns';
 import { router, type Href } from 'expo-router';
-import { Alert, Pressable, StyleSheet, Switch, View } from 'react-native';
+import { Alert, StyleSheet, Switch, View } from 'react-native';
 
-import { useProfile, useSignOut, useUpdateProfile } from '@/features/auth';
+import { useProfile, useRemoveAvatar, useSetAvatar, useSignOut, useUpdateProfile } from '@/features/auth';
+import { AppError } from '@/lib/app-error';
+import { pickAvatar } from '@/lib/media';
 import { useLifetime } from '@/features/gamification';
 import { currencies, tripGroup, useTrips } from '@/features/planning';
-import { toDate } from '@/lib/dates';
 import { useAppearance, type Mode } from '@/lib/appearance';
 import { usePreview } from '@/lib/preview';
 import { useResetDemo } from '@/lib/query/use-reset-demo';
 import { RewardsInfo } from '@/screens/points/rewards-info';
-import { InkStamp } from '@/screens/trips/ink-stamp';
-import { codeOf, colorFor } from '@/screens/trips/stamp';
 import {
   Button,
   Card,
@@ -23,10 +21,12 @@ import {
   Skeleton,
   Text,
   space,
+  toast,
   useTheme,
 } from '@/ui';
 
 import { Passport } from './passport';
+import { VisaPage } from './visa-page';
 
 const currencyOptions = currencies.map((code) => ({ label: code, value: code }));
 
@@ -47,12 +47,12 @@ const links: { label: string; href: Href }[] = [
     : []),
 ];
 
-const tilts = [-12, 8, -4, 14, -9];
-
 export function Profile() {
   const { colors } = useTheme();
   const profile = useProfile();
   const update = useUpdateProfile();
+  const setAvatar = useSetAvatar();
+  const removeAvatar = useRemoveAvatar();
   const signOut = useSignOut();
   const reset = useResetDemo();
   const lifetime = useLifetime();
@@ -64,6 +64,27 @@ export function Profile() {
   const mode = useAppearance((state) => state.mode);
   const setMode = useAppearance((state) => state.setMode);
 
+  const failed = (error: Error) =>
+    toast(error instanceof AppError ? error.message : "Couldn't update the photo. Try again.");
+
+  const choosePhoto = async () => {
+    const uri = await pickAvatar();
+    if (uri) setAvatar.mutate(uri, { onError: failed });
+  };
+
+  const changePhoto = () =>
+    me?.avatarUrl
+      ? Alert.alert('Profile photo', undefined, [
+          { text: 'Choose a new photo', onPress: choosePhoto },
+          {
+            text: 'Remove photo',
+            style: 'destructive',
+            onPress: () => removeAvatar.mutate(undefined, { onError: failed }),
+          },
+          { text: 'Cancel', style: 'cancel' },
+        ])
+      : choosePhoto();
+
   const confirmReset = () =>
     Alert.alert('Reset demo data?', 'All your local changes will be replaced by the demo trips.', [
       { text: 'Cancel', style: 'cancel' },
@@ -72,7 +93,18 @@ export function Profile() {
 
   return (
     <Screen title="Profile">
-      {me ? <Passport name={me.name} email={me.email} home={me.homeCurrency} /> : <Skeleton height={200} />}
+      {me ? (
+        <Passport
+          name={me.name}
+          username={me.username}
+          home={me.homeCurrency}
+          photo={me.avatarUrl}
+          isBusy={setAvatar.isPending || removeAvatar.isPending}
+          onPhoto={changePhoto}
+        />
+      ) : (
+        <Skeleton height={200} />
+      )}
       <View style={[styles.points, { borderColor: colors.border }]}>
         {lifetime.isLoading ? (
           <Skeleton height={72} />
@@ -102,29 +134,9 @@ export function Profile() {
           </>
         )}
       </View>
-      {stamped.length > 0 ? (
-        <Section title="Stamps">
-          <View style={styles.stamps}>
-            {stamped.map((trip, index) => (
-              <Pressable
-                key={trip.id}
-                accessibilityRole="button"
-                accessibilityLabel={`${trip.name}, ${trip.destination}`}
-                onPress={() => router.push(`/trip/${trip.id}/plan`)}
-                style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })}
-              >
-                <InkStamp
-                  top={codeOf(trip.destination.split(',')[0] ?? trip.destination)}
-                  bottom={format(toDate(trip.startDate), 'MMM yy').toUpperCase()}
-                  color={colorFor(trip.id)}
-                  tilt={tilts[index % tilts.length]}
-                  size={84}
-                />
-              </Pressable>
-            ))}
-          </View>
-        </Section>
-      ) : null}
+      <Section title="Stamps">
+        <VisaPage trips={stamped} />
+      </Section>
       <Section title="Home currency">
         <ChipGroup
           options={currencyOptions}
@@ -195,12 +207,6 @@ const styles = StyleSheet.create({
   },
   stats: {
     alignItems: 'flex-end',
-  },
-  stamps: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: space.md,
-    paddingVertical: space.sm,
   },
   list: {
     paddingVertical: space.xs,

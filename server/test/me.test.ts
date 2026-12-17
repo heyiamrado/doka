@@ -14,7 +14,15 @@ describe('/api/v1/me', () => {
     const response = await api().get('/api/v1/me').set('Cookie', cookie);
     expect(response.status).toBe(200);
     expect(response.body).toMatchObject({ name: user.name, email: user.email, homeCurrency: 'USD' });
-    expect(Object.keys(response.body).sort()).toEqual(['email', 'homeCurrency', 'id', 'name']);
+    expect(Object.keys(response.body).sort()).toEqual([
+      'avatarUrl',
+      'email',
+      'homeCurrency',
+      'id',
+      'name',
+      'username',
+    ]);
+    expect(response.body).toMatchObject({ username: null, avatarUrl: null });
   });
 
   it('updates name and home currency', async () => {

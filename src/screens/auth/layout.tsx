@@ -13,18 +13,21 @@ type Props = {
   mascot: ReactNode;
   children: ReactNode;
   footer: ReactNode;
+  canGoBack?: boolean;
 };
 
-export function AuthScreen({ title, subtitle, mascot, children, footer }: Props) {
+export function AuthScreen({ title, subtitle, mascot, children, footer, canGoBack = true }: Props) {
   const { colors } = useTheme();
   return (
     <View style={[styles.screen, { backgroundColor: colors.primarySoft }]}>
       <SafeAreaView edges={['top']} style={styles.top}>
-        <IconButton
-          icon={{ ios: 'chevron.left', android: 'arrow_back' }}
-          label="Back"
-          onPress={() => (router.canGoBack() ? router.back() : router.replace('/welcome'))}
-        />
+        {canGoBack ? (
+          <IconButton
+            icon={{ ios: 'chevron.left', android: 'arrow_back' }}
+            label="Back"
+            onPress={() => (router.canGoBack() ? router.back() : router.replace('/welcome'))}
+          />
+        ) : null}
       </SafeAreaView>
       <ScrollView
         contentContainerStyle={styles.scroll}

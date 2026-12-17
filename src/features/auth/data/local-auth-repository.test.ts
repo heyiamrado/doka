@@ -50,3 +50,32 @@ describe('localProfiles', () => {
     expect((await localProfiles.get(demoUserId)).homeCurrency).toBe('USD');
   });
 });
+
+describe('localProfiles usernames and photos', () => {
+  it('saves a username in lower case and refuses one that is taken', async () => {
+    const { userId } = await localAuth.signUp({
+      name: 'Sam',
+      email: 'sam@example.com',
+      password: 'secret12',
+    });
+    expect((await localProfiles.update(userId, { username: 'Sam.Trips' })).username).toBe('sam.trips');
+    await expect(localProfiles.update(userId, { username: 'jane.traveler' })).rejects.toMatchObject({
+      code: 'conflict',
+    });
+  });
+
+  it('checks availability and rules', async () => {
+    expect(await localProfiles.checkUsername('jane.traveler')).toEqual({
+      available: false,
+      reason: 'This username is taken.',
+    });
+    expect((await localProfiles.checkUsername('ab')).available).toBe(false);
+    expect((await localProfiles.checkUsername('admin')).reason).toBe('This username is reserved.');
+    expect(await localProfiles.checkUsername('new.person')).toEqual({ available: true });
+  });
+
+  it('sets and removes a photo', async () => {
+    expect((await localProfiles.setAvatar(demoUserId, 'file:///me.jpg')).avatarUrl).toBe('file:///me.jpg');
+    expect((await localProfiles.removeAvatar(demoUserId)).avatarUrl).toBeNull();
+  });
+});

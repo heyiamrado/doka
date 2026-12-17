@@ -30,6 +30,7 @@ export { ProgressBar } from './progress-bar';
 export { Screen } from './screen';
 export { SegmentedControl } from './segmented-control';
 export { Skeleton } from './skeleton';
+export { Silhouette } from './silhouette';
 export { TabBar, tabBarGap, tabBarHeight } from './tab-bar';
 export { TabIcon, type TabIconName } from './tab-icon';
 export { Text, type TextTone } from './text';

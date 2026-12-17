@@ -1,6 +1,7 @@
-import { Platform, StyleSheet, View } from 'react-native';
+import { Image } from 'expo-image';
+import { ActivityIndicator, Platform, Pressable, StyleSheet, View } from 'react-native';
 
-import { Doka, Text, radius, space } from '@/ui';
+import { Doka, Icon, Silhouette, Text, radius, space } from '@/ui';
 
 import { Guilloche } from './guilloche';
 
@@ -9,14 +10,6 @@ const ink = '#0F1B3D';
 const faint = '#7A86A3';
 const blue = '#2A5CF2';
 const mono = Platform.select({ ios: 'Menlo', default: 'monospace' });
-
-const initials = (name: string) =>
-  name
-    .split(' ')
-    .map((part) => part[0] ?? '')
-    .join('')
-    .slice(0, 2)
-    .toUpperCase();
 
 const zone = (text: string) =>
   text
@@ -38,7 +31,17 @@ function Field({ label, value }: { label: string; value: string }) {
   );
 }
 
-export function Passport({ name, email, home }: { name: string; email: string; home: string }) {
+type Props = {
+  name: string;
+  username?: string | null;
+  home: string;
+  photo?: string | null;
+  isBusy?: boolean;
+  onPhoto?: () => void;
+};
+
+export function Passport({ name, username, home, photo, isBusy, onPhoto }: Props) {
+  const handle = username ? `@${username}` : '—';
   const [given = '', ...rest] = name.split(' ');
   const family = rest.join(' ') || given;
   return (
@@ -53,12 +56,28 @@ export function Passport({ name, email, home }: { name: string; email: string; h
       </View>
       <View style={styles.body}>
         <Guilloche />
-        <View style={styles.photo}>
-          <Text style={styles.initials}>{initials(name)}</Text>
-        </View>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={photo ? 'Change profile photo' : 'Add profile photo'}
+          onPress={onPhoto}
+          disabled={!onPhoto || isBusy}
+          style={({ pressed }) => [styles.photo, { opacity: pressed ? 0.75 : 1 }]}
+        >
+          {photo ? (
+            <Image source={photo} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} />
+          ) : (
+            <Silhouette size={64} />
+          )}
+          {isBusy ? <ActivityIndicator style={StyleSheet.absoluteFill} color={blue} /> : null}
+          {onPhoto ? (
+            <View style={styles.camera}>
+              <Icon name={{ ios: 'camera.fill', android: 'photo_camera' }} size={12} color="#FFFFFF" />
+            </View>
+          ) : null}
+        </Pressable>
         <View style={styles.fields}>
           <Field label="NAME" value={name} />
-          <Field label="EMAIL" value={email} />
+          <Field label="USERNAME" value={handle} />
           <Field label="HOME CURRENCY" value={home} />
         </View>
       </View>
@@ -68,7 +87,7 @@ export function Passport({ name, email, home }: { name: string; email: string; h
             {zone(`P<TWD<${family}<<${given}`)}
           </Text>
           <Text numberOfLines={1} ellipsizeMode="clip" style={styles.mono}>
-            {zone(`${email.split('@')[0] ?? ''}<<${home}`)}
+            {zone(`${username ?? given}<<${home}`)}
           </Text>
         </View>
         <View style={styles.seal}>
@@ -116,12 +135,20 @@ const styles = StyleSheet.create({
     backgroundColor: '#EAF1FF',
     alignItems: 'center',
     justifyContent: 'center',
+    overflow: 'hidden',
   },
-  initials: {
-    color: blue,
-    fontSize: 28,
-    lineHeight: 34,
-    fontWeight: '700',
+  camera: {
+    position: 'absolute',
+    right: 4,
+    bottom: 4,
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    backgroundColor: blue,
+    borderWidth: 2,
+    borderColor: paper,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   fields: {
     flex: 1,

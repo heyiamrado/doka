@@ -1,6 +1,7 @@
 import { expoClient } from '@better-auth/expo/client';
 import { createAuthClient } from 'better-auth/client';
 import * as SecureStore from 'expo-secure-store';
+import { Platform } from 'react-native';
 
 import { env } from '@/lib/env';
 
@@ -18,13 +19,13 @@ export const authClient = () => (client ??= create());
 
 export async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers);
-  headers.set('Content-Type', 'application/json');
-  headers.set('Cookie', await authClient().getCookie());
-  const response = await fetch(`${env().apiUrl}${path}`, { ...init, credentials: 'omit', headers }).catch(
-    () => {
-      throw offline();
-    },
-  );
+  if (typeof init.body === 'string') headers.set('Content-Type', 'application/json');
+  const isWeb = Platform.OS === 'web';
+  if (!isWeb) headers.set('Cookie', await authClient().getCookie());
+  const credentials = isWeb ? 'include' : 'omit';
+  const response = await fetch(`${env().apiUrl}${path}`, { ...init, credentials, headers }).catch(() => {
+    throw offline();
+  });
   const body = await response.json().catch(() => ({}));
   if (!response.ok) throw failure(response.status, body.error);
   return body as T;

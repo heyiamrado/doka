@@ -23,3 +23,13 @@ export async function takePhoto() {
   if (!permission.granted) return [];
   return toPicked(await ImagePicker.launchCameraAsync(options));
 }
+
+export async function pickAvatar() {
+  const result = await ImagePicker.launchImageLibraryAsync({
+    mediaTypes: ['images'],
+    allowsEditing: true,
+    aspect: [1, 1],
+    quality: 0.8,
+  });
+  return result.canceled ? undefined : result.assets[0]?.uri;
+}

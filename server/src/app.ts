@@ -10,6 +10,7 @@ import { limits, signInLimits } from './middleware/limits.js';
 import { logger } from './middleware/logger.js';
 import { healthRoutes } from './routes/health.js';
 import { meRoutes } from './routes/me.js';
+import { usernameRoutes } from './routes/usernames.js';
 
 export const app = express();
 
@@ -24,5 +25,6 @@ app.post(['/api/auth/sign-in/{*path}', '/api/auth/sign-up/{*path}'], signInLimit
 app.all('/api/auth/{*path}', toNodeHandler(auth));
 app.use(express.json({ limit: '100kb' }));
 app.use('/api/v1/me', meRoutes);
+app.use('/api/v1/usernames', usernameRoutes);
 app.use(missing);
 app.use(errors);

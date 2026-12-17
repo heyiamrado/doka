@@ -8,12 +8,12 @@ Express 5 + Better Auth + Drizzle on Postgres / PostGIS (ADR-0013). Rules: root 
 cd server
 npm install
 cp .env.example .env            # then set AUTH_SECRET: openssl rand -base64 32
-npm run db:up                   # Postgres + PostGIS in Docker (doka and doka_test databases)
+npm run db:up                   # Postgres + PostGIS (doka, doka_test) and S3 storage (SeaweedFS, port 9100, buckets doka, doka-test)
 npm run db:migrate
 npm run dev                     # http://localhost:4000
 ```
 
-Phone over USB: `adb reverse tcp:4000 tcp:4000`, app `.env.local`: `EXPO_PUBLIC_API_URL=http://localhost:4000`.
+Phone over USB: `adb reverse tcp:4000 tcp:4000` and `adb reverse tcp:9100 tcp:9100` (photo links), app `.env.local`: `EXPO_PUBLIC_API_URL=http://localhost:4000`.
 
 ## Checks
 
@@ -32,8 +32,11 @@ Tests run against the `doka_test` database (migrated and emptied before each run
 | POST | `/api/auth/sign-up/email` | — | `{ name, email, password }` (8–128 chars); sets the session cookie |
 | POST | `/api/auth/sign-in/email` | — | `{ email, password }`; same 401 for wrong password and unknown email |
 | POST | `/api/auth/sign-out` | session | |
-| GET | `/api/v1/me` | session | `{ id, name, email, homeCurrency }` |
-| PATCH | `/api/v1/me` | session | `{ name?, homeCurrency? }`, unknown fields → 400 |
+| GET | `/api/v1/me` | session | `{ id, name, email, username, homeCurrency, avatarUrl }` (`avatarUrl` is a 1 h signed link) |
+| PATCH | `/api/v1/me` | session | `{ name?, homeCurrency?, username? }`, unknown fields → 400, taken username → 409 `username_taken` |
+| GET | `/api/v1/usernames/:username` | session | `{ available: true }` or `{ available: false, reason }` |
+| POST | `/api/v1/me/avatar` | session | multipart field `avatar`, one image up to 8 MB; re-encoded to a 512 px WebP without metadata; 413 too large, 415 not an image |
+| DELETE | `/api/v1/me/avatar` | session | removes the photo and its stored file |
 
 `/api/auth/*` is Better Auth's; its errors use Better Auth's shape `{ code, message }`. Everything under `/api/v1` uses `{ error, code }`.
 
@@ -53,4 +56,4 @@ docker run --env-file /etc/doka/api.env doka-api node dist/db/migrate.js
 docker run -d --restart unless-stopped --env-file /etc/doka/api.env -p 127.0.0.1:4000:4000 doka-api
 ```
 
-Put a TLS reverse proxy (Caddy or nginx) in front; the API trusts one proxy hop for client IPs. `api.env` holds `NODE_ENV=production`, `DATABASE_URL`, `AUTH_SECRET`, `AUTH_URL`, `CORS_ORIGINS` and lives only on the VPS.
+Put a TLS reverse proxy (Caddy or nginx) in front; the API trusts one proxy hop for client IPs. `api.env` holds `NODE_ENV=production`, `DATABASE_URL`, `AUTH_SECRET`, `AUTH_URL`, `CORS_ORIGINS`, `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY`, `S3_SECRET_KEY` (a private bucket on any S3-compatible store) and lives only on the VPS.

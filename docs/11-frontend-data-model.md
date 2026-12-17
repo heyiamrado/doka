@@ -43,6 +43,8 @@ erDiagram
 | name | string | display name | `users.name text` |
 | email | string | | `users.email text unique` |
 | homeCurrency | string | ISO code, default USD | `users.home_currency char(3)` |
+| username | string \| null | lower case, 3–20 of `a-z 0-9 . _`, starts and ends with a letter or digit, no `..` / `__`, not reserved; unique. Unset until the Make it yours step | `users.username text unique` |
+| avatarUrl | string \| null | API: short-lived signed link (1 h) to a 512 px WebP in the private bucket; demo: the local picked file URI | `users.image text` (object key `avatars/<userId>/<uuid>.webp`) |
 
 ### trips (`Trip`, planning)
 | Field | Type | Notes | DB column |
@@ -237,6 +239,8 @@ Legs are not stored: the app splits a session's track at its check-ins (`splitLe
 | walk (memory only) | `{ sessionId, live, total, isMoving }` | simulated walk; points flush to `tracks` every 10 |
 
 ## Change log
+
+- 2026-12-17 — v17 (reseed): `Profile.username` and `Profile.avatarUrl`. Demo profiles get usernames (`jane.traveler`, `sokdara`, `mina.park`, `lena.h`, `arun.m`, `sofia.reyes`). Server: `users.username` (unique, migration `0003_username`); `users.image` now stores the avatar object key and `GET /api/v1/me` returns `{ id, name, email, username, homeCurrency, avatarUrl }`.
 
 - 2026-12-17 — With the API on, the session is Better Auth's cookie in SecureStore (`tripwithdoka_cookie`, `tripwithdoka_session_data`) instead of the demo `session` key; the signed-in user's profile is copied into the local `profiles` table on load and save. Demo mode (no `EXPO_PUBLIC_API_URL`) unchanged.
 - 2026-12-17 — Backend (CP12): profiles live in the API's `users` table (Better Auth) with `home_currency`; served by `GET / PATCH /api/v1/me` as `{ id, name, email, homeCurrency }`. App storage unchanged so far.

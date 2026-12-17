@@ -2,6 +2,7 @@ export const authKeys = {
   session: ['session'] as const,
   entry: ['entry'] as const,
   profile: (id: string) => ['profile', id] as const,
+  username: (name: string) => ['username', name] as const,
 };
 
 export const playerKeys = {
