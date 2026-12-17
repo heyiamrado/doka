@@ -19,6 +19,8 @@ export function parseEnv(source: EnvSource): Env {
   return result.data;
 }
 
+export const hasApi = () => Boolean(process.env.EXPO_PUBLIC_API_URL);
+
 let cached: Env | undefined;
 
 export function env(): Env {

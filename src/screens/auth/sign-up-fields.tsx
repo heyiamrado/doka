@@ -45,7 +45,7 @@ export function SignUpFields({ onPeek }: { onPeek: (isPeeking: boolean) => void 
         label="Password"
         icon={{ ios: 'lock', android: 'lock' }}
         placeholder="Make it a good one"
-        hint="At least 6 characters."
+        hint="At least 8 characters."
         secureTextEntry
         autoComplete="new-password"
         textContentType="newPassword"

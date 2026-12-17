@@ -10,7 +10,7 @@ beforeEach(async () => {
 
 describe('localAuth', () => {
   it('signs any email in as the demo user and keeps the session', async () => {
-    const session = await localAuth.signIn('someone@example.com', 'secret1');
+    const session = await localAuth.signIn('someone@example.com', 'secret12');
     expect(session.userId).toBe(demoUserId);
     expect(await localAuth.getSession()).toEqual(session);
   });
@@ -20,23 +20,23 @@ describe('localAuth', () => {
   });
 
   it('signs up a new profile and signs back in as it', async () => {
-    const session = await localAuth.signUp({ name: 'Sam', email: 'sam@example.com', password: 'secret1' });
+    const session = await localAuth.signUp({ name: 'Sam', email: 'sam@example.com', password: 'secret12' });
     expect((await localProfiles.get(session.userId)).name).toBe('Sam');
     await localAuth.signOut();
     expect(await localAuth.getSession()).toBeNull();
-    expect((await localAuth.signIn('SAM@example.com', 'secret1')).userId).toBe(session.userId);
+    expect((await localAuth.signIn('SAM@example.com', 'secret12')).userId).toBe(session.userId);
   });
 
   it('refuses a taken email', async () => {
     await expect(
-      localAuth.signUp({ name: 'J', email: 'jane@example.com', password: 'secret1' }),
+      localAuth.signUp({ name: 'J', email: 'jane@example.com', password: 'secret12' }),
     ).rejects.toMatchObject({
       code: 'conflict',
     });
   });
 
   it('drops a session whose profile was reset away', async () => {
-    await localAuth.signUp({ name: 'Sam', email: 'sam@example.com', password: 'secret1' });
+    await localAuth.signUp({ name: 'Sam', email: 'sam@example.com', password: 'secret12' });
     resetToSeed();
     expect(await localAuth.getSession()).toBeNull();
   });

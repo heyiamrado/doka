@@ -10,7 +10,7 @@ import type { AuthRepository } from './auth-repository';
 const key = 'session';
 
 const checkPassword = (password: string) => {
-  if (password.length < 6) throw new AppError('auth', 'Password must be at least 6 characters.');
+  if (password.length < 8) throw new AppError('auth', 'Password must be at least 8 characters.');
 };
 
 const findByEmail = (email: string) =>

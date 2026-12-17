@@ -22,7 +22,9 @@
 
 ## Status (2026-12-17)
 - Done: tasks 1–5 and 8 (server package, Docker Postgres + PostGIS, migrations, Better Auth with argon2, `/api/v1/me`, 19 API tests), Dockerfile for the VPS. Profiles are the `users` table (no separate `profiles`). API port is **4000** (3000 is used by another local project).
-- Next: task 6 (app `api` repositories with `@better-auth/expo`) and task 7 (phone access).
+- Done (app): `src/lib/api` (Better Auth Expo client, session cookie in SecureStore under `tripwithdoka`, `request()` sends it to `/api/v1`, errors mapped to `AppError`), `apiAuth` + `apiProfiles`, picked in `src/lib/repositories.ts` when `EXPO_PUBLIC_API_URL` is set (unset = offline demo sign-in, used by tests). Passwords need 8+ characters everywhere. `apiProfiles` also writes the signed-in profile into the local DB so screens still on local data (trips, members) can show the name until CP13.
+- Phone: `adb reverse tcp:4000 tcp:4000`, `.env.local` → `EXPO_PUBLIC_API_URL=http://localhost:4000`, restart Metro after changing env. `expo-network` (Better Auth's online check) needs a dev-build rebuild; until then it logs a missing native module and assumes online.
+- Left: on-device acceptance (sign up, restart, still signed in, sign out).
 
 ## Acceptance criteria
 - [ ] Real sign-up creates a user and a profile row; the session survives an app restart; sign-out clears it.

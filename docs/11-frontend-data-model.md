@@ -226,7 +226,8 @@ Legs are not stored: the app splits a session's track at its check-ins (`splitLe
 
 | Store (kv key) | Shape | Use |
 |---|---|---|
-| `session` | `{ userId }` | demo sign-in |
+| `session` | `{ userId }` | demo sign-in (no API URL) |
+| `tripwithdoka_cookie`, `tripwithdoka_session_data` | Better Auth Expo client | API session (CP12): session cookie and cached session, SecureStore |
 | `recent-currencies` | `{ codes: string[] }` | last 5 picked currencies |
 | `budget-alerts` | `{ reached: Record<"tripId:category", 'ok' \| 'warning' \| 'over'> }` | show each 80 % / 100 % alert once |
 | `demo-position` | `{ teleport?: { placeId, lat, lng } }` | Dev menu "Teleport to place"; wins over the walk position |
@@ -237,6 +238,7 @@ Legs are not stored: the app splits a session's track at its check-ins (`splitLe
 
 ## Change log
 
+- 2026-12-17 — With the API on, the session is Better Auth's cookie in SecureStore (`tripwithdoka_cookie`, `tripwithdoka_session_data`) instead of the demo `session` key; the signed-in user's profile is copied into the local `profiles` table on load and save. Demo mode (no `EXPO_PUBLIC_API_URL`) unchanged.
 - 2026-12-17 — Backend (CP12): profiles live in the API's `users` table (Better Auth) with `home_currency`; served by `GET / PATCH /api/v1/me` as `{ id, name, email, homeCurrency }`. App storage unchanged so far.
 - 2026-12-17 — v16 (reseed): three private demo photos on the Kampot trip (Jane ×1, Dara ×2) dated 2–9 h before seeding, so trip stories have content. Stories are derived from `photos` (by `userId`, `takenAt` within 24 h) plus featured places; no new table. Viewed story slides are session-only UI state (`useSeen`, not persisted).
 - 2026-12-17 — v14 (reseed): `badges` table removed, check-in results no longer return badges, no level (ADR-0012). Device: `gps` store gains `precise`; location is watched in battery-saver mode (Balanced, 25 m / 15 s) except on Navigate (best accuracy, 5 m / 2 s) and stops in the background.
