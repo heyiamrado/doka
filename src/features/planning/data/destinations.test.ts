@@ -1,4 +1,12 @@
-import { nearestCity } from './destinations';
+import { findDestination, nearestCity } from './destinations';
+
+describe('findDestination', () => {
+  it('reads the city from a trip destination', () => {
+    expect(findDestination('Kampot, Cambodia')?.lat).toBe(10.6104);
+    expect(findDestination('kampot')?.city).toBe('Kampot');
+    expect(findDestination('Kep, Cambodia')).toBeUndefined();
+  });
+});
 
 describe('nearestCity', () => {
   it('finds the closest known city', () => {

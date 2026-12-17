@@ -31,6 +31,8 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done
 
 ## Log
 
+- 2026-12-17 — Fix (owner report): place search centred on the planned stops, so a Kampot trip with Phnom Penh stops searched Phnom Penh (“bokor” → a pharmacy). It now centres on the destination city first (“bokor” → Phnum Bokor National Park).
+
 - 2026-12-17 — TomTom search verified with the real key (Royal Palace, Kampot found; Kep Crab Market missing). Planned CP13 step 5, traveller-added places (owner request), to build after the phone check.
 
 - 2026-12-17 — Place search provider: TomTom first (no card), Google later via `PLACES_PROVIDER`; ids tagged `tomtom:` so switching keeps old places. Google key gave 403 while the owner's billing activated.

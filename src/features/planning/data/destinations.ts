@@ -33,5 +33,10 @@ export const searchDestinations = (query: string) => {
     .slice(0, 8);
 };
 
+export const findDestination = (text: string) => {
+  const city = text.split(',')[0]?.trim().toLowerCase();
+  return destinations.find((item) => item.city.toLowerCase() === city);
+};
+
 export const nearestCity = (point: { lat: number; lng: number }) =>
   destinations.reduce((best, item) => (getDistance(point, item) < getDistance(point, best) ? item : best));

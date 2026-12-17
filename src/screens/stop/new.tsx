@@ -1,7 +1,15 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 
-import { useAddStop, useDays, usePlaces, useStops, useTrip, type Place } from '@/features/planning';
+import {
+  findDestination,
+  useAddStop,
+  useDays,
+  usePlaces,
+  useStops,
+  useTrip,
+  type Place,
+} from '@/features/planning';
 import { nextTime } from '@/lib/dates';
 import { Button, Screen, Skeleton, toast } from '@/ui';
 
@@ -33,12 +41,14 @@ export function NewStop({ tripId, dayId }: { tripId: string; dayId?: string }) {
   const city = trip.data.destination.split(',')[0]?.trim() ?? trip.data.destination;
   const byId = new Map(places.data.map((item) => [item.id, item]));
   const spots = stops.data.flatMap((stop) => byId.get(stop.placeId) ?? []);
-  const near = spots.length
-    ? {
-        lat: spots.reduce((sum, spot) => sum + spot.lat, 0) / spots.length,
-        lng: spots.reduce((sum, spot) => sum + spot.lng, 0) / spots.length,
-      }
-    : trip.data.origin;
+  const near =
+    findDestination(trip.data.destination) ??
+    (spots.length
+      ? {
+          lat: spots.reduce((sum, spot) => sum + spot.lat, 0) / spots.length,
+          lng: spots.reduce((sum, spot) => sum + spot.lng, 0) / spots.length,
+        }
+      : trip.data.origin);
 
   if (!place) {
     return (
