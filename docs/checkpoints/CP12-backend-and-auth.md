@@ -26,10 +26,11 @@
 - Phone: `adb reverse tcp:4000 tcp:4000`, `.env.local` → `EXPO_PUBLIC_API_URL=http://localhost:4000`, restart Metro after changing env. `expo-network` (Better Auth's online check) needs a dev-build rebuild; until then it logs a missing native module and assumes online.
 - Done (profile setup): after sign-up the app opens **Make it yours** until the user has a username. Server: `GET /api/v1/usernames/:username` (`{ available, reason? }`), `PATCH /api/v1/me` accepts `username` (409 `username_taken`), `POST /api/v1/me/avatar` (multipart `avatar`, max 8 MB, images only; re-encoded with sharp to a 512 px WebP so EXIF / GPS is dropped; spoofed files → 415) and `DELETE /api/v1/me/avatar`. Files live in a private S3 bucket (SeaweedFS in `compose.yaml` on port 9100 for dev; any S3 in production) and are served as 1 h signed links. 37 API tests.
 - Uploads from the phone send an `expo-file-system` `File`: Expo's `fetch` doesn't accept React Native's `{ uri, name, type }` form-data object. Phone also needs `adb reverse tcp:9100 tcp:9100` so signed photo links load.
-- Left: on-device acceptance (sign up, restart, still signed in, sign out).
+- Done 2026-12-17: on-device acceptance passed on the owner's Android phone (sign up, Make it yours with photo, restart still signed in, sign out, sign in).
+- Was left: on-device acceptance (sign up, restart, still signed in, sign out).
 
 ## Acceptance criteria
-- [ ] Real sign-up creates a user and a profile row; the session survives an app restart; sign-out clears it.
-- [ ] Wrong password and unknown email get the same error; repeated attempts are rate limited.
-- [ ] Other features still run on local repositories without errors.
-- [ ] `npm test` passes in `server/` and in the app.
+- [x] Real sign-up creates a user and a profile row; the session survives an app restart; sign-out clears it.
+- [x] Wrong password and unknown email get the same error; repeated attempts are rate limited.
+- [x] Other features still run on local repositories without errors.
+- [x] `npm test` passes in `server/` and in the app.

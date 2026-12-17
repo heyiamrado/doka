@@ -1,6 +1,6 @@
 # Progress
 
-Current checkpoint: **CP12** — Express API and real email + password sign-in (ADR-0013). Phase A screens are built; their on-device checks (CP00–CP11) stay open and are done alongside.
+Current checkpoint: **CP13** — trips, members and itinerary on the Express API (ADR-0013). Phase A screens are built; their on-device checks (CP00–CP11) stay open and are done alongside.
 
 Tick a checkpoint only when every acceptance criterion in its file passes and the Definition of Done (doc 09) holds. Add a short note (date, anything surprising, follow-ups).
 
@@ -20,7 +20,7 @@ Order is **frontend first**, and Phase A is **UI/UX only** on demo data. See [AD
 | 09 | [Photos & legs (UI)](./checkpoints/CP09-photos-and-legs.md) | A | 🟨 | Built; web-previewed (add to past day, grid, leg detail + spend, viewer + caption, Plan moments); phone check pending (pinch, camera, map markers) |
 | 10 | [Check-ins & points (UI)](./checkpoints/CP10-check-ins-and-points.md) | A | 🟨 | Built; web-previewed (Explore no position / teleport, reasons, success, duplicate, journey check-in, dark + Reduce Motion); phone check pending |
 | 11 | [Badges, leaderboard, summary & replay (UI)](./checkpoints/CP11-badges-leaderboard-summary-replay.md) | A | 🟨 | Built; web-previewed (Points, badge celebration, Profile progress, Summary, Replay, Explore featured); phone UX review pending |
-| 12 | [Express API & real auth](./checkpoints/CP12-backend-and-auth.md) | B | 🟨 | Started 2026-12-17 (ADR-0013) |
+| 12 | [Express API & real auth](./checkpoints/CP12-backend-and-auth.md) | B | ✅ | Done 2026-12-17: API auth, usernames, profile photos; phone-checked |
 | 13 | [Planning sync](./checkpoints/CP13-planning-sync.md) | B | ⬜ | |
 | 14 | [Offline outbox & finance sync](./checkpoints/CP14-offline-outbox-and-finance-sync.md) | B | ⬜ | |
 | 15 | [Journey & gamification sync](./checkpoints/CP15-journey-and-gamification-sync.md) | B | ⬜ | |
@@ -30,6 +30,8 @@ Order is **frontend first**, and Phase A is **UI/UX only** on demo data. See [AD
 Legend: ⬜ not started · 🟨 in progress · ✅ done
 
 ## Log
+
+- 2026-12-17 — CP12 done: owner confirmed on the Android phone — sign up, Make it yours (username + photo upload), app restart keeps the session, sign out and sign in again. Next: CP13 step 1, trips and members on the API.
 
 - 2026-12-17 — CP12 profile setup: **Make it yours** after sign-up (illustrated map hero with a bottom blue fade, round photo with a person silhouette, live username check, ISSUED stamp). Usernames and profile photos on the API (private S3 bucket, sharp re-encode, signed links), demo mode too (local DB v17). Profile passport shows the photo (tap to change / remove) and @username; stamps sit on a "Visas" page. Fixed: photo upload failed as "Can't reach the server" (Expo `fetch` needs a real `File`); expired sessions now sign out; web preview sends cookies. Dev build rebuilt with `expo-network` and installed.
 
