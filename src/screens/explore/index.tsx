@@ -220,6 +220,7 @@ const styles = StyleSheet.create({
   featured: {
     gap: space.md,
     paddingHorizontal: space.lg,
-    paddingVertical: space.md,
+    paddingTop: space.md,
+    paddingBottom: space.xl,
   },
 });
