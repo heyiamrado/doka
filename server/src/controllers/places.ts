@@ -16,6 +16,11 @@ export const nearby: RequestHandler = async (_req, res) => {
   res.json(await places.nearby(userOf(res.locals), { lat, lng }));
 };
 
+export const around: RequestHandler = async (_req, res) => {
+  const { lat, lng } = res.locals.input.query as Spot;
+  res.json(await places.around(userOf(res.locals), { lat, lng }));
+};
+
 export const similar: RequestHandler = async (_req, res) => {
   const { name, lat, lng } = res.locals.input.query as Spot & { name: string };
   res.json(await places.similar(userOf(res.locals), name, { lat, lng }));

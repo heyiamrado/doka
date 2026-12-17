@@ -32,6 +32,7 @@ export {
   useDays,
   useAddPlace,
   useNearbyPlaces,
+  useSavedAround,
   usePickPlace,
   useReportPlace,
   useSimilarPlaces,

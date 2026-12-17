@@ -355,6 +355,23 @@ describe('traveller places', () => {
     expect(url.searchParams.get('radius')).toBe('150');
   });
 
+  it('lists saved places around you from the database only, hiding other people’s private ones', async () => {
+    const maker = await signUp();
+    const stranger = await signUp();
+    const created = (await add(maker.cookie)).body as { id: string };
+    const around = (cookie: string[], query: Record<string, string | number> = kep) =>
+      api().get('/api/v1/places/around').query(query).set('Cookie', cookie);
+    const mine = await around(maker.cookie);
+    expect(mine.status).toBe(200);
+    expect(mine.body.map((item: { id: string }) => item.id)).toEqual([created.id]);
+    expect(mine.body[0]).toMatchObject({ name: 'Kep Crab Market', lat: kep.lat, lng: kep.lng });
+    expect((await around(stranger.cookie)).body).toEqual([]);
+    expect((await around(maker.cookie, { lat: 11.56, lng: 104.92 })).body).toEqual([]);
+    expect((await around(maker.cookie, { lat: 200, lng: 0 })).status).toBe(400);
+    expect((await api().get('/api/v1/places/around').query(kep)).status).toBe(401);
+    expect(google).not.toHaveBeenCalled();
+  });
+
   it('hides a place after 3 reports from different travellers', async () => {
     const maker = await signUp();
     const created = (await add(maker.cookie)).body as { id: string };

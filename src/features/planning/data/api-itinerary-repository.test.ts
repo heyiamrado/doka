@@ -92,4 +92,20 @@ describe('apiItinerary', () => {
     expect(JSON.parse(init.body).id).toMatch(/^[0-9a-f-]{36}$/);
     expect(db.getState().places['doka:abc']).toEqual(saved);
   });
+
+  it('loads saved places around a spot and keeps them on the phone', async () => {
+    const stall = {
+      id: 'doka:stall-1',
+      name: 'Crab Stall',
+      city: 'Kep',
+      category: 'food',
+      lat: 10.48,
+      lng: 104.31,
+      radius: 50,
+    };
+    mockRequest.mockResolvedValueOnce([stall]);
+    expect(await apiItinerary.savedAround({ lat: 10.48, lng: 104.31 })).toEqual([stall]);
+    expect(mockRequest).toHaveBeenCalledWith('/api/v1/places/around?lat=10.48&lng=104.31');
+    expect(db.getState().places['doka:stall-1']).toEqual(stall);
+  });
 });

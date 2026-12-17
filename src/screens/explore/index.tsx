@@ -62,8 +62,7 @@ function Nearby({ trip }: { trip: Trip }) {
     );
 
   const pins = [...featured, ...planned, ...nearby].filter(
-    (item, index, all) =>
-      item.place.city === city && all.findIndex((other) => other.place.id === item.place.id) === index,
+    (item, index, all) => all.findIndex((other) => other.place.id === item.place.id) === index,
   );
   const props = (candidate: Candidate) => ({
     candidate,

@@ -4,7 +4,15 @@ import { useState } from 'react';
 
 import { useSession } from '@/features/auth';
 import { useCheckIns, usePosition, useSessions } from '@/features/journey';
-import { useDays, usePlaces, useStops, useTrip, type Place, type Stop } from '@/features/planning';
+import {
+  useDays,
+  usePlaces,
+  useSavedAround,
+  useStops,
+  useTrip,
+  type Place,
+  type Stop,
+} from '@/features/planning';
 import { toIso } from '@/lib/dates';
 import { playerKeys, tripKeys } from '@/lib/query/keys';
 import { repositories } from '@/lib/repositories';
@@ -31,6 +39,7 @@ export function useCandidates(tripId: string) {
   const places = usePlaces();
   const checkIns = useCheckIns(tripId);
   const position = usePosition();
+  const around = useSavedAround(position);
   const [now] = useState(Date.now);
 
   if (!trip.data || !days.data || !stops.data || !places.data || !checkIns.data) {
@@ -84,7 +93,8 @@ export function useCandidates(tripId: string) {
     });
   const plannedIds = new Set(planned.map((item) => item.place.id));
   const city = areaCity(places.data, destination, position);
-  const local = places.data.filter((place) => place.city === city);
+  const aroundIds = new Set((around.data ?? []).map((place) => place.id));
+  const local = places.data.filter((place) => place.city === city || aroundIds.has(place.id));
   const byDistance = (a: Candidate, b: Candidate) => (a.distance ?? 0) - (b.distance ?? 0);
   const featured = local
     .filter((place) => place.blurb)

@@ -19,6 +19,7 @@ export const placeRoutes = Router();
 placeRoutes.use(signedIn, placeLimits);
 placeRoutes.get('/search', validate({ query: placeSearch }), places.search);
 placeRoutes.get('/nearby', validate({ query: spot }), places.nearby);
+placeRoutes.get('/around', validate({ query: spot }), places.around);
 placeRoutes.get('/similar', validate({ query: similarQuery }), places.similar);
 placeRoutes.post('/', validate({ body: newPlace }), places.create);
 placeRoutes.post('/:placeId/report', validate({ params: placeParams, body: placeReport }), places.report);

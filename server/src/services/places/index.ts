@@ -134,6 +134,18 @@ export async function nearby(userId: string, spot: Near) {
   );
 }
 
+const aroundRange = 20_000;
+
+export async function around(userId: string, spot: Near) {
+  const rows = await db
+    .select()
+    .from(place)
+    .where(and(visibleTo(userId), within(spot, aroundRange)))
+    .orderBy(metresFrom(spot))
+    .limit(60);
+  return rows.map(present);
+}
+
 export async function similar(userId: string, name: string, spot: Near) {
   const rows = await db
     .select()

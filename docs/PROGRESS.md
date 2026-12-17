@@ -31,6 +31,8 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done
 
 ## Log
 
+- 2026-12-17 — Add stop: “Wrong spot? Adjust on map”. Explore shows saved DokaTrip places within 20 km (`/places/around`, database only).
+
 - 2026-12-17 — New trip: world list of countries, provinces and cities (server `/destinations`, `country-state-city`), ticket card + narrow-down chips, same search for Starting from. Installed the DokaTrip build on the phone.
 
 - 2026-12-17 — Pick on map redesign: smooth drag (finger moves only), nearby places load on their own, numbered on map and list, tap to preview on the map, then confirm **Add this stop**.

@@ -13,6 +13,8 @@ import {
 import { nextTime } from '@/lib/dates';
 import { Button, PlaceMap, Screen, Skeleton, toast } from '@/ui';
 
+import { MapPick } from './map-pick';
+
 import { StopForm } from './form';
 import { PlaceHeader } from './place-header';
 import { PlaceIcon } from './place-icon';
@@ -26,6 +28,7 @@ export function NewStop({ tripId, dayId }: { tripId: string; dayId?: string }) {
   const add = useAddStop(tripId);
   const area = useSearchArea(tripId);
   const [place, setPlace] = useState<Place>();
+  const [isAdjusting, setAdjusting] = useState(false);
 
   if (!trip.data || !days.data || !stops.data || !places.data) {
     return (
@@ -56,6 +59,23 @@ export function NewStop({ tripId, dayId }: { tripId: string; dayId?: string }) {
         glyph={<PlaceIcon category={place.category} color="#ffffff" size={18} />}
         label={`Map of ${place.name}, ${place.city}`}
       />
+      <Button
+        title="Wrong spot? Adjust on map"
+        variant="ghost"
+        size="sm"
+        icon={{ ios: 'map', android: 'map' }}
+        onPress={() => setAdjusting(true)}
+      />
+      {isAdjusting ? (
+        <MapPick
+          start={place}
+          onClose={() => setAdjusting(false)}
+          onPick={(picked) => {
+            setAdjusting(false);
+            setPlace(picked);
+          }}
+        />
+      ) : null}
       <StopForm
         days={days.data}
         currency={trip.data.currency}

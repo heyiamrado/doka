@@ -18,6 +18,8 @@ export const destinationKeys = {
 
 export const placeKeys = {
   all: ['places'] as const,
+  around: (spot?: { lat: number; lng: number }) =>
+    ['place-around', spot?.lat.toFixed(2), spot?.lng.toFixed(2)] as const,
   nearby: (spot?: { lat: number; lng: number }) =>
     ['place-nearby', spot?.lat.toFixed(4), spot?.lng.toFixed(4)] as const,
   search: (query: string, area?: { lat: number; lng: number; countries: string[] }) =>

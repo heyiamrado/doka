@@ -47,6 +47,22 @@ export function useNearbyPlaces(spot?: Spot) {
   });
 }
 
+export function useSavedAround(spot?: Spot) {
+  const client = useQueryClient();
+  const near = spot && { lat: Number(spot.lat.toFixed(2)), lng: Number(spot.lng.toFixed(2)) };
+  return useQuery({
+    queryKey: placeKeys.around(near),
+    queryFn: async () => {
+      const places = near ? await itinerary.savedAround(near) : [];
+      client.invalidateQueries({ queryKey: placeKeys.all, exact: true });
+      return places;
+    },
+    enabled: !!near,
+    staleTime: 10 * 60_000,
+    placeholderData: keepPreviousData,
+  });
+}
+
 export function useSimilarPlaces() {
   return useMutation({
     meta: { quiet: true },

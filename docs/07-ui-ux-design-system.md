@@ -99,6 +99,12 @@ Groups `(auth)` and `(app)` have no layout of their own: every route is a screen
 - `PlacePin`: one teardrop shape (SVG), brand blue (gold when featured), white 2.5 px outline, top-light-to-bottom-dark sheen, small glossy highlight on the head, white category/map icon in the head, and a soft oval ground shadow under the tip. Sizes 34 × 44 (42 × 55 featured).
 - Pick on map / trip start (`SpotMap`): while the map moves the pin lifts 14 px and its shadow shrinks; when it stops the pin drops back with a spring bounce and a light haptic.
 
+### Add stop: adjust the spot
+- Under the picked place's map: ghost small **Wrong spot? Adjust on map** (map icon). Opens Pick on map centred on that place; pick a nearby place or add a new one there, and it replaces the picked place.
+
+### Explore: saved places
+- The Explore map and its Nearby list also show places saved in DokaTrip within 20 km of you (provider places someone picked, and traveller places you're allowed to see), not only the trip's city. Loaded from our database only (no TomTom call), refreshed when you move ~1 km, kept on the phone.
+
 ### Pick on map (redesign, owner request)
 - `PickMap`: the centre pin lifts while you drag and drops when you let go; only finger moves count (camera animations don't), so the list doesn't reload while the map glides.
 - When the map stops, places around the pin load by themselves (pin snapped to ~11 m so small nudges reuse the cache; the old list stays until the new one arrives, with a small spinner). No “What’s here?” button.
