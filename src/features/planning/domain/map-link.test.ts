@@ -1,4 +1,4 @@
-import { readMapLink } from './map-link';
+import { readMapLink, shareTitle } from './map-link';
 
 describe('readMapLink', () => {
   it('reads plain coordinates', () => {
@@ -34,5 +34,29 @@ describe('readMapLink', () => {
   it('ignores ordinary search text and impossible numbers', () => {
     expect(readMapLink('kep crab market')).toBeUndefined();
     expect(readMapLink('95.1, 104.3')).toBeUndefined();
+  });
+});
+
+describe('shared text from Google Maps', () => {
+  const shared = 'Monyda boutique\nhttps://maps.app.goo.gl/CXFeVLE7Lq52uoz58';
+
+  it('finds the short link inside the shared text', () => {
+    expect(readMapLink(shared)).toEqual({ kind: 'short', url: 'https://maps.app.goo.gl/CXFeVLE7Lq52uoz58' });
+  });
+
+  it('takes the place name from the first line', () => {
+    expect(shareTitle(shared)).toBe('Monyda boutique');
+    expect(shareTitle('https://maps.app.goo.gl/CXFeVLE7Lq52uoz58')).toBeUndefined();
+  });
+
+  it('reads the real full link it opens to', () => {
+    const full =
+      'https://www.google.com/maps/place/Monyda+boutique/@10.6102364,104.1695032,17z/data=!3m1!4b1!4m9!3m8!1s0x310837f8bf331e31:0x36daa1f9b186bbbf!5m2!4m1!1i2!8m2!3d10.6102311!4d104.1720781!16s%2Fg%2F11s1rhm_l2';
+    expect(readMapLink(full)).toEqual({
+      kind: 'spot',
+      lat: 10.6102311,
+      lng: 104.1720781,
+      name: 'Monyda boutique',
+    });
   });
 });

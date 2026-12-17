@@ -22,3 +22,7 @@ A share target and on-device text recognition both need native code that Expo Go
 - iOS needs a signing team for the app and the share extension (app group), set in Xcode or EAS.
 - The shared file stays where the OS put it (same as photos picked today); moving receipts into app storage belongs with CP14's file upload.
 - Bank layouts vary: the reader is heuristic and tested on common shapes; wrong guesses are edited in the form.
+
+## Update 2026-12-17 — places too
+
+The share target now also accepts text and links (Android `text/*`, iOS `NSExtensionActivationSupportsWebURLWithMaxCount` / `NSExtensionActivationSupportsText`), so a place shared from Google Maps opens **Add a place**. `/share` picks the screen by content: an image goes to the receipt flow, text or a link to the place flow. Changing the filters needs a new native build.

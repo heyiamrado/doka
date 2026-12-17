@@ -20,14 +20,15 @@ import { PlaceHeader } from './place-header';
 import { PlaceIcon } from './place-icon';
 import { PlacePicker } from './place-picker';
 
-export function NewStop({ tripId, dayId }: { tripId: string; dayId?: string }) {
+export function NewStop({ tripId, dayId, placeId }: { tripId: string; dayId?: string; placeId?: string }) {
   const trip = useTrip(tripId);
   const days = useDays(tripId);
   const stops = useStops(tripId);
   const places = usePlaces();
   const add = useAddStop(tripId);
   const area = useSearchArea(tripId);
-  const [place, setPlace] = useState<Place>();
+  const [chosen, setPlace] = useState<Place>();
+  const place = chosen ?? places.data?.find((item) => item.id === placeId);
   const [isAdjusting, setAdjusting] = useState(false);
 
   if (!trip.data || !days.data || !stops.data || !places.data) {
@@ -52,7 +53,17 @@ export function NewStop({ tripId, dayId }: { tripId: string; dayId?: string }) {
     <Screen>
       <PlaceHeader
         place={place}
-        action={<Button title="Change" variant="ghost" size="sm" onPress={() => setPlace(undefined)} />}
+        action={
+          <Button
+            title="Change"
+            variant="ghost"
+            size="sm"
+            onPress={() => {
+              setPlace(undefined);
+              router.setParams({ placeId: undefined });
+            }}
+          />
+        }
       />
       <PlaceMap
         point={place}

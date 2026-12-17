@@ -6,7 +6,7 @@ import { repositories } from '@/lib/repositories';
 import { useDebounce } from 'use-debounce';
 
 import type { Spot, StopChanges } from '../data/itinerary-repository';
-import { readMapLink } from '../domain/map-link';
+import { readMapLink, shareTitle } from '../domain/map-link';
 import type { Area } from '../domain/search-area';
 import type { PlaceInput, ReportReason, Stop, StopInput } from '../domain/types';
 
@@ -59,7 +59,8 @@ export function usePastedSpot(text: string) {
     retry: false,
   });
   const read = link?.kind === 'short' ? opened.data && readMapLink(opened.data.url) : link;
-  const spot = read?.kind === 'spot' ? read : undefined;
+  const title = shareTitle(text);
+  const spot = read?.kind === 'spot' ? { ...read, name: read.name ?? title } : undefined;
   return {
     isLink: !!link,
     spot,

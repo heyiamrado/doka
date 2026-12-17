@@ -1,0 +1,230 @@
+import { router } from 'expo-router';
+import { useShareIntentContext } from 'expo-share-intent';
+import { useState } from 'react';
+import { Alert, StyleSheet, View } from 'react-native';
+
+import {
+  guessCategory,
+  tripGroup,
+  useAddPlace,
+  usePastedSpot,
+  useSimilarPlaces,
+  useTrips,
+  type Place,
+  type PlaceCategory,
+  type Trip,
+} from '@/features/planning';
+import { formatRange } from '@/lib/dates';
+import { usePlaceName } from '@/lib/geocode';
+import { categories } from '@/screens/stop/category';
+import { PlaceIcon } from '@/screens/stop/place-icon';
+import {
+  Button,
+  ChipGroup,
+  EmptyState,
+  Icon,
+  ListRow,
+  Loader,
+  PlaceMap,
+  Screen,
+  Section,
+  Text,
+  TextField,
+  radius,
+  space,
+  toast,
+  useTheme,
+} from '@/ui';
+
+const kinds = Object.entries(categories).map(([value, { label }]) => ({
+  value: value as PlaceCategory,
+  label,
+}));
+
+const steps = ['Opening the map link…', 'Finding the spot…', 'Almost there…'];
+
+function Saved({ place, onDone }: { place: Place; onDone: () => void }) {
+  const { colors } = useTheme();
+  const trips = useTrips();
+  const choices = (trips.data ?? [])
+    .filter((trip) => tripGroup(trip) !== 'past')
+    .sort((a, b) => Number(tripGroup(b) === 'active') - Number(tripGroup(a) === 'active'));
+  const addTo = (trip: Trip) => {
+    onDone();
+    router.replace({ pathname: '/trip/[tripId]/stop/new', params: { tripId: trip.id, placeId: place.id } });
+  };
+  return (
+    <Screen>
+      <View style={[styles.done, { backgroundColor: colors.primarySoft }]}>
+        <Icon
+          name={{ ios: 'checkmark.circle.fill', android: 'check_circle' }}
+          size={28}
+          color={colors.success}
+        />
+        <View style={styles.grow}>
+          <Text variant="headline">{place.name} is on the map</Text>
+          <Text variant="callout" tone="muted">
+            You can find it on Explore and in stop search.
+          </Text>
+        </View>
+      </View>
+      <PlaceMap
+        point={place}
+        glyph={<PlaceIcon category={place.category} color="#ffffff" size={18} />}
+        label={`Map of ${place.name}`}
+      />
+      {choices.length > 0 ? (
+        <Section title="Add it to a trip as a stop?">
+          <View>
+            {choices.map((trip) => (
+              <ListRow
+                key={trip.id}
+                title={trip.name}
+                subtitle={`${trip.destination} · ${formatRange(trip.startDate, trip.endDate)}`}
+                onPress={() => addTo(trip)}
+              />
+            ))}
+          </View>
+        </Section>
+      ) : null}
+      <Button
+        title="Show on Explore"
+        variant="secondary"
+        icon={{ ios: 'map', android: 'map' }}
+        onPress={() => {
+          onDone();
+          router.replace('/explore');
+        }}
+      />
+      <Button
+        title="Done"
+        variant="ghost"
+        onPress={() => {
+          onDone();
+          router.back();
+        }}
+      />
+    </Screen>
+  );
+}
+
+export function SharePlace({ text }: { text: string }) {
+  const { resetShareIntent } = useShareIntentContext();
+  const pasted = usePastedSpot(text);
+  const spot = pasted.spot;
+  const city = usePlaceName(spot);
+  const [name, setName] = useState<string>();
+  const [town, setTown] = useState<string>();
+  const [category, setCategory] = useState<PlaceCategory>();
+  const [saved, setSaved] = useState<Place>();
+  const similar = useSimilarPlaces();
+  const add = useAddPlace();
+
+  if (saved) return <Saved place={saved} onDone={resetShareIntent} />;
+  if (pasted.isOpening)
+    return <Loader title="Doka is looking" steps={steps} label="Opening the map link" isLooping />;
+  if (!spot) {
+    return (
+      <Screen>
+        <EmptyState
+          title="Couldn’t read that place"
+          message="In Google Maps open the place, tap Share and choose DokaTrip. Shared lists and routes aren’t supported."
+          pose="oops"
+        />
+      </Screen>
+    );
+  }
+
+  const placeName = (name ?? spot.name ?? '').trim();
+  const chosen = category ?? guessCategory(placeName);
+  const where = (town ?? city ?? '').trim();
+  const point = { lat: spot.lat, lng: spot.lng };
+
+  const create = () => {
+    if (!chosen) return;
+    add.mutate(
+      { name: placeName, city: where, category: chosen, ...point },
+      {
+        onSuccess: setSaved,
+        onError: (error) => toast(error.message, { isError: true }),
+      },
+    );
+  };
+
+  const save = () =>
+    similar.mutate(
+      { name: placeName, spot: point },
+      {
+        onSuccess: ([match]) => {
+          if (!match) return create();
+          Alert.alert(`${match.name} is already in DokaTrip`, 'Use that one instead of adding it again?', [
+            { text: 'Add mine anyway', onPress: create },
+            { text: 'Use that one', onPress: () => setSaved(match) },
+          ]);
+        },
+        onError: create,
+      },
+    );
+
+  return (
+    <Screen>
+      <PlaceMap
+        point={point}
+        glyph={<PlaceIcon category={chosen ?? 'other'} color="#ffffff" size={18} />}
+        label={`Map of ${placeName || 'the shared place'}`}
+      />
+      <Text variant="caption" tone="muted">
+        From Google Maps · {spot.lat.toFixed(5)}, {spot.lng.toFixed(5)}
+      </Text>
+      <TextField
+        label="Name"
+        value={name ?? spot.name ?? ''}
+        onChangeText={setName}
+        placeholder="Bamboo Café"
+        autoCapitalize="words"
+      />
+      <TextField
+        label="Area"
+        value={town ?? city ?? ''}
+        onChangeText={setTown}
+        placeholder="Town or district"
+        autoCapitalize="words"
+      />
+      <View style={styles.block}>
+        <Text variant="caption" tone="muted">
+          {chosen && !category ? 'Kind · our best guess, change it if it’s wrong' : 'Kind'}
+        </Text>
+        <ChipGroup
+          options={kinds}
+          selected={chosen ? [chosen] : []}
+          onChange={([value]) => setCategory(value)}
+        />
+      </View>
+      <Button
+        title="Add to DokaTrip"
+        icon={{ ios: 'plus', android: 'add' }}
+        onPress={save}
+        loading={similar.isPending || add.isPending}
+        disabled={placeName.length < 2 || !chosen}
+      />
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  done: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.md,
+    padding: space.lg,
+    borderRadius: radius.lg,
+    borderCurve: 'continuous',
+  },
+  grow: {
+    flex: 1,
+    gap: 2,
+  },
+  block: {
+    gap: space.sm,
+  },
+});

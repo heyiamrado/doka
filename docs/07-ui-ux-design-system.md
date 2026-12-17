@@ -110,6 +110,13 @@ Groups `(auth)` and `(app)` have no layout of their own: every route is a screen
 - The searched area is drawn on the map as a light blue circle with a dashed edge (`@turf/circle`), centred where the last lookup happened.
 - Each size is its own cached request; the 0.7 s / 120 m rule still applies to dragging.
 
+### Share a place from Google Maps (owner request)
+- DokaTrip is in the system Share sheet for text and links (Android `text/*`, iOS web URL / text), next to receipt images. Sharing a place from Google Maps (“Monyda boutique\nhttps://maps.app.goo.gl/…”) opens **Add a place**; a shared image still opens **Add receipt**.
+- Add a place fills only what it can get, nothing invented: the exact pin from the link (`!3d…!4d…`), the name from the link or the shared text's first line, the **Area** from reverse geocoding, and the **Kind** from clear words in the name (`guessCategory`: “Market” → Shopping, “Café” → Food, “National Park” → Nature, “Wat” → Landmark…; unclear names like “Monyda boutique” stay unpicked). Caption “Kind · our best guess, change it if it’s wrong” when guessed.
+- Layout: static map with the pin, “From Google Maps · lat, lng”, Name, Area, Kind chips, primary **Add to DokaTrip** (needs a name and a kind). Saving runs the similar-name check: “{name} is already in DokaTrip — Use that one / Add mine anyway”.
+- Done state: “✓ {name} is on the map · You can find it on Explore and in stop search”, the map, **Add it to a trip as a stop?** (current and upcoming trips; tapping opens Add stop with the place already chosen), secondary **Show on Explore**, ghost **Done**.
+- Loading: Doka loader “Opening the map link…”. Unreadable: Doka oops “Couldn’t read that place” with how to share.
+
 ### Paste a map link (owner request)
 - Both the stop search (“Search, or paste a Google Maps link”) and the map's search bar (“Search or paste a map link”) understand a pasted Google Maps place link, a view link (`@lat,lng`), a `?q=lat,lng` link, plain coordinates “10.4833, 104.3167”, and short share links (`maps.app.goo.gl/…`, opened by the server). A link never runs a paid place search.
 - Stop search: one row, the place name from the link (or “Spot from your map link”), “From your map link · lat, lng”, distance from you. Tapping opens Pick on map at that spot: with a name it goes straight to the new-place form with the name filled in (the similar-name check still runs on save); without a name it shows what's around the pin.

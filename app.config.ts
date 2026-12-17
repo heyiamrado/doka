@@ -60,8 +60,12 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     [
       'expo-share-intent',
       {
-        iosActivationRules: { NSExtensionActivationSupportsImageWithMaxCount: 1 },
-        androidIntentFilters: ['image/*'],
+        iosActivationRules: {
+          NSExtensionActivationSupportsImageWithMaxCount: 1,
+          NSExtensionActivationSupportsWebURLWithMaxCount: 1,
+          NSExtensionActivationSupportsText: true,
+        },
+        androidIntentFilters: ['image/*', 'text/*'],
       },
     ],
   ],

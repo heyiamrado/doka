@@ -10,7 +10,7 @@ const patterns = [
   new RegExp(String.raw`^\s*${number}\s*,\s*${number}\s*$`),
 ];
 
-const short = /^https:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps)\/[\w-]+/;
+const short = /https:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps)\/[\w-]+/;
 
 const decode = (text: string) => {
   try {
@@ -28,7 +28,8 @@ const nameIn = (text: string) => {
 
 export function readMapLink(input: string): MapLink | undefined {
   const text = input.trim();
-  if (short.test(text)) return { kind: 'short', url: short.exec(text)?.[0] ?? text };
+  const shortLink = short.exec(text)?.[0];
+  if (shortLink) return { kind: 'short', url: shortLink };
   const plain = decode(text);
   for (const pattern of patterns) {
     const match = pattern.exec(plain);
@@ -41,3 +42,9 @@ export function readMapLink(input: string): MapLink | undefined {
   }
   return undefined;
 }
+
+export const shareTitle = (text: string) =>
+  text
+    .split(/\n/)
+    .map((line) => line.trim())
+    .find((line) => line && !/https?:\/\//.test(line) && !/^-?\d/.test(line));
