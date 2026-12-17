@@ -13,6 +13,7 @@ export type ItineraryRepository = {
   place(id: string, session?: string): Promise<Place>;
   nearbyPlaces(spot: Spot): Promise<PlaceSuggestion[]>;
   savedAround(spot: Spot): Promise<Place[]>;
+  openMapLink(url: string): Promise<{ url: string }>;
   similarPlaces(name: string, spot: Spot): Promise<Place[]>;
   addPlace(input: PlaceInput): Promise<Place>;
   reportPlace(id: string, reason: ReportReason): Promise<void>;

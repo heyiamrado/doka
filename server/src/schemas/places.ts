@@ -29,6 +29,15 @@ const lng = z.coerce.number().min(-180).max(180);
 
 export const spot = z.object({ lat, lng }).strict();
 
+export const mapLink = z
+  .object({
+    url: z
+      .string()
+      .max(200)
+      .regex(/^https:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps)\/[\w-]+$/),
+  })
+  .strict();
+
 export const similarQuery = z.object({ name: z.string().trim().min(2).max(100), lat, lng }).strict();
 
 export const newPlace = z

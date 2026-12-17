@@ -1,0 +1,43 @@
+export type MapLink =
+  { kind: 'spot'; lat: number; lng: number; name?: string } | { kind: 'short'; url: string };
+
+const number = String.raw`(-?\d{1,3}(?:\.\d+)?)`;
+
+const patterns = [
+  new RegExp(String.raw`!3d${number}!4d${number}`),
+  new RegExp(String.raw`@${number},${number}`),
+  new RegExp(String.raw`[?&](?:q|query|ll|center|destination|daddr)=(?:loc:)?${number},\s*${number}`),
+  new RegExp(String.raw`^\s*${number}\s*,\s*${number}\s*$`),
+];
+
+const short = /^https:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps)\/[\w-]+/;
+
+const decode = (text: string) => {
+  try {
+    return decodeURIComponent(text.replace(/\+/g, ' '));
+  } catch {
+    return text;
+  }
+};
+
+const nameIn = (text: string) => {
+  const found = /\/maps\/place\/([^/@?]+)/.exec(text)?.[1];
+  const name = found && decode(found).trim();
+  return name && !/^-?\d/.test(name) ? name : undefined;
+};
+
+export function readMapLink(input: string): MapLink | undefined {
+  const text = input.trim();
+  if (short.test(text)) return { kind: 'short', url: short.exec(text)?.[0] ?? text };
+  const plain = decode(text);
+  for (const pattern of patterns) {
+    const match = pattern.exec(plain);
+    if (!match) continue;
+    const lat = Number(match[1]);
+    const lng = Number(match[2]);
+    if (Math.abs(lat) > 90 || Math.abs(lng) > 180) return undefined;
+    const name = nameIn(plain);
+    return name ? { kind: 'spot', lat, lng, name } : { kind: 'spot', lat, lng };
+  }
+  return undefined;
+}

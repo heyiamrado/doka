@@ -45,6 +45,10 @@ export const apiItinerary: ItineraryRepository = {
     return request<PlaceSuggestion[]>(`/api/v1/places/nearby?lat=${lat}&lng=${lng}`);
   },
 
+  openMapLink(url: string) {
+    return request<{ url: string }>(`/api/v1/places/link?${new URLSearchParams({ url })}`);
+  },
+
   async savedAround({ lat, lng }: Spot) {
     return keepPlaces(await request<Place[]>(`/api/v1/places/around?lat=${lat}&lng=${lng}`));
   },

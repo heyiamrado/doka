@@ -6,6 +6,7 @@ import { repositories } from '@/lib/repositories';
 import { useDebounce } from 'use-debounce';
 
 import type { Spot, StopChanges } from '../data/itinerary-repository';
+import { readMapLink } from '../domain/map-link';
 import type { Area } from '../domain/search-area';
 import type { PlaceInput, ReportReason, Stop, StopInput } from '../domain/types';
 
@@ -45,6 +46,26 @@ export function useNearbyPlaces(spot?: Spot) {
     staleTime: 5 * 60_000,
     placeholderData: keepPreviousData,
   });
+}
+
+export function usePastedSpot(text: string) {
+  const link = readMapLink(text);
+  const url = link?.kind === 'short' ? link.url : '';
+  const opened = useQuery({
+    queryKey: placeKeys.link(url),
+    queryFn: () => itinerary.openMapLink(url),
+    enabled: !!url,
+    staleTime: Infinity,
+    retry: false,
+  });
+  const read = link?.kind === 'short' ? opened.data && readMapLink(opened.data.url) : link;
+  const spot = read?.kind === 'spot' ? read : undefined;
+  return {
+    isLink: !!link,
+    spot,
+    isOpening: opened.isFetching,
+    isBroken: !!link && !spot && !opened.isFetching,
+  };
 }
 
 export function useSavedAround(spot?: Spot) {

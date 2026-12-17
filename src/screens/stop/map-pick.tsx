@@ -18,6 +18,7 @@ import {
   useAddPlace,
   nextLookup,
   useNearbyPlaces,
+  usePastedSpot,
   usePlaceSearch,
   usePickPlace,
   useSimilarPlaces,
@@ -78,13 +79,15 @@ export function MapPick({ start, area, name: typed, onClose, onPick }: Props) {
   }
   const [picked, setPicked] = useState<PlaceSuggestion>();
   const [query, setQuery] = useState('');
+  const [focus, setFocus] = useState<LatLng>();
+  const pasted = usePastedSpot(query);
   const [isNew, setNew] = useState(typed !== undefined);
   const [name, setName] = useState(typed ?? '');
   const [category, setCategory] = useState<PlaceCategory>();
   const [session] = useState(newId);
   const city = usePlaceName(center);
   const nearby = useNearbyPlaces(isNew || !lookup ? undefined : snap(lookup));
-  const search = usePlaceSearch(query, session, area ?? { ...start, countries: [] });
+  const search = usePlaceSearch(pasted.isLink ? '' : query, session, area ?? { ...start, countries: [] });
   const isSearching = query.trim().length >= 2;
   const pick = usePickPlace();
   const similar = useSimilarPlaces();
@@ -192,7 +195,52 @@ export function MapPick({ start, area, name: typed, onClose, onPick }: Props) {
     ));
   };
 
+  const goTo = (spot: LatLng & { name?: string }) => {
+    Keyboard.dismiss();
+    const point = { lat: spot.lat, lng: spot.lng };
+    setQuery('');
+    setPicked(undefined);
+    setFocus(point);
+    setCenter(point);
+    if (spot.name) {
+      setName(spot.name);
+      setNew(true);
+    }
+  };
+
+  const linked = () => {
+    if (pasted.isOpening) return <ActivityIndicator color={colors.primary} style={styles.wait} />;
+    if (!pasted.spot) {
+      return (
+        <Text variant="callout" tone="muted" style={styles.note}>
+          Couldn’t read a place from that link. Paste a Google Maps share link or coordinates like “10.4833,
+          104.3167”.
+        </Text>
+      );
+    }
+    const spot = pasted.spot;
+    return (
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Go to the spot from your map link"
+        onPress={() => goTo(spot)}
+        style={({ pressed }) => [styles.hit, { borderColor: colors.border, opacity: pressed ? 0.6 : 1 }]}
+      >
+        <Icon name={{ ios: 'link', android: 'link' }} size={22} color={colors.primary} />
+        <View style={styles.grow}>
+          <Text variant="headline" numberOfLines={1}>
+            {spot.name ?? 'Go to this spot'}
+          </Text>
+          <Text variant="caption" tone="muted" numberOfLines={1}>
+            From your map link · {spot.lat.toFixed(5)}, {spot.lng.toFixed(5)}
+          </Text>
+        </View>
+      </Pressable>
+    );
+  };
+
   const found = () => {
+    if (pasted.isLink) return linked();
     if (search.isPending || (search.isFetching && !search.data?.length)) {
       return <ActivityIndicator color={colors.primary} style={styles.wait} />;
     }
@@ -332,6 +380,7 @@ export function MapPick({ start, area, name: typed, onClose, onPick }: Props) {
           start={start}
           spots={isNew ? [] : spots}
           selected={picked?.id}
+          focus={focus}
           onMove={setCenter}
           onSelect={select}
           glyph={<Icon name={{ ios: 'mappin', android: 'location_on' }} size={20} color="#ffffff" />}
@@ -344,7 +393,7 @@ export function MapPick({ start, area, name: typed, onClose, onPick }: Props) {
               <TextInput
                 value={query}
                 onChangeText={setQuery}
-                placeholder="Search a place"
+                placeholder="Search or paste a map link"
                 placeholderTextColor={colors.textMuted}
                 autoCorrect={false}
                 returnKeyType="search"

@@ -2,6 +2,7 @@ import type { RequestHandler } from 'express';
 
 import type { NewPlace, PlaceReport, PlaceSearch, Spot } from '../schemas/places.js';
 import * as places from '../services/places/index.js';
+import { openLink } from '../services/places/link.js';
 
 const userOf = (locals: Record<string, unknown>) => locals.userId as string;
 
@@ -19,6 +20,11 @@ export const nearby: RequestHandler = async (_req, res) => {
 export const around: RequestHandler = async (_req, res) => {
   const { lat, lng } = res.locals.input.query as Spot;
   res.json(await places.around(userOf(res.locals), { lat, lng }));
+};
+
+export const link: RequestHandler = async (_req, res) => {
+  const { url } = res.locals.input.query as { url: string };
+  res.json(await openLink(url));
 };
 
 export const similar: RequestHandler = async (_req, res) => {

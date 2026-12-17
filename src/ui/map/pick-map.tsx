@@ -17,6 +17,7 @@ type Props = {
   start: LatLng;
   spots: PickSpot[];
   selected?: string;
+  focus?: LatLng;
   glyph: ReactNode;
   onMove: (point: LatLng) => void;
   onSelect: (id?: string) => void;
@@ -27,7 +28,7 @@ const height = pinHeight(true);
 const raise = 14;
 const dot = 26;
 
-export function PickMap({ start, spots, selected, glyph, onMove, onSelect }: Props) {
+export function PickMap({ start, spots, selected, focus, glyph, onMove, onSelect }: Props) {
   const { scheme, colors } = useTheme();
   const camera = useRef<CameraRef>(null);
   const lift = useSharedValue(0);
@@ -39,6 +40,10 @@ export function PickMap({ start, spots, selected, glyph, onMove, onSelect }: Pro
     opacity: 1 - lift.get() * 0.5,
     transform: [{ scale: 1 - lift.get() * 0.35 }],
   }));
+
+  useEffect(() => {
+    if (focus) camera.current?.easeTo({ center: lngLat(focus), zoom: 17, duration: 600 });
+  }, [focus]);
 
   useEffect(() => {
     if (chosen) camera.current?.easeTo({ center: lngLat(chosen), duration: 450 });

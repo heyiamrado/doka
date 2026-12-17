@@ -32,6 +32,7 @@ export {
   useDays,
   useAddPlace,
   useNearbyPlaces,
+  usePastedSpot,
   useSavedAround,
   usePickPlace,
   useReportPlace,
@@ -69,3 +70,4 @@ export type { Area } from './domain/search-area';
 export { closeness, type Closeness } from './domain/closeness';
 export { useRecentPlaces } from './hooks/use-recent-places';
 export { nextLookup } from './domain/lookup';
+export { readMapLink, type MapLink } from './domain/map-link';

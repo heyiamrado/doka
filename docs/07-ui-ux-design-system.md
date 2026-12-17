@@ -105,6 +105,12 @@ Groups `(auth)` and `(app)` have no layout of their own: every route is a screen
 ### Explore: saved places
 - The Explore map and its Nearby list also show places saved in DokaTrip within 20 km of you (provider places someone picked, and traveller places you're allowed to see), not only the trip's city. Loaded from our database only (no TomTom call), refreshed when you move ~1 km, kept on the phone.
 
+### Paste a map link (owner request)
+- Both the stop search (“Search, or paste a Google Maps link”) and the map's search bar (“Search or paste a map link”) understand a pasted Google Maps place link, a view link (`@lat,lng`), a `?q=lat,lng` link, plain coordinates “10.4833, 104.3167”, and short share links (`maps.app.goo.gl/…`, opened by the server). A link never runs a paid place search.
+- Stop search: one row, the place name from the link (or “Spot from your map link”), “From your map link · lat, lng”, distance from you. Tapping opens Pick on map at that spot: with a name it goes straight to the new-place form with the name filled in (the similar-name check still runs on save); without a name it shows what's around the pin.
+- Map search bar: the same row in the drop panel; tapping glides the map there (zoom 17) and, with a name, opens the new-place form.
+- A link we can't read shows how to copy one: Google Maps → Share → copy link, or paste coordinates.
+
 ### Pick on map (round 2, owner request)
 - Top bar: round close button + pill search field “Search a place” (✕ clears). Typing (2+ letters, 350 ms debounce, same session token and trip area as the picker) drops a scrolling result panel (max 320 px) under the bar: pin icon, name, address, distance from the pin. Tapping one closes the keyboard and shows it on the map for **Add this stop** (Google results without a position open straight away).
 - Names on the map: a white name pill beside a dot (max 150 px, one line), only when zoomed in to 15.5 or closer, only for the 5 nearest places, and never two overlapping: going nearest first, a name is skipped if its pill would land within 160 × 26 px of one already shown (`labelled`). Dots always show their number. The chosen place always shows a dark name pill above the big pin.

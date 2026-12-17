@@ -3,6 +3,7 @@ import { ActivityIndicator, FlatList, Pressable, StyleSheet, View } from 'react-
 
 import {
   usePickPlace,
+  usePastedSpot,
   usePlaceSearch,
   useRecentPlaces,
   type Area,
@@ -76,9 +77,10 @@ function Row({ title, detail, category, metres, isBusy, onPress }: RowProps) {
 export function PlacePicker({ places, planned, area, onPick }: Props) {
   const [query, setQuery] = useState('');
   const [session, setSession] = useState(newId);
-  const search = usePlaceSearch(query, session, area);
+  const pasted = usePastedSpot(query);
+  const search = usePlaceSearch(pasted.isLink ? '' : query, session, area);
   const pick = usePickPlace();
-  const [map, setMap] = useState<{ name?: string }>();
+  const [map, setMap] = useState<{ name?: string; start?: { lat: number; lng: number } }>();
   const distanceTo = useDistanceFrom();
   const recent = useRecentPlaces();
   const take = (place: Place) => {
@@ -175,8 +177,32 @@ export function PlacePicker({ places, planned, area, onPick }: Props) {
       </View>
     ) : null;
 
+  const link = () => {
+    if (pasted.isOpening) return <Skeleton height={64} />;
+    if (pasted.spot) {
+      const { lat, lng, name } = pasted.spot;
+      return (
+        <Row
+          title={name ?? 'Spot from your map link'}
+          detail={`From your map link · ${lat.toFixed(5)}, ${lng.toFixed(5)}`}
+          category="other"
+          metres={distanceTo({ lat, lng })}
+          onPress={() => setMap({ name, start: { lat, lng } })}
+        />
+      );
+    }
+    return (
+      <Text tone="muted" style={styles.center}>
+        Couldn’t read a place from that link. Open the place in Google Maps, tap Share, copy the link and
+        paste it here, or paste its coordinates like “10.4833, 104.3167”.
+      </Text>
+    );
+  };
+
   const more = () =>
-    isSearching ? (
+    pasted.isLink ? (
+      <View style={styles.more}>{link()}</View>
+    ) : isSearching ? (
       <View style={styles.more}>
         {history()}
         {results()}
@@ -203,7 +229,7 @@ export function PlacePicker({ places, planned, area, onPick }: Props) {
             <TextField
               label="Find a place"
               icon={{ ios: 'magnifyingglass', android: 'search' }}
-              placeholder="Search any place"
+              placeholder="Search, or paste a Google Maps link"
               value={query}
               onChangeText={setQuery}
               autoCorrect={false}
@@ -241,7 +267,7 @@ export function PlacePicker({ places, planned, area, onPick }: Props) {
       />
       {map ? (
         <MapPick
-          start={area ?? phnomPenh}
+          start={map.start ?? area ?? phnomPenh}
           area={area}
           name={map.name}
           onClose={() => setMap(undefined)}
