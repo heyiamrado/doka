@@ -1,6 +1,6 @@
 import { Platform, StyleSheet, View } from 'react-native';
 
-import { Text, radius, space } from '@/ui';
+import { Doka, Text, radius, space } from '@/ui';
 
 const paper = '#FFFDF8';
 const ink = '#0F1B3D';
@@ -41,6 +41,9 @@ export function Passport({ name, email, home }: { name: string; email: string; h
   const family = rest.join(' ') || given;
   return (
     <View style={styles.page}>
+      <View style={styles.mark} pointerEvents="none">
+        <Doka pose="hello" size={200} hasPack />
+      </View>
       <View style={styles.band}>
         <Text variant="caption" style={styles.title}>
           PASSPORT
@@ -72,6 +75,12 @@ export function Passport({ name, email, home }: { name: string; email: string; h
 }
 
 const styles = StyleSheet.create({
+  mark: {
+    position: 'absolute',
+    right: -36,
+    bottom: -28,
+    opacity: 0.12,
+  },
   page: {
     backgroundColor: paper,
     borderRadius: radius.md,

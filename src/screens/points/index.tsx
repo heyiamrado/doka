@@ -6,6 +6,7 @@ import { useCanEdit, usePlaces, useTrip } from '@/features/planning';
 import { Button, Card, EmptyState, Screen, Skeleton, Text, space } from '@/ui';
 
 import { Leaderboard } from './leaderboard';
+import { RewardsInfo } from './rewards-info';
 import { Timeline } from './timeline';
 
 export function Points({ tripId }: { tripId: string }) {
@@ -50,6 +51,9 @@ export function Points({ tripId }: { tripId: string }) {
             {me ? `#${me.rank} of ${board.standings.length}` : 'Not ranked'} · {board.mine.length}{' '}
             {board.mine.length === 1 ? 'check-in' : 'check-ins'}
           </Text>
+          <View style={styles.reward}>
+            <RewardsInfo />
+          </View>
         </View>
         <View style={styles.actions}>
           {isActive && canEdit ? <Button title="Check in" style={styles.grow} onPress={checkIn} /> : null}
@@ -77,6 +81,9 @@ export function Points({ tripId }: { tripId: string }) {
 const styles = StyleSheet.create({
   hero: {
     gap: space.xs,
+  },
+  reward: {
+    marginTop: space.xs,
   },
   grow: {
     flex: 1,

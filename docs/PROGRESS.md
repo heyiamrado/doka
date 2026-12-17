@@ -31,6 +31,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done
 
 ## Log
 
+- 2026-12-17 — Corners tightened app-wide (radius sm 6 · md 10 · lg 14 · xl 18, was 10 / 16 / 24 / 32); pills unchanged. Profile passport gets Doka as a faint background watermark. New "Rewards · Coming soon" info pill on Profile points and the Points tab: tapping explains points will be exchangeable for rewards in a later release.
 - 2026-12-17 — Profile redesigned as a travel passport: cream ID page (photo box, NAME / EMAIL / HOME CURRENCY, machine-readable zone), big lifetime points with check-ins and trips, and a Stamps section with a tilted ink stamp per trip (tap to open). `InkStamp` extracted from the past-trip ticket and shared.
 - 2026-12-17 — Explore: more space under the featured postcards (bottom padding 16 → 32 px).
 - 2026-12-17 — Explore redesigned in the travel-journal language of the Trips boarding passes: featured places are tilted cream postcards with a postage stamp (category icon) in the photo corner; Today's plan is a time-first itinerary on a dashed rail; Nearby is distance-first (big "187 m"); no cards around the lists. Check-in sheet keeps its primary **Check in**.

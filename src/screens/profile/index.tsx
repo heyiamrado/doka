@@ -9,6 +9,7 @@ import { toDate } from '@/lib/dates';
 import { useAppearance, type Mode } from '@/lib/appearance';
 import { usePreview } from '@/lib/preview';
 import { useResetDemo } from '@/lib/query/use-reset-demo';
+import { RewardsInfo } from '@/screens/points/rewards-info';
 import { InkStamp } from '@/screens/trips/ink-stamp';
 import { codeOf, colorFor } from '@/screens/trips/stamp';
 import {
@@ -82,6 +83,9 @@ export function Profile() {
               <Text variant="caption" tone="muted" style={styles.caps}>
                 POINTS EARNED
               </Text>
+              <View style={styles.reward}>
+                <RewardsInfo />
+              </View>
             </View>
             <View style={styles.stats}>
               <Text variant="headline">{lifetime.checkIns}</Text>
@@ -181,6 +185,9 @@ const styles = StyleSheet.create({
     lineHeight: 52,
     fontWeight: '800',
     fontVariant: ['tabular-nums'],
+  },
+  reward: {
+    marginTop: space.sm,
   },
   caps: {
     letterSpacing: 1.4,
