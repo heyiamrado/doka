@@ -31,6 +31,8 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done
 
 ## Log
 
+- 2026-12-17 — Map name labels: only when zoomed in, top 5, no overlaps.
+
 - 2026-12-17 — Pick on map: search bar on the map, name labels on the dots, scrolling nearby list, nearby lookup debounced (0.7 s still + 120 m moved) to save requests.
 
 - 2026-12-17 — Add stop: “Wrong spot? Adjust on map”. Explore shows saved DokaTrip places within 20 km (`/places/around`, database only).

@@ -1,12 +1,13 @@
 import { Camera, Map, Marker, type CameraRef } from '@maplibre/maplibre-react-native';
 import * as Haptics from 'expo-haptics';
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 
 import { Text } from '../text';
 import { radius, space, useTheme } from '../theme';
 import { lngLat, mapStyle } from './base';
+import { labelled } from './labels';
 import { PinShadow, PlacePin, pinHeight, pinSize } from './place-pin';
 import type { LatLng } from './types';
 
@@ -30,6 +31,8 @@ export function PickMap({ start, spots, selected, glyph, onMove, onSelect }: Pro
   const { scheme, colors } = useTheme();
   const camera = useRef<CameraRef>(null);
   const lift = useSharedValue(0);
+  const [zoom, setZoom] = useState(16);
+  const named = labelled(spots, zoom);
   const chosen = spots.find((spot) => spot.id === selected);
   const pin = useAnimatedStyle(() => ({ transform: [{ translateY: -raise * lift.get() }] }));
   const shadow = useAnimatedStyle(() => ({
@@ -54,6 +57,7 @@ export function PickMap({ start, spots, selected, glyph, onMove, onSelect }: Pro
           onSelect(undefined);
         }}
         onRegionDidChange={({ nativeEvent }) => {
+          setZoom(nativeEvent.zoom);
           if (!nativeEvent.userInteraction) return;
           lift.set(withSpring(0, { damping: 9, stiffness: 260 }));
           Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -87,11 +91,15 @@ export function PickMap({ start, spots, selected, glyph, onMove, onSelect }: Pro
                     {spot.mark}
                   </Text>
                 </View>
-                <View style={[styles.name, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-                  <Text variant="caption" numberOfLines={1} style={styles.bold}>
-                    {spot.label}
-                  </Text>
-                </View>
+                {named.has(spot.id) ? (
+                  <View
+                    style={[styles.name, { backgroundColor: colors.surface, borderColor: colors.border }]}
+                  >
+                    <Text variant="caption" numberOfLines={1} style={styles.bold}>
+                      {spot.label}
+                    </Text>
+                  </View>
+                ) : null}
               </Pressable>
             </Marker>
           ),

@@ -107,7 +107,7 @@ Groups `(auth)` and `(app)` have no layout of their own: every route is a screen
 
 ### Pick on map (round 2, owner request)
 - Top bar: round close button + pill search field “Search a place” (✕ clears). Typing (2+ letters, 350 ms debounce, same session token and trip area as the picker) drops a scrolling result panel (max 320 px) under the bar: pin icon, name, address, distance from the pin. Tapping one closes the keyboard and shows it on the map for **Add this stop** (Google results without a position open straight away).
-- Names on the map: each nearby dot has a white name pill beside it (max 150 px, one line); the chosen place shows a dark name pill above the big pin.
+- Names on the map: a white name pill beside a dot (max 150 px, one line), only when zoomed in to 15.5 or closer, only for the 5 nearest places, and never two overlapping: going nearest first, a name is skipped if its pill would land within 160 × 26 px of one already shown (`labelled`). Dots always show their number. The chosen place always shows a dark name pill above the big pin.
 - Nearby list holds up to 8 places in a scrolling area (max 248 px) inside the bottom card.
 - Request saving: the lookup waits until the map has been still for 0.7 s, then only asks again when the pin is more than 120 m from the last lookup (`nextLookup`). Results are cached per ~11 m spot for 5 minutes.
 
