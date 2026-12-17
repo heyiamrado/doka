@@ -17,12 +17,11 @@ import {
 import { usePosition } from '@/features/journey';
 import { formatRange } from '@/lib/dates';
 import { useCountryAt, usePlaceName } from '@/lib/geocode';
-import { categories } from '@/screens/stop/category';
 import { SpotPicker } from '@/screens/new-trip/spot-picker';
 import { PlaceIcon } from '@/screens/stop/place-icon';
+import { KindPicker } from '@/screens/stop/kind-picker';
 import {
   Button,
-  ChipGroup,
   EmptyState,
   Icon,
   ListRow,
@@ -37,11 +36,6 @@ import {
   toast,
   useTheme,
 } from '@/ui';
-
-const kinds = Object.entries(categories).map(([value, { label }]) => ({
-  value: value as PlaceCategory,
-  label,
-}));
 
 const steps = ['Opening the map link…', 'Finding the spot…', 'Almost there…'];
 
@@ -252,11 +246,7 @@ export function SharePlace({ text }: { text: string }) {
         <Text variant="caption" tone="muted">
           {chosen && !category ? 'Kind · our best guess, change it if it’s wrong' : 'Kind'}
         </Text>
-        <ChipGroup
-          options={kinds}
-          selected={chosen ? [chosen] : []}
-          onChange={([value]) => setCategory(value)}
-        />
+        <KindPicker value={chosen} onChange={setCategory} />
       </View>
       <Button
         title="Add to DokaTrip"

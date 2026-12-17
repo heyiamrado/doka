@@ -2,7 +2,25 @@ export type TripStatus = 'planning' | 'active' | 'completed' | 'archived';
 
 export type Role = 'owner' | 'editor' | 'viewer';
 
-export type PlaceCategory = 'landmark' | 'museum' | 'nature' | 'viewpoint' | 'food' | 'shopping' | 'other';
+export type PlaceCategory =
+  | 'food'
+  | 'cafe'
+  | 'bar'
+  | 'stay'
+  | 'temple'
+  | 'landmark'
+  | 'museum'
+  | 'nature'
+  | 'beach'
+  | 'viewpoint'
+  | 'activity'
+  | 'market'
+  | 'shopping'
+  | 'transport'
+  | 'fuel'
+  | 'money'
+  | 'health'
+  | 'other';
 
 export type Origin = {
   name: string;

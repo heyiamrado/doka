@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { categories } from '../categories.js';
+
 const session = z.uuid().optional();
 
 export const placeSearch = z
@@ -62,7 +64,7 @@ export const newPlace = z
     id: z.uuid().optional(),
     name: z.string().trim().min(2).max(100),
     city: z.string().trim().max(100).optional(),
-    category: z.enum(['landmark', 'museum', 'nature', 'viewpoint', 'food', 'shopping', 'other']),
+    category: z.enum(categories),
     lat: z.number().min(-90).max(90),
     lng: z.number().min(-180).max(180),
     address: z.string().trim().min(1).max(200).optional(),

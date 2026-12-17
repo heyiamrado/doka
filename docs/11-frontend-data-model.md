@@ -84,9 +84,9 @@ The screen-facing `Member` adds `name`, resolved from the profile or `guestName`
 | id | string | demo ids `place-…`; real places use the provider id: `tomtom:…` (TomTom) or the bare Google place id | `id text` |
 | name | string | | `name text` |
 | city | string | demo catalogue grouping; Google places: locality, else province, else short address | `city text` |
-| category | 'landmark' \| 'museum' \| 'nature' \| 'viewpoint' \| 'food' \| 'shopping' \| 'other' | | `category text` |
+| category | 'food' \| 'cafe' \| 'bar' \| 'stay' \| 'temple' \| 'landmark' \| 'museum' \| 'nature' \| 'beach' \| 'viewpoint' \| 'activity' \| 'market' \| 'shopping' \| 'transport' \| 'fuel' \| 'money' \| 'health' \| 'other' | 18 kinds, list in `server/src/categories.ts` | `category text` |
 | lat / lng | number | | `location geometry(Point,4326)` |
-| radius | number | check-in radius in metres; Google places get one by category (food 50, other 80, museum/shopping 100, landmark/viewpoint 120, nature 200) | `radius int` |
+| radius | number | check-in radius in metres; provider places get one by category (money 40; food/cafe/bar/health 50; fuel 60; stay/other 80; museum/shopping/activity/transport 100; landmark/temple/viewpoint/market 120; nature 200; beach 250) | `radius int` |
 | blurb? | string | one line for featured places; a place with a blurb is **featured** on Explore | `blurb text null`, `is_featured boolean` |
 | image? | string | photo key; Phase A maps it to a bundled photo + credit in `assets/images/places` (`placePhoto`), the backend stores a storage URL and credit | `image_path text null`, `image_credit text null` |
 | address? | string | full address (TomTom `freeformAddress`, Google `formattedAddress`, traveller: the Area they confirmed) | `address text null` |
@@ -265,6 +265,8 @@ Legs are not stored: the app splits a session's track at its check-ins (`splitLe
 | walk (memory only) | `{ sessionId, live, total, isMoving }` | simulated walk; points flush to `tracks` every 10 |
 
 ## Change log
+
+- 2026-12-17 — Server migration `0012_more_categories`: `place_category` gains `cafe`, `bar`, `stay`, `temple`, `beach`, `activity`, `market`, `transport`, `fuel`, `money`, `health` (18 kinds). Provider types map to them (temples, hotels, ATMs, pharmacies… no longer land in landmark/other); existing rows keep their kind until the next provider refresh. No local DB version bump (wider union only).
 
 - 2026-12-17 — Server migration `0011_place_details`: `places` gains `address`, `province`, `country`, `phone`, `website`, `hours`, `tags`, `link` (all optional; `tags` defaults to empty). Provider refreshes overwrite them (cleared when the provider no longer has them). `Place` and `PlaceInput` gain the matching optional fields; no local DB version bump (optional fields).
 

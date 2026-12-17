@@ -21,12 +21,23 @@ const freshFor = 30 * 24 * 60 * 60_000;
 
 const radii: Record<Category, number> = {
   nature: 200,
+  beach: 250,
   landmark: 120,
+  temple: 120,
   viewpoint: 120,
+  market: 120,
   museum: 100,
   shopping: 100,
-  food: 50,
+  activity: 100,
+  transport: 100,
+  stay: 80,
   other: 80,
+  fuel: 60,
+  food: 50,
+  cafe: 50,
+  bar: 50,
+  health: 50,
+  money: 40,
 };
 
 export const travellerPrefix = 'doka:';

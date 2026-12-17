@@ -475,3 +475,17 @@ Every list screen defines all three. Copy examples:
 - `/share` ("Add receipt"): full-screen Doka loader "Doka is reading" while the text is read on the phone.
 - After reading: receipt thumbnail, the amount found (or "Amount not found") and payee, then **Add it to which trip?** with the hint "Paid before you set off, like gas or a repair? Pick the upcoming trip." Lists in-progress trips first, then upcoming ones, each row shows the trip name, the place and its dates on a second line ("Dec 20 – 23, 2026"), and a pill **Now** (in progress, blue) or **Upcoming**. Always asks, even with one trip in progress, so costs before a trip go to the right one. No trips → "No trip to add it to".
 - Picking a trip opens its **Add expense** with the receipt attached and amount, currency and note (payee) filled in when found; the date is today (the day it was paid), even for an upcoming trip; check and Save.
+
+### Place kinds
+
+18 kinds, like Google Maps, each with a Material (Android) / SF Symbol (iOS) icon and a colour family, in `src/screens/stop/category.ts`:
+
+- Orange, eat & drink: Restaurant, Café, Bar.
+- Pink: Hotel.
+- Teal, see & do: Temple, Landmark, Museum, Activity.
+- Green, outdoors: Nature, Beach, Viewpoint.
+- Blue, shops & getting around: Market, Shop, Transport.
+- Grey, services: Gas, ATM & bank, Other. Red: Health.
+
+`KindPicker` shows them as wrapping pills (icon + label); the chosen pill fills with its colour and a white icon. Place tiles use the kind colour at 12% behind the icon in full colour. The name guess picks a kind from words like hotel, guesthouse, boutique, temple/wat, beach, café, bank, pharmacy.
+

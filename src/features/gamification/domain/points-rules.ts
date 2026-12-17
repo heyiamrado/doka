@@ -12,12 +12,23 @@ type Input = {
 };
 
 export const basePoints: Record<PlaceCategory, number> = {
+  food: 10,
+  cafe: 10,
+  bar: 10,
+  stay: 5,
+  temple: 20,
   landmark: 20,
   museum: 20,
   nature: 25,
+  beach: 25,
   viewpoint: 25,
-  food: 10,
+  activity: 20,
+  market: 10,
   shopping: 5,
+  transport: 5,
+  fuel: 5,
+  money: 5,
+  health: 5,
   other: 10,
 };
 

@@ -19,6 +19,8 @@ import {
   uuid,
 } from 'drizzle-orm/pg-core';
 
+import { categories } from '../categories.js';
+
 const timestamps = {
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true })
@@ -195,15 +197,7 @@ export const stop = pgTable(
   ],
 );
 
-export const placeCategory = pgEnum('place_category', [
-  'landmark',
-  'museum',
-  'nature',
-  'viewpoint',
-  'food',
-  'shopping',
-  'other',
-]);
+export const placeCategory = pgEnum('place_category', categories);
 
 export const placeStatus = pgEnum('place_status', ['private', 'public', 'hidden']);
 

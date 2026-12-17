@@ -48,13 +48,8 @@ import {
   type PickSpot,
 } from '@/ui';
 
-import { categories } from './category';
 import { DistanceTag, useDistanceFrom } from './distance-tag';
-
-const kinds = Object.entries(categories).map(([value, { label }]) => ({
-  value: value as PlaceCategory,
-  label,
-}));
+import { KindPicker } from './kind-picker';
 
 type Props = {
   start: LatLng;
@@ -340,11 +335,7 @@ export function MapPick({ start, area, name: typed, onClose, onPick }: Props) {
         placeholder="Bamboo Café"
         autoCapitalize="words"
       />
-      <ChipGroup
-        options={kinds}
-        selected={category ? [category] : []}
-        onChange={([value]) => setCategory(value)}
-      />
+      <KindPicker value={category} onChange={setCategory} />
       <View style={styles.actions}>
         {typed === undefined ? (
           <Button title="Cancel" variant="ghost" onPress={() => setNew(false)} style={styles.grow} />

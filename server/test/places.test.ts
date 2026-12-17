@@ -112,10 +112,10 @@ describe('place search', () => {
       id: placeId,
       name: 'Kep Crab Market',
       city: 'Kep',
-      category: 'shopping',
+      category: 'market',
       lat: 10.4833,
       lng: 104.3167,
-      radius: 100,
+      radius: 120,
       address: 'Kep',
       tags: ['market', 'point_of_interest'],
     });
@@ -154,10 +154,15 @@ describe('place search', () => {
 
   it('sorts Google types into Doka categories', () => {
     expect(categoryOf(['khmer_restaurant'])).toBe('food');
-    expect(categoryOf(['buddhist_temple', 'tourist_attraction'])).toBe('landmark');
+    expect(categoryOf(['buddhist_temple', 'tourist_attraction'])).toBe('temple');
+    expect(categoryOf(['tourist_attraction'])).toBe('landmark');
     expect(categoryOf(['', 'national_park'])).toBe('nature');
     expect(categoryOf(['observation_deck'])).toBe('viewpoint');
-    expect(categoryOf(['lodging'])).toBe('other');
+    expect(categoryOf(['lodging'])).toBe('stay');
+    expect(categoryOf(['coffee_shop', 'restaurant'])).toBe('cafe');
+    expect(categoryOf(['atm'])).toBe('money');
+    expect(categoryOf(['pharmacy'])).toBe('health');
+    expect(categoryOf(['police'])).toBe('other');
   });
 });
 
@@ -223,10 +228,10 @@ describe('TomTom places', () => {
       id: `tomtom:${entity}`,
       name: 'Kep Crab Market',
       city: 'Kep',
-      category: 'shopping',
+      category: 'market',
       lat: 10.4833,
       lng: 104.3167,
-      radius: 100,
+      radius: 120,
       address: 'Kep, Cambodia',
       province: 'Kep',
       country: 'KH',
@@ -260,7 +265,10 @@ describe('TomTom places', () => {
     expect(categoryOf(['RESTAURANT'])).toBe('food');
     expect(categoryOf(['IMPORTANT_TOURIST_ATTRACTION'])).toBe('landmark');
     expect(categoryOf(['SCENIC_PANORAMIC_VIEW'])).toBe('viewpoint');
-    expect(categoryOf(['BEACH'])).toBe('nature');
+    expect(categoryOf(['BEACH'])).toBe('beach');
+    expect(categoryOf(['HOTEL_MOTEL'])).toBe('stay');
+    expect(categoryOf(['PETROL_STATION'])).toBe('fuel');
+    expect(categoryOf(['NIGHTLIFE'])).toBe('bar');
   });
 });
 
