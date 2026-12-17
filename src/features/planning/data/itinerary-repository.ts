@@ -1,6 +1,6 @@
 import type { Day, Place, PlaceSuggestion, Stop, StopInput } from '../domain/types';
 
-export type Near = { lat: number; lng: number };
+export type Near = { lat: number; lng: number; country?: string };
 
 export type StopChanges = Partial<Pick<Stop, 'dayId' | 'time' | 'notes' | 'expectedCost' | 'visit'>>;
 

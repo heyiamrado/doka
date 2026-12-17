@@ -35,6 +35,7 @@ export const apiItinerary: ItineraryRepository = {
       q: query,
       session,
       ...(near ? { lat: String(near.lat), lng: String(near.lng) } : {}),
+      ...(near?.country ? { country: near.country } : {}),
     });
     return request<PlaceSuggestion[]>(`/api/v1/places/search?${params}`);
   },

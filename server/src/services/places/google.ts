@@ -40,7 +40,10 @@ async function call<T>(path: string, fields: string, init: RequestInit = {}) {
 export const google: Provider = {
   async search(input, session, near) {
     const bias = near
-      ? { locationBias: { circle: { center: { latitude: near.lat, longitude: near.lng }, radius: 50_000 } } }
+      ? {
+          locationBias: { circle: { center: { latitude: near.lat, longitude: near.lng }, radius: 50_000 } },
+          ...(near.country ? { includedRegionCodes: [near.country.toLowerCase()] } : {}),
+        }
       : {};
     const result = await call<Suggestions>(
       '/places:autocomplete',

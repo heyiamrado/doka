@@ -31,7 +31,7 @@ type Props = {
   city: string;
   places: Place[];
   planned: Map<string, number>;
-  near?: { lat: number; lng: number };
+  near?: { lat: number; lng: number; country?: string };
   onPick: (place: Place) => void;
 };
 

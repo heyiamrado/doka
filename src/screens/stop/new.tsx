@@ -56,7 +56,7 @@ export function NewStop({ tripId, dayId }: { tripId: string; dayId?: string }) {
         city={city}
         places={places.data}
         planned={planned}
-        near={near && { lat: near.lat, lng: near.lng }}
+        near={near && { lat: near.lat, lng: near.lng, country: 'code' in near ? near.code : undefined }}
         onPick={setPlace}
       />
     );

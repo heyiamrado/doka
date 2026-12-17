@@ -84,6 +84,9 @@ describe('place search', () => {
     expect((await api().get('/api/v1/places/search?q=k').set('Cookie', cookie)).status).toBe(400);
     expect((await api().get('/api/v1/places/search?q=kep&lat=10').set('Cookie', cookie)).status).toBe(400);
     expect((await api().get('/api/v1/places/search?q=kep&extra=1').set('Cookie', cookie)).status).toBe(400);
+    expect(
+      (await api().get('/api/v1/places/search?q=kep&country=Cambodia').set('Cookie', cookie)).status,
+    ).toBe(400);
     expect((await api().get('/api/v1/places/bad%20id!').set('Cookie', cookie)).status).toBe(400);
     expect(google).not.toHaveBeenCalled();
   });
@@ -171,7 +174,7 @@ describe('TomTom places', () => {
       body: { results: [market, { id: 'street', address: { freeformAddress: 'Road' } }] },
     });
     const response = await api()
-      .get('/api/v1/places/search?q=crab&lat=10.48&lng=104.31')
+      .get('/api/v1/places/search?q=crab&lat=10.48&lng=104.31&country=KH')
       .set('Cookie', cookie);
     expect(response.body).toEqual([
       { id: `tomtom:${entity}`, name: 'Kep Crab Market', address: 'Kep, Cambodia' },
@@ -180,6 +183,8 @@ describe('TomTom places', () => {
     expect(url.pathname).toBe('/search/2/search/crab.json');
     expect(url.searchParams.get('typeahead')).toBe('true');
     expect(url.searchParams.get('lat')).toBe('10.48');
+    expect(url.searchParams.get('countrySet')).toBe('KH');
+    expect(url.searchParams.get('radius')).toBeNull();
     expect(url.searchParams.get('key')).toBe('tomtom-test-key');
     expect(JSON.stringify(response.body)).not.toContain('tomtom-test-key');
   });

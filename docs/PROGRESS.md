@@ -31,6 +31,8 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done
 
 ## Log
 
+- 2026-12-17 — Place search covers the destination's whole country, nearest first (owner request; 50 km was too tight: Angkor Wat was missing on a Kampot trip). Destinations carry an ISO country code.
+
 - 2026-12-17 — Fix (owner report): place search centred on the planned stops, so a Kampot trip with Phnom Penh stops searched Phnom Penh (“bokor” → a pharmacy). It now centres on the destination city first (“bokor” → Phnum Bokor National Park).
 
 - 2026-12-17 — TomTom search verified with the real key (Royal Palace, Kampot found; Kep Crab Market missing). Planned CP13 step 5, traveller-added places (owner request), to build after the phone check.

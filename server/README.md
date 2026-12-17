@@ -69,7 +69,7 @@ Sign-in and sign-up are limited to 10 attempts per IP per 15 minutes; all of `/a
 
 | Method | Path | Who | Notes |
 |---|---|---|---|
-| GET | `/api/v1/places/search?q=&lat=&lng=&session=` | session | Autocomplete suggestions `{ id, name, address }`; `q` 2–100 chars; `lat`/`lng` bias to 50 km; `session` = one UUID per search |
+| GET | `/api/v1/places/search?q=&lat=&lng=&session=` | session | Autocomplete suggestions `{ id, name, address }`; `q` 2–100 chars; `lat`/`lng` = nearest first; `country` (ISO code like `KH`) limits results to that country; `session` = one UUID per search |
 | GET | `/api/v1/places/:placeId?session=` | session | Place `{ id, name, city, category, lat, lng, radius }`; served from the `places` table when refreshed in the last 30 days, else one Place Details call |
 | GET | `/api/v1/trips/:tripId/places` | member | places used by the trip's stops (refreshes up to 20 that are over 30 days old) |
 

@@ -28,7 +28,8 @@ export const tomtom: Provider = {
       typeahead: 'true',
       limit: '5',
       idxSet: 'POI',
-      ...(near ? { lat: String(near.lat), lon: String(near.lng), radius: '50000' } : {}),
+      ...(near ? { lat: String(near.lat), lon: String(near.lng) } : {}),
+      ...(near?.country ? { countrySet: near.country } : {}),
     });
     return results.flatMap((result) =>
       result.poi
