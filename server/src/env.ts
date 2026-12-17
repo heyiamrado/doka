@@ -20,6 +20,12 @@ const schema = z.object({
   S3_BUCKET: z.string().min(1),
   S3_ACCESS_KEY: z.string().min(1),
   S3_SECRET_KEY: z.string().min(1),
+  GOOGLE_PLACES_KEY: z
+    .string()
+    .optional()
+    .transform((value) => value || undefined),
+  PLACES_SEARCH_DAILY: z.coerce.number().int().min(0).default(300),
+  PLACES_DETAILS_DAILY: z.coerce.number().int().min(0).default(150),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
 });
 

@@ -3,7 +3,9 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { placeKeys, tripKeys } from '@/lib/query/keys';
 import { repositories } from '@/lib/repositories';
 
-import type { StopChanges } from '../data/itinerary-repository';
+import { useDebounce } from 'use-debounce';
+
+import type { Near, StopChanges } from '../data/itinerary-repository';
 import type { Stop, StopInput } from '../domain/types';
 
 const { itinerary } = repositories;
@@ -13,7 +15,33 @@ export function useDays(tripId: string) {
 }
 
 export function useStops(tripId: string) {
-  return useQuery({ queryKey: tripKeys.stops(tripId), queryFn: () => itinerary.stops(tripId) });
+  const client = useQueryClient();
+  return useQuery({
+    queryKey: tripKeys.stops(tripId),
+    queryFn: async () => {
+      const stops = await itinerary.stops(tripId);
+      await client.invalidateQueries({ queryKey: placeKeys.all });
+      return stops;
+    },
+  });
+}
+
+export function usePlaceSearch(query: string, session: string, near?: Near) {
+  const [wanted] = useDebounce(query.trim(), 350);
+  return useQuery({
+    queryKey: placeKeys.search(wanted, near),
+    queryFn: () => itinerary.searchPlaces(wanted, session, near),
+    enabled: wanted.length >= 2,
+    staleTime: 5 * 60_000,
+  });
+}
+
+export function usePickPlace() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, session }: { id: string; session: string }) => itinerary.place(id, session),
+    onSuccess: () => client.invalidateQueries({ queryKey: placeKeys.all }),
+  });
 }
 
 export function usePlaces() {

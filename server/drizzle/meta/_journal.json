@@ -64,6 +64,13 @@
       "when": 1797482456128,
       "tag": "0008_stops",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797483423411,
+      "tag": "0009_places",
+      "breakpoints": true
     }
   ]
 }

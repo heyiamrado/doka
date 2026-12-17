@@ -4,7 +4,7 @@ import { AppError } from '@/lib/app-error';
 import { newId } from '@/lib/ids';
 import { db } from '@/lib/local-db';
 
-import type { Day, Stop } from '../domain/types';
+import type { Day, Place, Stop } from '../domain/types';
 import type { ItineraryRepository } from './itinerary-repository';
 
 const byPosition = (a: Stop, b: Stop) => (a.position < b.position ? -1 : a.position > b.position ? 1 : 0);
@@ -42,6 +42,13 @@ export const keepStops = (tripId: string, stops: Stop[]) => {
   return stops;
 };
 
+export const keepPlaces = (places: Place[]) => {
+  db.setState((state) => ({
+    places: { ...state.places, ...Object.fromEntries(places.map((place) => [place.id, place])) },
+  }));
+  return places;
+};
+
 export const keepStop = (stop: Stop) => {
   db.setState((state) => ({ stops: { ...state.stops, [stop.id]: stop } }));
   return stop;
@@ -62,6 +69,16 @@ export const localItinerary: ItineraryRepository = {
 
   async places() {
     return Object.values(db.getState().places).sort((a, b) => a.name.localeCompare(b.name));
+  },
+
+  async searchPlaces() {
+    return [];
+  },
+
+  async place(id) {
+    const place = db.getState().places[id];
+    if (!place) throw new AppError('not-found', 'Place not found');
+    return place;
   },
 
   async addStop(tripId, input) {

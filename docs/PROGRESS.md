@@ -31,6 +31,8 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done
 
 ## Log
 
+- 2026-12-17 — CP13 step 4: Google Places search (owner choice: Google, inside the free limit). Server proxy + 30-day cache + daily caps (300 searches / 150 details); add-stop picker shows Google results below the trip's places. Owner must add `GOOGLE_PLACES_KEY` to `server/.env`.
+
 - 2026-12-17 — CP13 steps 2–3: itinerary (days, stops, reorder, undo) on the API with migration `0008_stops`; live updates over Socket.IO so members see each other's changes. Invite QR code + **Scan QR code** on Join (owner request). New dev build for expo-camera.
 
 - 2026-12-17 — Invite codes hardened (owner request: never guessable): 10 characters shown `KX7P2-MQ9RT`, per-account wrong-code limit, owner **Get a new code**. Local DB v18.

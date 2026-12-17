@@ -43,6 +43,12 @@ export type TripInput = {
   origin?: Origin;
 };
 
+export type PlaceSuggestion = {
+  id: string;
+  name: string;
+  address: string;
+};
+
 export type Day = {
   id: string;
   tripId: string;

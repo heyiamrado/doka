@@ -31,9 +31,25 @@ export function NewStop({ tripId, dayId }: { tripId: string; dayId?: string }) {
   const startDay = dayId ?? days.data[0]?.id ?? '';
   const lastTime = stops.data.filter((stop) => stop.dayId === startDay).at(-1)?.time;
   const city = trip.data.destination.split(',')[0]?.trim() ?? trip.data.destination;
+  const byId = new Map(places.data.map((item) => [item.id, item]));
+  const spots = stops.data.flatMap((stop) => byId.get(stop.placeId) ?? []);
+  const near = spots.length
+    ? {
+        lat: spots.reduce((sum, spot) => sum + spot.lat, 0) / spots.length,
+        lng: spots.reduce((sum, spot) => sum + spot.lng, 0) / spots.length,
+      }
+    : trip.data.origin;
 
   if (!place) {
-    return <PlacePicker city={city} places={places.data} planned={planned} onPick={setPlace} />;
+    return (
+      <PlacePicker
+        city={city}
+        places={places.data}
+        planned={planned}
+        near={near && { lat: near.lat, lng: near.lng }}
+        onPick={setPlace}
+      />
+    );
   }
 
   return (

@@ -1,8 +1,15 @@
 import { useState } from 'react';
-import { FlatList, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, FlatList, Pressable, StyleSheet, View } from 'react-native';
 
-import type { Place, PlaceCategory } from '@/features/planning';
-import { ChipGroup, EmptyState, Text, TextField, space, useTheme } from '@/ui';
+import {
+  usePickPlace,
+  usePlaceSearch,
+  type Place,
+  type PlaceCategory,
+  type PlaceSuggestion,
+} from '@/features/planning';
+import { newId } from '@/lib/ids';
+import { ChipGroup, Skeleton, Text, TextField, space, toast, useTheme } from '@/ui';
 
 import { categories } from './category';
 import { PlaceTile } from './place-tile';
@@ -24,28 +31,105 @@ type Props = {
   city: string;
   places: Place[];
   planned: Map<string, number>;
+  near?: { lat: number; lng: number };
   onPick: (place: Place) => void;
 };
 
-export function PlacePicker({ city, places, planned, onPick }: Props) {
+type RowProps = {
+  title: string;
+  detail: string;
+  category: PlaceCategory;
+  isBusy?: boolean;
+  onPress: () => void;
+};
+
+function Row({ title, detail, category, isBusy, onPress }: RowProps) {
   const { colors } = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ busy: isBusy }}
+      onPress={onPress}
+      disabled={isBusy}
+      style={({ pressed }) => [styles.row, { backgroundColor: colors.surface, opacity: pressed ? 0.7 : 1 }]}
+    >
+      <PlaceTile category={category} />
+      <View style={styles.text}>
+        <Text variant="headline" numberOfLines={1}>
+          {title}
+        </Text>
+        <Text variant="caption" tone="muted" numberOfLines={1}>
+          {detail}
+        </Text>
+      </View>
+      {isBusy ? <ActivityIndicator color={colors.primary} /> : null}
+    </Pressable>
+  );
+}
+
+export function PlacePicker({ city, places, planned, near, onPick }: Props) {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<PlaceCategory | 'all'>('all');
-  const local = places.filter((place) => plain(place.city) === plain(city));
+  const [session, setSession] = useState(newId);
+  const search = usePlaceSearch(query, session, near);
+  const pick = usePickPlace();
+  const typed = query.trim();
+  const local = places.filter((place) => plain(place.city) === plain(city) || planned.has(place.id));
   const shown = local.filter(
     (place) =>
-      (category === 'all' || place.category === category) && plain(place.name).includes(plain(query.trim())),
+      (category === 'all' || place.category === category) && plain(place.name).includes(plain(typed)),
   );
+  const known = new Set(shown.map((place) => place.id));
+  const found = (search.data ?? []).filter((suggestion) => !known.has(suggestion.id));
+  const isSearching = typed.length >= 2;
 
-  if (local.length === 0) {
-    return (
-      <EmptyState
-        title={`No places for ${city} yet`}
-        message="Demo places cover Kampot, Paris and Bali. Real search arrives with the backend."
-        pose="shy"
-      />
+  const choose = (suggestion: PlaceSuggestion) =>
+    pick.mutate(
+      { id: suggestion.id, session },
+      {
+        onSuccess: (place) => {
+          setSession(newId());
+          onPick(place);
+        },
+        onError: () => toast("Couldn't open that place. Please try again.", { isError: true }),
+      },
     );
-  }
+
+  const more = () => {
+    if (!isSearching) return null;
+    if (search.isPending) return <Skeleton height={64} />;
+    if (search.isError) {
+      return (
+        <Text tone="muted" style={styles.center}>
+          {search.error.message}
+        </Text>
+      );
+    }
+    if (found.length === 0) {
+      return shown.length === 0 ? (
+        <Text tone="muted" style={styles.center}>
+          No places match “{typed}”.
+        </Text>
+      ) : null;
+    }
+    return (
+      <View style={styles.more}>
+        <Text variant="caption" tone="muted">
+          More places · results from Google
+        </Text>
+        {found.map((suggestion) => (
+          <Row
+            key={suggestion.id}
+            title={suggestion.name}
+            detail={suggestion.address}
+            category="other"
+            isBusy={pick.isPending && pick.variables?.id === suggestion.id}
+            onPress={() => choose(suggestion)}
+          />
+        ))}
+      </View>
+    );
+  };
 
   return (
     <FlatList
@@ -60,46 +144,38 @@ export function PlacePicker({ city, places, planned, onPick }: Props) {
           <TextField
             label={`Places in ${city}`}
             icon={{ ios: 'magnifyingglass', android: 'search' }}
-            placeholder="Search by name"
+            placeholder="Search any place"
             value={query}
             onChangeText={setQuery}
             autoCorrect={false}
             returnKeyType="search"
           />
-          <ChipGroup
-            options={filters}
-            selected={[category]}
-            onChange={([value]) => value && setCategory(value)}
-          />
+          {local.length > 0 ? (
+            <ChipGroup
+              options={filters}
+              selected={[category]}
+              onChange={([value]) => value && setCategory(value)}
+            />
+          ) : null}
         </View>
       }
       ListEmptyComponent={
-        <Text tone="muted" style={styles.center}>
-          No places match “{query.trim()}”.
-        </Text>
+        isSearching ? undefined : (
+          <Text tone="muted" style={styles.center}>
+            Type a name, like “Kep Crab Market”.
+          </Text>
+        )
       }
+      ListFooterComponent={more() ?? undefined}
       renderItem={({ item }) => {
         const day = planned.get(item.id);
         return (
-          <Pressable
-            accessibilityRole="button"
+          <Row
+            title={item.name}
+            detail={`${categories[item.category].label}${day ? ` · Planned on day ${day}` : ''}`}
+            category={item.category}
             onPress={() => onPick(item)}
-            style={({ pressed }) => [
-              styles.row,
-              { backgroundColor: colors.surface, opacity: pressed ? 0.7 : 1 },
-            ]}
-          >
-            <PlaceTile category={item.category} />
-            <View style={styles.text}>
-              <Text variant="headline" numberOfLines={1}>
-                {item.name}
-              </Text>
-              <Text variant="caption" tone="muted">
-                {categories[item.category].label}
-                {day ? ` · Planned on day ${day}` : ''}
-              </Text>
-            </View>
-          </Pressable>
+          />
         );
       }}
     />
@@ -126,6 +202,10 @@ const styles = StyleSheet.create({
   text: {
     flex: 1,
     gap: 2,
+  },
+  more: {
+    gap: space.sm,
+    marginTop: space.md,
   },
   center: {
     textAlign: 'center',

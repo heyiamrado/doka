@@ -81,14 +81,21 @@ The screen-facing `Member` adds `name`, resolved from the profile or `guestName`
 ### places (`Place`, planning)
 | Field | Type | Notes | DB column |
 |---|---|---|---|
-| id | string | | `id uuid` (or provider id) |
+| id | string | demo ids `place-…`; real places use the Google place id | `id text` (Google place id) |
 | name | string | | `name text` |
-| city | string | demo catalogue grouping | `city text` |
+| city | string | demo catalogue grouping; Google places: locality, else province, else short address | `city text` |
 | category | 'landmark' \| 'museum' \| 'nature' \| 'viewpoint' \| 'food' \| 'shopping' \| 'other' | | `category text` |
-| lat / lng | number | | `location geography(Point)` |
-| radius | number | check-in radius in metres | `radius_m int` |
+| lat / lng | number | | `location geometry(Point,4326)` |
+| radius | number | check-in radius in metres; Google places get one by category (food 50, other 80, museum/shopping 100, landmark/viewpoint 120, nature 200) | `radius int` |
 | blurb? | string | one line for featured places; a place with a blurb is **featured** on Explore | `blurb text null`, `is_featured boolean` |
 | image? | string | photo key; Phase A maps it to a bundled photo + credit in `assets/images/places` (`placePhoto`), the backend stores a storage URL and credit | `image_path text null`, `image_credit text null` |
+
+### PlaceSuggestion (search only, not stored)
+| Field | Type | Notes |
+|---|---|---|
+| id | string | Google place id |
+| name | string | main text |
+| address | string | secondary text |
 
 ### stops (`Stop`, planning)
 | Field | Type | Notes | DB column |
@@ -239,6 +246,8 @@ Legs are not stored: the app splits a session's track at its check-ins (`splitLe
 | walk (memory only) | `{ sessionId, live, total, isMoving }` | simulated walk; points flush to `tracks` every 10 |
 
 ## Change log
+
+- 2026-12-17 — CP13 step 4, no version bump: real place search. Picking a Google suggestion stores the `Place` in the local `places` map (`keepPlaces`); loading a trip's stops also brings the trip's places (`GET /trips/:tripId/places`). New `ItineraryRepository.searchPlaces(query, session, near?)` and `place(id, session?)`.
 
 - 2026-12-17 — CP13 steps 2–3, no version bump: with the API on, days and stops load from the server and replace that trip's local copy (`keepDays`, `keepStops`). `ItineraryRepository.updateStop`, `removeStop` and `reorder` now take `tripId` first. A check-in on a planned stop also marks it arrived on the server, and **Add to plan** saves the new stop there. Another member's change refreshes the trip, members or plan live.
 

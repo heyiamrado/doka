@@ -78,6 +78,9 @@ Groups `(auth)` and `(app)` have no layout of their own: every route is a screen
 - `/join` also has **Scan QR code**: a full-screen camera (`/join/scan`, expo-camera) with a white rounded frame, “Point at the trip’s QR code” and a close button; it reads the invite link or a bare code and opens `/join/<code>`. Without camera permission it shows Doka with **Allow camera** (or **Open Settings**) and **Type the code instead**.
 - Invite card (trip settings): a QR code of the invite link (176 px, navy on white) above the code in two groups of five (`KX7P2-MQ9RT`, shrinks to fit one line), **Copy code**, **Share invite**; for the owner a ghost **Get a new code** that asks first (“The current code and link stop working. Friends who haven’t joined yet need the new one.”).
 
+### Add stop → place picker
+- Search field “Search any place”. The list shows the trip city's places and places already in the plan (with category chips when there are any). From 2 typed letters (350 ms pause) a **More places · results from Google** section lists Google suggestions (name + address) under them; tapping one shows a spinner on that row, then opens the stop form. Empty list hint: “Type a name, like “Kep Crab Market”.” Errors (daily cap, offline, not set up) show as one muted line.
+
 ### Trip → Plan
 - Live: while a trip is open, a change by another member (plan, members, trip details) refreshes it within a moment, with no banner. After a reconnect the whole trip refreshes.
 - Professional and quiet: one primary action on screen at a time, flat cards, few icons, no filler text.

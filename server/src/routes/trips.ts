@@ -1,6 +1,7 @@
 import { Router } from 'express';
 
 import * as members from '../controllers/members.js';
+import * as places from '../controllers/places.js';
 import * as stops from '../controllers/stops.js';
 import * as trips from '../controllers/trips.js';
 import { member } from '../middleware/access.js';
@@ -70,6 +71,7 @@ tripRoutes.put(
   validate({ params: dayParams, body: order }),
   stops.reorder,
 );
+tripRoutes.get('/:tripId/places', member(), validate({ params: tripParams }), places.ofTrip);
 tripRoutes.get('/:tripId/stops', member(), validate({ params: tripParams }), stops.index);
 tripRoutes.post(
   '/:tripId/stops',

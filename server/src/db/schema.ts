@@ -8,8 +8,10 @@ import {
   foreignKey,
   geometry,
   index,
+  integer,
   pgEnum,
   pgTable,
+  primaryKey,
   text,
   timestamp,
   unique,
@@ -191,4 +193,34 @@ export const stop = pgTable(
     check('stops_cost_check', sql`${table.expectedCost} >= 0`),
     check('stops_time_check', sql`${table.time} ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$'`),
   ],
+);
+
+export const placeCategory = pgEnum('place_category', [
+  'landmark',
+  'museum',
+  'nature',
+  'viewpoint',
+  'food',
+  'shopping',
+  'other',
+]);
+
+export const place = pgTable('places', {
+  id: text('id').primaryKey(),
+  name: text('name').notNull(),
+  city: text('city').notNull(),
+  category: placeCategory('category').notNull(),
+  location: geometry('location', { type: 'point', mode: 'xy', srid: 4326 }).notNull(),
+  radius: integer('radius').notNull(),
+  refreshedAt: timestamp('refreshed_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const placesUsage = pgTable(
+  'places_usage',
+  {
+    day: date('day').notNull(),
+    kind: text('kind').notNull(),
+    count: integer('count').notNull().default(0),
+  },
+  (table) => [primaryKey({ columns: [table.day, table.kind] })],
 );

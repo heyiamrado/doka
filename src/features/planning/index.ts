@@ -7,6 +7,7 @@ export type {
   Member,
   Place,
   PlaceCategory,
+  PlaceSuggestion,
   Role,
   Stop,
   StopInput,
@@ -19,6 +20,8 @@ export type {
 export {
   useAddStop,
   useDays,
+  usePickPlace,
+  usePlaceSearch,
   usePlaces,
   useRemoveStop,
   useReorderStops,

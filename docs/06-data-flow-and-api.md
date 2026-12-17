@@ -138,7 +138,7 @@ Subscribe in `useTripRealtime(tripId)` mounted in the trip layout; unsubscribe o
 | `check_in` | RPC | `CheckInDTO` | `{ status, reject_reason?, points[], badges[] }` |
 | `rebuild_legs` | RPC | `session_id` | `Leg[]` |
 | `trip_leaderboard` | RPC | `trip_id` | `{ member_id, display_name, points, check_ins }[]` |
-| `places-search` | Edge Fn | `{ q, lat?, lng? }` | `PlaceSummary[]` |
+| `places-search` | Edge Fn → `GET /api/v1/places/search` (2026-12-17) | `{ q, lat?, lng?, session }` | `PlaceSuggestion[]` |
 | `places-details` | Edge Fn | `{ providerId }` | `PlaceDetails` (also upserts into `places`) |
 | `places-nearby` | Edge Fn | `{ lat, lng, radius }` | `PlaceSummary[]` |
 | `fx-rate` | Edge Fn | `{ base, quote, date }` | `{ rate, asOf }` (cached in `fx_rates`) |

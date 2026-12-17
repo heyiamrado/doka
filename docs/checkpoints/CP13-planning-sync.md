@@ -29,9 +29,10 @@
 - Step 2 done: **itinerary on the API**. Table `stops` (migration `0008_stops`); routes for days, stops, reorder and undo (see server README). Viewers read only. App `apiItinerary` behind `hasApi()`; check-ins mark planned stops arrived on the server and **Add to plan** saves there.
 - Step 3 done: **live updates**. Socket.IO on `/live`, cookie session checked on connect, `watch` checks membership; every successful trip, member and itinerary write announces `{ tripId, topic }` to the trip room; joins announce `members`. App `useTripLive` in the trip layout refetches the matching queries. Tested: another member's stop reaches a watcher in under 2 s; strangers get `false` and no events; no cookie → `unauthenticated`. 72 API tests, 131 app tests.
 - Invites are also easier to share: QR code on the invite card, **Scan QR code** on Join (expo-camera, needs the new dev build).
-- Next: step 4 place search (provider to pick: Google Places or OpenStreetMap).
+- Step 4 done: **real place search with Google Places** (owner choice, kept to the free amount). Server proxy routes, `places` cache (migration `0009_places`), daily caps; the key lives only in `server/.env`. App: the add-stop picker searches Google under the trip's own places. 80 API tests. Needs the owner's key in `server/.env` to work for real (setup steps in server README).
+- Left for CP13: acceptance check on two phones; budget categories on the API.
 
 ## Acceptance criteria
 - [ ] Second account joins via link and sees the itinerary update within 2 s.
-- [ ] Places API key absent from the app bundle.
+- [x] Places API key absent from the app bundle (only `server/.env`; the app calls `/api/v1/places`).
 - [ ] CP03/CP04 acceptance criteria still pass on the server implementation.

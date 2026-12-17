@@ -12,6 +12,8 @@ export const playerKeys = {
 
 export const placeKeys = {
   all: ['places'] as const,
+  search: (query: string, near?: { lat: number; lng: number }) =>
+    ['place-search', query, near?.lat, near?.lng] as const,
   root: ['place'] as const,
   one: (id: string) => [...placeKeys.root, id] as const,
   stars: (id: string) => [...placeKeys.one(id), 'stars'] as const,

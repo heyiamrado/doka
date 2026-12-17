@@ -1,9 +1,9 @@
 import { request } from '@/lib/api/client';
 import { newId } from '@/lib/ids';
 
-import type { Day, Stop } from '../domain/types';
+import type { Day, Place, PlaceSuggestion, Stop } from '../domain/types';
 import type { ItineraryRepository } from './itinerary-repository';
-import { keepDays, keepStop, keepStops, localItinerary } from './local-itinerary-repository';
+import { keepDays, keepPlaces, keepStop, keepStops, localItinerary } from './local-itinerary-repository';
 
 const json = (method: string, body?: unknown) => ({
   method,
@@ -20,10 +20,32 @@ export const apiItinerary: ItineraryRepository = {
   },
 
   async stops(tripId) {
-    return keepStops(tripId, await request<Stop[]>(`${path(tripId)}/stops`));
+    const [stops, places] = await Promise.all([
+      request<Stop[]>(`${path(tripId)}/stops`),
+      request<Place[]>(`${path(tripId)}/places`),
+    ]);
+    keepPlaces(places);
+    return keepStops(tripId, stops);
   },
 
   places: localItinerary.places,
+
+  searchPlaces(query, session, near) {
+    const params = new URLSearchParams({
+      q: query,
+      session,
+      ...(near ? { lat: String(near.lat), lng: String(near.lng) } : {}),
+    });
+    return request<PlaceSuggestion[]>(`/api/v1/places/search?${params}`);
+  },
+
+  async place(id, session) {
+    const known = await localItinerary.place(id).catch(() => undefined);
+    if (known && !session) return known;
+    const query = session ? `?session=${session}` : '';
+    const [place] = keepPlaces([await request<Place>(`/api/v1/places/${encodeURIComponent(id)}${query}`)]);
+    return place ?? (await localItinerary.place(id));
+  },
 
   async addStop(tripId, input) {
     return keepStop(await request<Stop>(`${path(tripId)}/stops`, json('POST', { id: newId(), ...input })));

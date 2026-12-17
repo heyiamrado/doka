@@ -65,6 +65,24 @@ Trip routes answer 404 to anyone who isn't a member (the trip's existence isn't 
 
 Sign-in and sign-up are limited to 10 attempts per IP per 15 minutes; all of `/api` to 300 requests per minute.
 
+## Place search (Google Places API New)
+
+| Method | Path | Who | Notes |
+|---|---|---|---|
+| GET | `/api/v1/places/search?q=&lat=&lng=&session=` | session | Autocomplete suggestions `{ id, name, address }`; `q` 2–100 chars; `lat`/`lng` bias to 50 km; `session` = one UUID per search |
+| GET | `/api/v1/places/:placeId?session=` | session | Place `{ id, name, city, category, lat, lng, radius }`; served from the `places` table when refreshed in the last 30 days, else one Place Details call |
+| GET | `/api/v1/trips/:tripId/places` | member | places used by the trip's stops (refreshes up to 20 that are over 30 days old) |
+
+Cost guard: `PLACES_SEARCH_DAILY` (default 300) and `PLACES_DETAILS_DAILY` (default 150) cap Google calls per day in the `places_usage` table; past the cap the API answers 429 `places_limit` without calling Google. 150 details a day ≈ 4,500 a month, under Google's 5,000 free Pro calls. Per account: 150 place requests per 10 minutes. Without `GOOGLE_PLACES_KEY` the routes answer 503 `places_off` and the app keeps its demo places.
+
+Set up the key (once):
+1. Google Cloud console → new project → Billing: link a billing account (a card is required even inside the free amount).
+2. APIs & Services → Library → enable **Places API (New)** only.
+3. Credentials → Create API key → restrict it: API restriction **Places API (New)**; application restriction **IP addresses** = your VPS IP (leave it off for local testing, or add your home IP).
+4. Quotas (Places API (New)): set **Autocomplete requests per day** to 300 and **Place Details requests per day** to 150, so Google itself stops before charging.
+5. Billing → Budgets & alerts → budget $1 with email alerts.
+6. Put the key in `server/.env` as `GOOGLE_PLACES_KEY=...` (never in the app, never in git) and restart the API.
+
 ## Schema changes
 
 Edit `src/db/schema.ts`, then `npm run db:generate` and commit the new SQL in `drizzle/`. Never edit a migration that has run anywhere.

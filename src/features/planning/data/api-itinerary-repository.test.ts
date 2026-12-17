@@ -22,8 +22,20 @@ describe('apiItinerary', () => {
   it('replaces the trip’s local days and stops with the server’s', async () => {
     mockRequest.mockResolvedValueOnce([{ id: 'day-api', tripId: 'trip-api', date: '2027-01-10' }]);
     await apiItinerary.days('trip-api');
-    mockRequest.mockResolvedValueOnce([stop]);
+    const kep = {
+      id: 'ChIJkep0000001',
+      name: 'Kep Beach',
+      city: 'Kep',
+      category: 'nature',
+      lat: 10.48,
+      lng: 104.31,
+      radius: 200,
+    };
+    mockRequest.mockImplementation((url: string) =>
+      Promise.resolve(url.endsWith('/places') ? [kep] : [stop]),
+    );
     await apiItinerary.stops('trip-api');
+    expect(db.getState().places[kep.id]).toEqual(kep);
     expect(Object.values(db.getState().days).filter((day) => day.tripId === 'trip-api')).toHaveLength(1);
     expect(db.getState().stops['stop-api']).toEqual(stop);
     expect(mockRequest).toHaveBeenCalledWith('/api/v1/trips/trip-api/stops');

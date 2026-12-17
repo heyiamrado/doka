@@ -9,6 +9,8 @@ export default defineConfig({
       NODE_ENV: 'test',
       DATABASE_URL: process.env.TEST_DATABASE_URL ?? '',
       CORS_ORIGINS: 'http://localhost:8081',
+      GOOGLE_PLACES_KEY: 'test-key',
+      PLACES_SEARCH_DAILY: '5',
       S3_BUCKET: process.env.S3_TEST_BUCKET ?? 'doka-test',
     },
     hookTimeout: 30_000,
