@@ -81,7 +81,7 @@ The screen-facing `Member` adds `name`, resolved from the profile or `guestName`
 ### places (`Place`, planning)
 | Field | Type | Notes | DB column |
 |---|---|---|---|
-| id | string | demo ids `place-…`; real places use the Google place id | `id text` (Google place id) |
+| id | string | demo ids `place-…`; real places use the provider id: `tomtom:…` (TomTom) or the bare Google place id | `id text` |
 | name | string | | `name text` |
 | city | string | demo catalogue grouping; Google places: locality, else province, else short address | `city text` |
 | category | 'landmark' \| 'museum' \| 'nature' \| 'viewpoint' \| 'food' \| 'shopping' \| 'other' | | `category text` |
@@ -93,7 +93,7 @@ The screen-facing `Member` adds `name`, resolved from the profile or `guestName`
 ### PlaceSuggestion (search only, not stored)
 | Field | Type | Notes |
 |---|---|---|
-| id | string | Google place id |
+| id | string | provider place id (`tomtom:…` or Google) |
 | name | string | main text |
 | address | string | secondary text |
 
@@ -246,6 +246,8 @@ Legs are not stored: the app splits a session's track at its check-ins (`splitLe
 | walk (memory only) | `{ sessionId, live, total, isMoving }` | simulated walk; points flush to `tracks` every 10 |
 
 ## Change log
+
+- 2026-12-17 — Place ids from search can start with `tomtom:` (TomTom is the first provider; Google later). No app change.
 
 - 2026-12-17 — CP13 step 4, no version bump: real place search. Picking a Google suggestion stores the `Place` in the local `places` map (`keepPlaces`); loading a trip's stops also brings the trip's places (`GET /trips/:tripId/places`). New `ItineraryRepository.searchPlaces(query, session, near?)` and `place(id, session?)`.
 

@@ -65,7 +65,7 @@ Trip routes answer 404 to anyone who isn't a member (the trip's existence isn't 
 
 Sign-in and sign-up are limited to 10 attempts per IP per 15 minutes; all of `/api` to 300 requests per minute.
 
-## Place search (Google Places API New)
+## Place search (TomTom now, Google Places API New later)
 
 | Method | Path | Who | Notes |
 |---|---|---|---|
@@ -73,9 +73,13 @@ Sign-in and sign-up are limited to 10 attempts per IP per 15 minutes; all of `/a
 | GET | `/api/v1/places/:placeId?session=` | session | Place `{ id, name, city, category, lat, lng, radius }`; served from the `places` table when refreshed in the last 30 days, else one Place Details call |
 | GET | `/api/v1/trips/:tripId/places` | member | places used by the trip's stops (refreshes up to 20 that are over 30 days old) |
 
-Cost guard: `PLACES_SEARCH_DAILY` (default 300) and `PLACES_DETAILS_DAILY` (default 150) cap Google calls per day in the `places_usage` table; past the cap the API answers 429 `places_limit` without calling Google. 150 details a day ≈ 4,500 a month, under Google's 5,000 free Pro calls. Per account: 150 place requests per 10 minutes. Without `GOOGLE_PLACES_KEY` the routes answer 503 `places_off` and the app keeps its demo places.
+Provider: `PLACES_PROVIDER=tomtom` or `google` picks who answers **searches**. Place ids say where they came from: `tomtom:<id>` for TomTom, bare ids for Google, so details and 30-day refreshes always go to the right provider. Switching to Google later keeps every planned TomTom place working, as long as `TOMTOM_KEY` stays in `.env`.
 
-Set up the key (once):
+TomTom key (free, no card): sign up at developer.tomtom.com → Dashboard → Keys → copy the default key (or create one with **Search API** enabled) → `server/.env` as `TOMTOM_KEY=...`, `PLACES_PROVIDER=tomtom` → restart the API. The free plan has a daily request limit (about 2,500 non-map requests) and refuses, not charges, past it.
+
+Cost guard: `PLACES_SEARCH_DAILY` (default 300) and `PLACES_DETAILS_DAILY` (default 150) cap Google calls per day in the `places_usage` table; past the cap the API answers 429 `places_limit` without calling Google. 150 details a day ≈ 4,500 a month, under Google's 5,000 free Pro calls. Per account: 150 place requests per 10 minutes. Without the chosen provider's key the routes answer 503 `places_off` and the app keeps its demo places.
+
+Set up the Google key (once, when switching):
 1. Google Cloud console → new project → Billing: link a billing account (a card is required even inside the free amount).
 2. APIs & Services → Library → enable **Places API (New)** only.
 3. Credentials → Create API key → restrict it: API restriction **Places API (New)**; application restriction **IP addresses** = your VPS IP (leave it off for local testing, or add your home IP).

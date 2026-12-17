@@ -2,10 +2,11 @@ import { randomUUID } from 'node:crypto';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { categoryOf } from '../src/services/places.js';
+import { categoryOf } from '../src/services/places/index.js';
 import { api, createTrip, signUp } from './helpers.js';
 import { db } from '../src/db/client.js';
 import { place, placesUsage } from '../src/db/schema.js';
+import { env } from '../src/env.js';
 
 const placeId = 'ChIJkepCrabMarket01';
 
@@ -27,13 +28,16 @@ beforeEach(async () => {
   await db.delete(placesUsage);
   vi.spyOn(globalThis, 'fetch').mockImplementation((input, init) => {
     const url = String(input);
-    if (!url.startsWith('https://places.googleapis.com/')) return realFetch(input, init);
+    if (!/^https:\/\/(places\.googleapis|api\.tomtom)\.com\//.test(url)) return realFetch(input, init);
     const reply = google(url, init) as { status?: number; body?: unknown };
     return Promise.resolve(new Response(JSON.stringify(reply.body ?? {}), { status: reply.status ?? 200 }));
   });
 });
 
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => {
+  vi.restoreAllMocks();
+  env.PLACES_PROVIDER = 'google';
+});
 
 describe('place search', () => {
   it('needs a session', async () => {
@@ -148,5 +152,66 @@ describe('place search', () => {
     expect(categoryOf(['', 'national_park'])).toBe('nature');
     expect(categoryOf(['observation_deck'])).toBe('viewpoint');
     expect(categoryOf(['lodging'])).toBe('other');
+  });
+});
+
+describe('TomTom places', () => {
+  const entity = 'Ix6uaWWvsvHsE7WSKBgkZA';
+  const market = {
+    id: entity,
+    poi: { name: 'Kep Crab Market', classifications: [{ code: 'MARKET' }] },
+    address: { freeformAddress: 'Kep, Cambodia', municipality: 'Kep' },
+    position: { lat: 10.4833, lon: 104.3167 },
+  };
+
+  it('searches TomTom when it is the provider and tags its ids', async () => {
+    env.PLACES_PROVIDER = 'tomtom';
+    const { cookie } = await signUp();
+    google.mockReturnValue({
+      body: { results: [market, { id: 'street', address: { freeformAddress: 'Road' } }] },
+    });
+    const response = await api()
+      .get('/api/v1/places/search?q=crab&lat=10.48&lng=104.31')
+      .set('Cookie', cookie);
+    expect(response.body).toEqual([
+      { id: `tomtom:${entity}`, name: 'Kep Crab Market', address: 'Kep, Cambodia' },
+    ]);
+    const url = new URL(google.mock.calls[0]?.[0] as string);
+    expect(url.pathname).toBe('/search/2/search/crab.json');
+    expect(url.searchParams.get('typeahead')).toBe('true');
+    expect(url.searchParams.get('lat')).toBe('10.48');
+    expect(url.searchParams.get('key')).toBe('tomtom-test-key');
+    expect(JSON.stringify(response.body)).not.toContain('tomtom-test-key');
+  });
+
+  it('loads TomTom place details by id, even after switching the provider to Google', async () => {
+    const { cookie } = await signUp();
+    google.mockReturnValue({ body: { results: [market] } });
+    const response = await api().get(`/api/v1/places/tomtom:${entity}`).set('Cookie', cookie);
+    expect(response.body).toEqual({
+      id: `tomtom:${entity}`,
+      name: 'Kep Crab Market',
+      city: 'Kep',
+      category: 'shopping',
+      lat: 10.4833,
+      lng: 104.3167,
+      radius: 100,
+    });
+    const url = new URL(google.mock.calls[0]?.[0] as string);
+    expect(url.pathname).toBe('/search/2/place.json');
+    expect(url.searchParams.get('entityId')).toBe(entity);
+  });
+
+  it('answers 404 when TomTom has no such place', async () => {
+    const { cookie } = await signUp();
+    google.mockReturnValue({ body: { results: [] } });
+    expect((await api().get(`/api/v1/places/tomtom:${entity}`).set('Cookie', cookie)).status).toBe(404);
+  });
+
+  it('maps TomTom codes to Doka categories', () => {
+    expect(categoryOf(['RESTAURANT'])).toBe('food');
+    expect(categoryOf(['IMPORTANT_TOURIST_ATTRACTION'])).toBe('landmark');
+    expect(categoryOf(['SCENIC_PANORAMIC_VIEW'])).toBe('viewpoint');
+    expect(categoryOf(['BEACH'])).toBe('nature');
   });
 });

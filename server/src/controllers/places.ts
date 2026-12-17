@@ -1,7 +1,7 @@
 import type { RequestHandler } from 'express';
 
 import type { PlaceSearch } from '../schemas/places.js';
-import * as places from '../services/places.js';
+import * as places from '../services/places/index.js';
 
 export const search: RequestHandler = async (_req, res) => {
   const { q, lat, lng, session } = res.locals.input.query as PlaceSearch;

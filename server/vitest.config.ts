@@ -10,6 +10,8 @@ export default defineConfig({
       DATABASE_URL: process.env.TEST_DATABASE_URL ?? '',
       CORS_ORIGINS: 'http://localhost:8081',
       GOOGLE_PLACES_KEY: 'test-key',
+      TOMTOM_KEY: 'tomtom-test-key',
+      PLACES_PROVIDER: 'google',
       PLACES_SEARCH_DAILY: '5',
       S3_BUCKET: process.env.S3_TEST_BUCKET ?? 'doka-test',
     },

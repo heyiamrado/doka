@@ -13,7 +13,7 @@ export const placeSearch = z
   .refine((value) => (value.lat === undefined) === (value.lng === undefined), 'Send lat and lng together');
 
 export const placeParams = z
-  .object({ placeId: z.string().regex(/^[A-Za-z0-9_-]{10,300}$/, 'Place id') })
+  .object({ placeId: z.string().regex(/^[A-Za-z0-9_:+/=-]{10,300}$/, 'Place id') })
   .strict();
 
 export const placeQuery = z.object({ session }).strict();

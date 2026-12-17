@@ -115,7 +115,7 @@ export function PlacePicker({ city, places, planned, near, onPick }: Props) {
     return (
       <View style={styles.more}>
         <Text variant="caption" tone="muted">
-          More places · results from Google
+          More places · results from {found[0]?.id.startsWith('tomtom:') ? 'TomTom' : 'Google'}
         </Text>
         {found.map((suggestion) => (
           <Row

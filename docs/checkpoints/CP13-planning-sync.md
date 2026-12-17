@@ -30,6 +30,7 @@
 - Step 3 done: **live updates**. Socket.IO on `/live`, cookie session checked on connect, `watch` checks membership; every successful trip, member and itinerary write announces `{ tripId, topic }` to the trip room; joins announce `members`. App `useTripLive` in the trip layout refetches the matching queries. Tested: another member's stop reaches a watcher in under 2 s; strangers get `false` and no events; no cookie → `unauthenticated`. 72 API tests, 131 app tests.
 - Invites are also easier to share: QR code on the invite card, **Scan QR code** on Join (expo-camera, needs the new dev build).
 - Step 4 done: **real place search with Google Places** (owner choice, kept to the free amount). Server proxy routes, `places` cache (migration `0009_places`), daily caps; the key lives only in `server/.env`. App: the add-stop picker searches Google under the trip's own places. 80 API tests. Needs the owner's key in `server/.env` to work for real (setup steps in server README).
+- Search starts on **TomTom** (free, no card) because Google billing for the owner wasn't active yet; Google stays ready behind `PLACES_PROVIDER=google`, and TomTom places keep working after a switch. 84 API tests.
 - Left for CP13: acceptance check on two phones; budget categories on the API.
 
 ## Acceptance criteria

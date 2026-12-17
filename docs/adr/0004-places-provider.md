@@ -21,3 +21,6 @@ Use Google Places API (New) called only from Supabase Edge Functions (`places-se
 
 ## Update 2026-12-17 (CP13 step 4)
 Implemented on the Express API (ADR-0013) instead of Edge Functions: `GET /api/v1/places/search` (Autocomplete), `GET /api/v1/places/:placeId` (Place Details), `GET /api/v1/trips/:tripId/places`. Owner decision: Google Places, kept inside the free monthly amount. Controls: one session token per search (suggestions end in one Details call), field masks, a 30-day cache in `places` (the longest Google's terms allow for place data), daily caps in `places_usage` (300 searches, 150 details by default), per-account rate limit, and Google Cloud quotas + a $1 budget alert (server README). Nearby search is not built yet; check-ins use the trip's places.
+
+## Update 2026-12-17 — TomTom first
+Google's billing for the owner needed a $30 prepayment and then kept answering 403 while the account activated, so search starts on **TomTom Search API** (free plan, no card, ~2,500 requests a day; refuses instead of charging). Each provider is an adapter behind `Provider { search, details }` in `server/src/services/places/`. `PLACES_PROVIDER` picks the search provider; ids carry their origin (`tomtom:<id>`, Google ids bare), so planned places keep resolving and refreshing after a switch. Same cache, caps and app contract for both.
