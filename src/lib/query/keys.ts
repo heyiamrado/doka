@@ -12,8 +12,8 @@ export const playerKeys = {
 
 export const placeKeys = {
   all: ['places'] as const,
-  search: (query: string, near?: { lat: number; lng: number; country?: string }) =>
-    ['place-search', query, near?.lat, near?.lng, near?.country] as const,
+  search: (query: string, area?: { lat: number; lng: number; countries: string[] }) =>
+    ['place-search', query, area?.lat, area?.lng, area?.countries.join()] as const,
   root: ['place'] as const,
   one: (id: string) => [...placeKeys.root, id] as const,
   stars: (id: string) => [...placeKeys.one(id), 'stars'] as const,
@@ -40,4 +40,5 @@ export const roadKeys = {
 
 export const geoKeys = {
   name: (key: string) => ['geo-name', key] as const,
+  country: (key: string) => ['geo-country', key] as const,
 };

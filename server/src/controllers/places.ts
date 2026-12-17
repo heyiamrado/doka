@@ -4,8 +4,8 @@ import type { PlaceSearch } from '../schemas/places.js';
 import * as places from '../services/places/index.js';
 
 export const search: RequestHandler = async (_req, res) => {
-  const { q, lat, lng, country, session } = res.locals.input.query as PlaceSearch;
-  const near = lat !== undefined && lng !== undefined ? { lat, lng, country } : undefined;
+  const { q, lat, lng, countries, session } = res.locals.input.query as PlaceSearch;
+  const near = lat !== undefined && lng !== undefined ? { lat, lng, countries } : undefined;
   res.json(await places.search(q, session, near));
 };
 

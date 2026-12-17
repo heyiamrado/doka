@@ -5,7 +5,8 @@ import { repositories } from '@/lib/repositories';
 
 import { useDebounce } from 'use-debounce';
 
-import type { Near, StopChanges } from '../data/itinerary-repository';
+import type { StopChanges } from '../data/itinerary-repository';
+import type { Area } from '../domain/search-area';
 import type { Stop, StopInput } from '../domain/types';
 
 const { itinerary } = repositories;
@@ -26,11 +27,11 @@ export function useStops(tripId: string) {
   });
 }
 
-export function usePlaceSearch(query: string, session: string, near?: Near) {
+export function usePlaceSearch(query: string, session: string, area?: Area) {
   const [wanted] = useDebounce(query.trim(), 350);
   return useQuery({
-    queryKey: placeKeys.search(wanted, near),
-    queryFn: () => itinerary.searchPlaces(wanted, session, near),
+    queryKey: placeKeys.search(wanted, area),
+    queryFn: () => itinerary.searchPlaces(wanted, session, area),
     enabled: wanted.length >= 2,
     staleTime: 5 * 60_000,
   });

@@ -44,7 +44,11 @@ describe('localItinerary', () => {
   });
 
   it('searches demo places by name, nearest first', async () => {
-    const found = await localItinerary.searchPlaces('market', 'session', { lat: 10.61, lng: 104.18 });
+    const found = await localItinerary.searchPlaces('market', 'session', {
+      lat: 10.61,
+      lng: 104.18,
+      countries: [],
+    });
     expect(found.length).toBeGreaterThan(1);
     expect(found.every((item) => item.name.toLowerCase().includes('market'))).toBe(true);
     expect(found[0]?.address).not.toBe('Paris');

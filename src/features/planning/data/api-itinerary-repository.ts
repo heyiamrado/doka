@@ -30,12 +30,12 @@ export const apiItinerary: ItineraryRepository = {
 
   places: localItinerary.places,
 
-  searchPlaces(query, session, near) {
+  searchPlaces(query, session, area) {
     const params = new URLSearchParams({
       q: query,
       session,
-      ...(near ? { lat: String(near.lat), lng: String(near.lng) } : {}),
-      ...(near?.country ? { country: near.country } : {}),
+      ...(area ? { lat: String(area.lat), lng: String(area.lng) } : {}),
+      ...(area?.countries.length ? { countries: area.countries.join(',') } : {}),
     });
     return request<PlaceSuggestion[]>(`/api/v1/places/search?${params}`);
   },

@@ -2,10 +2,10 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 
 import {
-  findDestination,
   useAddStop,
   useDays,
   usePlaces,
+  useSearchArea,
   useStops,
   useTrip,
   type Place,
@@ -24,6 +24,7 @@ export function NewStop({ tripId, dayId }: { tripId: string; dayId?: string }) {
   const stops = useStops(tripId);
   const places = usePlaces();
   const add = useAddStop(tripId);
+  const area = useSearchArea(tripId);
   const [place, setPlace] = useState<Place>();
 
   if (!trip.data || !days.data || !stops.data || !places.data) {
@@ -39,26 +40,9 @@ export function NewStop({ tripId, dayId }: { tripId: string; dayId?: string }) {
   const planned = new Map(stops.data.map((stop) => [stop.placeId, dayNumber.get(stop.dayId) ?? 0]));
   const startDay = dayId ?? days.data[0]?.id ?? '';
   const lastTime = stops.data.filter((stop) => stop.dayId === startDay).at(-1)?.time;
-  const byId = new Map(places.data.map((item) => [item.id, item]));
-  const spots = stops.data.flatMap((stop) => byId.get(stop.placeId) ?? []);
-  const near =
-    findDestination(trip.data.destination) ??
-    (spots.length
-      ? {
-          lat: spots.reduce((sum, spot) => sum + spot.lat, 0) / spots.length,
-          lng: spots.reduce((sum, spot) => sum + spot.lng, 0) / spots.length,
-        }
-      : trip.data.origin);
 
   if (!place) {
-    return (
-      <PlacePicker
-        places={places.data}
-        planned={planned}
-        near={near && { lat: near.lat, lng: near.lng, country: 'code' in near ? near.code : undefined }}
-        onPick={setPlace}
-      />
-    );
+    return <PlacePicker places={places.data} planned={planned} area={area} onPick={setPlace} />;
   }
 
   return (

@@ -78,9 +78,9 @@ export const localItinerary: ItineraryRepository = {
     return Object.values(db.getState().places).sort((a, b) => a.name.localeCompare(b.name));
   },
 
-  async searchPlaces(query, _session, near) {
+  async searchPlaces(query, _session, area) {
     const wanted = plain(query.trim());
-    const distance = (place: Place) => (near ? getDistance(near, place) : 0);
+    const distance = (place: Place) => (area ? getDistance(area, place) : 0);
     return Object.values(db.getState().places)
       .filter((place) => plain(place.name).includes(wanted))
       .sort((a, b) => distance(a) - distance(b))

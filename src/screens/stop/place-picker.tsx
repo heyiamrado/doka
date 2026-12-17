@@ -4,6 +4,7 @@ import { ActivityIndicator, FlatList, Pressable, StyleSheet, View } from 'react-
 import {
   usePickPlace,
   usePlaceSearch,
+  type Area,
   type Place,
   type PlaceCategory,
   type PlaceSuggestion,
@@ -29,7 +30,7 @@ const sourceOf = (id: string) => {
 type Props = {
   places: Place[];
   planned: Map<string, number>;
-  near?: { lat: number; lng: number; country?: string };
+  area?: Area;
   onPick: (place: Place) => void;
 };
 
@@ -65,10 +66,10 @@ function Row({ title, detail, category, isBusy, onPress }: RowProps) {
   );
 }
 
-export function PlacePicker({ places, planned, near, onPick }: Props) {
+export function PlacePicker({ places, planned, area, onPick }: Props) {
   const [query, setQuery] = useState('');
   const [session, setSession] = useState(newId);
-  const search = usePlaceSearch(query, session, near);
+  const search = usePlaceSearch(query, session, area);
   const pick = usePickPlace();
   const typed = query.trim();
   const shown = places.filter((place) => planned.has(place.id) && plain(place.name).includes(plain(typed)));

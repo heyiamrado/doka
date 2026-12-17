@@ -42,7 +42,9 @@ export const google: Provider = {
     const bias = near
       ? {
           locationBias: { circle: { center: { latitude: near.lat, longitude: near.lng }, radius: 50_000 } },
-          ...(near.country ? { includedRegionCodes: [near.country.toLowerCase()] } : {}),
+          ...(near.countries
+            ? { includedRegionCodes: near.countries.map((code) => code.toLowerCase()) }
+            : {}),
         }
       : {};
     const result = await call<Suggestions>(

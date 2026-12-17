@@ -7,9 +7,10 @@ export const placeSearch = z
     q: z.string().trim().min(2).max(100),
     lat: z.coerce.number().min(-90).max(90).optional(),
     lng: z.coerce.number().min(-180).max(180).optional(),
-    country: z
+    countries: z
       .string()
-      .regex(/^[A-Z]{2}$/, 'Country code like KH')
+      .regex(/^[A-Z]{2}(,[A-Z]{2}){0,9}$/, 'Country codes like KH,TH')
+      .transform((value) => value.split(','))
       .optional(),
     session,
   })

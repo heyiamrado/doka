@@ -29,7 +29,7 @@ export const tomtom: Provider = {
       limit: '5',
       idxSet: 'POI',
       ...(near ? { lat: String(near.lat), lon: String(near.lng) } : {}),
-      ...(near?.country ? { countrySet: near.country } : {}),
+      ...(near?.countries ? { countrySet: near.countries.join(',') } : {}),
     });
     return results.flatMap((result) =>
       result.poi
