@@ -54,8 +54,9 @@ Groups `(auth)` and `(app)` have no layout of their own: every route is a screen
 
 ### My trips
 - Large title with a "Join with code" icon button, segmented: Upcoming / Active / Past (opens on Active when a trip is running). Title and segments stay fixed; the three lists are side-by-side pages (horizontal `ScrollView` with `pagingEnabled`), so swiping left / right switches the segment and tapping a segment slides to its page. Each page scrolls on its own.
-- Active trip card: flat surface card with a hairline border, like every other card. "Day 2 of 5" in primary with member avatars on the right, trip name (title), "Kampot, Cambodia · Dec 16 – 20, 2026", a progress bar for the days, then **Check in** (primary) and **Expense** (soft, plus icon). The old glass gradient, drifting orbs and light sweep are gone: they looked generic and animated forever.
-- Upcoming / past trips as compact cards: coloured destination stamp (e.g. `PAR`), name, destination, dates · "Starts in 2 months", avatars.
+- Cards are boarding passes (static shapes, no gradient or animation; tear notches cut in the page colour, dashes drawn as small views so they render on Android). Shared pieces in `src/screens/trips/ticket.tsx` (`Tear`, `Dashes`); 3-letter codes from `codeOf` and per-trip accent from `colorFor` (`legColors`) in `stamp.tsx`.
+- Active trip: big pass. Top in solid primary: "NOW TRAVELLING" and "DAY 2 / 5" (spaced caps), route codes in 44 pt heavy type `PHN - - - → KAM` with the city names under them (only the destination code when the trip has no starting point). A horizontal tear, then the surface stub: trip name and avatars, one segment per day (past and today filled primary), dates and "3 days left" / "Last day", **Check in** and **Expense** (plus icon).
+- Upcoming / past: horizontal ticket. A 4 px accent edge, the destination code in the accent colour (28 pt heavy), name, "Paris, France · Feb 15 – 20, 2027", avatars; a vertical tear; the stub shows a countdown ("60" in the accent colour, "days to go", or "Today") for upcoming trips and a round ink stamp tilted −14° ("VISITED" / "SEP 2026") for past ones.
 - Extended FAB "New trip" above the tab bar. Skeletons while loading, Doka empty state per segment, retry on error.
 
 ### New trip (modal)
