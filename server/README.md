@@ -65,6 +65,10 @@ Trip routes answer 404 to anyone who isn't a member (the trip's existence isn't 
 
 Sign-in and sign-up are limited to 10 attempts per IP per 15 minutes; all of `/api` to 300 requests per minute.
 
+## Place details stored
+
+Every place keeps what its source gives: `address`, `province`, `country` (ISO-2), `phone`, `website`, `hours` (text per day), `tags` (provider kinds) and, for traveller places, the Google Maps `link`. TomTom details are asked with `openingHours=nextSevenDays`. Google details add `formattedAddress` (same SKU as before); phone, website and hours from Google would move the call to the Enterprise SKU, so they are left out on purpose. `POST /places` accepts the optional `address`, `province`, `country`, `phone`, `website` (http/https only) and `link` (Google Maps hosts only).
+
 ## Nearby size
 
 `GET /api/v1/places/nearby` takes an optional `radius` of 150 (default), 500, 1000 or 2000 metres; any other value answers 400. It applies to both traveller places and the provider lookup.

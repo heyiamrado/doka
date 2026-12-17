@@ -31,6 +31,8 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done
 
 ## Log
 
+- 2026-12-17 — Places store full details (migration 0011: address, province, country, phone, website, hours, tags, link); place screen shows a Details card. New build installed with the Share → DokaTrip target for text and links.
+
 - 2026-12-17 — Share a place from Google Maps into DokaTrip: auto-filled Add a place (pin, name, area, guessed kind), duplicate check, then add to a trip or see it on Explore. Add stop takes `placeId`. Needs the new native build (text share filter). Checked with a real short link: Monyda boutique → 10.61023, 104.17208.
 
 - 2026-12-17 — Pick on map: choose how far to look around the pin (150 m–2 km), circle drawn on the map; names show from zoom 14.5.

@@ -58,6 +58,10 @@ export type PlaceInput = {
   category: PlaceCategory;
   lat: number;
   lng: number;
+  address?: string;
+  province?: string;
+  country?: string;
+  link?: string;
 };
 
 export type ReportReason = 'wrong_spot' | 'closed' | 'not_real' | 'duplicate';
@@ -78,6 +82,14 @@ export type Place = {
   radius: number;
   blurb?: string;
   image?: string;
+  address?: string;
+  province?: string;
+  country?: string;
+  phone?: string;
+  website?: string;
+  hours?: string[];
+  tags?: string[];
+  link?: string;
 };
 
 export type Stop = {

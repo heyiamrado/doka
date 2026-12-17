@@ -61,6 +61,26 @@ export const newPlace = z
     category: z.enum(['landmark', 'museum', 'nature', 'viewpoint', 'food', 'shopping', 'other']),
     lat: z.number().min(-90).max(90),
     lng: z.number().min(-180).max(180),
+    address: z.string().trim().min(1).max(200).optional(),
+    province: z.string().trim().min(1).max(100).optional(),
+    country: z
+      .string()
+      .regex(/^[A-Z]{2}$/)
+      .optional(),
+    phone: z
+      .string()
+      .trim()
+      .regex(/^\+?[\d\s()-]{6,24}$/)
+      .optional(),
+    website: z
+      .url({ protocol: /^https?$/ })
+      .max(300)
+      .optional(),
+    link: z
+      .string()
+      .max(500)
+      .regex(/^https:\/\/(www\.google\.com\/maps|maps\.google\.com|maps\.app\.goo\.gl)\//)
+      .optional(),
   })
   .strict();
 

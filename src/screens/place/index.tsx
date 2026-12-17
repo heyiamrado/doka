@@ -14,6 +14,8 @@ import { lineLabel } from '@/screens/check-in/lines';
 import { reasonText } from '@/screens/check-in/reason';
 import { categories } from '@/screens/stop/category';
 import { PlaceIcon } from '@/screens/stop/place-icon';
+
+import { PlaceDetails } from './details';
 import {
   Button,
   Card,
@@ -134,6 +136,7 @@ export function PlaceDetail({ tripId, placeId }: { tripId: string; placeId: stri
               />
             </View>
           </View>
+          <PlaceDetails place={place} />
           <Card>
             <StatRow
               items={[

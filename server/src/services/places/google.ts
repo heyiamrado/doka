@@ -27,8 +27,9 @@ type Details = {
   location?: { latitude: number; longitude: number };
   primaryType?: string;
   types?: string[];
+  formattedAddress?: string;
   shortFormattedAddress?: string;
-  addressComponents?: { longText: string; types: string[] }[];
+  addressComponents?: { longText: string; shortText?: string; types: string[] }[];
 };
 
 const base = 'https://places.googleapis.com/v1';
@@ -110,7 +111,7 @@ export const google: Provider = {
     const query = new URLSearchParams({ languageCode: 'en', ...(session ? { sessionToken: session } : {}) });
     const found = await call<Details>(
       `/places/${encodeURIComponent(id)}?${query}`,
-      'displayName,location,primaryType,types,shortFormattedAddress,addressComponents',
+      'displayName,location,primaryType,types,formattedAddress,shortFormattedAddress,addressComponents',
     );
     if (!found.location || !found.displayName) throw notFound('Place not found');
     return {
@@ -124,6 +125,11 @@ export const google: Provider = {
       category: categoryOf([found.primaryType ?? '', ...(found.types ?? [])]),
       lat: found.location.latitude,
       lng: found.location.longitude,
+      address: found.formattedAddress ?? found.shortFormattedAddress,
+      province: found.addressComponents?.find((part) => part.types.includes('administrative_area_level_1'))
+        ?.longText,
+      country: found.addressComponents?.find((part) => part.types.includes('country'))?.shortText,
+      tags: found.types ?? [],
     };
   },
 };

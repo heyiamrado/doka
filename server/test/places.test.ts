@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
+import { eq } from 'drizzle-orm';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { categoryOf } from '../src/services/places/index.js';
@@ -115,6 +116,8 @@ describe('place search', () => {
       lat: 10.4833,
       lng: 104.3167,
       radius: 100,
+      address: 'Kep',
+      tags: ['market', 'point_of_interest'],
     });
     const second = await api().get(`/api/v1/places/${placeId}`).set('Cookie', cookie);
     expect(second.body).toEqual(first.body);
@@ -197,7 +200,24 @@ describe('TomTom places', () => {
 
   it('loads TomTom place details by id, even after switching the provider to Google', async () => {
     const { cookie } = await signUp();
-    google.mockReturnValue({ body: { results: [market] } });
+    const detailed = {
+      ...market,
+      poi: { ...market.poi, phone: '+855 12 345 678', url: 'kepcrabmarket.com', categories: ['market'] },
+      address: { ...market.address, countrySubdivisionName: 'Kep', countryCode: 'KH' },
+      openingHours: {
+        timeRanges: [
+          {
+            startTime: { date: '2026-12-18', hour: 6, minute: 0 },
+            endTime: { date: '2026-12-18', hour: 18, minute: 30 },
+          },
+          {
+            startTime: { date: '2026-12-19', hour: 6, minute: 0 },
+            endTime: { date: '2026-12-19', hour: 12, minute: 0 },
+          },
+        ],
+      },
+    };
+    google.mockReturnValue({ body: { results: [detailed] } });
     const response = await api().get(`/api/v1/places/tomtom:${entity}`).set('Cookie', cookie);
     expect(response.body).toEqual({
       id: `tomtom:${entity}`,
@@ -207,10 +227,27 @@ describe('TomTom places', () => {
       lat: 10.4833,
       lng: 104.3167,
       radius: 100,
+      address: 'Kep, Cambodia',
+      province: 'Kep',
+      country: 'KH',
+      phone: '+855 12 345 678',
+      website: 'https://kepcrabmarket.com',
+      hours: ['Fri 06:00–18:30', 'Sat 06:00–12:00'],
+      tags: ['market'],
+    });
+    const [row] = await db
+      .select()
+      .from(place)
+      .where(eq(place.id, `tomtom:${entity}`));
+    expect(row).toMatchObject({
+      phone: '+855 12 345 678',
+      country: 'KH',
+      hours: ['Fri 06:00–18:30', 'Sat 06:00–12:00'],
     });
     const url = new URL(google.mock.calls[0]?.[0] as string);
     expect(url.pathname).toBe('/search/2/place.json');
     expect(url.searchParams.get('entityId')).toBe(entity);
+    expect(url.searchParams.get('openingHours')).toBe('nextSevenDays');
   });
 
   it('answers 404 when TomTom has no such place', async () => {
@@ -265,6 +302,26 @@ describe('traveller places', () => {
     expect((await add(cookie, { ...stall, id })).body.id).toBe(`doka:${id}`);
     const other = await signUp();
     expect((await add(other.cookie, { ...stall, id })).status).toBe(409);
+  });
+
+  it('keeps the details a traveller could give, like a shared Google Maps link', async () => {
+    const { cookie } = await signUp();
+    const link = 'https://maps.app.goo.gl/CXFeVLE7Lq52uoz58';
+    const response = await add(cookie, {
+      ...stall,
+      name: 'Monyda boutique',
+      address: 'Kampot',
+      province: 'Kampot',
+      country: 'KH',
+      phone: '+855 12 000 111',
+      website: 'https://monyda.example',
+      link,
+    });
+    expect(response.status).toBe(201);
+    expect(response.body).toMatchObject({ name: 'Monyda boutique', country: 'KH', province: 'Kampot', link });
+    expect((await add(cookie, { ...stall, website: 'javascript:alert(1)' })).status).toBe(400);
+    expect((await add(cookie, { ...stall, link: 'https://evil.example/maps/x' })).status).toBe(400);
+    expect((await add(cookie, { ...stall, country: 'Cambodia' })).status).toBe(400);
   });
 
   it('rejects bad input', async () => {

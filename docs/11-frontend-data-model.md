@@ -89,6 +89,14 @@ The screen-facing `Member` adds `name`, resolved from the profile or `guestName`
 | radius | number | check-in radius in metres; Google places get one by category (food 50, other 80, museum/shopping 100, landmark/viewpoint 120, nature 200) | `radius int` |
 | blurb? | string | one line for featured places; a place with a blurb is **featured** on Explore | `blurb text null`, `is_featured boolean` |
 | image? | string | photo key; Phase A maps it to a bundled photo + credit in `assets/images/places` (`placePhoto`), the backend stores a storage URL and credit | `image_path text null`, `image_credit text null` |
+| address? | string | full address (TomTom `freeformAddress`, Google `formattedAddress`, traveller: the Area they confirmed) | `address text null` |
+| province? | string | province / state | `province text null` |
+| country? | string | ISO 3166-1 alpha-2, e.g. `KH` | `country char(2) null` |
+| phone? | string | when the provider has it (TomTom); tap to call | `phone text null` |
+| website? | string | `https://…` only | `website text null` |
+| hours? | string[] | “Fri 06:00–18:30” per day, from TomTom's next-7-days hours | `hours text[] null` |
+| tags? | string[] | the provider's own kinds (“market”, “important tourist attraction”), kept for search and better categories later | `tags text[] not null default '{}'` |
+| link? | string | the Google Maps link a traveller shared or pasted (Google hosts only) | `link text null` |
 
 ### PlaceSuggestion (search only, not stored)
 | Field | Type | Notes |
@@ -257,6 +265,8 @@ Legs are not stored: the app splits a session's track at its check-ins (`splitLe
 | walk (memory only) | `{ sessionId, live, total, isMoving }` | simulated walk; points flush to `tracks` every 10 |
 
 ## Change log
+
+- 2026-12-17 — Server migration `0011_place_details`: `places` gains `address`, `province`, `country`, `phone`, `website`, `hours`, `tags`, `link` (all optional; `tags` defaults to empty). Provider refreshes overwrite them (cleared when the provider no longer has them). `Place` and `PlaceInput` gain the matching optional fields; no local DB version bump (optional fields).
 
 - 2026-12-17 — `ItineraryRepository.savedAround(spot)`: saved places within 20 km, kept into the local `places` map like trip places. No new stored fields.
 

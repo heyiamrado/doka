@@ -11,7 +11,17 @@ export type Suggestion = {
   lng?: number;
 };
 
-export type Found = { name: string; city: string; category: Category; lat: number; lng: number };
+export type Extra = {
+  address?: string;
+  province?: string;
+  country?: string;
+  phone?: string;
+  website?: string;
+  hours?: string[];
+  tags?: string[];
+};
+
+export type Found = { name: string; city: string; category: Category; lat: number; lng: number } & Extra;
 
 export type Provider = {
   search(input: string, session?: string, near?: Near): Promise<Suggestion[]>;

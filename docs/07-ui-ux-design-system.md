@@ -110,6 +110,9 @@ Groups `(auth)` and `(app)` have no layout of their own: every route is a screen
 - The searched area is drawn on the map as a light blue circle with a dashed edge (`@turf/circle`), centred where the last lookup happened.
 - Each size is its own cached request; the 0.7 s / 120 m rule still applies to dragging.
 
+### Place details
+- Place screen: a **Details** card under the title facts, only when there is something to show: Address, Phone (tap to call), Website (tap to open), Opening hours (one line per day), Google Maps (“Open the original pin”, for shared or pasted places). Rows without data are left out; tappable values are blue.
+
 ### Share a place from Google Maps (owner request)
 - DokaTrip is in the system Share sheet for text and links (Android `text/*`, iOS web URL / text), next to receipt images. Sharing a place from Google Maps (“Monyda boutique\nhttps://maps.app.goo.gl/…”) opens **Add a place**; a shared image still opens **Add receipt**.
 - Add a place fills only what it can get, nothing invented: the exact pin from the link (`!3d…!4d…`), the name from the link or the shared text's first line, the **Area** from reverse geocoding, and the **Kind** from clear words in the name (`guessCategory`: “Market” → Shopping, “Café” → Food, “National Park” → Nature, “Wat” → Landmark…; unclear names like “Monyda boutique” stay unpicked). Caption “Kind · our best guess, change it if it’s wrong” when guessed.

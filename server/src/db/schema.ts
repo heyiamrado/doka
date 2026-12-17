@@ -216,6 +216,17 @@ export const place = pgTable(
     category: placeCategory('category').notNull(),
     location: geometry('location', { type: 'point', mode: 'xy', srid: 4326 }).notNull(),
     radius: integer('radius').notNull(),
+    address: text('address'),
+    province: text('province'),
+    country: char('country', { length: 2 }),
+    phone: text('phone'),
+    website: text('website'),
+    hours: text('hours').array(),
+    tags: text('tags')
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    link: text('link'),
     status: placeStatus('status').notNull().default('public'),
     createdBy: uuid('created_by').references(() => user.id, { onDelete: 'set null' }),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),

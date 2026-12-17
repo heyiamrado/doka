@@ -7,7 +7,7 @@ import { place, placeReport, placesUsage, stop, tripMember } from '../../db/sche
 import { env } from '../../env.js';
 import { AppError, notFound } from '../../errors.js';
 import { google } from './google.js';
-import type { Category, Near, Suggestion } from './provider.js';
+import type { Category, Extra, Near, Suggestion } from './provider.js';
 import { prefix, tomtom } from './tomtom.js';
 
 export { categoryOf } from './provider.js';
@@ -36,6 +36,8 @@ const providerFor = (id: string) => (id.startsWith(prefix) ? tomtom : google);
 
 const searcher = () => (env.PLACES_PROVIDER === 'tomtom' ? tomtom : google);
 
+const extras = ['address', 'province', 'country', 'phone', 'website', 'hours', 'link'] as const;
+
 const present = (row: Row) => ({
   id: row.id,
   name: row.name,
@@ -44,6 +46,8 @@ const present = (row: Row) => ({
   lat: row.location.y,
   lng: row.location.x,
   radius: row.radius,
+  ...Object.fromEntries(extras.flatMap((key) => (row[key]?.length ? [[key, row[key]]] : []))),
+  ...(row.tags.length ? { tags: row.tags } : {}),
 });
 
 async function spend(kind: 'search' | 'details', limit: number) {
@@ -162,7 +166,14 @@ export async function similar(userId: string, name: string, spot: Near) {
   return rows.map(present);
 }
 
-type NewPlace = { id?: string; name: string; city?: string; category: Category; lat: number; lng: number };
+type NewPlace = {
+  id?: string;
+  name: string;
+  city?: string;
+  category: Category;
+  lat: number;
+  lng: number;
+} & Omit<Extra, 'hours' | 'tags'> & { link?: string };
 
 export async function create(userId: string, input: NewPlace) {
   const id = `${travellerPrefix}${input.id ?? randomUUID()}`;
@@ -187,6 +198,12 @@ export async function create(userId: string, input: NewPlace) {
       category: input.category,
       location: { x: input.lng, y: input.lat },
       radius: radii[input.category],
+      address: input.address,
+      province: input.province,
+      country: input.country,
+      phone: input.phone,
+      website: input.website,
+      link: input.link,
       status: 'private',
       createdBy: userId,
     })
@@ -235,6 +252,12 @@ async function refresh(id: string, session?: string) {
   await spend('details', env.PLACES_DETAILS_DAILY);
   const { lat, lng, ...found } = await providerFor(id).details(id, session);
   const values = {
+    address: null,
+    province: null,
+    country: null,
+    phone: null,
+    website: null,
+    hours: null,
     ...found,
     location: { x: lng, y: lat },
     radius: radii[found.category],

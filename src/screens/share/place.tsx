@@ -15,7 +15,7 @@ import {
   type Trip,
 } from '@/features/planning';
 import { formatRange } from '@/lib/dates';
-import { usePlaceName } from '@/lib/geocode';
+import { useCountryAt, usePlaceName } from '@/lib/geocode';
 import { categories } from '@/screens/stop/category';
 import { PlaceIcon } from '@/screens/stop/place-icon';
 import {
@@ -113,6 +113,7 @@ export function SharePlace({ text }: { text: string }) {
   const pasted = usePastedSpot(text);
   const spot = pasted.spot;
   const city = usePlaceName(spot);
+  const country = useCountryAt(spot);
   const [name, setName] = useState<string>();
   const [town, setTown] = useState<string>();
   const [category, setCategory] = useState<PlaceCategory>();
@@ -139,11 +140,20 @@ export function SharePlace({ text }: { text: string }) {
   const chosen = category ?? guessCategory(placeName);
   const where = (town ?? city ?? '').trim();
   const point = { lat: spot.lat, lng: spot.lng };
+  const link = /https:\/\/\S+/.exec(text)?.[0];
 
   const create = () => {
     if (!chosen) return;
     add.mutate(
-      { name: placeName, city: where, category: chosen, ...point },
+      {
+        name: placeName,
+        city: where,
+        category: chosen,
+        ...point,
+        ...(where ? { address: where } : {}),
+        ...(country ? { country } : {}),
+        ...(link ? { link } : {}),
+      },
       {
         onSuccess: setSaved,
         onError: (error) => toast(error.message, { isError: true }),
