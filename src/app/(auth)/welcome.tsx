@@ -11,7 +11,7 @@ export default function WelcomeScreen() {
       <View style={styles.hero}>
         <Doka pose="hello" size={240} />
         <Text variant="display" style={styles.center}>
-          TripWithDoka
+          DokaTrip
         </Text>
         <Text tone="muted" style={styles.center}>
           Plan the trip, split the bills, map the memories and collect points along the way.

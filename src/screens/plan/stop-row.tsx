@@ -9,6 +9,8 @@ import type { Picked } from '@/lib/media';
 import { formatMoney } from '@/domain/money';
 import { Button, Icon, ProgressBar, Text, radius, shadow, space, useTheme } from '@/ui';
 
+import { DistanceTag, useDistanceFrom } from '@/screens/stop/distance-tag';
+
 import { LegLine } from './leg-line';
 import { Moments } from './moments';
 
@@ -33,6 +35,7 @@ type Props = {
 export function StopRow(props: Props) {
   const { stop, place, number, leg, isLast, isNext, currency, canEdit, actual, photos } = props;
   const { colors } = useTheme();
+  const distanceTo = useDistanceFrom();
   const drag = useReorderableDrag();
   const isActive = useIsActive();
   const startDrag = () => {
@@ -95,11 +98,14 @@ export function StopRow(props: Props) {
               >
                 {place.name}
               </Text>
-              {stop.time ? (
-                <Text variant="callout" tone="muted" style={styles.figure}>
-                  {stop.time}
-                </Text>
-              ) : null}
+              <View style={styles.side}>
+                {stop.time ? (
+                  <Text variant="callout" tone="muted" style={styles.figure}>
+                    {stop.time}
+                  </Text>
+                ) : null}
+                {isArrived ? null : <DistanceTag metres={distanceTo(place)} />}
+              </View>
             </View>
             {stop.notes || stop.source === 'check-in' ? (
               <View style={styles.meta}>
@@ -181,6 +187,10 @@ export function StopRow(props: Props) {
 }
 
 const styles = StyleSheet.create({
+  side: {
+    alignItems: 'flex-end',
+    gap: 2,
+  },
   row: {
     flexDirection: 'row',
     paddingHorizontal: space.lg,

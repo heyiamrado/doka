@@ -12,6 +12,7 @@ import {
 import { newId } from '@/lib/ids';
 import { Button, Skeleton, Text, TextField, space, toast, useTheme } from '@/ui';
 
+import { DistanceTag, useDistanceFrom } from './distance-tag';
 import { MapPick } from './map-pick';
 
 import { categories } from './category';
@@ -42,11 +43,12 @@ type RowProps = {
   title: string;
   detail: string;
   category: PlaceCategory;
+  metres?: number;
   isBusy?: boolean;
   onPress: () => void;
 };
 
-function Row({ title, detail, category, isBusy, onPress }: RowProps) {
+function Row({ title, detail, category, metres, isBusy, onPress }: RowProps) {
   const { colors } = useTheme();
   return (
     <Pressable
@@ -65,7 +67,7 @@ function Row({ title, detail, category, isBusy, onPress }: RowProps) {
           {detail}
         </Text>
       </View>
-      {isBusy ? <ActivityIndicator color={colors.primary} /> : null}
+      {isBusy ? <ActivityIndicator color={colors.primary} /> : <DistanceTag metres={metres} />}
     </Pressable>
   );
 }
@@ -76,6 +78,7 @@ export function PlacePicker({ places, planned, area, onPick }: Props) {
   const search = usePlaceSearch(query, session, area);
   const pick = usePickPlace();
   const [map, setMap] = useState<{ name?: string }>();
+  const distanceTo = useDistanceFrom();
   const typed = query.trim();
   const shown = places.filter((place) => planned.has(place.id) && plain(place.name).includes(plain(typed)));
   const known = new Set(shown.map((place) => place.id));
@@ -127,6 +130,11 @@ export function PlacePicker({ places, planned, area, onPick }: Props) {
                 : suggestion.address
             }
             category="other"
+            metres={
+              suggestion.lat !== undefined && suggestion.lng !== undefined
+                ? distanceTo({ lat: suggestion.lat, lng: suggestion.lng })
+                : undefined
+            }
             isBusy={pick.isPending && pick.variables?.id === suggestion.id}
             onPress={() => choose(suggestion)}
           />
@@ -192,6 +200,7 @@ export function PlacePicker({ places, planned, area, onPick }: Props) {
               title={item.name}
               detail={`${categories[item.category].label}${day ? ` · Planned on day ${day}` : ''}`}
               category={item.category}
+              metres={distanceTo(item)}
               onPress={() => onPick(item)}
             />
           );

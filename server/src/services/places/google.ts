@@ -98,6 +98,8 @@ export const google: Provider = {
               name: found.displayName.text,
               address: found.shortFormattedAddress ?? '',
               distance: getDistance(spot, { lat: found.location.latitude, lng: found.location.longitude }),
+              lat: found.location.latitude,
+              lng: found.location.longitude,
             },
           ]
         : [],

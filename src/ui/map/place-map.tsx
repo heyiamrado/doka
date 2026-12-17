@@ -41,7 +41,6 @@ export function PlaceMap({ point, glyph, label }: Props) {
       </Map>
       <View pointerEvents="none" style={styles.center}>
         <PlacePin glyph={glyph} />
-        <View style={styles.spot} />
       </View>
     </View>
   );
@@ -62,12 +61,5 @@ const styles = StyleSheet.create({
     marginTop: -height,
     width: size,
     alignItems: 'center',
-  },
-  spot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    marginTop: -3,
-    backgroundColor: 'rgba(15, 23, 42, 0.45)',
   },
 });

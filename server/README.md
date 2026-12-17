@@ -81,6 +81,8 @@ Provider: `PLACES_PROVIDER=tomtom` or `google` picks who answers **searches**. P
 
 TomTom key (free, no card): sign up at developer.tomtom.com → Dashboard → Keys → copy the default key (or create one with **Search API** enabled) → `server/.env` as `TOMTOM_KEY=...`, `PLACES_PROVIDER=tomtom` → restart the API. The free plan has a daily request limit (about 2,500 non-map requests) and refuses, not charges, past it.
 
+Search and nearby results carry `lat` / `lng` when the provider gives a position (TomTom, traveller places, Google nearby; not Google autocomplete).
+
 Traveller places (`doka:` ids) are visible to their maker and to members of trips that plan them while private; once stops in 2 different trips use one it turns public, and search lists matching ones (max 3, nearest first) before the provider's results, dropping provider results with the same name. Hidden places are never shown. They're our own data, so they're never refreshed.
 
 Cost guard: `PLACES_SEARCH_DAILY` (default 300) and `PLACES_DETAILS_DAILY` (default 150) cap Google calls per day in the `places_usage` table; past the cap the API answers 429 `places_limit` without calling Google. 150 details a day ≈ 4,500 a month, under Google's 5,000 free Pro calls. Per account: 150 place requests per 10 minutes. Without the chosen provider's key the routes answer 503 `places_off` and the app keeps its demo places.

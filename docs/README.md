@@ -1,6 +1,6 @@
-# TripWithDoka — Documentation Index
+# DokaTrip — Documentation Index
 
-App name: **TripWithDoka**, with Doka the baby dragon as mascot. The project folder stays `~/projects/trip-planner`.
+App name: **DokaTrip**, with Doka the baby dragon as mascot. The project folder stays `~/projects/trip-planner`.
 
 An Expo (React Native) app for planning and living a trip: itinerary and places, budget (expected vs actual), group expense splitting, a live journey map with route + photos per leg, and check-ins that earn points.
 

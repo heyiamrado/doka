@@ -22,7 +22,7 @@ export function Invite({ trip, isOwner }: { trip: Trip; isOwner: boolean }) {
 
   const share = () =>
     Share.share({
-      message: `Join my trip “${trip.name}” on TripWithDoka with code ${code}: ${link}`,
+      message: `Join my trip “${trip.name}” on DokaTrip with code ${code}: ${link}`,
     });
 
   return (

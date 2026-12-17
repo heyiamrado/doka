@@ -2,7 +2,14 @@ export type Category = 'landmark' | 'museum' | 'nature' | 'viewpoint' | 'food' |
 
 export type Near = { lat: number; lng: number; countries?: string[] };
 
-export type Suggestion = { id: string; name: string; address: string; distance?: number };
+export type Suggestion = {
+  id: string;
+  name: string;
+  address: string;
+  distance?: number;
+  lat?: number;
+  lng?: number;
+};
 
 export type Found = { name: string; city: string; category: Category; lat: number; lng: number };
 

@@ -4,7 +4,7 @@ const BRAND_SURFACE = '#EAF1FF';
 
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
-  name: 'TripWithDoka',
+  name: 'DokaTrip',
   slug: 'trip-with-doka',
   version: '1.0.0',
   orientation: 'portrait',

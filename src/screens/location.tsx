@@ -42,7 +42,7 @@ export function LocationAccess({ tripId, dayId }: { tripId: string; dayId: strin
         </Text>
         <Text variant="body" tone="muted" style={styles.center}>
           {isDenied
-            ? 'Turn on location for TripWithDoka in Settings, then come back to start your day.'
+            ? 'Turn on location for DokaTrip in Settings, then come back to start your day.'
             : 'Doka uses your location to draw the route you walk and to check you in at stops.'}
         </Text>
       </View>

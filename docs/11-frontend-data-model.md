@@ -257,6 +257,8 @@ Legs are not stored: the app splits a session's track at its check-ins (`splitLe
 
 ## Change log
 
+- 2026-12-17 — `PlaceSuggestion.lat?` / `lng?` (TomTom and traveller places) for distance from you; not stored. App display name DokaTrip (ids unchanged).
+
 - 2026-12-17 — CP13 step 5, no version bump: traveller places. `Place.id` can be `doka:<uuid>`; new `ItineraryRepository.nearbyPlaces`, `similarPlaces`, `addPlace`, `reportPlace`; types `PlaceInput`, `ReportReason`, `PlaceSuggestion.distance`. Saved places go into the local `places` map like searched ones.
 
 - 2026-12-17 — `Destination.code` (ISO country). Place search sends an `Area { lat, lng, countries[] }` (`searchArea`); not stored.

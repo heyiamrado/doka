@@ -4,7 +4,7 @@
 Accepted — 2026-12-14
 
 ## Context
-Travellers pay by bank app (ABA, ACLEDA, Wing…) and send the payment screenshot to the group chat so someone can add it up later. Typing every one into the app again is the friction. We want: share the screenshot from the bank app → TripWithDoka → an Add expense form that already has the receipt attached and, when possible, the amount, currency and payee filled in.
+Travellers pay by bank app (ABA, ACLEDA, Wing…) and send the payment screenshot to the group chat so someone can add it up later. Typing every one into the app again is the friction. We want: share the screenshot from the bank app → DokaTrip → an Add expense form that already has the receipt attached and, when possible, the amount, currency and payee filled in.
 
 A share target and on-device text recognition both need native code that Expo Go does not ship. ADR-0006/0007 kept Phase A in Expo Go and deferred device services to CP12+.
 

@@ -39,6 +39,7 @@ export const tomtom: Provider = {
               id: `${prefix}${result.id}`,
               name: result.poi.name,
               address: result.address?.freeformAddress ?? '',
+              ...(result.position ? { lat: result.position.lat, lng: result.position.lon } : {}),
             },
           ]
         : [],
@@ -60,6 +61,7 @@ export const tomtom: Provider = {
               name: result.poi.name,
               address: result.address?.freeformAddress ?? '',
               distance: Math.round(result.dist ?? 0),
+              ...(result.position ? { lat: result.position.lat, lng: result.position.lon } : {}),
             },
           ]
         : [],

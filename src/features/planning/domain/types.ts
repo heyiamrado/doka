@@ -48,6 +48,8 @@ export type PlaceSuggestion = {
   name: string;
   address: string;
   distance?: number;
+  lat?: number;
+  lng?: number;
 };
 
 export type PlaceInput = {

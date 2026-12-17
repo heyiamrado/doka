@@ -87,6 +87,15 @@ Groups `(auth)` and `(app)` have no layout of their own: every route is a screen
 - Pick on map (full-screen modal, same look as the trip start picker): drag the map under a fixed blue map-pin; close top left; bottom card “Move the map to put the pin on the place · City”. **What’s here?** lists up to 4 places within 150 m (“35 m away”), tap one to use it; moving the map clears the list. Ghost **Add a new place here** switches the card to: Name field, category chips, **Save place** (needs a name and a category), ghost **Back**. Opened from “Add “X” as a new place” it starts on that form with the name filled. Saving first checks for a similar name within 150 m: alert “Is it X?” with **No, it’s different** / **Use that one**. Saved → toast “X added to the map” and the stop form opens.
 - Place screen, traveller places only: card “Added by travellers / Something wrong with this place?” with reason chips (Wrong spot, Closed, Not a real place, Duplicate) and **Report**; after sending, “Thanks, we’ll take a look. Places with several reports are hidden.”
 
+### Distance from you (owner request)
+- `DistanceTag`: a coloured 8 px dot + bold caption “350 m” / “4.2 km” (tabular figures). Green (`success`) up to 1 km (walkable), amber (`warning`) up to 15 km (a ride away), grey (`textMuted`) beyond. Spoken: “350 m from you, nearby”.
+- Measured from your live position (the app-wide GPS watch: every 25 m / 15 s while open) and updates as you move; hidden while the position is unknown.
+- Shown on: place picker rows (trip places and search results that come with a position: TomTom and traveller places; Google suggestions have none), the picked place's header line on Add stop and Stop detail, and each not-yet-visited stop card in the plan, under its time.
+
+### Map pin
+- `PlacePin`: one teardrop shape (SVG), brand blue (gold when featured), white 2.5 px outline, top-light-to-bottom-dark sheen, small glossy highlight on the head, white category/map icon in the head, and a soft oval ground shadow under the tip. Sizes 34 × 44 (42 × 55 featured).
+- Pick on map / trip start (`SpotMap`): while the map moves the pin lifts 14 px and its shadow shrinks; when it stops the pin drops back with a spring bounce and a light haptic.
+
 ### Trip → Plan
 - Live: while a trip is open, a change by another member (plan, members, trip details) refreshes it within a moment, with no banner. After a reconnect the whole trip refreshes.
 - Professional and quiet: one primary action on screen at a time, flat cards, few icons, no filler text.
@@ -411,7 +420,7 @@ Every list screen defines all three. Copy examples:
 
 
 ### Share a bank receipt (ADR-0010)
-- In the bank app, share the payment screenshot → pick **TripWithDoka** (dev build only).
+- In the bank app, share the payment screenshot → pick **DokaTrip** (dev build only).
 - Opening: on Android the share arrives as an event, so `useOpenShare` (root layout) opens `/share` when a share is waiting and you are signed in; on iOS the share extension link is redirected by `+native-intent`.
 - `/share` ("Add receipt"): full-screen Doka loader "Doka is reading" while the text is read on the phone.
 - After reading: receipt thumbnail, the amount found (or "Amount not found") and payee, then **Add it to which trip?** with the hint "Paid before you set off, like gas or a repair? Pick the upcoming trip." Lists in-progress trips first, then upcoming ones, each row shows the trip name, the place and its dates on a second line ("Dec 20 – 23, 2026"), and a pill **Now** (in progress, blue) or **Upcoming**. Always asks, even with one trip in progress, so costs before a trip go to the right one. No trips → "No trip to add it to".

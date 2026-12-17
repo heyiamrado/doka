@@ -1,19 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
-import {
-  and,
-  count,
-  countDistinct,
-  desc,
-  eq,
-  exists,
-  gt,
-  ilike,
-  inArray,
-  ne,
-  or,
-  sql,
-} from 'drizzle-orm';
+import { and, count, countDistinct, desc, eq, exists, gt, ilike, inArray, ne, or, sql } from 'drizzle-orm';
 
 import { db } from '../../db/client.js';
 import { place, placeReport, placesUsage, stop, tripMember } from '../../db/schema.js';
@@ -101,6 +88,8 @@ const asSuggestion = (row: Row, distance?: number): Suggestion => ({
   id: row.id,
   name: row.name,
   address: row.city,
+  lat: row.location.y,
+  lng: row.location.x,
   ...(distance === undefined ? {} : { distance }),
 });
 
