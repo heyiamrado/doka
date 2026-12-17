@@ -12,11 +12,10 @@ import {
 } from '@/features/planning';
 import { formatMoney } from '@/domain/money';
 import { dayTitle } from '@/lib/dates';
-import { Button, EmptyState, ListRow, Screen, Skeleton, toast, type IconName } from '@/ui';
+import { Button, EmptyState, ListRow, Screen, Skeleton, toast, type IconName, Section } from '@/ui';
 
 import { StopForm } from './form';
 import { PlaceHeader } from './place-header';
-import { Section } from './section';
 import { VisitCard } from './visit-card';
 
 const navigateIcon: IconName = { ios: 'arrow.triangle.turn.up.right.diamond.fill', android: 'directions' };

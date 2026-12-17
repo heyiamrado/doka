@@ -22,16 +22,16 @@ src/app/
 │  │  ├─ _layout.tsx                JS tabs + custom floating pill `TabBar`: Trips · Explore · Profile
 │  │  ├─ index.tsx                  My trips (upcoming / active / past)
 │  │  ├─ explore.tsx                Nearby places + quick check-in (active trip)
-│  │  └─ profile.tsx                Profile, lifetime points, badges, settings
+│  │  └─ profile.tsx                Profile, lifetime points, settings
 │  ├─ trip/new.tsx                  Create trip wizard (modal)
 │  ├─ trip/[tripId]/
 │  │  ├─ (sections)/
-│  │  │  ├─ _layout.tsx             JS tabs with the bar on top, rendered as a SegmentedControl (no swipe, so the map can pan)
+│  │  │  ├─ _layout.tsx             JS tabs with the bar on top, rendered as underlined `SectionTabs` (no swipe, so the map can pan); hidden sections are frozen
 │  │  │  ├─ plan.tsx                Days + stops list, map toggle
 │  │  │  ├─ budget.tsx              Expected vs actual dashboard
 │  │  │  ├─ split.tsx               Balances, settle up, expense list
 │  │  │  ├─ journey.tsx             Full map, day picker, legs, photos, record controls
-│  │  │  └─ points.tsx              Leaderboard, my check-ins, badges in this trip
+│  │  │  └─ points.tsx              Leaderboard, my check-ins
 │  │  ├─ settings.tsx               Trip info, members, invite, status, delete
 │  │  ├─ stop/[stopId].tsx          Stop page (pushed card)
 │  │  ├─ navigate/[stopId].tsx      Turn-by-turn to a stop (full screen)
@@ -54,7 +54,7 @@ Groups `(auth)` and `(app)` have no layout of their own: every route is a screen
 
 ### My trips
 - Large title with a "Join with code" icon button, segmented: Upcoming / Active / Past (opens on Active when a trip is running). Title and segments stay fixed; the three lists are side-by-side pages (horizontal `ScrollView` with `pagingEnabled`), so swiping left / right switches the segment and tapping a segment slides to its page. Each page scrolls on its own.
-- Active trip as a glass hero card (`Glass` in `src/ui`): blue gradient, three soft light orbs (white, sun, pink) drifting slowly, a top sheen, a light sweep across the card every ~5 s and a thin light edge; deep navy glass with white text in dark mode. Static with Reduce Motion. Content: kicker, name, destination, dates, running Doka with backpack, "Day 2 of 5" with a progress track and member avatars, buttons **Check in** / **+ Expense**. Colours live in the `glass` theme token.
+- Active trip card: flat surface card with a hairline border, like every other card. "Day 2 of 5" in primary with member avatars on the right, trip name (title), "Kampot, Cambodia · Dec 16 – 20, 2026", a progress bar for the days, then **Check in** (primary) and **Expense** (soft, plus icon). The old glass gradient, drifting orbs and light sweep are gone: they looked generic and animated forever.
 - Upcoming / past trips as compact cards: coloured destination stamp (e.g. `PAR`), name, destination, dates · "Starts in 2 months", avatars.
 - Extended FAB "New trip" above the tab bar. Skeletons while loading, Doka empty state per segment, retry on error.
 
@@ -62,7 +62,8 @@ Groups `(auth)` and `(app)` have no layout of their own: every route is a screen
 - Five steps with a progress bar and a Doka pose each: Where (destination field + popular destination chips, sets currency) → When (start / end `DateField`, day count) → Money (currency chips, optional budget) → Who (add guests by name) → Review (trip name, tappable summary rows). Footer Back / Next, Next disabled until the step is valid; content slides in the direction of travel. Create opens the new trip.
 
 ### Trip header & settings
-- Trip screen title is the trip name; above the section control: destination, dates, status pill, member avatars (tap → settings).
+- Trip screen title is the trip name; above the section tabs: destination, dates (plus a status pill only when the trip is not in progress), member avatars (tap → settings).
+- Section tabs: Plan · Budget · Split · Journey · Points as plain text tabs of equal width over a hairline; the active one is semibold with a 2 px primary underline. Five labels fit on one line, unlike the old pill control.
 - Settings: editable info (name, destination, dates, currency, budget, Save), status with the next action (Start / Complete / Archive / Restore), invite card (big code, Copy, Share), travelers with role pills (owner can toggle viewer / editor or remove), add guest, Delete trip (owner, confirmation). Viewers see read-only rows and no actions.
 
 ### Join trip
@@ -113,7 +114,7 @@ Groups `(auth)` and `(app)` have no layout of their own: every route is a screen
 - Trip total (`MoneyInput`), "¥0 not given to a category" / "Category limits are ¥X over the total", per category a Limit and a Planned field, Save budget.
 
 ### Trip → Split
-- Summary card: "You are owed ¥53,820" (green, Doka `cheer`) / "You owe" (red, `shy`) / "You're all square" (`hello`), group total and count, **Settle up** when payments are suggested.
+- Summary card: "You are owed ¥53,820" (green) / "You owe" (red) / "You're all square", group total and count, **Settle up** when payments are suggested. No mascot in data cards.
 - Balances card: avatar, name ("(you)"), signed amount.
 - Feed grouped by day ("Monday, Dec 14 · ¥33,500"): category tile, title, "Mina Park paid · split 3 ways", base amount (+ original amount when in another currency). Tap → expense detail.
 - Extended "+ Expense" button (editors). Empty trip: Doka `explore` "No spending yet" + Add expense. Skeletons while loading, retry on error.
@@ -217,29 +218,21 @@ Groups `(auth)` and `(app)` have no layout of their own: every route is a screen
 - Profile → Dev → "Teleport to place": places grouped by city; tap to stand ~20 m from it; **Clear teleport** goes back to the walk position.
 
 ### Points (trip section)
-- Hero card: "Your points on this trip", big "80 pts", "#2 of 3 · 2 check-ins", Doka (`cheer` when first), **Check in** (active trip, editors) and **Summary**.
+- Hero card: "Your points", the number alone in display size, "#2 of 3 · 2 check-ins", **Check in** (active trip, editors) and **Summary**. No mascot in data cards.
 - Leaderboard: rank circle (first is sun yellow), avatar, name ("You" for me, row tinted), check-ins, points. Ties go to whoever got there first.
-- "Badges on this trip": medals in a row (tap → badge sheet), or a hint ("Check in 5 times in one day to earn Day explorer").
-- "Your check-ins": grouped by day, newest first; place tile, name, "09:05 · Landmark visit +20 · First visit +15 …", "+50".
+- "Your check-ins": grouped by day, newest first; place tile, name, time, "+50". The bonus breakdown lives on the check-in success screen only.
 - No check-ins: Doka `explore` empty state.
 
-### Badge sheet (`badge/[key]`, sheet)
-- `Medal` (`src/ui`): round medal in the badge colour with a sun-yellow rim and the badge icon; locked = grey fill.
-- New badge (not seen yet): success haptic, Doka `cheer`, "NEW BADGE", medal springs in, title, criteria, "Earned Dec 14, 2026 on Kampot by the river", **Yay!**. Opening it marks the badge seen, so it celebrates once.
-- Opens by itself after a check-in that earns a badge (success sheet) or on the Points tab when an unseen badge exists. From Profile or the Points tab it shows "BADGE EARNED" or "NOT EARNED YET" with the criteria.
-
-### Profile progress
-- Level card: sun circle with the level, "Level 2", "120 pts to level 3", progress bar, stats Points · Check-ins · Badges (3/8).
-- Badges grid (4 per row): all eight badges; locked ones greyed with their criteria; tap → badge sheet.
-
+### Profile
+- Person: avatar, name (title), email. No card.
+- Points card: "Your points", lifetime points in display size, "2 check-ins · 1 trip". Points stay; badges and levels were removed (ADR-0012).
 ### Profile settings
-- **Home currency** card (chips).
-- **Appearance** card: chips **System · Light · Dark** with "System follows your phone’s light or dark setting." The choice is saved on the phone (`appearance` store) and switches the whole app at once (screens, headers, status bar, maps: OpenFreeMap `liberty` / `dark`).
+- Sections with a muted label instead of cards: **Home currency** (chips), **Appearance** (segmented **System · Light · Dark**), **More** (one card of rows: Join a trip with a code, Sync issues, dev tools in dev builds), then **Reset demo data** (ghost) and **Sign out** (danger). The appearance choice is saved on the phone (`appearance` store) and switches the whole app at once (screens, headers, status bar, maps: OpenFreeMap `liberty` / `dark`).
 
 ### Trip summary (`trip/[tripId]/summary`)
 - Hero: "SO FAR" / "TRIP COMPLETE", name, destination and dates, Doka `cheer`, stats Days · Walked · Check-ins · Points.
 - Spend: small `BudgetRing` with the spent amount, state badge, "of $1,500.00", top 3 categories, **Settle up** when payments are suggested, else "Everyone is square."
-- Badges on this trip, photo highlights (up to 6, open the viewer), "Replay a day" rows (date, distance walked).
+- Photo highlights (up to 6, open the viewer), "Replay a day" rows (date, distance walked).
 
 ### Replay (`trip/[tripId]/replay`, modal)
 - Map with the whole route in sky blue and the walked part in primary blue, the moving dot and check-in flags appearing as they are passed.
@@ -252,7 +245,7 @@ Groups `(auth)` and `(app)` have no layout of their own: every route is a screen
 Located in `src/ui/theme/tokens.ts`.
 
 ### Gold
-- `gold` token (`light`, `base`, `deep`, `ink`, `cream`, `night`, `black`, `foil` gradient, `glow`, `sheen`) for featured / premium surfaces only. `Shine` in `src/ui` is the shared light sweep (also used by the glass trip card).
+- `gold` token (`light`, `base`, `deep`, `ink`, `cream`, `night`, `black`, `foil` gradient, `glow`, `sheen`) for featured / premium surfaces only. 
 
 ### Colour
 
@@ -298,7 +291,7 @@ One screen with two modes (`src/screens/auth`). Soft blue background, Doka (140)
 
 Doka is a chubby baby dragon and your travel buddy. Wings say adventure, the tail ends in a yellow map pin (every place you plan, check in at and pass through), and the yellow horns tie it to rewards. Big sparkly eyes, pink cheeks and one tiny fang keep it cute rather than scary. In the app Doka is the animated `<Doka pose size />` component (`src/ui/doka`), built from `react-native-svg` layers moved by Reanimated. The SVGs in `assets/mascot/` are the source artwork for the app icon and splash.
 
-Motion (all loops, stopped automatically when the system Reduce Motion setting is on):
+Motion (plays for about 8 s after Doka appears, then rests, to save battery; off when the system Reduce Motion setting is on):
 
 | Part | Motion |
 |------|--------|
@@ -340,9 +333,10 @@ Import everything from `@/ui`. Built in CP01 unless noted.
 | `Icon` | `expo-symbols` for small in-screen icons: `name={{ ios: 'map', android: 'map' }}` |
 | `Button` | Pill; `primary / secondary / ghost / danger`, `sm / md / lg`, optional leading `icon`, loading, disabled, light haptic |
 | `IconButton` | Requires `label`; `filled` for the round primary version |
-| `Card` | Rounded surface with padding and soft shadow; content via `children` |
+| `Card` | Flat rounded surface with padding and a hairline border (no shadow); content via `children` |
+| `Section` | Muted semibold label above its `children` (stop page, Profile) |
 | `Chip`, `ChipGroup` | Single or `multiple` select, selection haptic |
-| `SegmentedControl` | Pill segments, used for the trip section bar too |
+| `SegmentedControl` | Pill segments for 2–3 choices (Trips list, Appearance, List · Map, stop status) |
 | `ListRow` | `leading`, title, subtitle, `trailing`, chevron when `onPress` |
 | `Avatar`, `AvatarStack` | Photo or initials; stack shows `+N` |
 | `ProgressBar` | Ratio → primary / warning (≥ 80 %) / danger (> 100 %), accessible value |

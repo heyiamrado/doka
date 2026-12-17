@@ -4,7 +4,6 @@ import { StyleSheet, View } from 'react-native';
 import { totalPoints } from '@/features/gamification';
 import type { CheckIn } from '@/features/journey';
 import type { Place } from '@/features/planning';
-import { lineLabel } from '@/screens/check-in/lines';
 import { PlaceTile } from '@/screens/stop/place-tile';
 import { Card, Text, space } from '@/ui';
 
@@ -32,10 +31,7 @@ export function Timeline({ checkIns, places }: { checkIns: CheckIn[]; places: Ma
                     {place?.name ?? 'A place'}
                   </Text>
                   <Text variant="caption" tone="muted">
-                    {format(checkIn.at, 'HH:mm')} ·{' '}
-                    {checkIn.points
-                      .map((line) => `${lineLabel(line.key, place)} +${line.points}`)
-                      .join(' · ')}
+                    {format(checkIn.at, 'HH:mm')}
                   </Text>
                 </View>
                 <Text variant="headline" tone="primary">

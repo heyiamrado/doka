@@ -18,7 +18,7 @@ export function Here() {
 
   useEffect(() => {
     if (!isReduced)
-      pulse.set(withRepeat(withTiming(1, { duration: 1800, easing: Easing.out(Easing.quad) }), -1));
+      pulse.set(withRepeat(withTiming(1, { duration: 1800, easing: Easing.out(Easing.quad) }), 3));
   }, [isReduced, pulse]);
 
   const ring = useAnimatedStyle(() => ({

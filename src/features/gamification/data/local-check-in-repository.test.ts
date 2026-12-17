@@ -14,7 +14,7 @@ describe('localCheckIns', () => {
   });
 
   it('checks in at a planned stop, scores it and marks the stop arrived', async () => {
-    const { checkIn, badges } = await localCheckIns.checkIn('trip-kampot', 'user-jane', {
+    const { checkIn } = await localCheckIns.checkIn('trip-kampot', 'user-jane', {
       ...cafe,
       stopId: 'stop-kampot-5',
       at: new Date().toISOString(),
@@ -22,7 +22,6 @@ describe('localCheckIns', () => {
     expect(checkIn.points.map((line) => line.key)).toEqual(
       expect.arrayContaining(['base', 'first_visit', 'planned_stop']),
     );
-    expect(badges).toEqual([]);
   });
 
   it('refuses a check-in that is too far or a repeat', async () => {
@@ -48,30 +47,6 @@ describe('localCheckIns', () => {
         at: new Date().toISOString(),
       }),
     ).rejects.toThrow('trip_not_active');
-  });
-
-  it('awards day explorer on the fifth check-in of the day, once', async () => {
-    const at = new Date().toISOString();
-    const town = ['place-bridge', 'place-epicarts', 'place-nightmarket', 'place-museum', 'place-newmarket'];
-    const earned: string[] = [];
-    for (const placeId of town) {
-      const place = db.getState().places[placeId];
-      const result = await localCheckIns.checkIn('trip-kampot', 'user-jane', {
-        placeId,
-        lat: place?.lat ?? 0,
-        lng: place?.lng ?? 0,
-        at,
-      });
-      earned.push(...result.badges.map((badge) => badge.key));
-    }
-    expect(earned).toEqual(['day_explorer']);
-    const badges = await localCheckIns.badges('user-jane');
-    const fresh = badges.find((badge) => badge.key === 'day_explorer');
-    expect(fresh?.seenAt).toBeUndefined();
-    await localCheckIns.seeBadge(fresh?.id ?? '');
-    expect(
-      (await localCheckIns.badges('user-jane')).find((badge) => badge.key === 'day_explorer')?.seenAt,
-    ).toBeDefined();
   });
 
   it('matches a place on today’s plan without being told the stop', async () => {

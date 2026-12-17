@@ -180,19 +180,7 @@ Locally stored as `Record<sessionId, TrackPoint[]>`; in the backend one row per 
 
 Status (`pending` / `verified` / `rejected`) is not stored yet: the local repository accepts or refuses at once with a reason (`too_far`, `duplicate`, `trip_not_active`, `no_position`). It comes with the outbox in CP14–CP15.
 
-### badges (`Badge`, gamification)
-| Field | Type | Notes | DB column |
-|---|---|---|---|
-| id | string | | `id uuid` |
-| userId | string | each badge once per user, lifetime | `user_id uuid`, unique (user_id, badge_key) |
-| key | 'first_steps' \| 'day_explorer' \| 'trip_collector' \| 'globetrotter' \| 'marathon' \| 'budget_hero' \| 'squad_goals' \| 'all_square' | titles and criteria in `badgeInfo` | `badge_key text` |
-| tripId? | string | trip it was earned on | `trip_id uuid null` |
-| earnedAt | timestamp | | `earned_at timestamptz` |
-| seenAt? | timestamp | set when the celebration sheet has shown it | `seen_at timestamptz null` |
-
-Awarded by the local check-in repository today: `first_steps`, `day_explorer` (5 check-ins on one day), `trip_collector` (10 on one trip). The others are seeded or wait for the server rules in CP15.
-
-Lifetime points and level are not stored: points = sum of the user's check-in points; level = floor(sqrt(points / 50)) + 1.
+Lifetime points are not stored: points = sum of the user's check-in points. Badges and levels were removed (ADR-0012).
 
 ### photos (`Photo`, journey)
 | Field | Type | Notes | DB column |
@@ -231,7 +219,6 @@ Legs are not stored: the app splits a session's track at its check-ins (`splitLe
 - 8 expenses: USD ones, and riel ones (`currency KHR`, demo rate 4,100 ៛ = $1, `baseAmount` in USD cents) so lists show "$5.00 · ៛20,500".
 - Day 1 walk: riverside hotel → Durian Roundabout → Old Market, then back to the hotel after a gap; check-ins at both. Dara (3 check-ins, 135 pts) and Mina (1, 50 pts) also checked in on day 1, so the leaderboard has Dara first and Jane second.
 - Featured places (with a blurb): Old French Bridge, Bokor Hill Station, La Plantation, Kep Crab Market; two each in Paris and Bali.
-- Badges: everyone has `first_steps` (Kampot); Jane has `budget_hero` and `all_square` from Bali.
 - Public moments (`moments.ts`): 7 CC0 Wikimedia Commons photos (remote URLs) by Lena, Arun and Sofia (travelers outside the trip, profiles only) and Dara and Mina: 4 at Bokor, 1 each at Kep Crab Market, La Plantation and Old Market (Mina's, a stop moment on Kampot day 1). 9 stars, e.g. Bokor has 4.
 - Other trips: Paris (planning), Bali (completed), Seoul (Mina's, joinable with `SEOUL1`).
 
@@ -245,11 +232,12 @@ Legs are not stored: the app splits a session's track at its check-ins (`splitLe
 | `demo-position` | `{ teleport?: { placeId, lat, lng } }` | Dev menu "Teleport to place"; wins over the walk position |
 | `location-access` | `{ access: 'unknown' \| 'granted' \| 'denied' }` | mirrors the real foreground permission (`expo-location`, ADR-0008): `granted`; `denied` only when the system will not ask again (then the app offers Open Settings); else `unknown`. Re-read on launch and every time the app comes back to the foreground |
 | `appearance` | `{ mode: 'auto' \| 'light' \| 'dark' }` | Profile → Appearance; default `auto` follows the phone. Applied app-wide with `Appearance.setColorScheme` (`useApplyAppearance` in the root layout) |
-| gps (memory only) | `{ fix?: { lat, lng, at } }` | latest real position from `watchPositionAsync`; lowest priority after teleport and walk |
+| gps (memory only) | `{ fix?: { lat, lng, at }, precise: number }` | latest real position from `watchPositionAsync`; lowest priority after teleport and walk. `precise` counts open screens that need turn-by-turn accuracy (Navigate); 0 means battery saver. Paused while the app is in the background |
 | walk (memory only) | `{ sessionId, live, total, isMoving }` | simulated walk; points flush to `tracks` every 10 |
 
 ## Change log
 
+- 2026-12-17 — v14 (reseed): `badges` table removed, check-in results no longer return badges, no level (ADR-0012). Device: `gps` store gains `precise`; location is watched in battery-saver mode (Balanced, 25 m / 15 s) except on Navigate (best accuracy, 5 m / 2 s) and stops in the background.
 - 2026-12-14 — Storage: kv-store writes are async (`setItemAsync` / `removeItemAsync`) so saving the local DB no longer blocks the UI; reads stay sync at launch. No shape change.
 - 2026-12-14 — New device-only store `appearance` (`mode: 'auto' | 'light' | 'dark'`, default `auto`) for the Profile dark mode choice.
 - 2026-12-14 — Fix: `location-access` re-syncs with the system permission when the app returns from Settings; `denied` means "can't ask again".

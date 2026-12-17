@@ -94,5 +94,10 @@ Each feature exposes a public surface via `src/features/<name>/index.ts`. Other 
 - Judge smoothness on a **release** build (`cd android && ./gradlew assembleRelease`, or EAS `preview`), not the debug dev build: debug runs JS unoptimised with dev checks and loads it from Metro.
 - Local repositories answer at once (no fake delay); the local DB is written in the background (`setItemAsync`).
 
+## Battery
+- Location: one app-wide watch (`useGpsWatch`) in battery-saver mode (Balanced accuracy, every 25 m or 15 s). A screen that needs turn-by-turn accuracy calls `usePreciseGps()` (Navigate only), which switches to best accuracy (5 m / 2 s) while it is open. The watch stops whenever the app is in the background.
+- No endless animations: Doka moves for about 8 s after it appears, then rests; the map "you are here" ring pulses 3 times. Loaders and skeletons loop only while visible.
+- Hidden tabs (main tabs and trip sections) use `freezeOnBlur`, so they do not re-render while you are on another tab.
+
 ## Library patches
 - Third-party fixes live in `patches/` and are applied by `patch-package` on `postinstall`. Current patches remove the hook dependency lists Reanimated 4 ignores on native (they caused the "Dependencies should only be used on the web" warning) in `@gorhom/bottom-sheet`, `react-native-reorderable-list` and `react-native-zoom-toolkit`. `expo-share-intent` (Android) reads a shared file's name, size, type and image size safely instead of crashing when the sending app returns no file info, and sends `type` outside the `files` list. Re-create a patch after upgrading the library (`npx patch-package <name>`), or delete it once the library ships the fix.

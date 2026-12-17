@@ -1,5 +1,5 @@
 import * as Location from 'expo-location';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 import { create } from 'zustand';
 
@@ -7,7 +7,19 @@ import { useLocationAccess, type Access } from './location-access';
 
 export type Fix = { lat: number; lng: number; at: string };
 
-export const useGps = create<{ fix?: Fix }>(() => ({ fix: undefined }));
+export const useGps = create<{ fix?: Fix; precise: number }>(() => ({ fix: undefined, precise: 0 }));
+
+const modes = {
+  saver: { accuracy: Location.Accuracy.Balanced, distanceInterval: 25, timeInterval: 15000 },
+  precise: { accuracy: Location.Accuracy.BestForNavigation, distanceInterval: 5, timeInterval: 2000 },
+};
+
+export function usePreciseGps() {
+  useEffect(() => {
+    useGps.setState((state) => ({ precise: state.precise + 1 }));
+    return () => useGps.setState((state) => ({ precise: state.precise - 1 }));
+  }, []);
+}
 
 const accessOf = ({ status, canAskAgain }: Location.LocationPermissionResponse): Access =>
   status === 'granted' ? 'granted' : status === 'denied' && !canAskAgain ? 'denied' : 'unknown';
@@ -27,25 +39,26 @@ const syncLocation = () =>
 
 export function useGpsWatch() {
   const access = useLocationAccess((state) => state.access);
+  const isPrecise = useGps((state) => state.precise > 0);
+  const [isActive, setActive] = useState(AppState.currentState === 'active');
 
   useEffect(() => {
     syncLocation();
     const listener = AppState.addEventListener('change', (state) => {
+      setActive(state === 'active');
       if (state === 'active') syncLocation();
     });
     return () => listener.remove();
   }, []);
 
   useEffect(() => {
-    if (access !== 'granted') return;
+    if (access !== 'granted' || !isActive) return;
     let isLive = true;
     let subscription: Location.LocationSubscription | undefined;
-    Location.watchPositionAsync(
-      { accuracy: Location.Accuracy.High, distanceInterval: 5, timeInterval: 3000 },
-      ({ coords, timestamp }) =>
-        useGps.setState({
-          fix: { lat: coords.latitude, lng: coords.longitude, at: new Date(timestamp).toISOString() },
-        }),
+    Location.watchPositionAsync(isPrecise ? modes.precise : modes.saver, ({ coords, timestamp }) =>
+      useGps.setState({
+        fix: { lat: coords.latitude, lng: coords.longitude, at: new Date(timestamp).toISOString() },
+      }),
     )
       .then((watch) => {
         if (isLive) subscription = watch;
@@ -56,5 +69,5 @@ export function useGpsWatch() {
       isLive = false;
       subscription?.remove();
     };
-  }, [access]);
+  }, [access, isActive, isPrecise]);
 }

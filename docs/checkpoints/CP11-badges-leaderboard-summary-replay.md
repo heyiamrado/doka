@@ -1,5 +1,7 @@
 # CP11 — Badges, Leaderboard, Summary & Replay (UI)
 
+> **Update 2026-12-17:** badges and levels were removed (ADR-0012). Ignore the badge and level parts below; points stay.
+
 **Phase A — UI/UX first** ([ADR-0007](../adr/0007-ui-first-phase-a.md)). Screens run on the seeded demo data from CP02; no domain engines, device services or backend work here.
 
 **Goal:** the reward and memory layer, then a full UX review of Phase A.

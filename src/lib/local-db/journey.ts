@@ -1,5 +1,4 @@
 import type { CheckIn, Coordinate, DaySession, TrackPoint } from '@/features/journey/domain/types';
-import type { Badge } from '@/features/gamification/domain/badges';
 import { scoreCheckIn } from '@/features/gamification/domain/points-rules';
 import type { Place } from '@/features/planning/domain/types';
 
@@ -69,36 +68,5 @@ export function createJourney(date: string, places: Record<string, Place>, userI
     visit('user-dara', 'place-museum', '15:00', new Date(`${date}T15:10:00`)),
     visit('user-mina', 'place-durian', '09:00', after(toRoundabout, 4)),
   ];
-  const first = (who: string, at: string): Badge => ({
-    id: `badge-${who}-first_steps`,
-    userId: who,
-    key: 'first_steps',
-    tripId: 'trip-kampot',
-    earnedAt: at,
-    seenAt: at,
-  });
-  const ended = `${baliEnd}T18:00:00`;
-  const badges: Badge[] = [
-    ...checkIns
-      .filter((checkIn) => checkIn.placeId === 'place-durian')
-      .map((checkIn) => first(checkIn.userId, checkIn.at)),
-    {
-      id: 'badge-jane-budget_hero',
-      userId,
-      key: 'budget_hero',
-      tripId: 'trip-bali',
-      earnedAt: ended,
-      seenAt: ended,
-    },
-    {
-      id: 'badge-jane-all_square',
-      userId,
-      key: 'all_square',
-      tripId: 'trip-bali',
-      earnedAt: ended,
-      seenAt: ended,
-    },
-  ];
-
-  return { sessions: [session], tracks: { [sessionId]: track }, checkIns, badges };
+  return { sessions: [session], tracks: { [sessionId]: track }, checkIns };
 }

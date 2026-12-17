@@ -3,7 +3,7 @@ import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { useBadges, useLeaderboard } from '@/features/gamification';
+import { useLeaderboard } from '@/features/gamification';
 import { usePhotos, useTripWalks } from '@/features/journey';
 import { useBudget, useTransfers } from '@/features/money';
 import { useDays, useTrip } from '@/features/planning';
@@ -12,7 +12,6 @@ import { formatDistance } from '@/lib/units';
 import { StateBadge, useStateColor } from '@/screens/budget/state';
 import { categoryLabels } from '@/screens/money/category-chips';
 import { CategoryTile } from '@/screens/money/category-tile';
-import { BadgeStrip } from '@/screens/points/badge-strip';
 import {
   BudgetRing,
   Button,
@@ -37,7 +36,6 @@ export function Summary({ tripId }: { tripId: string }) {
   const walks = useTripWalks(tripId);
   const photos = usePhotos(tripId);
   const transfers = useTransfers(tripId);
-  const badges = useBadges();
   const total = budget.data?.total;
   const ringColor = useStateColor(total?.state ?? 'none');
 
@@ -141,8 +139,6 @@ export function Summary({ tripId }: { tripId: string }) {
           </Text>
         )}
       </Card>
-
-      <BadgeStrip badges={(badges.data ?? []).filter((badge) => badge.tripId === tripId)} />
 
       {highlights.length > 0 ? (
         <Card>

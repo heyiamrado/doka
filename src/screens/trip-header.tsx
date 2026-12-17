@@ -26,7 +26,7 @@ export function TripHeader({ tripId }: { tripId: string }) {
           <Text variant="caption" tone="muted">
             {formatRange(trip.startDate, trip.endDate)}
           </Text>
-          <Pill label={statusLabel[trip.status]} tone={trip.status === 'active' ? 'primary' : 'neutral'} />
+          {trip.status === 'active' ? null : <Pill label={statusLabel[trip.status]} />}
         </View>
       </View>
       <Pressable
@@ -35,7 +35,7 @@ export function TripHeader({ tripId }: { tripId: string }) {
         hitSlop={8}
         onPress={() => router.push(`/trip/${tripId}/settings`)}
       >
-        <AvatarStack people={members} size={30} max={3} />
+        <AvatarStack people={members} size={28} max={3} />
       </Pressable>
     </View>
   );

@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 
 import { useSession } from '@/features/auth';
 import { useCheckIns } from '@/features/journey';
@@ -7,30 +7,11 @@ import { playerKeys } from '@/lib/query/keys';
 import { repositories } from '@/lib/repositories';
 
 import { rankPlayers } from '../domain/leaderboard';
-import { levelProgress } from '../domain/levels';
 import { totalPoints } from '../domain/points-rules';
 
 const { checkIns: repository } = repositories;
 
 const useUserId = () => useSession().data?.userId ?? '';
-
-export function useBadges() {
-  const userId = useUserId();
-  return useQuery({
-    queryKey: playerKeys.badges(userId),
-    queryFn: () => repository.badges(userId),
-    enabled: userId !== '',
-  });
-}
-
-export function useSeeBadge() {
-  const client = useQueryClient();
-  return useMutation({
-    meta: { quiet: true },
-    mutationFn: (id: string) => repository.seeBadge(id),
-    onSettled: () => client.invalidateQueries({ queryKey: playerKeys.all }),
-  });
-}
 
 export function useLifetime() {
   const userId = useUserId();
@@ -45,7 +26,6 @@ export function useLifetime() {
     points,
     checkIns: checkIns.data?.length ?? 0,
     trips: new Set(checkIns.data?.map((checkIn) => checkIn.tripId)).size,
-    ...levelProgress(points),
   };
 }
 

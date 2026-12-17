@@ -6,7 +6,6 @@ export const authKeys = {
 
 export const playerKeys = {
   all: ['player'] as const,
-  badges: (userId: string) => [...playerKeys.all, userId, 'badges'] as const,
   checkIns: (userId: string) => [...playerKeys.all, userId, 'check-ins'] as const,
 };
 

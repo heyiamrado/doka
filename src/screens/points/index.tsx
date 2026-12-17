@@ -1,22 +1,18 @@
 import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
-import { useBadges, useLeaderboard } from '@/features/gamification';
+import { useLeaderboard } from '@/features/gamification';
 import { useCanEdit, usePlaces, useTrip } from '@/features/planning';
-import { useCelebrate } from '@/screens/badges/use-celebrate';
-import { Button, Card, Doka, EmptyState, Screen, Skeleton, Text, space } from '@/ui';
+import { Button, Card, EmptyState, Screen, Skeleton, Text, space } from '@/ui';
 
-import { BadgeStrip } from './badge-strip';
 import { Leaderboard } from './leaderboard';
 import { Timeline } from './timeline';
 
 export function Points({ tripId }: { tripId: string }) {
   const board = useLeaderboard(tripId);
-  const badges = useBadges();
   const places = usePlaces();
   const trip = useTrip(tripId);
   const canEdit = useCanEdit(tripId);
-  useCelebrate();
 
   if (board.isError) {
     return (
@@ -44,19 +40,16 @@ export function Points({ tripId }: { tripId: string }) {
     <Screen>
       <Card>
         <View style={styles.hero}>
-          <View style={styles.grow}>
-            <Text variant="caption" tone="muted">
-              Your points on this trip
-            </Text>
-            <Text variant="display" style={styles.number}>
-              {me?.points ?? 0} pts
-            </Text>
-            <Text variant="callout" tone="muted">
-              {me ? `#${me.rank} of ${board.standings.length}` : 'Not ranked'} · {board.mine.length}{' '}
-              {board.mine.length === 1 ? 'check-in' : 'check-ins'}
-            </Text>
-          </View>
-          <Doka pose={me?.rank === 1 && me.points > 0 ? 'cheer' : 'run'} size={96} />
+          <Text variant="callout" tone="muted">
+            Your points
+          </Text>
+          <Text variant="display" style={styles.number}>
+            {me?.points ?? 0}
+          </Text>
+          <Text variant="callout" tone="muted">
+            {me ? `#${me.rank} of ${board.standings.length}` : 'Not ranked'} · {board.mine.length}{' '}
+            {board.mine.length === 1 ? 'check-in' : 'check-ins'}
+          </Text>
         </View>
         <View style={styles.actions}>
           {isActive && canEdit ? <Button title="Check in" style={styles.grow} onPress={checkIn} /> : null}
@@ -64,7 +57,6 @@ export function Points({ tripId }: { tripId: string }) {
         </View>
       </Card>
       {board.standings.length > 1 ? <Leaderboard standings={board.standings} userId={board.userId} /> : null}
-      <BadgeStrip badges={(badges.data ?? []).filter((badge) => badge.tripId === tripId)} />
       {board.mine.length > 0 ? (
         <Timeline checkIns={board.mine} places={placeById} />
       ) : (
@@ -84,9 +76,7 @@ export function Points({ tripId }: { tripId: string }) {
 
 const styles = StyleSheet.create({
   hero: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.md,
+    gap: space.xs,
   },
   grow: {
     flex: 1,

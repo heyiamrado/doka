@@ -6,7 +6,6 @@ import { StyleSheet, View } from 'react-native';
 import { totalPoints, useTripPoints } from '@/features/gamification';
 import type { CheckIn } from '@/features/journey';
 import type { Place } from '@/features/planning';
-import { useCelebrate } from '@/screens/badges/use-celebrate';
 
 import { lineLabel } from './lines';
 import { PlanCard } from './plan-card';
@@ -15,7 +14,6 @@ import { Button, Card, Doka, PointsBurst, Screen, Text, space } from '@/ui';
 export function Success({ checkIn, place }: { checkIn: CheckIn; place: Place }) {
   const tripTotal = useTripPoints(checkIn.tripId);
   const total = totalPoints(checkIn.points);
-  useCelebrate();
 
   useEffect(() => {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);

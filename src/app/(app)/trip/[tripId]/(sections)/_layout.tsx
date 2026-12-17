@@ -4,8 +4,9 @@ import { StyleSheet, View } from 'react-native';
 
 import { useTrip } from '@/features/planning';
 import { useBudgetWatch } from '@/screens/budget/use-budget-watch';
+import { SectionTabs } from '@/screens/section-tabs';
 import { TripHeader } from '@/screens/trip-header';
-import { Button, EmptyState, SegmentedControl, space, useTheme } from '@/ui';
+import { Button, EmptyState, space, useTheme } from '@/ui';
 
 function SectionBar({ state, descriptors, tripId }: BottomTabBarProps & { tripId: string }) {
   const { colors } = useTheme();
@@ -17,7 +18,7 @@ function SectionBar({ state, descriptors, tripId }: BottomTabBarProps & { tripId
   return (
     <View style={[styles.bar, { backgroundColor: colors.bg }]}>
       <TripHeader tripId={tripId} />
-      <SegmentedControl
+      <SectionTabs
         options={options}
         value={active}
         onChange={(key) => {
@@ -51,7 +52,7 @@ export default function SectionsLayout() {
       <Stack.Screen options={{ title: trip.data?.name ?? '' }} />
       <Tabs
         tabBar={(props) => <SectionBar {...props} tripId={tripId} />}
-        screenOptions={{ headerShown: false, tabBarPosition: 'top' }}
+        screenOptions={{ headerShown: false, tabBarPosition: 'top', freezeOnBlur: true }}
       >
         <Tabs.Screen name="plan" options={{ title: 'Plan' }} />
         <Tabs.Screen name="budget" options={{ title: 'Budget' }} />
@@ -66,7 +67,6 @@ export default function SectionsLayout() {
 const styles = StyleSheet.create({
   bar: {
     paddingHorizontal: space.lg,
-    paddingBottom: space.sm,
-    gap: space.md,
+    gap: space.sm,
   },
 });

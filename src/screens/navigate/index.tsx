@@ -8,7 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { usePosition } from '@/features/journey';
 import { usePlaces, useStop, useUpdateStop } from '@/features/planning';
 import { useDirections } from '@/features/routing';
-import { askLocation } from '@/lib/gps';
+import { askLocation, usePreciseGps } from '@/lib/gps';
 import { useLocationAccess } from '@/lib/location-access';
 import { formatDistance, formatDuration } from '@/lib/units';
 import { Button, Icon, NavMap, Skeleton, Text, radius, shadow, space, toast, useTheme } from '@/ui';
@@ -19,6 +19,7 @@ const panel = 196;
 
 export function Navigate({ tripId, stopId }: { tripId: string; stopId: string }) {
   useKeepAwake();
+  usePreciseGps();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const stop = useStop(tripId, stopId);

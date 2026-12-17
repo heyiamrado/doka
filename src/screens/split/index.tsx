@@ -9,7 +9,6 @@ import {
   Avatar,
   Button,
   Card,
-  Doka,
   EmptyState,
   MoneyText,
   Skeleton,
@@ -101,10 +100,10 @@ export function Split({ tripId }: { tripId: string }) {
 
   const summary =
     mine > 0
-      ? { label: 'You are owed', tone: 'success' as const, pose: 'cheer' as const }
+      ? { label: 'You are owed', tone: 'success' as const }
       : mine < 0
-        ? { label: 'You owe', tone: 'danger' as const, pose: 'shy' as const }
-        : { label: "You're all square", tone: 'muted' as const, pose: 'hello' as const };
+        ? { label: 'You owe', tone: 'danger' as const }
+        : { label: "You're all square", tone: 'muted' as const };
 
   return (
     <View style={styles.screen}>
@@ -130,7 +129,6 @@ export function Split({ tripId }: { tripId: string }) {
               />
             ) : null}
           </View>
-          <Doka pose={summary.pose} size={92} />
         </Card>
 
         <Card>

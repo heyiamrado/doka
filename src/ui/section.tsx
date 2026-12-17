@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Text, space } from '@/ui';
+import { Text } from './text';
+import { space } from './theme';
 
 export function Section({ title, children }: { title: string; children: ReactNode }) {
   return (

@@ -1,5 +1,7 @@
 # CP15 — Journey, Photos & Check-ins on Supabase
 
+> **Update 2026-12-17:** badges and levels were removed (ADR-0012). Ignore the badge and level parts below; points stay.
+
 **Goal:** routes, photos and check-ins sync; server becomes the authority for points.
 
 ## Read first

@@ -7,7 +7,6 @@ import { newId } from '@/lib/ids';
 import { db, isoDate, type Tables } from '@/lib/local-db';
 import type { Stop } from '@/features/planning/domain/types';
 
-import { earnedBy, type Badge } from '../domain/badges';
 import { blockReason } from '../domain/check-in-guard';
 import { scoreCheckIn } from '../domain/points-rules';
 import type { CheckInRepository } from './check-in-repository';
@@ -28,24 +27,9 @@ export const localCheckIns: CheckInRepository = {
       .sort((a, b) => a.at.localeCompare(b.at));
   },
 
-  async badges(userId) {
-    return Object.values(db.getState().badges)
-      .filter((badge) => badge.userId === userId)
-      .sort((a, b) => a.earnedAt.localeCompare(b.earnedAt));
-  },
-
-  async seeBadge(id) {
-    db.setState((state) => {
-      const badge = state.badges[id];
-      return badge
-        ? { badges: { ...state.badges, [id]: { ...badge, seenAt: new Date().toISOString() } } }
-        : {};
-    });
-  },
-
   async checkIn(tripId, userId, input) {
     const state = db.getState();
-    const { trips, places, stops, checkIns, badges } = state;
+    const { trips, places, stops, checkIns } = state;
     const trip = trips[tripId];
     const place = places[input.placeId];
     if (!trip || !place) throw new AppError('not-found', 'Place not found');
@@ -87,22 +71,11 @@ export const localCheckIns: CheckInRepository = {
         at,
       }),
     };
-    const owned = Object.values(badges)
-      .filter((badge) => badge.userId === userId)
-      .map((badge) => badge.key);
-    const earned: Badge[] = earnedBy(checkIn, all, owned).map((key) => ({
-      id: newId(),
-      userId,
-      key,
-      tripId,
-      earnedAt: input.at,
-    }));
     db.setState((state) => ({
       checkIns: { ...state.checkIns, [checkIn.id]: checkIn },
       stops: stop ? { ...state.stops, [stop.id]: { ...stop, visit: 'arrived' } } : state.stops,
-      badges: { ...state.badges, ...Object.fromEntries(earned.map((badge) => [badge.id, badge])) },
     }));
-    return { checkIn, badges: earned };
+    return { checkIn };
   },
 
   async addToPlan(checkInId) {

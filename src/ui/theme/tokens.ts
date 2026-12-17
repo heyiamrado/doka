@@ -38,31 +38,6 @@ const dark: Colors = {
 
 export const palette = { light, dark };
 
-const glow = ['rgba(255, 255, 255, 0.55)', 'rgba(255, 200, 61, 0.45)', 'rgba(255, 111, 168, 0.35)'];
-
-export const glass = {
-  light: {
-    from: '#5B8BFF',
-    via: '#2A5CF2',
-    to: '#1F45C9',
-    glow,
-    ink: '#FFFFFF',
-    sheen: 'rgba(255, 255, 255, 0.3)',
-    edge: 'rgba(255, 255, 255, 0.35)',
-    track: 'rgba(255, 255, 255, 0.28)',
-  },
-  dark: {
-    from: '#3E66EC',
-    via: '#24419E',
-    to: '#142052',
-    glow,
-    ink: '#FFFFFF',
-    sheen: 'rgba(255, 255, 255, 0.18)',
-    edge: 'rgba(169, 196, 255, 0.3)',
-    track: 'rgba(255, 255, 255, 0.2)',
-  },
-};
-
 export const gold = {
   light: '#FCE7A2',
   base: '#E8B93E',

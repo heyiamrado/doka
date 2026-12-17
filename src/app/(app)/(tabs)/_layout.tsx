@@ -17,6 +17,7 @@ export default function TabsLayout() {
       tabBar={(props) => <TabBar {...props} />}
       screenOptions={{
         headerShown: false,
+        freezeOnBlur: true,
         sceneStyle: { paddingBottom: insets.bottom + tabBarHeight + tabBarGap },
       }}
     >

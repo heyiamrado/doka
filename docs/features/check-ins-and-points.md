@@ -1,5 +1,7 @@
 # Feature — Check-ins, Points & Badges
 
+> **Update 2026-12-17:** badges and levels were removed (ADR-0012). Ignore the badge and level parts below; points stay.
+
 Context: `src/features/gamification`. Requirements: FR-CHK-*, US-40..43.
 
 ## Check-in flow
