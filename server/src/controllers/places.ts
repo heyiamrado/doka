@@ -23,8 +23,9 @@ export const around: RequestHandler = async (_req, res) => {
 };
 
 export const link: RequestHandler = async (_req, res) => {
-  const { url } = res.locals.input.query as { url: string };
-  res.json(await openLink(userOf(res.locals), url));
+  const { url, lat, lng } = res.locals.input.query as { url: string; lat?: number; lng?: number };
+  const near = lat !== undefined && lng !== undefined ? { lat, lng } : undefined;
+  res.json(await openLink(userOf(res.locals), url, near));
 };
 
 export const similar: RequestHandler = async (_req, res) => {

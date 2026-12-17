@@ -31,6 +31,8 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done
 
 ## Log
 
+- 2026-12-17 — Share links with no town (“Kep Beach”, Khmer names) are searched near the traveller's position (sent with the link). Google's place page was checked and not used: coordinates aren't in it and scraping is against Google's terms. Places nobody lists (e.g. Long Lina Guest House) still need the pin set.
+
 - 2026-12-17 — Fix: a one-off missed Google redirect was remembered by the app, so re-sharing Monyda kept failing. Server retries the short link and answers 502 `link_unavailable` instead of a bare link; app retries once, keeps no failed answer, and shows **Try again**.
 
 - 2026-12-17 — Fix: share links with only a name and street (most guesthouses) now find the exact spot by name near the town: our places → OpenStreetMap (Nominatim) → TomTom. Fallback pin is the town, not the province. Checked: Kampot View Boutique and The River Lodge land on their real pins.

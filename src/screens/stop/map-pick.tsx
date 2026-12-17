@@ -90,7 +90,7 @@ export function MapPick({ start, area, name: typed, onClose, onPick }: Props) {
   const [query, setQuery] = useState('');
   const [focus, setFocus] = useState<LatLng & { zoom?: number }>();
   const [radius, setRadius] = useState(150);
-  const pasted = usePastedSpot(query);
+  const pasted = usePastedSpot(query, center);
   const [isNew, setNew] = useState(typed !== undefined);
   const [name, setName] = useState(typed ?? '');
   const [category, setCategory] = useState<PlaceCategory>();

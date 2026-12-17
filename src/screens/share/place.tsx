@@ -14,6 +14,7 @@ import {
   type PlaceCategory,
   type Trip,
 } from '@/features/planning';
+import { usePosition } from '@/features/journey';
 import { formatRange } from '@/lib/dates';
 import { useCountryAt, usePlaceName } from '@/lib/geocode';
 import { categories } from '@/screens/stop/category';
@@ -112,7 +113,8 @@ function Saved({ place, onDone }: { place: Place; onDone: () => void }) {
 export function SharePlace({ text }: { text: string }) {
   const { colors } = useTheme();
   const { resetShareIntent } = useShareIntentContext();
-  const pasted = usePastedSpot(text);
+  const position = usePosition();
+  const pasted = usePastedSpot(text, position);
   const spot = pasted.spot;
   const [name, setName] = useState<string>();
   const [town, setTown] = useState<string>();

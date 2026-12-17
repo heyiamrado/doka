@@ -138,6 +138,27 @@ describe('reading the place from a Google Maps phone link', () => {
     globalThis.fetch = realFetch;
   });
 
+  it('searches a link with no town near the traveller', async () => {
+    const asked: string[] = [];
+    globalThis.fetch = vi.fn(async (input: string | URL | Request) => {
+      const url = String(input);
+      asked.push(url);
+      if (url.startsWith('https://maps.app.goo.gl/'))
+        return hop('https://www.google.com/maps/place/Kep+Beach/data=!4m2');
+      return new Response(
+        JSON.stringify([{ name: 'Kep Beach', display_name: 'x', lat: '10.4836', lon: '104.3166' }]),
+      );
+    }) as typeof fetch;
+    const { cookie } = await signUp();
+    const response = await api()
+      .get('/api/v1/places/link')
+      .query({ url: 'https://maps.app.goo.gl/FFvhxJMdvEfC7HVT6', lat: 10.5, lng: 104.3 })
+      .set('Cookie', cookie);
+    expect(response.body.place).toMatchObject({ name: 'Kep Beach', lat: 10.4836, isExact: true });
+    expect(new URL(asked[1] ?? '').searchParams.get('viewbox')).toContain('104');
+    globalThis.fetch = realFetch;
+  });
+
   it('reads a pasted full place link without opening it on Google', async () => {
     const fetcher = vi.fn(async (_input: string | URL | Request) => new Response('[]'));
     globalThis.fetch = fetcher as typeof fetch;

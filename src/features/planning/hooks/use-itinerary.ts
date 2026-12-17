@@ -48,12 +48,12 @@ export function useNearbyPlaces(spot?: Spot, radius = 150) {
   });
 }
 
-export function usePastedSpot(text: string) {
+export function usePastedSpot(text: string, near?: Spot) {
   const link = readMapLink(text);
   const url = link?.kind === 'open' ? link.url : '';
   const opened = useQuery({
-    queryKey: placeKeys.link(url),
-    queryFn: () => itinerary.openMapLink(url),
+    queryKey: placeKeys.link(url, near),
+    queryFn: () => itinerary.openMapLink(url, near),
     enabled: !!url,
     staleTime: Infinity,
     retry: 1,

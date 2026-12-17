@@ -51,7 +51,7 @@ const nearest = (parts: string[]) => {
   return undefined;
 };
 
-export function readPlace(url: string): LinkPlace | undefined {
+export function readPlace(url: string, near?: { lat: number; lng: number }): LinkPlace | undefined {
   const segment = /\/maps\/place\/([^/?]+)/.exec(url)?.[1];
   if (!segment) return undefined;
   const parts = segment
@@ -72,17 +72,15 @@ export function readPlace(url: string): LinkPlace | undefined {
     ...(area ? { country: area.code } : {}),
   };
   if (code && codes.isValid(code)) {
-    const full = codes.isFull(code)
-      ? code
-      : area
-        ? codes.recoverNearest(code, area.lat, area.lng)
-        : undefined;
+    const base = area ?? near;
+    const full = codes.isFull(code) ? code : base && codes.recoverNearest(code, base.lat, base.lng);
     if (full) {
       const spot = codes.decode(full);
       return { ...extra, lat: spot.latitudeCenter, lng: spot.longitudeCenter, isExact: true };
     }
   }
-  return area ? { ...extra, lat: area.lat, lng: area.lng, isExact: false } : undefined;
+  const start = area ?? near;
+  return start ? { ...extra, lat: start.lat, lng: start.lng, isExact: false } : undefined;
 }
 
 const isShort = (url: URL) => url.hostname === 'maps.app.goo.gl' || url.hostname === 'goo.gl';
@@ -99,13 +97,13 @@ async function follow(link: string) {
   return url;
 }
 
-export async function openLink(userId: string, link: string) {
+export async function openLink(userId: string, link: string, near?: { lat: number; lng: number }) {
   let url = await follow(link);
   if (isShort(url)) url = await follow(link);
   if (!allowed(url)) throw new AppError(422, 'bad_link', 'That link doesn’t lead to a Google Maps place');
   if (isShort(url))
     throw new AppError(502, 'link_unavailable', 'Google Maps didn’t open that link, try again');
-  const place = readPlace(url.toString());
+  const place = readPlace(url.toString(), near);
   if (!place || place.isExact || !place.name) return { url: url.toString(), ...(place ? { place } : {}) };
   const found = await findByName(userId, place.name, {
     lat: place.lat,

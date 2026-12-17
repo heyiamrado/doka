@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, View } from 'react-native';
 
+import { usePosition } from '@/features/journey';
 import {
   usePickPlace,
   usePastedSpot,
@@ -77,7 +78,8 @@ function Row({ title, detail, category, metres, isBusy, onPress }: RowProps) {
 export function PlacePicker({ places, planned, area, onPick }: Props) {
   const [query, setQuery] = useState('');
   const [session, setSession] = useState(newId);
-  const pasted = usePastedSpot(query);
+  const position = usePosition();
+  const pasted = usePastedSpot(query, position ?? area);
   const search = usePlaceSearch(pasted.isLink ? '' : query, session, area);
   const pick = usePickPlace();
   const [map, setMap] = useState<{ name?: string; start?: { lat: number; lng: number } }>();

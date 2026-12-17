@@ -44,6 +44,8 @@ export const nearbyQuery = z
 
 export const mapLink = z
   .object({
+    lat: lat.optional(),
+    lng: lng.optional(),
     url: z
       .string()
       .max(2000)
