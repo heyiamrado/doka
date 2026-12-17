@@ -31,6 +31,8 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done
 
 ## Log
 
+- 2026-12-17 — Map labels: broken Khmer text fixed by showing one English/Latin name (bundled OpenFreeMap styles, `npm run map:styles`).
+
 - 2026-12-17 — Stop picker (owner feedback): no more demo catalogue or category chips; it lists the trip's own places and search results only.
 
 - 2026-12-17 — Add stop shows a small map with a pin at the picked place (owner request); new `PlaceMap` in `@/ui`.

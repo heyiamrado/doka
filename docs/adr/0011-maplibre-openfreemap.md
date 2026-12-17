@@ -17,3 +17,6 @@ Our own Android build (ADR-0010) crashed on every map screen: `react-native-maps
 - Maps no longer work in Expo Go (MapLibre is native code not in Expo Go); the development build is the preview (ADR-0010).
 - Map look comes from OpenFreeMap styles rather than Apple/Google; POI icons follow OSM data.
 - If OpenFreeMap is ever down, swap the style URL in `base.tsx` (e.g. a self-hosted style) without touching screens.
+
+## Update 2026-12-17: Khmer labels
+MapLibre Native can't shape Khmer (and other complex scripts), and OpenFreeMap's styles print every label as Latin + local name, so Cambodian labels came out broken. The app now ships its own copies of the two styles (`assets/map/light.json`, `dark.json`) where every name label is `coalesce(name_en, name:latin, name)`: one clean English/Latin name. Regenerate with `npm run map:styles` (`scripts/map-styles.mjs`) to pick up OpenFreeMap style changes. Tiles and fonts still come from OpenFreeMap.

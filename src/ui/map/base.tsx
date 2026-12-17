@@ -1,10 +1,16 @@
-import { GeoJSONSource, Layer, type LngLat, type LngLatBounds } from '@maplibre/maplibre-react-native';
+import {
+  GeoJSONSource,
+  Layer,
+  type LngLat,
+  type LngLatBounds,
+  type StyleSpecification,
+} from '@maplibre/maplibre-react-native';
 
 import type { LatLng } from './types';
 
-const styles = {
-  light: 'https://tiles.openfreemap.org/styles/liberty',
-  dark: 'https://tiles.openfreemap.org/styles/dark',
+const styles: Record<'light' | 'dark', StyleSpecification> = {
+  light: require('../../../assets/map/light.json'),
+  dark: require('../../../assets/map/dark.json'),
 };
 
 export const mapStyle = (scheme: 'light' | 'dark') => styles[scheme];

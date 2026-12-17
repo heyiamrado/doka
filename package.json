@@ -92,7 +92,8 @@
     "postinstall": "patch-package",
     "android:dev": "expo run:android",
     "ios:dev": "expo run:ios",
-    "start:dev": "expo start --dev-client --tunnel"
+    "start:dev": "expo start --dev-client --tunnel",
+    "map:styles": "node scripts/map-styles.mjs"
   },
   "private": true,
   "jest": {
