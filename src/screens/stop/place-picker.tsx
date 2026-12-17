@@ -4,6 +4,7 @@ import { ActivityIndicator, FlatList, Pressable, StyleSheet, View } from 'react-
 import {
   usePickPlace,
   usePlaceSearch,
+  useRecentPlaces,
   type Area,
   type Place,
   type PlaceCategory,
@@ -79,9 +80,18 @@ export function PlacePicker({ places, planned, area, onPick }: Props) {
   const pick = usePickPlace();
   const [map, setMap] = useState<{ name?: string }>();
   const distanceTo = useDistanceFrom();
+  const recent = useRecentPlaces();
+  const take = (place: Place) => {
+    recent.add(place);
+    onPick(place);
+  };
   const typed = query.trim();
   const shown = places.filter((place) => planned.has(place.id) && plain(place.name).includes(plain(typed)));
-  const known = new Set(shown.map((place) => place.id));
+  const planIds = new Set(shown.map((place) => place.id));
+  const recents = recent.places.filter(
+    (place) => !planIds.has(place.id) && plain(place.name).includes(plain(typed)),
+  );
+  const known = new Set([...planIds, ...recents.map((place) => place.id)]);
   const found = (search.data ?? []).filter((suggestion) => !known.has(suggestion.id));
   const isSearching = typed.length >= 2;
 
@@ -91,7 +101,7 @@ export function PlacePicker({ places, planned, area, onPick }: Props) {
       {
         onSuccess: (place) => {
           setSession(newId());
-          onPick(place);
+          take(place);
         },
         onError: () => toast("Couldn't open that place. Please try again.", { isError: true }),
       },
@@ -143,9 +153,32 @@ export function PlacePicker({ places, planned, area, onPick }: Props) {
     );
   };
 
+  const history = () =>
+    recents.length ? (
+      <View style={styles.more}>
+        <View style={styles.title}>
+          <Text variant="caption" tone="muted">
+            Recent
+          </Text>
+          {isSearching ? null : <Button title="Clear" variant="ghost" size="sm" onPress={recent.clear} />}
+        </View>
+        {recents.map((place) => (
+          <Row
+            key={place.id}
+            title={place.name}
+            detail={`${categories[place.category].label}${place.city ? ` · ${place.city}` : ''}`}
+            category={place.category}
+            metres={distanceTo(place)}
+            onPress={() => take(place)}
+          />
+        ))}
+      </View>
+    ) : null;
+
   const more = () =>
     isSearching ? (
       <View style={styles.more}>
+        {history()}
         {results()}
         <Row
           title={`Add “${typed}” as a new place`}
@@ -186,13 +219,13 @@ export function PlacePicker({ places, planned, area, onPick }: Props) {
           </View>
         }
         ListEmptyComponent={
-          isSearching ? undefined : (
+          isSearching || recents.length ? undefined : (
             <Text tone="muted" style={styles.center}>
               Type a name, like “Kep Crab Market”.
             </Text>
           )
         }
-        ListFooterComponent={more() ?? undefined}
+        ListFooterComponent={(isSearching ? more() : history()) ?? undefined}
         renderItem={({ item }) => {
           const day = planned.get(item.id);
           return (
@@ -201,7 +234,7 @@ export function PlacePicker({ places, planned, area, onPick }: Props) {
               detail={`${categories[item.category].label}${day ? ` · Planned on day ${day}` : ''}`}
               category={item.category}
               metres={distanceTo(item)}
-              onPress={() => onPick(item)}
+              onPress={() => take(item)}
             />
           );
         }}
@@ -213,7 +246,7 @@ export function PlacePicker({ places, planned, area, onPick }: Props) {
           onClose={() => setMap(undefined)}
           onPick={(place) => {
             setMap(undefined);
-            onPick(place);
+            take(place);
           }}
         />
       ) : null}
@@ -241,6 +274,11 @@ const styles = StyleSheet.create({
   text: {
     flex: 1,
     gap: 2,
+  },
+  title: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
   },
   more: {
     gap: space.sm,

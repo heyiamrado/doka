@@ -248,6 +248,7 @@ Legs are not stored: the app splits a session's track at its check-ins (`splitLe
 | `session` | `{ userId }` | demo sign-in (no API URL) |
 | `tripwithdoka_cookie`, `tripwithdoka_session_data` | Better Auth Expo client | API session (CP12): session cookie and cached session, SecureStore |
 | `recent-currencies` | `{ codes: string[] }` | last 5 picked currencies |
+| `recent-places` | `{ byUser: Record<userId, Place[]> }` | last 14 places picked in the stop picker per account, newest first, no duplicates (`addRecent`); whole `Place` kept so picking one again needs no search or details request; cleared for that account on **Sign out**; phone only |
 | `budget-alerts` | `{ reached: Record<"tripId:category", 'ok' \| 'warning' \| 'over'> }` | show each 80 % / 100 % alert once |
 | `demo-position` | `{ teleport?: { placeId, lat, lng } }` | Dev menu "Teleport to place"; wins over the walk position |
 | `location-access` | `{ access: 'unknown' \| 'granted' \| 'denied' }` | mirrors the real foreground permission (`expo-location`, ADR-0008): `granted`; `denied` only when the system will not ask again (then the app offers Open Settings); else `unknown`. Re-read on launch and every time the app comes back to the foreground |
@@ -256,6 +257,8 @@ Legs are not stored: the app splits a session's track at its check-ins (`splitLe
 | walk (memory only) | `{ sessionId, live, total, isMoving }` | simulated walk; points flush to `tracks` every 10 |
 
 ## Change log
+
+- 2026-12-17 — New phone-only store `recent-places` (search history: last 14 picked places per account). No local DB version bump; not sent to the server.
 
 - 2026-12-17 — `PlaceSuggestion.lat?` / `lng?` (TomTom and traveller places) for distance from you; not stored. App display name DokaTrip (ids unchanged).
 

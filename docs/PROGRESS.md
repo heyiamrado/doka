@@ -31,6 +31,8 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done
 
 ## Log
 
+- 2026-12-17 — Search history: last 14 picked places per account on the phone, shown as Recent in the stop picker; saves search and details requests. Cleared on sign out.
+
 - 2026-12-17 — Renamed the app to **DokaTrip** (display name, texts, docs). Scheme `tripwithdoka://`, slug and bundle id `com.tripwithdoka.app` kept so shared invite links and installs keep working. Distance from you with colours (picker, add stop, plan), new teardrop map pin with lift-and-drop. TomTom gives no place photos, so places keep the category look (Google has photos for later).
 
 - 2026-12-17 — CP13 step 5: Pick on map (What's here? within 150 m) and traveller-added places (private → public after 2 trips use them, similar-name check, 3 reports hide, 10 a day per account). Migration `0010`.

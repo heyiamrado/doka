@@ -5,7 +5,7 @@ import { useProfile, useRemoveAvatar, useSetAvatar, useSignOut, useUpdateProfile
 import { AppError } from '@/lib/app-error';
 import { pickAvatar } from '@/lib/media';
 import { useLifetime } from '@/features/gamification';
-import { currencies, tripGroup, useTrips } from '@/features/planning';
+import { currencies, tripGroup, useTrips, useRecentPlaces } from '@/features/planning';
 import { useAppearance, type Mode } from '@/lib/appearance';
 import { usePreview } from '@/lib/preview';
 import { useResetDemo } from '@/lib/query/use-reset-demo';
@@ -54,6 +54,7 @@ export function Profile() {
   const setAvatar = useSetAvatar();
   const removeAvatar = useRemoveAvatar();
   const signOut = useSignOut();
+  const recent = useRecentPlaces();
   const reset = useResetDemo();
   const lifetime = useLifetime();
   const trips = useTrips();
@@ -173,7 +174,7 @@ export function Profile() {
           title="Sign out"
           variant="danger"
           loading={signOut.isPending}
-          onPress={() => signOut.mutate()}
+          onPress={() => signOut.mutate(undefined, { onSuccess: recent.clear })}
         />
       </View>
     </Screen>
