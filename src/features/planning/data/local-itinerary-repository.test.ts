@@ -42,4 +42,12 @@ describe('localItinerary', () => {
     await localItinerary.restoreStop(stop);
     expect(await dayIds('trip-kampot-day-1')).toEqual(['stop-kampot-1', 'stop-kampot-2', 'stop-kampot-3']);
   });
+
+  it('searches demo places by name, nearest first', async () => {
+    const found = await localItinerary.searchPlaces('market', 'session', { lat: 10.61, lng: 104.18 });
+    expect(found.length).toBeGreaterThan(1);
+    expect(found.every((item) => item.name.toLowerCase().includes('market'))).toBe(true);
+    expect(found[0]?.address).not.toBe('Paris');
+    expect(await localItinerary.place(found[0]?.id ?? '')).toMatchObject({ name: found[0]?.name });
+  });
 });

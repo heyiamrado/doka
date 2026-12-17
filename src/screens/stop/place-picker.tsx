@@ -9,7 +9,7 @@ import {
   type PlaceSuggestion,
 } from '@/features/planning';
 import { newId } from '@/lib/ids';
-import { ChipGroup, Skeleton, Text, TextField, space, toast, useTheme } from '@/ui';
+import { Skeleton, Text, TextField, space, toast, useTheme } from '@/ui';
 
 import { categories } from './category';
 import { PlaceTile } from './place-tile';
@@ -20,15 +20,13 @@ const plain = (text: string) =>
     .replace(/\p{Diacritic}/gu, '')
     .toLowerCase();
 
-const filters: { value: PlaceCategory | 'all'; label: string }[] = [
-  { value: 'all', label: 'All' },
-  ...Object.entries(categories)
-    .filter(([value]) => value !== 'other')
-    .map(([value, { label }]) => ({ value: value as PlaceCategory, label })),
-];
+const sourceOf = (id: string) => {
+  if (id.startsWith('tomtom:')) return 'TomTom';
+  if (id.startsWith('place-')) return 'demo places';
+  return 'Google';
+};
 
 type Props = {
-  city: string;
   places: Place[];
   planned: Map<string, number>;
   near?: { lat: number; lng: number; country?: string };
@@ -67,18 +65,13 @@ function Row({ title, detail, category, isBusy, onPress }: RowProps) {
   );
 }
 
-export function PlacePicker({ city, places, planned, near, onPick }: Props) {
+export function PlacePicker({ places, planned, near, onPick }: Props) {
   const [query, setQuery] = useState('');
-  const [category, setCategory] = useState<PlaceCategory | 'all'>('all');
   const [session, setSession] = useState(newId);
   const search = usePlaceSearch(query, session, near);
   const pick = usePickPlace();
   const typed = query.trim();
-  const local = places.filter((place) => plain(place.city) === plain(city) || planned.has(place.id));
-  const shown = local.filter(
-    (place) =>
-      (category === 'all' || place.category === category) && plain(place.name).includes(plain(typed)),
-  );
+  const shown = places.filter((place) => planned.has(place.id) && plain(place.name).includes(plain(typed)));
   const known = new Set(shown.map((place) => place.id));
   const found = (search.data ?? []).filter((suggestion) => !known.has(suggestion.id));
   const isSearching = typed.length >= 2;
@@ -115,7 +108,7 @@ export function PlacePicker({ city, places, planned, near, onPick }: Props) {
     return (
       <View style={styles.more}>
         <Text variant="caption" tone="muted">
-          More places · results from {found[0]?.id.startsWith('tomtom:') ? 'TomTom' : 'Google'}
+          {shown.length ? 'More places' : 'Places'} · results from {sourceOf(found[0]?.id ?? '')}
         </Text>
         {found.map((suggestion) => (
           <Row
@@ -142,7 +135,7 @@ export function PlacePicker({ city, places, planned, near, onPick }: Props) {
       ListHeaderComponent={
         <View style={styles.header}>
           <TextField
-            label={`Places in ${city}`}
+            label="Find a place"
             icon={{ ios: 'magnifyingglass', android: 'search' }}
             placeholder="Search any place"
             value={query}
@@ -150,13 +143,6 @@ export function PlacePicker({ city, places, planned, near, onPick }: Props) {
             autoCorrect={false}
             returnKeyType="search"
           />
-          {local.length > 0 ? (
-            <ChipGroup
-              options={filters}
-              selected={[category]}
-              onChange={([value]) => value && setCategory(value)}
-            />
-          ) : null}
         </View>
       }
       ListEmptyComponent={

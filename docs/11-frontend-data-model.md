@@ -247,6 +247,8 @@ Legs are not stored: the app splits a session's track at its check-ins (`splitLe
 
 ## Change log
 
+- 2026-12-17 — Demo places (`place-…`) stay in the local `places` map so old stops still show, but the stop picker no longer lists them; `localItinerary.searchPlaces` searches them by name, nearest first, in demo mode only.
+
 - 2026-12-17 — Place ids from search can start with `tomtom:` (TomTom is the first provider; Google later). No app change.
 
 - 2026-12-17 — CP13 step 4, no version bump: real place search. Picking a Google suggestion stores the `Place` in the local `places` map (`keepPlaces`); loading a trip's stops also brings the trip's places (`GET /trips/:tripId/places`). New `ItineraryRepository.searchPlaces(query, session, near?)` and `place(id, session?)`.

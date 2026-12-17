@@ -1,4 +1,5 @@
 import { generateKeyBetween, generateNKeysBetween } from 'fractional-indexing';
+import { getDistance } from 'geolib';
 
 import { AppError } from '@/lib/app-error';
 import { newId } from '@/lib/ids';
@@ -6,6 +7,12 @@ import { db } from '@/lib/local-db';
 
 import type { Day, Place, Stop } from '../domain/types';
 import type { ItineraryRepository } from './itinerary-repository';
+
+const plain = (text: string) =>
+  text
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase();
 
 const byPosition = (a: Stop, b: Stop) => (a.position < b.position ? -1 : a.position > b.position ? 1 : 0);
 
@@ -71,8 +78,14 @@ export const localItinerary: ItineraryRepository = {
     return Object.values(db.getState().places).sort((a, b) => a.name.localeCompare(b.name));
   },
 
-  async searchPlaces() {
-    return [];
+  async searchPlaces(query, _session, near) {
+    const wanted = plain(query.trim());
+    const distance = (place: Place) => (near ? getDistance(near, place) : 0);
+    return Object.values(db.getState().places)
+      .filter((place) => plain(place.name).includes(wanted))
+      .sort((a, b) => distance(a) - distance(b))
+      .slice(0, 8)
+      .map((place) => ({ id: place.id, name: place.name, address: place.city }));
   },
 
   async place(id) {

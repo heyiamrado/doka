@@ -31,6 +31,8 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done
 
 ## Log
 
+- 2026-12-17 — Stop picker (owner feedback): no more demo catalogue or category chips; it lists the trip's own places and search results only.
+
 - 2026-12-17 — Add stop shows a small map with a pin at the picked place (owner request); new `PlaceMap` in `@/ui`.
 
 - 2026-12-17 — Place search covers the destination's whole country, nearest first (owner request; 50 km was too tight: Angkor Wat was missing on a Kampot trip). Destinations carry an ISO country code.
