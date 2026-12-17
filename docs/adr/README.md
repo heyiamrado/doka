@@ -28,3 +28,4 @@
 - [ADR-0010 — Share bank receipts, read the amount on device, development build](./0010-share-receipts-and-dev-build.md)
 - [ADR-0011 — MapLibre with OpenFreeMap tiles instead of react-native-maps](./0011-maplibre-openfreemap.md)
 - [ADR-0012 — Drop badges and levels, keep points](./0012-drop-badges-and-levels.md)
+- [ADR-0013 — Express API instead of Supabase](./0013-express-backend.md) (supersedes ADR-0001)

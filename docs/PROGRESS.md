@@ -1,6 +1,6 @@
 # Progress
 
-Current checkpoint: **CP11** — task 6, the phone UX review of all Phase A screens (CP00–CP11 waiting for an on-device check)
+Current checkpoint: **CP12** — Express API and real email + password sign-in (ADR-0013). Phase A screens are built; their on-device checks (CP00–CP11) stay open and are done alongside.
 
 Tick a checkpoint only when every acceptance criterion in its file passes and the Definition of Done (doc 09) holds. Add a short note (date, anything surprising, follow-ups).
 
@@ -20,7 +20,7 @@ Order is **frontend first**, and Phase A is **UI/UX only** on demo data. See [AD
 | 09 | [Photos & legs (UI)](./checkpoints/CP09-photos-and-legs.md) | A | 🟨 | Built; web-previewed (add to past day, grid, leg detail + spend, viewer + caption, Plan moments); phone check pending (pinch, camera, map markers) |
 | 10 | [Check-ins & points (UI)](./checkpoints/CP10-check-ins-and-points.md) | A | 🟨 | Built; web-previewed (Explore no position / teleport, reasons, success, duplicate, journey check-in, dark + Reduce Motion); phone check pending |
 | 11 | [Badges, leaderboard, summary & replay (UI)](./checkpoints/CP11-badges-leaderboard-summary-replay.md) | A | 🟨 | Built; web-previewed (Points, badge celebration, Profile progress, Summary, Replay, Explore featured); phone UX review pending |
-| 12 | [Supabase & real auth](./checkpoints/CP12-backend-and-auth.md) | B | ⬜ | |
+| 12 | [Express API & real auth](./checkpoints/CP12-backend-and-auth.md) | B | 🟨 | Started 2026-12-17 (ADR-0013) |
 | 13 | [Planning sync](./checkpoints/CP13-planning-sync.md) | B | ⬜ | |
 | 14 | [Offline outbox & finance sync](./checkpoints/CP14-offline-outbox-and-finance-sync.md) | B | ⬜ | |
 | 15 | [Journey & gamification sync](./checkpoints/CP15-journey-and-gamification-sync.md) | B | ⬜ | |
@@ -31,6 +31,8 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done
 
 ## Log
 
+- 2026-12-17 — Backend rules added to `CLAUDE.md` (owner's Express rules, tightened): routes / controllers / services / middleware / schemas folders, zod `.strict()` before handlers, membership 404s, argon2 via Better Auth, `/api/v1`, error shape `{ error, code }` with a status code table, `/health` + `/health/ready`, graceful shutdown, pino with request ids, access tests for every route.
+- 2026-12-17 — Backend decision: Express API in `server/` instead of Supabase (ADR-0013 supersedes ADR-0001), chosen by the owner for flexibility. Built step by step (CP12 → CP15), locally in Docker first, then a managed Postgres in the Singapore region. Sign-in: email + password only at launch. Docs 03 / 08 / CP12 rewritten; CP13–CP17 and docs 04 / 05 / 06 / 09 / 10 carry a Supabase → Express mapping note until each is reached.
 - 2026-12-17 — Trip stories above the Trips tabs while a trip is active: a gold "★ TOP" Featured story (destination's featured places, View place button), then members' photos from the last 24 h. NEW pill on unseen; viewed ones dim and move last until they expire. Full-screen viewer with per-slide 5 s timer bars, tap next / previous, hold to pause, swipe down to close. Passport gets a guilloche security pattern; Doka moved into the machine-readable strip so it no longer overlaps text. Local DB v16.
 - 2026-12-17 — Corners tightened app-wide (radius sm 6 · md 10 · lg 14 · xl 18, was 10 / 16 / 24 / 32); pills unchanged. Profile passport gets Doka as a faint background watermark. New "Rewards · Coming soon" info pill on Profile points and the Points tab: tapping explains points will be exchangeable for rewards in a later release.
 - 2026-12-17 — Profile redesigned as a travel passport: cream ID page (photo box, NAME / EMAIL / HOME CURRENCY, machine-readable zone), big lifetime points with check-ins and trips, and a Stamps section with a tilted ink stamp per trip (tap to open). `InkStamp` extracted from the past-trip ticket and shared.

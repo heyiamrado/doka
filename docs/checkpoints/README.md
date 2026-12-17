@@ -1,6 +1,6 @@
 # Build Checkpoints
 
-**Frontend first** ([ADR-0006](../adr/0006-frontend-first-local-repositories.md), [ADR-0007](../adr/0007-ui-first-phase-a.md)): Phase A designs and builds the complete mobile UI/UX on demo data, Phase B plugs in the Supabase backend behind the same repository interfaces, Phase C hardens and ships.
+**Frontend first** ([ADR-0006](../adr/0006-frontend-first-local-repositories.md), [ADR-0007](../adr/0007-ui-first-phase-a.md)): Phase A designs and builds the complete mobile UI/UX on demo data, Phase B plugs in the Express API backend (ADR-0013) behind the same repository interfaces, Phase C hardens and ships.
 
 ```mermaid
 flowchart LR
@@ -21,7 +21,7 @@ flowchart LR
     CP10 --> CP11
   end
   subgraph B["Phase B — Backend"]
-    CP12[12 Supabase & real auth] --> CP13[13 Planning sync]
+    CP12[12 Express API & real auth] --> CP13[13 Planning sync]
     CP13 --> CP14[14 Outbox & finance sync]
     CP14 --> CP15[15 Journey & gamification sync]
   end

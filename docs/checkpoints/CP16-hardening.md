@@ -1,5 +1,7 @@
 # CP16 — Hardening: Quality, Performance, Accessibility
 
+> **2026-12-17:** the backend is the Express API (ADR-0013), not Supabase. Read Supabase terms as: RLS → `member(roles)` middleware + access tests; RPC / security definer function → API service in a transaction; Edge Function → API proxy route; Storage → private S3 bucket with presigned URLs; Realtime → Socket.IO room per trip; pgTAP → Vitest + Supertest.
+
 **Goal:** make v1 shippable.
 
 ## Read first

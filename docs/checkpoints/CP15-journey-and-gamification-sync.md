@@ -1,5 +1,7 @@
 # CP15 — Journey, Photos & Check-ins on Supabase
 
+> **2026-12-17:** the backend is the Express API (ADR-0013), not Supabase. Read Supabase terms as: RLS → `member(roles)` middleware + access tests; RPC / security definer function → API service in a transaction; Edge Function → API proxy route; Storage → private S3 bucket with presigned URLs; Realtime → Socket.IO room per trip; pgTAP → Vitest + Supertest.
+
 > **Update 2026-12-17:** badges and levels were removed (ADR-0012). Ignore the badge and level parts below; points stay.
 
 **Goal:** routes, photos and check-ins sync; server becomes the authority for points.

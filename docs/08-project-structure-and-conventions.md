@@ -15,7 +15,7 @@ trip-planner/                    (repo folder; app name TripWithDoka)
 │  │  ├─ journey/     { domain, data, hooks, ui }     sessions, track points, legs, photos, replay
 │  │  └─ gamification/{ domain, data, hooks, ui }     check-ins, points, badges, leaderboard
 │  ├─ lib/
-│  │  ├─ supabase/               client, generated types (database.types.ts)
+│  │  ├─ api/                    fetch client, auth client (Better Auth Expo)
 │  │  ├─ query/                  query client, persister, keys
 │  │  ├─ outbox/                 sqlite store, processor, handlers
 │  │  ├─ location/               LocationService facade, filters
@@ -29,11 +29,22 @@ trip-planner/                    (repo folder; app name TripWithDoka)
 │  │  ├─ map/                    map adapter + markers
 │  │  └─ *.tsx                   primitives
 │  └─ i18n/strings.ts
-├─ supabase/
-│  ├─ migrations/
-│  ├─ functions/                 edge functions (Deno)
-│  ├─ tests/                     pgTAP tests
-│  └─ seed.sql
+├─ server/                      Express API (own package.json, ADR-0013)
+│  ├─ src/
+│  │  ├─ app.ts                  express app: middleware + routes, no listen (tests import it)
+│  │  ├─ index.ts                listen + graceful shutdown
+│  │  ├─ env.ts                  zod-validated server env
+│  │  ├─ auth.ts                 Better Auth setup (argon2)
+│  │  ├─ db/                     drizzle client + schema
+│  │  ├─ routes/                 paths + middleware per resource (me.ts, trips.ts, …)
+│  │  ├─ controllers/            read parsed request → call service → send response
+│  │  ├─ services/               business rules, queries, transactions
+│  │  ├─ middleware/             auth, member(roles), validate, request id, errors
+│  │  └─ schemas/                zod request schemas
+│  ├─ test/                      Vitest + Supertest, one file per resource
+│  ├─ drizzle/                   SQL migrations (source of truth)
+│  ├─ compose.yaml               postgres + postgis (+ minio from CP15)
+│  └─ .env.example
 ├─ e2e/                          Maestro flows
 ├─ docs/                         ← you are here
 ├─ app.config.ts
@@ -67,7 +78,7 @@ Each feature exposes a public surface via `src/features/<name>/index.ts`. Other 
   - Build only what the current checkpoint needs: no speculative options, layers, helpers or "for later" code.
 - **Naming: short and obvious.** Whole words, no cryptic abbreviations (`id`, `url`, `fx` are fine). Name by what it is, not how it works: `trip`, `stops`, `useTrips`, `saveExpense`, `Avatar` — not `tripDataObj`, `handleExpenseSaveProcess`, `AvatarComponentWrapper`. Booleans read as questions: `isActive`, `hasPhotos`, `canEdit`.
 - TypeScript `strict`, `noUncheckedIndexedAccess`, no `any` outside generated types.
-- Domain layer: pure functions, no React/Expo/Supabase imports, 100 % deterministic (inject `now()` and id generator).
+- Domain layer: pure functions, no React/Expo/API-client imports, 100 % deterministic (inject `now()` and id generator).
 - Money: only via `src/domain/money.ts`. Lint rule bans `parseFloat`/`toFixed` in `finance/`.
 - Components ≤ ~150 lines; extract subcomponents/hooks beyond that.
 - Styling via theme tokens only; no raw hex colours or magic numbers in feature code.
@@ -87,8 +98,8 @@ Each feature exposes a public surface via `src/features/<name>/index.ts`. Other 
 ## Tooling
 
 - ESLint (`eslint-config-expo`) + Prettier.
-- `supabase gen types typescript --local > src/lib/supabase/database.types.ts` after each migration.
-- Scripts in `package.json`: `start`, `start:tunnel`, `lint`, `typecheck`, `test`, `db:reset`, `db:types`, `e2e`.
+- App scripts in `package.json`: `start`, `start:tunnel`, `lint`, `typecheck`, `test`, `e2e`.
+- Server scripts in `server/package.json`: `dev`, `build`, `start`, `typecheck`, `lint`, `test`, `db:generate`, `db:migrate`, `db:studio`. After changing `server/src/db/schema.ts`, run `db:generate` and commit the SQL.
 
 ## Performance
 - Judge smoothness on a **release** build (`cd android && ./gradlew assembleRelease`, or EAS `preview`), not the debug dev build: debug runs JS unoptimised with dev checks and loads it from Metro.

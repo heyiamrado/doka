@@ -1,6 +1,6 @@
 # ADR-0001 — Supabase as backend
 
-- Status: Accepted
+- Status: Superseded by [ADR-0013](./0013-express-backend.md) (2026-12-17)
 - Date: 2026-12-14
 
 ## Context

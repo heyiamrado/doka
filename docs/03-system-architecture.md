@@ -21,23 +21,24 @@ flowchart LR
     MED --> OB
   end
 
-  subgraph Supabase
-    AUTH["Auth"]
-    PG[("Postgres + PostGIS<br/>RLS")]
-    RPC["RPC functions<br/>(check_in, balances)"]
-    ST[("Storage<br/>photos, receipts")]
-    RT["Realtime"]
-    EF["Edge Functions<br/>places proxy, fx rates"]
+  subgraph API["Express API (server/)"]
+    AUTH["Better Auth<br/>email + password"]
+    ROUTES["/api/v1 routes<br/>zod + member(roles)"]
+    SVC["Services<br/>check-in, points, split"]
+    RT["Socket.IO<br/>room per trip"]
+    PROXY["Places + FX proxy"]
   end
+  PG[("Postgres + PostGIS")]
+  ST[("S3 bucket<br/>photos, receipts")]
 
   REPO --> AUTH
-  REPO --> PG
-  REPO --> RPC
-  REPO --> ST
+  REPO --> ROUTES
+  ROUTES --> SVC --> PG
+  AUTH --> PG
+  REPO -- presigned URL --> ST
   RT --> RQ
-  EF --> PLACES["Places API"]
-  EF --> FX["FX rates API"]
-  REPO --> EF
+  PROXY --> PLACES["Places API"]
+  PROXY --> FX["FX rates API"]
 ```
 
 ## Tech stack
@@ -50,7 +51,7 @@ flowchart LR
 | Client state | `zustand` | Small stores: active session, draft forms, UI | ✅ |
 | Local DB / outbox | `expo-sqlite` | Durable offline queue + cached reads | ✅ |
 | Secure storage | `expo-secure-store` | Auth tokens | ✅ |
-| Backend | Supabase (Postgres + PostGIS, Auth, Storage, Realtime, Edge Functions) | Managed, SQL, geo queries, RLS for groups — see ADR-0001 | — |
+| Backend | Express 5 API in `server/` (Better Auth, Drizzle, Socket.IO, S3 presigned uploads) on Postgres + PostGIS | Owner's choice: full control, no vendor lock-in — see ADR-0013 (supersedes ADR-0001) | — |
 | Maps | `@maplibre/maplibre-react-native` + OpenFreeMap tiles | Free, no key or card, same on iOS and Android — see ADR-0011 (replaces ADR-0003) | ❌ dev build |
 | Location | `expo-location` (foreground) ; `expo-task-manager` (background, v1.1) | | ✅ / ❌ |
 | Camera & library | `expo-image-picker` (with `exif: true`), `expo-image-manipulator` | Capture + compress, EXIF GPS | ✅ |
@@ -72,13 +73,13 @@ src/app/             ← Presentation: Expo Router routes only (thin)
 src/features/*/ui    ← Feature components
 src/features/*/hooks ← View-model hooks: compose queries, mutations, domain
 src/features/*/domain← Pure TS: entities, value objects, strategies, rules (no React, no I/O)
-src/features/*/data  ← Repositories: Supabase + SQLite access, DTO ↔ entity mappers
-src/lib/*            ← Cross-cutting infrastructure: supabase client, outbox, location, media, query client
+src/features/*/data  ← Repositories: API + SQLite access, DTO ↔ entity mappers
+src/lib/*            ← Cross-cutting infrastructure: api client, auth client, outbox, location, media, query client
 src/ui/*             ← Design system: tokens + primitives
 ```
 
 Dependency rule: **arrows only point inward**.
-`ui → hooks → domain` and `hooks → data → lib`. `domain` imports nothing from React, Supabase, or Expo.
+`ui → hooks → domain` and `hooks → data → lib`. `domain` imports nothing from React, the API client, or Expo.
 
 ## Offline-first strategy
 
@@ -118,18 +119,20 @@ LocationService (singleton)
 
 ## Security
 
-- Supabase RLS: a row is visible if `is_trip_member(trip_id)`; writes need `editor` or `owner` role where relevant (doc 05).
-- Storage policies mirror RLS using the first path segment (`trips/<tripId>/…`).
-- Check-in validation and points awarding happen **only** in a `security definer` RPC; clients cannot insert into `points_ledger`.
-- API keys for Places live in Edge Function secrets, never in the app bundle.
-- Supabase anon key is public by design; safety comes from RLS.
+- Sign-in by Better Auth (email + password, hashed, sessions in Postgres, rate limited); the app keeps the session token in SecureStore.
+- Every `/api/v1/trips/:tripId/…` route runs `member(roles)`: the caller must be a member (else **404**, so trip ids don't leak) and have `editor` / `owner` where it writes (doc 05 access table). Each route has an access test.
+- Every input is parsed by zod; unknown fields are rejected. All SQL goes through Drizzle (parameterised). Errors use one shape `{ error, code }` with matching status codes (full list: `CLAUDE.md` → Backend rules).
+- Check-in validation and points awarding happen **only** in the API's check-in service inside one transaction; there is no route that writes points directly.
+- Files: private bucket, presigned URLs valid for minutes, path `trips/<tripId>/…` checked against membership.
+- helmet, CORS allow-list, rate limits, body size limits; logs redact tokens, passwords and emails.
+- Secrets (DB URL, auth secret, Places / FX keys) live only in the server environment, never in the app bundle. The app only knows the API URL.
 
 ## Environments
 
-| Env | Supabase project | App variant |
-|-----|------------------|-------------|
-| local | `supabase start` (Docker) | Expo Go, `.env.local` |
-| staging | `trip-with-doka-staging` | EAS `preview` profile |
-| production | `trip-with-doka-prod` | EAS `production` profile |
+| Env | Backend | App variant |
+|-----|---------|-------------|
+| local | `docker compose up` in `server/` (Postgres + PostGIS, MinIO) and `npm run dev` | dev build, `.env.local` |
+| staging | API container + managed Postgres (Singapore region) | EAS `preview` profile |
+| production | same, separate database and bucket | EAS `production` profile |
 
-Config via `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_ANON_KEY` and `app.config.ts`.
+App config: `EXPO_PUBLIC_API_URL` only. Server config: `server/.env` (see `server/.env.example`), validated with zod at start.

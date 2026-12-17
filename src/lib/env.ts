@@ -1,8 +1,7 @@
 import { z } from 'zod';
 
 const envSchema = z.object({
-  supabaseUrl: z.url(),
-  supabaseAnonKey: z.string().min(1),
+  apiUrl: z.url(),
 });
 
 export type Env = z.infer<typeof envSchema>;
@@ -10,10 +9,7 @@ export type Env = z.infer<typeof envSchema>;
 type EnvSource = Record<string, string | undefined>;
 
 export function parseEnv(source: EnvSource): Env {
-  const result = envSchema.safeParse({
-    supabaseUrl: source.EXPO_PUBLIC_SUPABASE_URL,
-    supabaseAnonKey: source.EXPO_PUBLIC_SUPABASE_ANON_KEY,
-  });
+  const result = envSchema.safeParse({ apiUrl: source.EXPO_PUBLIC_API_URL });
   if (!result.success) {
     const fields = result.error.issues.map((issue) => issue.path.join('.')).join(', ');
     throw new Error(
@@ -26,9 +22,6 @@ export function parseEnv(source: EnvSource): Env {
 let cached: Env | undefined;
 
 export function env(): Env {
-  cached ??= parseEnv({
-    EXPO_PUBLIC_SUPABASE_URL: process.env.EXPO_PUBLIC_SUPABASE_URL,
-    EXPO_PUBLIC_SUPABASE_ANON_KEY: process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY,
-  });
+  cached ??= parseEnv({ EXPO_PUBLIC_API_URL: process.env.EXPO_PUBLIC_API_URL });
   return cached;
 }

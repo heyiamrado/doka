@@ -1,24 +1,27 @@
-# CP12 — Backend Foundation & Real Auth
+# CP12 — Express API Foundation & Real Auth
 
-**Phase B — backend.** Swap local repositories for Supabase ones, feature by feature. Screens and hooks must not change; if they need to, the repository interface was wrong — fix the interface.
+**Phase B — backend.** Swap local repositories for API ones, feature by feature. Screens and hooks must not change; if they need to, the repository interface was wrong — fix the interface.
 
-**Goal:** Supabase running locally with base schema; real sign-up / sign-in.
+**Goal:** the Express API running locally on Postgres + PostGIS; real email + password sign-up / sign-in on the phone.
 
 ## Read first
-- [ADR-0001 Supabase](../adr/0001-supabase-backend.md), [ADR-0006](../adr/0006-frontend-first-local-repositories.md)
+- [ADR-0013 Express API](../adr/0013-express-backend.md), [ADR-0006](../adr/0006-frontend-first-local-repositories.md)
 - [03 System architecture → Security, Environments](../03-system-architecture.md)
-- [05 Database schema → Conventions, Extensions, profiles, RLS helpers](../05-database-schema.md)
+- [05 Database schema → Conventions, profiles](../05-database-schema.md)
+- [08 Project structure → server/](../08-project-structure-and-conventions.md)
 
 ## Tasks
-1. Supabase CLI; `supabase init`; `supabase start` (Docker Desktop with WSL integration).
-2. Migration `0001_base`: extensions, enums, `set_updated_at`, `profiles` + trigger on `auth.users`, RLS.
-3. Scripts `db:reset`, `db:types`; generate `database.types.ts`.
-4. `src/lib/supabase/client.ts` with `expo-secure-store` storage, auto refresh tied to AppState.
-5. `SupabaseAuthRepository`, `SupabaseProfileRepository`; switch them on in `src/lib/repositories.ts`.
-6. Phone access to local Supabase via LAN IP or tunnel; document the command in `README.md`.
-7. pgTAP: user can read/update only own profile.
+1. `server/` package: TypeScript strict, Express 5, zod env, helmet, CORS allow-list, rate limit, pino, error handler, `GET /health`.
+2. `server/compose.yaml`: Postgres 17 + PostGIS for dev and a separate test database.
+3. Drizzle schema + first migration: `postgis` extension, Better Auth tables, `profiles` (display name, home currency).
+4. Better Auth: email + password (min 8 chars), sessions in Postgres, Expo plugin; a profile row is created on sign-up.
+5. `GET /api/v1/me`, `PATCH /api/v1/me` (name, home currency) behind auth.
+6. App: `src/lib/api` client with `@better-auth/expo` (session in SecureStore); `ApiAuthRepository`, `ApiProfileRepository`; switch them on in `src/lib/repositories.ts`; `EXPO_PUBLIC_API_URL`.
+7. Phone reaches the local API through `adb reverse tcp:3000 tcp:3000` (USB) or the PC's LAN IP; documented in `README.md`.
+8. Tests (Vitest + Supertest on the test database): sign-up, sign-in, wrong password, rate limit, `/api/v1/me` needs a session, a user can't read or change another user's profile.
 
 ## Acceptance criteria
-- [ ] Real sign-up creates a profile row; session persists across restarts.
+- [ ] Real sign-up creates a user and a profile row; the session survives an app restart; sign-out clears it.
+- [ ] Wrong password and unknown email get the same error; repeated attempts are rate limited.
 - [ ] Other features still run on local repositories without errors.
-- [ ] `supabase test db` passes.
+- [ ] `npm test` passes in `server/` and in the app.
