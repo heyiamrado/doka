@@ -53,7 +53,7 @@ export const apiTrips: TripRepository = {
 
   async remove(id) {
     await request<void>(path(id), json('DELETE'));
-    await dropTrip(id);
+    dropTrip(id);
   },
 
   async members(tripId) {

@@ -144,6 +144,39 @@ describe('/api/v1/trips', () => {
     expect((await api().delete(`/api/v1/trips/${trip.id}`).set('Cookie', viewer)).status).toBe(403);
     expect((await api().delete(`/api/v1/trips/${trip.id}`).set('Cookie', owner.cookie)).status).toBe(204);
     expect((await api().get(`/api/v1/trips/${trip.id}`).set('Cookie', owner.cookie)).status).toBe(404);
+  });
+});
+
+describe('deleting a trip', () => {
+  it('removes the trip with its members and days for everyone', async () => {
+    const owner = await signUp();
+    const trip = await createTrip(owner.cookie, sampleTrip({ guests: ['Mina'] }));
+    const friend = await signUp();
+    await joinTrip(friend.cookie, trip.inviteCode);
+    expect((await api().delete(`/api/v1/trips/${trip.id}`).set('Cookie', owner.cookie)).status).toBe(204);
+
+    expect((await api().get('/api/v1/trips').set('Cookie', friend.cookie)).body).toEqual([]);
+    expect((await api().get(`/api/v1/trips/${trip.id}`).set('Cookie', owner.cookie)).status).toBe(404);
+    const counts = await pool.query<{ trips: number; members: number }>(
+      'select (select count(*)::int from trips where id = $1) as trips, (select count(*)::int from trip_members where trip_id = $1) as members',
+      [trip.id],
+    );
+    expect(counts.rows[0]).toEqual({ trips: 0, members: 0 });
     expect(await datesOf(trip.id)).toEqual([]);
+  });
+
+  it('retires the invite code forever', async () => {
+    const { cookie } = await signUp();
+    const trip = await createTrip(cookie);
+    await api().delete(`/api/v1/trips/${trip.id}`).set('Cookie', cookie);
+    const { rows } = await pool.query('select code from invite_codes where code = $1', [trip.inviteCode]);
+    expect(rows).toHaveLength(1);
+    expect((await joinTrip(cookie, trip.inviteCode)).status).toBe(404);
+    const reuse = pool.query('insert into invite_codes (code) values ($1)', [trip.inviteCode]);
+    await expect(reuse).rejects.toThrow(/invite_codes_pkey/);
+    const unknown = pool.query(
+      "insert into trips (id, name, destination, start_date, end_date, currency, invite_code, created_by) select gen_random_uuid(), 'x', 'x', '2027-01-01', '2027-01-01', 'USD', 'NOPE23', id from users limit 1",
+    );
+    await expect(unknown).rejects.toThrow(/invite_codes/);
   });
 });

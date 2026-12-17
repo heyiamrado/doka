@@ -36,6 +36,20 @@
       "when": 1797481016493,
       "tag": "0004_trips",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797481764136,
+      "tag": "0005_soft_delete_and_invite_codes",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797481923327,
+      "tag": "0006_drop_soft_delete",
+      "breakpoints": true
     }
   ]
 }

@@ -1,3 +1,4 @@
+import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
 
 import { api, createTrip, joinTrip, memberIdOf, signUp, userIdOf } from './helpers.js';
@@ -80,5 +81,25 @@ describe('/api/v1/trips/:tripId/members', () => {
           .send({ name: 'X' })
       ).status,
     ).toBe(404);
+  });
+
+  it('shows each traveller’s profile photo', async () => {
+    const owner = await signUp();
+    const image = await sharp({ create: { width: 64, height: 64, channels: 3, background: '#2A5CF2' } })
+      .png()
+      .toBuffer();
+    await api().post('/api/v1/me/avatar').set('Cookie', owner.cookie).attach('avatar', image, 'me.png');
+    const trip = await createTrip(owner.cookie, {
+      name: 'Kep',
+      destination: 'Kep',
+      startDate: '2027-02-01',
+      endDate: '2027-02-02',
+      currency: 'USD',
+      guests: ['Mina'],
+    });
+    const response = await api().get(`/api/v1/trips/${trip.id}/members`).set('Cookie', owner.cookie);
+    const [me, guest] = response.body as { photo?: string }[];
+    expect(me?.photo).toMatch(/^http.*avatars\/.*\.webp\?/);
+    expect(guest?.photo).toBeUndefined();
   });
 });

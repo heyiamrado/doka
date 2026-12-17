@@ -78,7 +78,7 @@ export function Members({
             key={member.id}
             title={isMe ? `${member.name} (you)` : member.name}
             subtitle={member.userId ? undefined : 'Guest'}
-            leading={<Avatar name={member.name} size={36} />}
+            leading={<Avatar name={member.name} photo={member.photo} size={36} />}
             trailing={
               <Pill label={roleLabel[member.role]} tone={member.role === 'owner' ? 'primary' : 'neutral'} />
             }

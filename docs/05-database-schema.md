@@ -4,6 +4,10 @@
 >
 > **2026-12-17 (CP13 step 1):** `trips`, `trip_members` and `days` are live in `server/src/db/schema.ts` (migration `0004_trips`). Differences from the sketch below: `trips.destination text` (a place link comes with real place search), `trips.currency`, `trips.budget_minor`, `trips.origin_name` + `trips.origin geometry(Point,4326)` (stored as lng/lat; cast to geography for distances); trip ids may come from the client (idempotent create); invite codes are 6 characters from `A–Z 2–9` without `I O 0 1`, made by the server; a trip lasts at most 90 days; a partial unique index allows exactly one owner per trip; `trip_members.user_id` cascades on user delete; members list owner first. Access is the API's `member(roles)` middleware (non-member → 404, wrong role → 403), not RLS. Migration `0000` never created PostGIS (its statement sat on a comment line); `0004` now does.
 >
+> **Invite codes never repeat:** `invite_codes (code text primary key, created_at)` is a ledger of every code ever issued (migration `0005`); `trips.invite_code` references it. A new code is claimed by inserting into the ledger (`on conflict do nothing`, retried), and ledger rows are never deleted, so a code can't be given to another trip even after its trip is deleted.
+>
+> **Deleting a trip is a hard delete** (owner decision 2026-12-17): `trip_members` and `days` go with it (`on delete cascade`), and every later trip table (stops, expenses, photos, check-ins…) must also reference `trips` with `on delete cascade`. Stored photo files in S3 must be removed by the service when those tables arrive. A soft-delete column was tried and dropped again (migrations `0005` add, `0006` drop).
+>
 > **2026-12-17:** the backend is the Express API (ADR-0013), not Supabase. Read Supabase terms as: RLS → `member(roles)` middleware + access tests; RPC / security definer function → API service in a transaction; Edge Function → API proxy route; Storage → private S3 bucket with presigned URLs; Realtime → Socket.IO room per trip; pgTAP → Vitest + Supertest.
 
 > **Update 2026-12-17:** badges and levels were removed (ADR-0012). Ignore the badge and level parts below; points stay.

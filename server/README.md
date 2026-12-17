@@ -41,15 +41,15 @@ Tests run against the `doka_test` database (migrated and emptied before each run
 | POST | `/api/v1/trips` | session | `{ id?, name, destination, startDate, endDate, currency, status?, budget?, origin?, guests? }` → 201; same `id` again returns the same trip; ≤ 90 days |
 | GET | `/api/v1/trips/:tripId` | member | |
 | PATCH | `/api/v1/trips/:tripId` | owner, editor | any trip field, `budget` / `origin` may be `null`; days follow the dates |
-| DELETE | `/api/v1/trips/:tripId` | owner | 204 |
-| GET | `/api/v1/trips/:tripId/members` | member | owner first; `name` from the account or the guest name |
+| DELETE | `/api/v1/trips/:tripId` | owner | 204; permanent, removes members and days with it |
+| GET | `/api/v1/trips/:tripId/members` | member | owner first; `name` from the account or the guest name; `photo` = 1 h signed link when the traveler has one |
 | POST | `/api/v1/trips/:tripId/members` | owner, editor | `{ name }` adds a guest → 201 |
 | PATCH | `/api/v1/trips/:tripId/members/:memberId` | owner | `{ role: 'editor' \| 'viewer' }`; the owner can't change (403 `owner_locked`) |
 | DELETE | `/api/v1/trips/:tripId/members/:memberId` | owner | 204; not the owner |
 | GET | `/api/v1/invites/:code` | session | `{ trip, members }` preview without budget or starting point |
 | POST | `/api/v1/invites/:code/join` | session | joins as editor (again = no change) |
 
-Trip routes answer 404 to anyone who isn't a member (the trip's existence isn't revealed) and 403 when a member's role can't do the action. Invite lookups: 30 per 10 minutes per address.
+Trip routes answer 404 to anyone who isn't a member (the trip's existence isn't revealed) and 403 when a member's role can't do the action. Invite lookups: 30 per 10 minutes per address. Invite codes come from the `invite_codes` ledger and are never reissued, even after a trip is deleted.
 
 `/api/auth/*` is Better Auth's; its errors use Better Auth's shape `{ code, message }`. Everything under `/api/v1` uses `{ error, code }`.
 

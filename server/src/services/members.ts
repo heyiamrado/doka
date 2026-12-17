@@ -3,6 +3,7 @@ import { and, asc, desc, eq } from 'drizzle-orm';
 import { db } from '../db/client.js';
 import { tripMember, user } from '../db/schema.js';
 import { AppError, notFound } from '../errors.js';
+import { link } from '../storage.js';
 
 type Role = (typeof tripMember.$inferSelect)['role'];
 
@@ -13,6 +14,7 @@ type Row = {
   guestName: string | null;
   role: Role;
   name: string | null;
+  image: string | null;
 };
 
 const columns = {
@@ -22,11 +24,13 @@ const columns = {
   guestName: tripMember.guestName,
   role: tripMember.role,
   name: user.name,
+  image: user.image,
 };
 
-const present = ({ guestName, name, userId, ...row }: Row) => ({
+const present = async ({ guestName, name, userId, image, ...row }: Row) => ({
   ...row,
   ...(userId ? { userId } : {}),
+  ...(image ? { photo: await link(image) } : {}),
   name: name ?? guestName ?? 'Traveler',
 });
 
@@ -46,7 +50,7 @@ export async function list(tripId: string) {
     .where(eq(tripMember.tripId, tripId))
     .orderBy(desc(eq(tripMember.role, 'owner')), asc(tripMember.joinedAt), asc(tripMember.id))
     .limit(200);
-  return rows.map(present);
+  return Promise.all(rows.map(present));
 }
 
 export async function addGuest(tripId: string, name: string) {
@@ -58,7 +62,7 @@ export async function addGuest(tripId: string, name: string) {
     role: tripMember.role,
   });
   if (!row) throw new AppError(500, 'internal', 'Could not add the guest');
-  return present({ ...row, name: null });
+  return present({ ...row, name: null, image: null });
 }
 
 async function editable(tripId: string, memberId: string) {

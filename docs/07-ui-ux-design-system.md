@@ -71,7 +71,7 @@ Groups `(auth)` and `(app)` have no layout of their own: every route is a screen
 ### Trip header & settings
 - Trip screen title is the trip name; above the section tabs: destination, dates (plus a status pill only when the trip is not in progress), member avatars (tap → settings).
 - Section tabs: Plan · Budget · Split · Journey · Points as plain text tabs of equal width over a hairline; the active one is semibold with a 2 px primary underline. Five labels fit on one line, unlike the old pill control.
-- Settings: editable info (name, destination, dates, currency, budget, Save), status with the next action (Start / Complete / Archive / Restore), invite card (big code, Copy, Share), travelers with role pills (owner can toggle viewer / editor or remove), add guest, Delete trip (owner, confirmation). Viewers see read-only rows and no actions.
+- Settings: editable info (name, destination, dates, currency, budget, Save), status with the next action (Start / Complete / Archive / Restore), invite card (big code, Copy, Share), travelers with their profile photo (initials when none) and role pills (owner can toggle viewer / editor or remove), add guest, **Delete trip** (owner only). Delete always asks first: “Delete “Kampot by the river”?” / “This permanently deletes the plan, expenses, budget, photos, check-ins and travelers for everyone in the trip. It can’t be undone.” with **Cancel** and a red **Delete for everyone**; afterwards back to Trips and a “… deleted” toast. No undo. Viewers see read-only rows and no actions.
 
 ### Join trip
 - `/join` and `/join/<code>`: code field with Paste, live trip preview (stamp, dates, avatars), Join / Open trip / Sign in to join.

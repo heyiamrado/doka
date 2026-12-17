@@ -8,6 +8,8 @@ import { db, type MemberRecord, type Tables } from '@/lib/local-db';
 import type { Day, Member, Trip } from '../domain/types';
 import type { TripRepository } from './trip-repository';
 
+const live = () => Object.values(db.getState().trips);
+
 const find = (id: string) => {
   const trip = db.getState().trips[id];
   if (!trip) throw new AppError('not-found', 'Trip not found.');
@@ -53,13 +55,12 @@ export const keepTrip = (trip: Trip) => {
 
 export const localTrips: TripRepository = {
   async list(userId) {
-    const { trips, members } = db.getState();
     const ids = new Set(
-      Object.values(members)
+      Object.values(db.getState().members)
         .filter((member) => member.userId === userId)
         .map((member) => member.tripId),
     );
-    return Object.values(trips)
+    return live()
       .filter((trip) => ids.has(trip.id))
       .sort((a, b) => a.startDate.localeCompare(b.startDate));
   },
@@ -70,7 +71,7 @@ export const localTrips: TripRepository = {
 
   async findByCode(code) {
     const wanted = code.trim().toUpperCase();
-    const trip = Object.values(db.getState().trips).find((item) => item.inviteCode === wanted);
+    const trip = live().find((item) => item.inviteCode === wanted);
     return trip ? { trip, members: await localTrips.members(trip.id) } : null;
   },
 
@@ -102,12 +103,8 @@ export const localTrips: TripRepository = {
   },
 
   async remove(id) {
-    db.setState((state) => ({
-      trips: without(state.trips, (trip) => trip.id !== id),
-      members: without(state.members, (member) => member.tripId !== id),
-      days: without(state.days, (day) => day.tripId !== id),
-      stops: without(state.stops, (stop) => stop.tripId !== id),
-    }));
+    find(id);
+    dropTrip(id);
   },
 
   async members(tripId) {
@@ -156,9 +153,44 @@ export const keepMembers = (tripId: string, members: Member[]) =>
     members: {
       ...without(state.members, (member) => member.tripId !== tripId),
       ...Object.fromEntries(
-        members.map(({ name, ...member }) => [member.id, { ...member, guestName: name }]),
+        members.map((member) => [
+          member.id,
+          {
+            id: member.id,
+            tripId: member.tripId,
+            userId: member.userId,
+            role: member.role,
+            guestName: member.name,
+          },
+        ]),
       ),
     },
   }));
 
-export const dropTrip = (id: string) => localTrips.remove(id);
+export function dropTrip(id: string) {
+  db.setState((state) => {
+    const other = <T extends { tripId: string }>(item: T) => item.tripId !== id;
+    const sessions = Object.values(state.sessions).filter((session) => session.tripId === id);
+    const expenses = new Set(
+      Object.values(state.expenses)
+        .filter((expense) => !other(expense))
+        .map((e) => e.id),
+    );
+    return {
+      trips: without(state.trips, (trip) => trip.id !== id),
+      members: without(state.members, other),
+      days: without(state.days, other),
+      stops: without(state.stops, other),
+      expenses: without(state.expenses, other),
+      shares: without(state.shares, (share) => !expenses.has(share.expenseId)),
+      settlements: without(state.settlements, other),
+      budgets: without(state.budgets, other),
+      sessions: without(state.sessions, other),
+      tracks: Object.fromEntries(
+        Object.entries(state.tracks).filter(([key]) => !sessions.some((session) => session.id === key)),
+      ),
+      checkIns: without(state.checkIns, other),
+      photos: without(state.photos, other),
+    };
+  });
+}

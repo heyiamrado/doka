@@ -88,6 +88,11 @@ export const tripStatus = pgEnum('trip_status', ['planning', 'active', 'complete
 
 export const memberRole = pgEnum('member_role', ['owner', 'editor', 'viewer']);
 
+export const inviteCode = pgTable('invite_codes', {
+  code: text('code').primaryKey(),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
 export const trip = pgTable(
   'trips',
   {
@@ -98,7 +103,10 @@ export const trip = pgTable(
     endDate: date('end_date', { mode: 'string' }).notNull(),
     currency: char('currency', { length: 3 }).notNull(),
     status: tripStatus('status').notNull().default('planning'),
-    inviteCode: text('invite_code').notNull().unique(),
+    inviteCode: text('invite_code')
+      .notNull()
+      .unique()
+      .references(() => inviteCode.code),
     budget: bigint('budget_minor', { mode: 'number' }),
     originName: text('origin_name'),
     origin: geometry('origin', { type: 'point', mode: 'xy', srid: 4326 }),

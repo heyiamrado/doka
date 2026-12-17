@@ -30,6 +30,7 @@ export type Member = {
   userId?: string;
   name: string;
   role: Role;
+  photo?: string;
 };
 
 export type TripInput = {

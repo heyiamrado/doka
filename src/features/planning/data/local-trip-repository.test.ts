@@ -60,7 +60,22 @@ describe('localTrips', () => {
 
   it('removes a trip and everything in it', async () => {
     await localTrips.remove('trip-kampot');
+    const state = db.getState();
+    const linked = [
+      state.members,
+      state.days,
+      state.stops,
+      state.expenses,
+      state.budgets,
+      state.sessions,
+      state.checkIns,
+      state.photos,
+    ]
+      .flatMap((table) => Object.values(table))
+      .filter((item) => item.tripId === 'trip-kampot');
     expect(await localTrips.list(demoUserId)).toHaveLength(2);
+    await expect(localTrips.get('trip-kampot')).rejects.toMatchObject({ code: 'not-found' });
+    expect(linked).toEqual([]);
     expect(await localItinerary.stops('trip-kampot')).toHaveLength(0);
   });
 });

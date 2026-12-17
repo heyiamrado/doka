@@ -12,7 +12,7 @@ import { createJourney } from './journey';
 import { createMoney } from './money';
 import { places } from './places';
 
-export type MemberRecord = Omit<Member, 'name'> & { guestName?: string };
+export type MemberRecord = Omit<Member, 'name' | 'photo'> & { guestName?: string };
 
 export type Tables = {
   profiles: Record<string, Profile>;

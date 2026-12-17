@@ -4,7 +4,7 @@ import { addDays, differenceInCalendarDays, format, parseISO } from 'date-fns';
 import { and, asc, eq, notInArray } from 'drizzle-orm';
 
 import { db } from '../db/client.js';
-import { day, trip, tripMember } from '../db/schema.js';
+import { day, inviteCode, trip, tripMember } from '../db/schema.js';
 import { AppError, notFound } from '../errors.js';
 import { dateMessage, fits, type NewTrip, type TripChanges } from '../schemas/trips.js';
 
@@ -74,14 +74,14 @@ export async function find(id: string) {
   return present(await load(db, id));
 }
 
-async function insert(tx: Tx, values: Omit<typeof trip.$inferInsert, 'inviteCode'>) {
+async function claimCode(tx: Tx) {
   for (let attempt = 0; attempt < 5; attempt += 1) {
-    const [row] = await tx
-      .insert(trip)
-      .values({ ...values, inviteCode: newCode() })
-      .onConflictDoNothing({ target: trip.inviteCode })
+    const [claimed] = await tx
+      .insert(inviteCode)
+      .values({ code: newCode() })
+      .onConflictDoNothing()
       .returning();
-    if (row) return row;
+    if (claimed) return claimed.code;
   }
   throw new AppError(500, 'internal', 'Could not create an invite code');
 }
@@ -93,7 +93,11 @@ export async function create(userId: string, { id = randomUUID(), guests, origin
       if (existing.createdBy !== userId) throw new AppError(409, 'id_taken', 'This trip id is already used');
       return present(existing);
     }
-    const row = await insert(tx, { ...fields, ...place(origin), id, createdBy: userId });
+    const [row] = await tx
+      .insert(trip)
+      .values({ ...fields, ...place(origin), id, createdBy: userId, inviteCode: await claimCode(tx) })
+      .returning();
+    if (!row) throw new AppError(500, 'internal', 'Could not create the trip');
     await tx
       .insert(tripMember)
       .values([

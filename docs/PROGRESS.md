@@ -31,6 +31,8 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done
 
 ## Log
 
+- 2026-12-17 — CP13 follow-ups (owner requests): deleting a trip removes everything linked to it, server and phone, after a clear confirmation (“Delete for everyone”, can’t be undone); invite codes are never reused (ledger table); traveler lists and avatar stacks show profile photos.
+
 - 2026-12-17 — CP13 step 1: trips, members and invites on the Express API (Drizzle tables `trips`, `trip_members`, `days`; role checks; idempotent create; 90-day limit; invite code rate limit; 55 API tests). App uses it when the API is on and mirrors trips + members locally for screens not moved yet. Found and fixed: PostGIS was never created by migration `0000` (comment line); `0004` creates it. Trips: the floating **New trip** button hides while the open segment is empty, so there's only one button (user report).
 
 - 2026-12-17 — CP12 done: owner confirmed on the Android phone — sign up, Make it yours (username + photo upload), app restart keeps the session, sign out and sign in again. Next: CP13 step 1, trips and members on the API.

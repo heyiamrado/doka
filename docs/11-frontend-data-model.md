@@ -240,6 +240,8 @@ Legs are not stored: the app splits a session's track at its check-ins (`splitLe
 
 ## Change log
 
+- 2026-12-17 — CP13, no version bump: `Member.photo?` (signed link to the traveler's profile photo, from the API; not stored in the local copy). Deleting a trip removes it and everything linked to it on the phone too: members, days, stops, expenses and their shares, settlements, budgets, journey sessions and tracks, check-ins and photos (it used to leave money, journey and points rows behind).
+
 - 2026-12-17 — CP13 step 1, no version bump: with the API on, trips and members come from the server; the app keeps a copy of each loaded trip (and its local days) and of each loaded member list in the local DB so screens still on local data (plan, money, journey) keep working. Copied members store the display name in `guestName`. `findByCode` returns `{ trip, members }` (the invite preview: no `budget`, no `origin`). Trip ids are made on the phone and sent with the create, so a retried create doesn't duplicate.
 
 - 2026-12-17 — v17 (reseed): `Profile.username` and `Profile.avatarUrl`. Demo profiles get usernames (`jane.traveler`, `sokdara`, `mina.park`, `lena.h`, `arun.m`, `sofia.reyes`). Server: `users.username` (unique, migration `0003_username`); `users.image` now stores the avatar object key and `GET /api/v1/me` returns `{ id, name, email, username, homeCurrency, avatarUrl }`.

@@ -9,7 +9,7 @@ import {
   useSetTripStatus,
   useTrip,
 } from '@/features/planning';
-import { Button, Card, EmptyState, Pill, Screen, Skeleton, Text } from '@/ui';
+import { Button, Card, EmptyState, Pill, Screen, Skeleton, Text, toast } from '@/ui';
 
 import { statusLabel } from '../trip-header';
 import { Info } from './info';
@@ -40,13 +40,19 @@ export function TripSettings({ tripId }: { tripId: string }) {
   const confirmDelete = () =>
     Alert.alert(
       `Delete “${data.name}”?`,
-      'Plans, expenses and photos for this trip will be removed for everyone.',
+      'This permanently deletes the plan, expenses, budget, photos, check-ins and travelers for everyone in the trip. It can’t be undone.',
       [
         { text: 'Cancel', style: 'cancel' },
         {
-          text: 'Delete',
+          text: 'Delete for everyone',
           style: 'destructive',
-          onPress: () => remove.mutate(tripId, { onSuccess: () => router.dismissTo('/') }),
+          onPress: () =>
+            remove.mutate(tripId, {
+              onSuccess: () => {
+                router.dismissTo('/');
+                toast(`“${data.name}” deleted`);
+              },
+            }),
         },
       ],
     );
