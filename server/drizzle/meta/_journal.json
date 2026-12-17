@@ -71,6 +71,13 @@
       "when": 1797483423411,
       "tag": "0009_places",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797491220581,
+      "tag": "0010_traveller_places",
+      "breakpoints": true
     }
   ]
 }

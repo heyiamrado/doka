@@ -1,3 +1,5 @@
+import { getDistance } from 'geolib';
+
 import { env } from '../../env.js';
 import { AppError, notFound } from '../../errors.js';
 import { categoryOf, type Provider } from './provider.js';
@@ -8,6 +10,15 @@ type Suggestions = {
       placeId: string;
       structuredFormat?: { mainText?: { text: string }; secondaryText?: { text: string } };
     };
+  }[];
+};
+
+type Nearby = {
+  places?: {
+    id: string;
+    displayName?: { text: string };
+    shortFormattedAddress?: string;
+    location?: { latitude: number; longitude: number };
   }[];
 };
 
@@ -59,6 +70,34 @@ export const google: Provider = {
               id: placePrediction.placeId,
               name: placePrediction.structuredFormat?.mainText?.text ?? '',
               address: placePrediction.structuredFormat?.secondaryText?.text ?? '',
+            },
+          ]
+        : [],
+    );
+  },
+
+  async nearby(spot, radius) {
+    const result = await call<Nearby>(
+      '/places:searchNearby',
+      'places.id,places.displayName,places.shortFormattedAddress,places.location',
+      {
+        method: 'POST',
+        body: JSON.stringify({
+          locationRestriction: { circle: { center: { latitude: spot.lat, longitude: spot.lng }, radius } },
+          maxResultCount: 10,
+          rankPreference: 'DISTANCE',
+          languageCode: 'en',
+        }),
+      },
+    );
+    return (result.places ?? []).flatMap((found) =>
+      found.displayName && found.location
+        ? [
+            {
+              id: found.id,
+              name: found.displayName.text,
+              address: found.shortFormattedAddress ?? '',
+              distance: getDistance(spot, { lat: found.location.latitude, lng: found.location.longitude }),
             },
           ]
         : [],

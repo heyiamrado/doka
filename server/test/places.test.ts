@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { categoryOf } from '../src/services/places/index.js';
-import { api, createTrip, signUp } from './helpers.js';
+import { api, createTrip, joinTrip, sampleTrip, signUp } from './helpers.js';
 import { db } from '../src/db/client.js';
 import { place, placesUsage } from '../src/db/schema.js';
 import { env } from '../src/env.js';
@@ -218,5 +218,169 @@ describe('TomTom places', () => {
     expect(categoryOf(['IMPORTANT_TOURIST_ATTRACTION'])).toBe('landmark');
     expect(categoryOf(['SCENIC_PANORAMIC_VIEW'])).toBe('viewpoint');
     expect(categoryOf(['BEACH'])).toBe('nature');
+  });
+});
+
+const kep = { lat: 10.4833, lng: 104.3167 };
+const stall = { name: 'Kep Crab Market', category: 'food', city: 'Kep', ...kep };
+
+const add = (cookie: string[], body: Record<string, unknown> = stall) =>
+  api().post('/api/v1/places').set('Cookie', cookie).send(body);
+
+async function planIn(cookie: string[], placeId: string) {
+  const trip = await createTrip(cookie, sampleTrip({ name: `Trip ${randomUUID().slice(0, 4)}` }));
+  const days = (await api().get(`/api/v1/trips/${trip.id}/days`).set('Cookie', cookie)).body as {
+    id: string;
+  }[];
+  await api()
+    .post(`/api/v1/trips/${trip.id}/stops`)
+    .set('Cookie', cookie)
+    .send({ dayId: days[0]?.id, placeId });
+  return trip;
+}
+
+describe('traveller places', () => {
+  beforeEach(() => {
+    env.PLACES_PROVIDER = 'tomtom';
+    google.mockReturnValue({ body: { results: [] } });
+  });
+
+  it('needs a session', async () => {
+    expect((await api().post('/api/v1/places').send(stall)).status).toBe(401);
+    expect((await api().get('/api/v1/places/nearby?lat=1&lng=1')).status).toBe(401);
+  });
+
+  it('adds a private place with a doka id, once per id', async () => {
+    const { cookie } = await signUp();
+    const id = randomUUID();
+    const first = await add(cookie, { ...stall, id });
+    expect(first.status).toBe(201);
+    expect(first.body).toEqual({ id: `doka:${id}`, ...stall, radius: 50 });
+    expect((await add(cookie, { ...stall, id })).body.id).toBe(`doka:${id}`);
+    const other = await signUp();
+    expect((await add(other.cookie, { ...stall, id })).status).toBe(409);
+  });
+
+  it('rejects bad input', async () => {
+    const { cookie } = await signUp();
+    expect((await add(cookie, { ...stall, category: 'casino' })).status).toBe(400);
+    expect((await add(cookie, { ...stall, name: 'K' })).status).toBe(400);
+    expect((await add(cookie, { ...stall, lat: 120 })).status).toBe(400);
+    expect((await add(cookie, { ...stall, status: 'public' })).status).toBe(400);
+  });
+
+  it('shows a private place to its maker and their trip mates only, then to everyone once two trips use it', async () => {
+    const maker = await signUp();
+    const created = (await add(maker.cookie)).body as { id: string };
+    const stranger = await signUp();
+    const path = `/api/v1/places/${created.id}`;
+    expect((await api().get(path).set('Cookie', maker.cookie)).status).toBe(200);
+    expect((await api().get(path).set('Cookie', stranger.cookie)).status).toBe(404);
+
+    const trip = await planIn(maker.cookie, created.id);
+    const mate = await signUp();
+    await joinTrip(mate.cookie, trip.inviteCode);
+    expect((await api().get(path).set('Cookie', mate.cookie)).status).toBe(200);
+    expect((await api().get(path).set('Cookie', stranger.cookie)).status).toBe(404);
+
+    await planIn(mate.cookie, created.id);
+    expect((await api().get(path).set('Cookie', stranger.cookie)).status).toBe(200);
+  });
+
+  it('lists traveller places first in search, without the same name twice', async () => {
+    const { cookie } = await signUp();
+    const created = (await add(cookie)).body as { id: string };
+    google.mockReturnValue({
+      body: {
+        results: [
+          { id: 'a1', poi: { name: 'Kep Crab Market' }, address: { freeformAddress: 'Kep' } },
+          { id: 'b2', poi: { name: 'Crab House' }, address: { freeformAddress: 'Kep' } },
+        ],
+      },
+    });
+    const response = await api()
+      .get('/api/v1/places/search?q=crab&lat=10.48&lng=104.31')
+      .set('Cookie', cookie);
+    expect(response.body).toEqual([
+      { id: created.id, name: 'Kep Crab Market', address: 'Kep' },
+      { id: 'tomtom:b2', name: 'Crab House', address: 'Kep' },
+    ]);
+  });
+
+  it('finds a similar place nearby before adding a duplicate', async () => {
+    const { cookie } = await signUp();
+    await add(cookie);
+    const close = await api()
+      .get(`/api/v1/places/similar?name=kep stall markets&lat=${kep.lat + 0.0005}&lng=${kep.lng}`)
+      .set('Cookie', cookie);
+    expect(close.body.map((item: { name: string }) => item.name)).toEqual(['Kep Crab Market']);
+    const far = await api()
+      .get(`/api/v1/places/similar?name=kep stall market&lat=${kep.lat + 0.05}&lng=${kep.lng}`)
+      .set('Cookie', cookie);
+    expect(far.body).toEqual([]);
+  });
+
+  it('lists what is around a map pin, nearest first', async () => {
+    const { cookie } = await signUp();
+    const created = (await add(cookie)).body as { id: string };
+    google.mockReturnValue({
+      body: {
+        results: [
+          {
+            id: 'far',
+            dist: 120.4,
+            poi: { name: 'Sea Breeze Guesthouse' },
+            address: { freeformAddress: 'Kep' },
+          },
+          { id: 'near', dist: 35.2, poi: { name: 'Crab Stall 7' }, address: { freeformAddress: 'Kep' } },
+        ],
+      },
+    });
+    const response = await api()
+      .get(`/api/v1/places/nearby?lat=${kep.lat}&lng=${kep.lng}`)
+      .set('Cookie', cookie);
+    expect(response.body).toEqual([
+      { id: created.id, name: 'Kep Crab Market', address: 'Kep', distance: 0 },
+      { id: 'tomtom:near', name: 'Crab Stall 7', address: 'Kep', distance: 35 },
+      { id: 'tomtom:far', name: 'Sea Breeze Guesthouse', address: 'Kep', distance: 120 },
+    ]);
+    const url = new URL(google.mock.calls[0]?.[0] as string);
+    expect(url.pathname).toBe('/search/2/nearbySearch/.json');
+    expect(url.searchParams.get('radius')).toBe('150');
+  });
+
+  it('hides a place after 3 reports from different travellers', async () => {
+    const maker = await signUp();
+    const created = (await add(maker.cookie)).body as { id: string };
+    await planIn(maker.cookie, created.id);
+    await planIn(maker.cookie, created.id);
+    const path = `/api/v1/places/${created.id}`;
+    for (let index = 0; index < 3; index += 1) {
+      const reporter = await signUp();
+      const response = await api()
+        .post(`${path}/report`)
+        .set('Cookie', reporter.cookie)
+        .send({ reason: 'not_real' });
+      expect(response.status).toBe(204);
+    }
+    expect((await api().get(path).set('Cookie', maker.cookie)).status).toBe(404);
+    const bad = await api().post(`${path}/report`).set('Cookie', maker.cookie).send({ reason: 'ugly' });
+    expect(bad.status).toBe(400);
+    const provider = await api()
+      .post('/api/v1/places/tomtom:abcdefghij/report')
+      .set('Cookie', maker.cookie)
+      .send({ reason: 'closed' });
+    expect(provider.status).toBe(422);
+  });
+
+  it('limits how many places one account adds a day', async () => {
+    env.PLACES_ADD_DAILY = 2;
+    const { cookie } = await signUp();
+    const statuses = [];
+    for (let index = 0; index < 3; index += 1) {
+      statuses.push((await add(cookie, { ...stall, name: `Stall ${index}` })).status);
+    }
+    env.PLACES_ADD_DAILY = 10;
+    expect(statuses).toEqual([201, 201, 429]);
   });
 });

@@ -34,6 +34,7 @@ import { PlaceBackdrop } from './hero';
 import { placePhoto } from './image';
 import { Moments } from './moments';
 import { Parallax, heroHeight } from './parallax';
+import { Report } from './report';
 import { TopBar } from './top-bar';
 
 export function PlaceDetail({ tripId, placeId }: { tripId: string; placeId: string }) {
@@ -228,6 +229,7 @@ export function PlaceDetail({ tripId, placeId }: { tripId: string; placeId: stri
             />
           </View>
           <Moments placeId={place.id} />
+          {place.id.startsWith('doka:') ? <Report placeId={place.id} /> : null}
         </View>
       </Animated.ScrollView>
       <TopBar placeId={place.id} />

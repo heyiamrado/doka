@@ -97,6 +97,16 @@ The screen-facing `Member` adds `name`, resolved from the profile or `guestName`
 | name | string | main text |
 | address | string | secondary text |
 
+### PlaceInput (new traveller place, sent to the API)
+| Field | Type | Notes |
+|---|---|---|
+| name | string | 2–100 chars |
+| city? | string | from the phone's geocoder at the pin |
+| category | PlaceCategory | picked from chips |
+| lat / lng | number | the map pin |
+
+`PlaceSuggestion.distance?` (metres) is filled for "What's here?" results. `ReportReason` = `wrong_spot` \| `closed` \| `not_real` \| `duplicate`.
+
 ### stops (`Stop`, planning)
 | Field | Type | Notes | DB column |
 |---|---|---|---|
@@ -246,6 +256,8 @@ Legs are not stored: the app splits a session's track at its check-ins (`splitLe
 | walk (memory only) | `{ sessionId, live, total, isMoving }` | simulated walk; points flush to `tracks` every 10 |
 
 ## Change log
+
+- 2026-12-17 — CP13 step 5, no version bump: traveller places. `Place.id` can be `doka:<uuid>`; new `ItineraryRepository.nearbyPlaces`, `similarPlaces`, `addPlace`, `reportPlace`; types `PlaceInput`, `ReportReason`, `PlaceSuggestion.distance`. Saved places go into the local `places` map like searched ones.
 
 - 2026-12-17 — `Destination.code` (ISO country). Place search sends an `Area { lat, lng, countries[] }` (`searchArea`); not stored.
 

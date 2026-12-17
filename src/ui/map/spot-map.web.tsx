@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Text } from '../text';
@@ -7,6 +8,7 @@ import type { LatLng } from './types';
 type Props = {
   start: LatLng;
   onMove: (point: LatLng) => void;
+  glyph?: ReactNode;
 };
 
 export function SpotMap({ start }: Props) {

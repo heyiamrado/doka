@@ -2,13 +2,14 @@ export type Category = 'landmark' | 'museum' | 'nature' | 'viewpoint' | 'food' |
 
 export type Near = { lat: number; lng: number; countries?: string[] };
 
-export type Suggestion = { id: string; name: string; address: string };
+export type Suggestion = { id: string; name: string; address: string; distance?: number };
 
 export type Found = { name: string; city: string; category: Category; lat: number; lng: number };
 
 export type Provider = {
   search(input: string, session?: string, near?: Near): Promise<Suggestion[]>;
   details(id: string, session?: string): Promise<Found>;
+  nearby(spot: Near, radius: number): Promise<Suggestion[]>;
 };
 
 const kinds: [Category, string[]][] = [

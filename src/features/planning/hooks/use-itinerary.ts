@@ -5,9 +5,9 @@ import { repositories } from '@/lib/repositories';
 
 import { useDebounce } from 'use-debounce';
 
-import type { StopChanges } from '../data/itinerary-repository';
+import type { Spot, StopChanges } from '../data/itinerary-repository';
 import type { Area } from '../domain/search-area';
-import type { Stop, StopInput } from '../domain/types';
+import type { PlaceInput, ReportReason, Stop, StopInput } from '../domain/types';
 
 const { itinerary } = repositories;
 
@@ -34,6 +34,36 @@ export function usePlaceSearch(query: string, session: string, area?: Area) {
     queryFn: () => itinerary.searchPlaces(wanted, session, area),
     enabled: wanted.length >= 2,
     staleTime: 5 * 60_000,
+  });
+}
+
+export function useNearbyPlaces(spot?: Spot) {
+  return useQuery({
+    queryKey: placeKeys.nearby(spot),
+    queryFn: () => (spot ? itinerary.nearbyPlaces(spot) : []),
+    enabled: !!spot,
+    staleTime: 5 * 60_000,
+  });
+}
+
+export function useSimilarPlaces() {
+  return useMutation({
+    meta: { quiet: true },
+    mutationFn: ({ name, spot }: { name: string; spot: Spot }) => itinerary.similarPlaces(name, spot),
+  });
+}
+
+export function useAddPlace() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (input: PlaceInput) => itinerary.addPlace(input),
+    onSuccess: () => client.invalidateQueries({ queryKey: placeKeys.all }),
+  });
+}
+
+export function useReportPlace() {
+  return useMutation({
+    mutationFn: ({ id, reason }: { id: string; reason: ReportReason }) => itinerary.reportPlace(id, reason),
   });
 }
 

@@ -1,6 +1,7 @@
 import type { RequestHandler } from 'express';
 
 import type { NewStop, SavedStop, StopChanges } from '../schemas/stops.js';
+import { noteUse } from '../services/places/index.js';
 import * as stops from '../services/stops.js';
 
 type Params = { tripId: string; stopId: string; dayId: string };
@@ -17,7 +18,9 @@ export const index: RequestHandler = async (_req, res) => {
 
 export const create: RequestHandler = async (_req, res) => {
   const { tripId } = paramsOf(res.locals.input.params);
-  res.status(201).json(await stops.add(tripId, res.locals.input.body as NewStop));
+  const added = await stops.add(tripId, res.locals.input.body as NewStop);
+  await noteUse(added.placeId);
+  res.status(201).json(added);
 };
 
 export const update: RequestHandler = async (_req, res) => {
@@ -27,7 +30,9 @@ export const update: RequestHandler = async (_req, res) => {
 
 export const save: RequestHandler = async (_req, res) => {
   const { tripId, stopId } = paramsOf(res.locals.input.params);
-  res.json(await stops.save(tripId, stopId, res.locals.input.body as SavedStop));
+  const saved = await stops.save(tripId, stopId, res.locals.input.body as SavedStop);
+  await noteUse(saved.placeId);
+  res.json(saved);
 };
 
 export const destroy: RequestHandler = async (_req, res) => {

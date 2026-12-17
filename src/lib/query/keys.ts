@@ -12,6 +12,8 @@ export const playerKeys = {
 
 export const placeKeys = {
   all: ['places'] as const,
+  nearby: (spot?: { lat: number; lng: number }) =>
+    ['place-nearby', spot?.lat.toFixed(4), spot?.lng.toFixed(4)] as const,
   search: (query: string, area?: { lat: number; lng: number; countries: string[] }) =>
     ['place-search', query, area?.lat, area?.lng, area?.countries.join()] as const,
   root: ['place'] as const,

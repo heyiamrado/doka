@@ -14,6 +14,8 @@ const plain = (text: string) =>
     .replace(/\p{Diacritic}/gu, '')
     .toLowerCase();
 
+const nearbyRange = 150;
+
 const byPosition = (a: Stop, b: Stop) => (a.position < b.position ? -1 : a.position > b.position ? 1 : 0);
 
 const dayStops = (dayId: string) =>
@@ -93,6 +95,32 @@ export const localItinerary: ItineraryRepository = {
     if (!place) throw new AppError('not-found', 'Place not found');
     return place;
   },
+
+  async nearbyPlaces(spot) {
+    return Object.values(db.getState().places)
+      .map((place) => ({ place, distance: getDistance(spot, place) }))
+      .filter(({ distance }) => distance <= nearbyRange)
+      .sort((a, b) => a.distance - b.distance)
+      .slice(0, 8)
+      .map(({ place, distance }) => ({ id: place.id, name: place.name, address: place.city, distance }));
+  },
+
+  async similarPlaces(name, spot) {
+    const wanted = plain(name.trim());
+    return Object.values(db.getState().places).filter(
+      (place) =>
+        getDistance(spot, place) <= nearbyRange &&
+        (plain(place.name).includes(wanted) || wanted.includes(plain(place.name))),
+    );
+  },
+
+  async addPlace(input) {
+    const [place] = keepPlaces([{ ...input, id: `doka:${newId()}`, city: input.city ?? '', radius: 80 }]);
+    if (!place) throw new AppError('validation', "Couldn't save the place");
+    return place;
+  },
+
+  async reportPlace() {},
 
   async addStop(tripId, input) {
     return keepStop({ id: newId(), tripId, ...input, position: lastPosition(input.dayId) });

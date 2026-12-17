@@ -47,7 +47,18 @@ export type PlaceSuggestion = {
   id: string;
   name: string;
   address: string;
+  distance?: number;
 };
+
+export type PlaceInput = {
+  name: string;
+  city?: string;
+  category: PlaceCategory;
+  lat: number;
+  lng: number;
+};
+
+export type ReportReason = 'wrong_spot' | 'closed' | 'not_real' | 'duplicate';
 
 export type Day = {
   id: string;

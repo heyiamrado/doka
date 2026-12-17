@@ -32,10 +32,10 @@
 - Step 4 done: **real place search with Google Places** (owner choice, kept to the free amount). Server proxy routes, `places` cache (migration `0009_places`), daily caps; the key lives only in `server/.env`. App: the add-stop picker searches Google under the trip's own places. 80 API tests. Needs the owner's key in `server/.env` to work for real (setup steps in server README).
 - Search starts on **TomTom** (free, no card) because Google billing for the owner wasn't active yet; Google stays ready behind `PLACES_PROVIDER=google`, and TomTom places keep working after a switch. 84 API tests.
 - TomTom checked for real (2026-12-17): finds the Royal Palace and Kampot, but not Kep Crab Market; small local places are missing, which step 5 answers.
-- Left for CP13: step 5 below; acceptance check on two phones; budget categories on the API.
+- Left for CP13: acceptance check on two phones; budget categories on the API.
 
-## Step 5 (planned, owner request 2026-12-17): traveller-added places
-Built after the TomTom check on the phone.
+## Step 5 (done 2026-12-17, owner request): traveller-added places + pick on map
+Built after the TomTom check. Done as planned, except: going public on a check-in waits for check-ins on the API (CP14); today it's 2 trips using the place. The place's trip link isn't stored separately: visibility comes from the stops that use it. 93 API tests, 139 app tests.
 - Database (migration `0010`): `places` gains `created_by`, `status` (`private` / `public` / `hidden`), `created_at`; traveller places use ids `doka:<uuid>` and are kept for good (our own data, no 30-day refresh). New `place_reports` (place, reporter, reason, date; one per person per place). `pg_trgm` for fuzzy names; GiST index on `places.location`.
 - API: `POST /api/v1/places` (name, category, lat/lng, trip id; private, linked to that trip); `GET /api/v1/places/similar?name=&lat=&lng=` (similar name within ~100 m); search lists Doka places near the trip first, then the provider's, without duplicates; `POST /api/v1/places/:placeId/report`.
 - Visibility: a private place shows only to its creator and members of trips that use it. It turns public after a check-in there or use by 2 travellers in different trips. 3 reports from different accounts hide it. A few new places per account per day. Tests for every route.

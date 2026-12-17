@@ -205,15 +205,45 @@ export const placeCategory = pgEnum('place_category', [
   'other',
 ]);
 
-export const place = pgTable('places', {
-  id: text('id').primaryKey(),
-  name: text('name').notNull(),
-  city: text('city').notNull(),
-  category: placeCategory('category').notNull(),
-  location: geometry('location', { type: 'point', mode: 'xy', srid: 4326 }).notNull(),
-  radius: integer('radius').notNull(),
-  refreshedAt: timestamp('refreshed_at', { withTimezone: true }).notNull().defaultNow(),
-});
+export const placeStatus = pgEnum('place_status', ['private', 'public', 'hidden']);
+
+export const place = pgTable(
+  'places',
+  {
+    id: text('id').primaryKey(),
+    name: text('name').notNull(),
+    city: text('city').notNull(),
+    category: placeCategory('category').notNull(),
+    location: geometry('location', { type: 'point', mode: 'xy', srid: 4326 }).notNull(),
+    radius: integer('radius').notNull(),
+    status: placeStatus('status').notNull().default('public'),
+    createdBy: uuid('created_by').references(() => user.id, { onDelete: 'set null' }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    refreshedAt: timestamp('refreshed_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index('places_location_idx').using('gist', table.location),
+    index('places_name_idx').using('gin', sql`lower(${table.name}) gin_trgm_ops`),
+    index('places_created_by_idx').on(table.createdBy),
+  ],
+);
+
+export const reportReason = pgEnum('report_reason', ['wrong_spot', 'closed', 'not_real', 'duplicate']);
+
+export const placeReport = pgTable(
+  'place_reports',
+  {
+    placeId: text('place_id')
+      .notNull()
+      .references(() => place.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    reason: reportReason('reason').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.placeId, table.userId] })],
+);
 
 export const placesUsage = pgTable(
   'places_usage',

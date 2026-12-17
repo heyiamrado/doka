@@ -54,4 +54,22 @@ describe('localItinerary', () => {
     expect(found[0]?.address).not.toBe('Paris');
     expect(await localItinerary.place(found[0]?.id ?? '')).toMatchObject({ name: found[0]?.name });
   });
+
+  it('adds a traveller place that shows up nearby and as similar', async () => {
+    const spot = { lat: 10.4833, lng: 104.3167 };
+    const added = await localItinerary.addPlace({
+      name: 'Bamboo Café',
+      category: 'food',
+      city: 'Kep',
+      ...spot,
+    });
+    expect(added.id).toMatch(/^doka:/);
+    const around = await localItinerary.nearbyPlaces({ lat: spot.lat + 0.0003, lng: spot.lng });
+    expect(around[0]).toMatchObject({ id: added.id, name: 'Bamboo Café' });
+    expect(around[0]?.distance).toBeLessThan(50);
+    expect((await localItinerary.similarPlaces('bamboo cafe', spot)).map((place) => place.id)).toContain(
+      added.id,
+    );
+    expect(await localItinerary.similarPlaces('bamboo cafe', { lat: 11.5, lng: 104.9 })).toEqual([]);
+  });
 });

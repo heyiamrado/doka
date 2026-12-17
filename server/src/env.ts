@@ -29,6 +29,7 @@ const schema = z.object({
     .optional()
     .transform((value) => value || undefined),
   PLACES_PROVIDER: z.enum(['google', 'tomtom']).default('google'),
+  PLACES_ADD_DAILY: z.coerce.number().int().min(0).default(10),
   PLACES_SEARCH_DAILY: z.coerce.number().int().min(0).default(300),
   PLACES_DETAILS_DAILY: z.coerce.number().int().min(0).default(150),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),

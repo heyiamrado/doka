@@ -4,6 +4,7 @@ import { categoryOf, type Provider } from './provider.js';
 
 type Result = {
   id: string;
+  dist?: number;
   poi?: { name: string; classifications?: { code: string }[] };
   address?: { freeformAddress?: string; municipality?: string; countrySubdivision?: string };
   position?: { lat: number; lon: number };
@@ -38,6 +39,27 @@ export const tomtom: Provider = {
               id: `${prefix}${result.id}`,
               name: result.poi.name,
               address: result.address?.freeformAddress ?? '',
+            },
+          ]
+        : [],
+    );
+  },
+
+  async nearby(spot, radius) {
+    const results = await call('/nearbySearch/.json', {
+      lat: String(spot.lat),
+      lon: String(spot.lng),
+      radius: String(radius),
+      limit: '10',
+    });
+    return results.flatMap((result) =>
+      result.poi
+        ? [
+            {
+              id: `${prefix}${result.id}`,
+              name: result.poi.name,
+              address: result.address?.freeformAddress ?? '',
+              distance: Math.round(result.dist ?? 0),
             },
           ]
         : [],

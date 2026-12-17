@@ -1,8 +1,9 @@
 import { request } from '@/lib/api/client';
+import { AppError } from '@/lib/app-error';
 import { newId } from '@/lib/ids';
 
 import type { Day, Place, PlaceSuggestion, Stop } from '../domain/types';
-import type { ItineraryRepository } from './itinerary-repository';
+import type { Spot, ItineraryRepository } from './itinerary-repository';
 import { keepDays, keepPlaces, keepStop, keepStops, localItinerary } from './local-itinerary-repository';
 
 const json = (method: string, body?: unknown) => ({
@@ -38,6 +39,27 @@ export const apiItinerary: ItineraryRepository = {
       ...(area?.countries.length ? { countries: area.countries.join(',') } : {}),
     });
     return request<PlaceSuggestion[]>(`/api/v1/places/search?${params}`);
+  },
+
+  nearbyPlaces({ lat, lng }: Spot) {
+    return request<PlaceSuggestion[]>(`/api/v1/places/nearby?lat=${lat}&lng=${lng}`);
+  },
+
+  similarPlaces(name, { lat, lng }) {
+    const params = new URLSearchParams({ name, lat: String(lat), lng: String(lng) });
+    return request<Place[]>(`/api/v1/places/similar?${params}`);
+  },
+
+  async addPlace(input) {
+    const [place] = keepPlaces([
+      await request<Place>('/api/v1/places', json('POST', { id: newId(), ...input })),
+    ]);
+    if (!place) throw new AppError('validation', "Couldn't save the place");
+    return place;
+  },
+
+  async reportPlace(id, reason) {
+    await request(`/api/v1/places/${encodeURIComponent(id)}/report`, json('POST', { reason }));
   },
 
   async place(id, session) {

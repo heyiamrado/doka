@@ -67,4 +67,29 @@ describe('apiItinerary', () => {
     });
     expect(db.getState().stops['stop-api']).toEqual(stop);
   });
+
+  it('saves a new place with a client id and keeps it locally', async () => {
+    const saved = {
+      id: 'doka:abc',
+      name: 'Bamboo Café',
+      city: 'Kep',
+      category: 'food',
+      lat: 10.48,
+      lng: 104.31,
+      radius: 50,
+    };
+    mockRequest.mockResolvedValueOnce(saved);
+    await apiItinerary.addPlace({
+      name: 'Bamboo Café',
+      city: 'Kep',
+      category: 'food',
+      lat: 10.48,
+      lng: 104.31,
+    });
+    const [url, init] = mockRequest.mock.calls[0];
+    expect(url).toBe('/api/v1/places');
+    expect(JSON.parse(init.body)).toMatchObject({ name: 'Bamboo Café', category: 'food' });
+    expect(JSON.parse(init.body).id).toMatch(/^[0-9a-f-]{36}$/);
+    expect(db.getState().places['doka:abc']).toEqual(saved);
+  });
 });

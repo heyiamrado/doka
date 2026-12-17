@@ -10,7 +10,9 @@ import {
   type PlaceSuggestion,
 } from '@/features/planning';
 import { newId } from '@/lib/ids';
-import { Skeleton, Text, TextField, space, toast, useTheme } from '@/ui';
+import { Button, Skeleton, Text, TextField, space, toast, useTheme } from '@/ui';
+
+import { MapPick } from './map-pick';
 
 import { categories } from './category';
 import { PlaceTile } from './place-tile';
@@ -26,6 +28,8 @@ const sourceOf = (id: string) => {
   if (id.startsWith('place-')) return 'demo places';
   return 'Google';
 };
+
+const phnomPenh = { lat: 11.5564, lng: 104.9282 };
 
 type Props = {
   places: Place[];
@@ -71,6 +75,7 @@ export function PlacePicker({ places, planned, area, onPick }: Props) {
   const [session, setSession] = useState(newId);
   const search = usePlaceSearch(query, session, area);
   const pick = usePickPlace();
+  const [map, setMap] = useState<{ name?: string }>();
   const typed = query.trim();
   const shown = places.filter((place) => planned.has(place.id) && plain(place.name).includes(plain(typed)));
   const known = new Set(shown.map((place) => place.id));
@@ -89,8 +94,7 @@ export function PlacePicker({ places, planned, area, onPick }: Props) {
       },
     );
 
-  const more = () => {
-    if (!isSearching) return null;
+  const results = () => {
     if (search.isPending) return <Skeleton height={64} />;
     if (search.isError) {
       return (
@@ -106,66 +110,105 @@ export function PlacePicker({ places, planned, area, onPick }: Props) {
         </Text>
       ) : null;
     }
+    const source = found.find((suggestion) => !suggestion.id.startsWith('doka:'));
     return (
-      <View style={styles.more}>
+      <>
         <Text variant="caption" tone="muted">
-          {shown.length ? 'More places' : 'Places'} · results from {sourceOf(found[0]?.id ?? '')}
+          {shown.length ? 'More places' : 'Places'}
+          {source ? ` · results from ${sourceOf(source.id)}` : ''}
         </Text>
         {found.map((suggestion) => (
           <Row
             key={suggestion.id}
             title={suggestion.name}
-            detail={suggestion.address}
+            detail={
+              suggestion.id.startsWith('doka:')
+                ? `${suggestion.address || 'Nearby'} · Added by travellers`
+                : suggestion.address
+            }
             category="other"
             isBusy={pick.isPending && pick.variables?.id === suggestion.id}
             onPress={() => choose(suggestion)}
           />
         ))}
-      </View>
+      </>
     );
   };
 
+  const more = () =>
+    isSearching ? (
+      <View style={styles.more}>
+        {results()}
+        <Row
+          title={`Add “${typed}” as a new place`}
+          detail="Can’t find it? Put it on the map for everyone"
+          category="other"
+          onPress={() => setMap({ name: typed })}
+        />
+      </View>
+    ) : null;
+
   return (
-    <FlatList
-      data={shown}
-      keyExtractor={(place) => place.id}
-      keyboardShouldPersistTaps="handled"
-      keyboardDismissMode="on-drag"
-      contentInsetAdjustmentBehavior="automatic"
-      contentContainerStyle={styles.list}
-      ListHeaderComponent={
-        <View style={styles.header}>
-          <TextField
-            label="Find a place"
-            icon={{ ios: 'magnifyingglass', android: 'search' }}
-            placeholder="Search any place"
-            value={query}
-            onChangeText={setQuery}
-            autoCorrect={false}
-            returnKeyType="search"
-          />
-        </View>
-      }
-      ListEmptyComponent={
-        isSearching ? undefined : (
-          <Text tone="muted" style={styles.center}>
-            Type a name, like “Kep Crab Market”.
-          </Text>
-        )
-      }
-      ListFooterComponent={more() ?? undefined}
-      renderItem={({ item }) => {
-        const day = planned.get(item.id);
-        return (
-          <Row
-            title={item.name}
-            detail={`${categories[item.category].label}${day ? ` · Planned on day ${day}` : ''}`}
-            category={item.category}
-            onPress={() => onPick(item)}
-          />
-        );
-      }}
-    />
+    <>
+      <FlatList
+        data={shown}
+        keyExtractor={(place) => place.id}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+        contentInsetAdjustmentBehavior="automatic"
+        contentContainerStyle={styles.list}
+        ListHeaderComponent={
+          <View style={styles.header}>
+            <TextField
+              label="Find a place"
+              icon={{ ios: 'magnifyingglass', android: 'search' }}
+              placeholder="Search any place"
+              value={query}
+              onChangeText={setQuery}
+              autoCorrect={false}
+              returnKeyType="search"
+            />
+            <Button
+              title="Pick on map"
+              variant="secondary"
+              size="sm"
+              icon={{ ios: 'map', android: 'map' }}
+              onPress={() => setMap({})}
+            />
+          </View>
+        }
+        ListEmptyComponent={
+          isSearching ? undefined : (
+            <Text tone="muted" style={styles.center}>
+              Type a name, like “Kep Crab Market”.
+            </Text>
+          )
+        }
+        ListFooterComponent={more() ?? undefined}
+        renderItem={({ item }) => {
+          const day = planned.get(item.id);
+          return (
+            <Row
+              title={item.name}
+              detail={`${categories[item.category].label}${day ? ` · Planned on day ${day}` : ''}`}
+              category={item.category}
+              onPress={() => onPick(item)}
+            />
+          );
+        }}
+      />
+      {map ? (
+        <MapPick
+          start={area ?? phnomPenh}
+          name={map.name}
+          onClose={() => setMap(undefined)}
+          onPick={(place) => {
+            setMap(undefined);
+            onPick(place);
+          }}
+        />
+      ) : null}
+    </>
   );
 }
 

@@ -31,6 +31,8 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done
 
 ## Log
 
+- 2026-12-17 — CP13 step 5: Pick on map (What's here? within 150 m) and traveller-added places (private → public after 2 trips use them, similar-name check, 3 reports hide, 10 a day per account). Migration `0010`.
+
 - 2026-12-17 — Smart search area (owner rule): only the countries the trip touches (destination, start, where you are), nearest to you once you're at the destination.
 
 - 2026-12-17 — Map labels: broken Khmer text fixed by showing one English/Latin name (bundled OpenFreeMap styles, `npm run map:styles`).

@@ -25,4 +25,4 @@ Implemented on the Express API (ADR-0013) instead of Edge Functions: `GET /api/v
 ## Update 2026-12-17 — TomTom first
 Google's billing for the owner needed a $30 prepayment and then kept answering 403 while the account activated, so search starts on **TomTom Search API** (free plan, no card, ~2,500 requests a day; refuses instead of charging). Each provider is an adapter behind `Provider { search, details }` in `server/src/services/places/`. `PLACES_PROVIDER` picks the search provider; ids carry their origin (`tomtom:<id>`, Google ids bare), so planned places keep resolving and refreshing after a switch. Same cache, caps and app contract for both.
 
-Planned (CP13 step 5): travellers can add missing places (`doka:<uuid>`), stored as our own data and searched before the provider.
+CP13 step 5 (done): travellers add missing places (`doka:<uuid>`), stored as our own data and searched before the provider; pick on map uses the provider's nearby search (150 m) plus our places.

@@ -83,6 +83,10 @@ Groups `(auth)` and `(app)` have no layout of their own: every route is a screen
 
 - After picking a place: name + “Category · City” with **Change**, then a 180 px rounded map (still: no drag or zoom, so the form scrolls freely) centred on the place at street zoom with a blue pin showing its category icon, then the stop form.
 
+- Under the search field: secondary small **Pick on map**. After results (from 2 typed letters) a last row **Add “typed” as a new place**, “Can’t find it? Put it on the map for everyone”. Traveller places in results read “City · Added by travellers”, and the caption names the provider only for provider rows.
+- Pick on map (full-screen modal, same look as the trip start picker): drag the map under a fixed blue map-pin; close top left; bottom card “Move the map to put the pin on the place · City”. **What’s here?** lists up to 4 places within 150 m (“35 m away”), tap one to use it; moving the map clears the list. Ghost **Add a new place here** switches the card to: Name field, category chips, **Save place** (needs a name and a category), ghost **Back**. Opened from “Add “X” as a new place” it starts on that form with the name filled. Saving first checks for a similar name within 150 m: alert “Is it X?” with **No, it’s different** / **Use that one**. Saved → toast “X added to the map” and the stop form opens.
+- Place screen, traveller places only: card “Added by travellers / Something wrong with this place?” with reason chips (Wrong spot, Closed, Not a real place, Duplicate) and **Report**; after sending, “Thanks, we’ll take a look. Places with several reports are hidden.”
+
 ### Trip → Plan
 - Live: while a trip is open, a change by another member (plan, members, trip details) refreshes it within a moment, with no banner. After a reconnect the whole trip refreshes.
 - Professional and quiet: one primary action on screen at a time, flat cards, few icons, no filler text.

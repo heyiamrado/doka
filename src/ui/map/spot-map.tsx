@@ -1,4 +1,5 @@
 import { Camera, Map } from '@maplibre/maplibre-react-native';
+import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Icon } from '../icon';
@@ -10,12 +11,13 @@ import type { LatLng } from './types';
 type Props = {
   start: LatLng;
   onMove: (point: LatLng) => void;
+  glyph?: ReactNode;
 };
 
 const size = pinSize(true);
 const height = pinHeight(true);
 
-export function SpotMap({ start, onMove }: Props) {
+export function SpotMap({ start, onMove, glyph }: Props) {
   const { scheme } = useTheme();
   return (
     <View style={StyleSheet.absoluteFill}>
@@ -32,7 +34,7 @@ export function SpotMap({ start, onMove }: Props) {
       </Map>
       <View pointerEvents="none" style={styles.center}>
         <PlacePin
-          glyph={<Icon name={{ ios: 'house.fill', android: 'home' }} size={20} color="#ffffff" />}
+          glyph={glyph ?? <Icon name={{ ios: 'house.fill', android: 'home' }} size={20} color="#ffffff" />}
           isFeatured
         />
         <View style={styles.spot} />

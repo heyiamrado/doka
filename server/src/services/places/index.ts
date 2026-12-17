@@ -1,11 +1,26 @@
-import { and, eq, gt, inArray, sql } from 'drizzle-orm';
+import { randomUUID } from 'node:crypto';
+
+import {
+  and,
+  count,
+  countDistinct,
+  desc,
+  eq,
+  exists,
+  gt,
+  ilike,
+  inArray,
+  ne,
+  or,
+  sql,
+} from 'drizzle-orm';
 
 import { db } from '../../db/client.js';
-import { place, placesUsage, stop } from '../../db/schema.js';
+import { place, placeReport, placesUsage, stop, tripMember } from '../../db/schema.js';
 import { env } from '../../env.js';
 import { AppError, notFound } from '../../errors.js';
 import { google } from './google.js';
-import type { Category, Near } from './provider.js';
+import type { Category, Near, Suggestion } from './provider.js';
 import { prefix, tomtom } from './tomtom.js';
 
 export { categoryOf } from './provider.js';
@@ -23,6 +38,12 @@ const radii: Record<Category, number> = {
   food: 50,
   other: 80,
 };
+
+export const travellerPrefix = 'doka:';
+
+const range = 150;
+
+const isTraveller = (id: string) => id.startsWith(travellerPrefix);
 
 const providerFor = (id: string) => (id.startsWith(prefix) ? tomtom : google);
 
@@ -52,9 +73,161 @@ async function spend(kind: 'search' | 'details', limit: number) {
   }
 }
 
-export async function search(input: string, session?: string, near?: Near) {
+const visibleTo = (userId: string) =>
+  and(
+    ne(place.status, 'hidden'),
+    or(
+      eq(place.status, 'public'),
+      eq(place.createdBy, userId),
+      exists(
+        db
+          .select({ id: stop.id })
+          .from(stop)
+          .innerJoin(tripMember, eq(tripMember.tripId, stop.tripId))
+          .where(and(eq(stop.placeId, place.id), eq(tripMember.userId, userId))),
+      ),
+    ),
+  );
+
+const point = (spot: Near) => sql`ST_SetSRID(ST_MakePoint(${spot.lng}, ${spot.lat}), 4326)::geography`;
+
+const within = (spot: Near, metres: number) =>
+  sql`ST_DWithin(${place.location}::geography, ${point(spot)}, ${metres})`;
+
+const metresFrom = (spot: Near) =>
+  sql<number>`round(ST_Distance(${place.location}::geography, ${point(spot)}))::int`;
+
+const asSuggestion = (row: Row, distance?: number): Suggestion => ({
+  id: row.id,
+  name: row.name,
+  address: row.city,
+  ...(distance === undefined ? {} : { distance }),
+});
+
+const withoutDuplicates = (ours: Suggestion[], theirs: Suggestion[]) => {
+  const names = new Set(ours.map((item) => item.name.toLowerCase()));
+  return [...ours, ...theirs.filter((item) => !names.has(item.name.toLowerCase()))];
+};
+
+export async function search(userId: string, input: string, session?: string, near?: Near) {
+  const ours = await db
+    .select()
+    .from(place)
+    .where(
+      and(
+        sql`${place.id} like ${`${travellerPrefix}%`}`,
+        visibleTo(userId),
+        or(ilike(place.name, `%${input}%`), sql`lower(${place.name}) % lower(${input})`),
+      ),
+    )
+    .orderBy(near ? metresFrom(near) : desc(place.createdAt))
+    .limit(3);
   await spend('search', env.PLACES_SEARCH_DAILY);
-  return searcher().search(input, session, near);
+  const theirs = await searcher().search(input, session, near);
+  return withoutDuplicates(
+    ours.map((row) => asSuggestion(row)),
+    theirs,
+  );
+}
+
+export async function nearby(userId: string, spot: Near) {
+  const ours = await db
+    .select({ row: place, distance: metresFrom(spot) })
+    .from(place)
+    .where(and(sql`${place.id} like ${`${travellerPrefix}%`}`, visibleTo(userId), within(spot, range)))
+    .orderBy(metresFrom(spot))
+    .limit(5);
+  await spend('search', env.PLACES_SEARCH_DAILY);
+  const theirs = await searcher().nearby(spot, range);
+  return withoutDuplicates(
+    ours.map(({ row, distance }) => asSuggestion(row, distance)),
+    theirs.sort((a, b) => (a.distance ?? 0) - (b.distance ?? 0)),
+  );
+}
+
+export async function similar(userId: string, name: string, spot: Near) {
+  const rows = await db
+    .select()
+    .from(place)
+    .where(
+      and(
+        visibleTo(userId),
+        within(spot, range),
+        sql`similarity(lower(${place.name}), lower(${name})) > 0.3`,
+      ),
+    )
+    .orderBy(desc(sql`similarity(lower(${place.name}), lower(${name}))`))
+    .limit(3);
+  return rows.map(present);
+}
+
+type NewPlace = { id?: string; name: string; city?: string; category: Category; lat: number; lng: number };
+
+export async function create(userId: string, input: NewPlace) {
+  const id = `${travellerPrefix}${input.id ?? randomUUID()}`;
+  const [existing] = await db.select().from(place).where(eq(place.id, id));
+  if (existing) {
+    if (existing.createdBy !== userId) throw new AppError(409, 'id_taken', 'This place id is already used');
+    return present(existing);
+  }
+  const [today] = await db
+    .select({ total: count() })
+    .from(place)
+    .where(and(eq(place.createdBy, userId), sql`${place.createdAt} > now() - interval '1 day'`));
+  if ((today?.total ?? 0) >= env.PLACES_ADD_DAILY) {
+    throw new AppError(429, 'places_limit', 'You have added a lot of places today, try again tomorrow');
+  }
+  const [row] = await db
+    .insert(place)
+    .values({
+      id,
+      name: input.name,
+      city: input.city ?? '',
+      category: input.category,
+      location: { x: input.lng, y: input.lat },
+      radius: radii[input.category],
+      status: 'private',
+      createdBy: userId,
+    })
+    .returning();
+  if (!row) throw new AppError(500, 'internal', 'Could not add the place');
+  return present(row);
+}
+
+export async function report(
+  userId: string,
+  id: string,
+  reason: (typeof placeReport.$inferInsert)['reason'],
+) {
+  if (!isTraveller(id))
+    throw new AppError(422, 'not_reportable', 'Only places added by travellers can be reported');
+  const [found] = await db
+    .select({ id: place.id })
+    .from(place)
+    .where(and(eq(place.id, id), visibleTo(userId)));
+  if (!found) throw notFound('Place not found');
+  await db.transaction(async (tx) => {
+    await tx.insert(placeReport).values({ placeId: id, userId, reason }).onConflictDoNothing();
+    const [reports] = await tx
+      .select({ total: count() })
+      .from(placeReport)
+      .where(eq(placeReport.placeId, id));
+    if ((reports?.total ?? 0) >= 3) await tx.update(place).set({ status: 'hidden' }).where(eq(place.id, id));
+  });
+}
+
+export async function noteUse(placeId: string) {
+  if (!isTraveller(placeId)) return;
+  const [trips] = await db
+    .select({ total: countDistinct(stop.tripId) })
+    .from(stop)
+    .where(eq(stop.placeId, placeId));
+  if ((trips?.total ?? 0) >= 2) {
+    await db
+      .update(place)
+      .set({ status: 'public' })
+      .where(and(eq(place.id, placeId), eq(place.status, 'private')));
+  }
 }
 
 async function refresh(id: string, session?: string) {
@@ -75,7 +248,15 @@ async function refresh(id: string, session?: string) {
   return row;
 }
 
-export async function details(id: string, session?: string) {
+export async function details(userId: string, id: string, session?: string) {
+  if (isTraveller(id)) {
+    const [mine] = await db
+      .select()
+      .from(place)
+      .where(and(eq(place.id, id), visibleTo(userId)));
+    if (!mine) throw notFound('Place not found');
+    return present(mine);
+  }
   const [cached] = await db
     .select()
     .from(place)
@@ -85,8 +266,14 @@ export async function details(id: string, session?: string) {
 
 export async function ofTrip(tripId: string) {
   const used = db.selectDistinct({ id: stop.placeId }).from(stop).where(eq(stop.tripId, tripId));
-  const rows = await db.select().from(place).where(inArray(place.id, used)).limit(2000);
-  const stale = rows.filter((row) => row.refreshedAt < new Date(Date.now() - freshFor)).slice(0, 20);
+  const rows = await db
+    .select()
+    .from(place)
+    .where(and(inArray(place.id, used), ne(place.status, 'hidden')))
+    .limit(2000);
+  const stale = rows
+    .filter((row) => !isTraveller(row.id) && row.refreshedAt < new Date(Date.now() - freshFor))
+    .slice(0, 20);
   const refreshed = new Map(
     (await Promise.all(stale.map((row) => refresh(row.id).catch(() => row)))).map((row) => [row.id, row]),
   );

@@ -23,4 +23,30 @@ export const placeParams = z
 
 export const placeQuery = z.object({ session }).strict();
 
+const lat = z.coerce.number().min(-90).max(90);
+
+const lng = z.coerce.number().min(-180).max(180);
+
+export const spot = z.object({ lat, lng }).strict();
+
+export const similarQuery = z.object({ name: z.string().trim().min(2).max(100), lat, lng }).strict();
+
+export const newPlace = z
+  .object({
+    id: z.uuid().optional(),
+    name: z.string().trim().min(2).max(100),
+    city: z.string().trim().max(100).optional(),
+    category: z.enum(['landmark', 'museum', 'nature', 'viewpoint', 'food', 'shopping', 'other']),
+    lat: z.number().min(-90).max(90),
+    lng: z.number().min(-180).max(180),
+  })
+  .strict();
+
+export const placeReport = z
+  .object({ reason: z.enum(['wrong_spot', 'closed', 'not_real', 'duplicate']) })
+  .strict();
+
 export type PlaceSearch = z.infer<typeof placeSearch>;
+export type Spot = z.infer<typeof spot>;
+export type NewPlace = z.infer<typeof newPlace>;
+export type PlaceReport = z.infer<typeof placeReport>;
