@@ -1,17 +1,43 @@
 import { addDays, format } from 'date-fns';
 import { useState } from 'react';
-import { Linking, StyleSheet, View } from 'react-native';
+import { Linking, Pressable, StyleSheet, View } from 'react-native';
 
 import { useProfile } from '@/features/auth';
 import { usePosition } from '@/features/journey';
-import { currencies, nearestCity, searchDestinations, type Origin } from '@/features/planning';
+import {
+  currencies,
+  nearestCity,
+  searchDestinations,
+  useCities,
+  useDestinationSearch,
+  useProvinces,
+  type Destination,
+  type DestinationKind,
+  type Origin,
+} from '@/features/planning';
 import { dayCount, toIso } from '@/lib/dates';
 import { SpotPicker } from './spot-picker';
 import { usePlaceName } from '@/lib/geocode';
 import { askLocation } from '@/lib/gps';
 import { useLocationAccess } from '@/lib/location-access';
 import { formatMoney, parseMoney } from '@/domain/money';
-import { Avatar, Button, Card, Chip, ChipGroup, DateField, ListRow, Text, TextField, space } from '@/ui';
+import {
+  Avatar,
+  Button,
+  Card,
+  Chip,
+  ChipGroup,
+  DateField,
+  Icon,
+  ListRow,
+  Text,
+  TextField,
+  radius,
+  space,
+  useTheme,
+} from '@/ui';
+
+import { DestinationList } from './destination-row';
 
 export type Draft = {
   destination: string;
@@ -24,6 +50,7 @@ export type Draft = {
   from: string;
   origin?: Origin;
   isHere: boolean;
+  place?: Destination;
 };
 
 type StepProps = {
@@ -31,32 +58,145 @@ type StepProps = {
   change: (changes: Partial<Draft>) => void;
 };
 
+const ticketLine: Record<DestinationKind, (place: Destination) => string> = {
+  country: () => 'Whole country',
+  province: (place) => `Province in ${place.country}`,
+  city: (place) => `City in ${place.region ? `${place.region}, ` : ''}${place.country}`,
+};
+
+function Ticket({ place, onClear }: { place: Destination; onClear: () => void }) {
+  const { colors } = useTheme();
+  return (
+    <View style={[styles.ticket, { backgroundColor: colors.primary }]}>
+      <View style={[styles.stamp, { backgroundColor: colors.surface }]}>
+        <Text style={styles.big}>{place.flag}</Text>
+      </View>
+      <View style={styles.grow}>
+        <Text variant="caption" tone="onPrimary" style={styles.faint}>
+          YOU’RE GOING TO
+        </Text>
+        <Text variant="title" tone="onPrimary" numberOfLines={2}>
+          {place.name}
+        </Text>
+        <Text variant="caption" tone="onPrimary" style={styles.faint} numberOfLines={1}>
+          {ticketLine[place.kind](place)} · pays in {place.currency}
+        </Text>
+      </View>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Change destination"
+        hitSlop={8}
+        onPress={onClear}
+      >
+        <Icon name={{ ios: 'xmark.circle.fill', android: 'cancel' }} size={24} color={colors.onPrimary} />
+      </Pressable>
+    </View>
+  );
+}
+
+function Narrow({ place, onPick }: { place: Destination; onPick: (item: Destination) => void }) {
+  const [isAll, setAll] = useState(false);
+  const provinces = useProvinces(place.kind === 'country' ? place.code : undefined);
+  const cities = useCities(place.kind === 'country' ? undefined : (place.provinceId ?? place.id));
+  const list = (place.kind === 'country' ? provinces.data : cities.data) ?? [];
+  const items = list.filter((item) => item.id !== place.id);
+  if (items.length === 0) return null;
+  const shown = isAll ? items : items.slice(0, 12);
+  const title =
+    place.kind === 'country'
+      ? `Narrow it down · ${items.length} provinces`
+      : place.kind === 'province'
+        ? `Towns in ${place.name}`
+        : `Also in ${place.region ?? place.country}`;
+  return (
+    <View style={styles.block}>
+      <Text variant="caption" tone="muted">
+        {title}
+      </Text>
+      <View style={styles.chips}>
+        {shown.map((item) => (
+          <Chip key={item.id} label={item.name} onPress={() => onPick(item)} />
+        ))}
+        {items.length > shown.length ? (
+          <Chip label={`+${items.length - shown.length} more`} onPress={() => setAll(true)} />
+        ) : null}
+      </View>
+    </View>
+  );
+}
+
+function Popular({ onPick }: { onPick: (item: Destination) => void }) {
+  const { colors } = useTheme();
+  return (
+    <View style={styles.block}>
+      <Text variant="caption" tone="muted">
+        Popular right now
+      </Text>
+      <View style={styles.grid}>
+        {searchDestinations('').map((item) => (
+          <Pressable
+            key={item.id}
+            accessibilityRole="button"
+            accessibilityLabel={item.label}
+            onPress={() => onPick(item)}
+            style={({ pressed }) => [
+              styles.tile,
+              { backgroundColor: colors.surface, borderColor: colors.border, opacity: pressed ? 0.7 : 1 },
+            ]}
+          >
+            <Text style={styles.mid}>{item.flag}</Text>
+            <View style={styles.grow}>
+              <Text variant="headline" numberOfLines={1}>
+                {item.name}
+              </Text>
+              <Text variant="caption" tone="muted" numberOfLines={1}>
+                {item.country}
+              </Text>
+            </View>
+          </Pressable>
+        ))}
+      </View>
+    </View>
+  );
+}
+
 export function Where({ draft, change }: StepProps) {
-  const matches = searchDestinations(draft.destination);
+  const typed = draft.place ? '' : draft.destination;
+  const found = useDestinationSearch(typed);
+  const pick = (place: Destination) =>
+    change({
+      destination: place.label,
+      place,
+      ...(currencies.includes(place.currency) ? { currency: place.currency } : {}),
+    });
   return (
     <>
-      <TextField
-        label="Destination"
-        icon={{ ios: 'mappin.and.ellipse', android: 'location_on' }}
-        placeholder="City or country"
-        value={draft.destination}
-        onChangeText={(destination) => change({ destination })}
-        autoFocus
-        returnKeyType="next"
-      />
-      <View style={styles.chips}>
-        {matches.map((item) => {
-          const label = `${item.city}, ${item.country}`;
-          return (
-            <Chip
-              key={label}
-              label={label}
-              selected={draft.destination === label}
-              onPress={() => change({ destination: label, currency: item.currency })}
-            />
-          );
-        })}
-      </View>
+      {draft.place ? (
+        <Ticket place={draft.place} onClear={() => change({ destination: '', place: undefined })} />
+      ) : (
+        <TextField
+          label="Where to?"
+          icon={{ ios: 'magnifyingglass', android: 'search' }}
+          placeholder="Country, province or city"
+          value={draft.destination}
+          onChangeText={(destination) => change({ destination, place: undefined })}
+          autoFocus
+          autoCorrect={false}
+          returnKeyType="next"
+        />
+      )}
+      {draft.place ? (
+        <Narrow place={draft.place} onPick={pick} />
+      ) : typed.trim() ? (
+        <DestinationList
+          items={found.data ?? []}
+          isLoading={found.isFetching}
+          isError={found.isError}
+          onPick={pick}
+        />
+      ) : (
+        <Popular onPick={pick} />
+      )}
     </>
   );
 }
@@ -65,7 +205,7 @@ export function useHere(): Origin | undefined {
   const position = usePosition();
   const name = usePlaceName(position);
   return position
-    ? { name: name || nearestCity(position).city, lat: position.lat, lng: position.lng }
+    ? { name: name || nearestCity(position).name, lat: position.lat, lng: position.lng }
     : undefined;
 }
 
@@ -94,6 +234,8 @@ export function From({ draft, change }: StepProps) {
     searchDestinations(draft.destination)[0] ??
     nearestCity({ lat: 11.5564, lng: 104.9282 });
   const value = draft.isHere ? (here?.name ?? '') : draft.from;
+  const typed = draft.isHere || draft.origin ? '' : draft.from;
+  const found = useDestinationSearch(typed);
   return (
     <View style={styles.block}>
       <TextField
@@ -107,21 +249,39 @@ export function From({ draft, change }: StepProps) {
       <View style={styles.chips}>
         <HereChip here={here} isSelected={draft.isHere} onPick={() => change({ isHere: true })} />
         <Chip label="🗺️ Pick on the map" onPress={() => setPicking(true)} />
-        {searchDestinations(draft.isHere ? '' : draft.from).map((item) => (
-          <Chip
-            key={item.city}
-            label={item.city}
-            selected={!draft.isHere && draft.origin?.name === item.city}
-            onPress={() =>
-              change({
-                from: item.city,
-                origin: { name: item.city, lat: item.lat, lng: item.lng },
-                isHere: false,
-              })
-            }
-          />
-        ))}
+        {typed.trim()
+          ? null
+          : searchDestinations('')
+              .slice(0, 5)
+              .map((item) => (
+                <Chip
+                  key={item.id}
+                  label={`${item.flag} ${item.name}`}
+                  selected={!draft.isHere && draft.origin?.name === item.label}
+                  onPress={() =>
+                    change({
+                      from: item.label,
+                      origin: { name: item.label, lat: item.lat, lng: item.lng },
+                      isHere: false,
+                    })
+                  }
+                />
+              ))}
       </View>
+      {typed.trim() ? (
+        <DestinationList
+          items={found.data ?? []}
+          isLoading={found.isFetching}
+          isError={found.isError}
+          onPick={(item) =>
+            change({
+              from: item.label,
+              origin: { name: item.label, lat: item.lat, lng: item.lng },
+              isHere: false,
+            })
+          }
+        />
+      ) : null}
       {isPicking ? (
         <SpotPicker
           start={start}
@@ -290,5 +450,49 @@ const styles = StyleSheet.create({
   },
   add: {
     minHeight: 54,
+  },
+  ticket: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.md,
+    padding: space.lg,
+    borderRadius: radius.xl,
+    borderCurve: 'continuous',
+  },
+  stamp: {
+    width: 56,
+    height: 56,
+    borderRadius: radius.lg,
+    borderCurve: 'continuous',
+    alignItems: 'center',
+    justifyContent: 'center',
+    transform: [{ rotate: '-6deg' }],
+  },
+  big: {
+    fontSize: 32,
+    lineHeight: 40,
+  },
+  mid: {
+    fontSize: 24,
+    lineHeight: 30,
+  },
+  faint: {
+    opacity: 0.85,
+  },
+  grid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: space.sm,
+  },
+  tile: {
+    flexBasis: '48%',
+    flexGrow: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.sm,
+    padding: space.md,
+    borderWidth: 1,
+    borderRadius: radius.lg,
+    borderCurve: 'continuous',
   },
 });

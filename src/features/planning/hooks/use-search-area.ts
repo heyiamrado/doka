@@ -1,8 +1,8 @@
 import { usePosition } from '@/features/journey';
 import { useCountryAt } from '@/lib/geocode';
 
-import { findDestination } from '../data/destinations';
 import { searchArea } from '../domain/search-area';
+import { useDestination } from './use-destinations';
 import { usePlaces, useStops } from './use-itinerary';
 import { useTrip } from './use-trips';
 
@@ -15,7 +15,7 @@ export function useSearchArea(tripId: string) {
   const origin = trip?.origin;
   const hereCountry = useCountryAt(here);
   const originCountry = useCountryAt(origin);
-  const target = trip && findDestination(trip.destination);
+  const target = useDestination(trip?.destination);
   const byId = new Map(places.map((place) => [place.id, place]));
   const spots = stops.flatMap((stop) => byId.get(stop.placeId) ?? []);
   const middle = spots.length

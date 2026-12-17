@@ -16,7 +16,7 @@ export function SpotPicker({ start, onClose, onPick }: Props) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const [center, setCenter] = useState(start);
-  const name = usePlaceName(center) || nearestCity(center).city;
+  const name = usePlaceName(center) || nearestCity(center).name;
 
   return (
     <Modal visible animationType="slide" presentationStyle="fullScreen" onRequestClose={onClose}>

@@ -10,6 +10,12 @@ export const playerKeys = {
   checkIns: (userId: string) => [...playerKeys.all, userId, 'check-ins'] as const,
 };
 
+export const destinationKeys = {
+  search: (query: string) => ['destinations', 'search', query.trim().toLowerCase()] as const,
+  provinces: (code: string) => ['destinations', 'provinces', code] as const,
+  cities: (provinceId: string) => ['destinations', 'cities', provinceId] as const,
+};
+
 export const placeKeys = {
   all: ['places'] as const,
   nearby: (spot?: { lat: number; lng: number }) =>

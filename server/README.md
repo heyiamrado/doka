@@ -65,6 +65,10 @@ Trip routes answer 404 to anyone who isn't a member (the trip's existence isn't 
 
 Sign-in and sign-up are limited to 10 attempts per IP per 15 minutes; all of `/api` to 300 requests per minute.
 
+## Destinations
+
+`GET /api/v1/destinations` (signed in) with exactly one of `q` (search by name, “Kep, Cambodia” narrows by country), `country=KH` (its provinces) or `province=KH-7` (its towns, up to 200). Items: `{ id, kind: country|province|city, name, label, country, code, flag, currency, lat, lng, region?, provinceId? }`. Data comes from the bundled `country-state-city` package (250 countries, ~5k provinces, ~148k cities): no external call, no cost. Cambodia's currency is given as USD (how trips there are paid).
+
 ## Place search (TomTom now, Google Places API New later)
 
 | Method | Path | Who | Notes |

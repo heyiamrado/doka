@@ -258,6 +258,8 @@ Legs are not stored: the app splits a session's track at its check-ins (`splitLe
 
 ## Change log
 
+- 2026-12-17 — `Destination` is now `{ id, kind, name, label, country, code, flag, currency, lat, lng, region?, provinceId? }` (was `{ city, … }`); not stored. `Trip.destination` stays the label text (“Kampot, Cambodia”, “Cambodia”); the search area resolves it through `useDestination(label)`. New trip draft holds the picked `place` while open.
+
 - 2026-12-17 — New phone-only store `recent-places` (search history: last 14 picked places per account). No local DB version bump; not sent to the server.
 
 - 2026-12-17 — `PlaceSuggestion.lat?` / `lng?` (TomTom and traveller places) for distance from you; not stored. App display name DokaTrip (ids unchanged).

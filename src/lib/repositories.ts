@@ -6,6 +6,8 @@ import { localCheckIns } from '@/features/gamification/data/local-check-in-repos
 import { localJourney } from '@/features/journey/data/local-journey-repository';
 import { localMoney } from '@/features/money/data/local-money-repository';
 import { apiTrips } from '@/features/planning/data/api-trip-repository';
+import { apiDestinations } from '@/features/planning/data/api-destination-repository';
+import { localDestinations } from '@/features/planning/data/local-destination-repository';
 import { apiItinerary } from '@/features/planning/data/api-itinerary-repository';
 import { localItinerary } from '@/features/planning/data/local-itinerary-repository';
 import { localTrips } from '@/features/planning/data/local-trip-repository';
@@ -18,6 +20,7 @@ export const repositories = {
   profiles: hasApi() ? apiProfiles : localProfiles,
   trips: hasApi() ? apiTrips : localTrips,
   itinerary: hasApi() ? apiItinerary : localItinerary,
+  destinations: hasApi() ? apiDestinations : localDestinations,
   money: localMoney,
   journey: localJourney,
   checkIns: localCheckIns,

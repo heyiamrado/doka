@@ -66,6 +66,8 @@ Groups `(auth)` and `(app)` have no layout of their own: every route is a screen
 - Extended FAB "New trip" above the tab bar, hidden while the open segment is empty (its Doka empty state already has **Plan a trip**, so there is one button, not two). Skeletons while loading, Doka empty state per segment, retry on error.
 
 ### New trip (modal)
+- **Where to?** (owner request, 2026-12-17): field “Country, province or city” (search icon). Empty: **Popular right now** — a 2-column grid of tiles (flag, city, country). Typing: result rows from the whole world (flag in a round badge, name, “Kampot, Cambodia” / “Explore all of Cambodia”, outlined kind tag: **Country** blue, **Province** green, **City** amber). Picking one turns the field into a blue **ticket** card: tilted white flag stamp, “YOU’RE GOING TO”, the name, “Province in Cambodia · pays in USD”, ✕ to change. Under the ticket, **Narrow it down**: a country lists its provinces as chips, a province its towns, a city the other towns of its province (first 12 + “+N more”). The trip currency follows the pick when the app supports it.
+- **Starting from** uses the same world search: typing lists matching places under the chips; empty shows 📍 here, 🗺️ map and 5 popular cities with flags.
 - Five steps with a progress bar and a Doka pose each: Where (destination field + popular destination chips, sets currency) → When (start / end `DateField`, day count) → Money (currency chips, optional budget) → Who (add guests by name) → Review (trip name, tappable summary rows). Footer Back / Next, Next disabled until the step is valid; content slides in the direction of travel. Create opens the new trip.
 
 ### Trip header & settings

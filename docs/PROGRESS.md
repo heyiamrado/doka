@@ -31,6 +31,8 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done
 
 ## Log
 
+- 2026-12-17 — New trip: world list of countries, provinces and cities (server `/destinations`, `country-state-city`), ticket card + narrow-down chips, same search for Starting from. Installed the DokaTrip build on the phone.
+
 - 2026-12-17 — Pick on map redesign: smooth drag (finger moves only), nearby places load on their own, numbered on map and list, tap to preview on the map, then confirm **Add this stop**.
 
 - 2026-12-17 — Search history: last 14 picked places per account on the phone, shown as Recent in the stop picker; saves search and details requests. Cleared on sign out.
