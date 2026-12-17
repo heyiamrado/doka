@@ -31,6 +31,8 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done
 
 ## Log
 
+- 2026-12-17 — TomTom search verified with the real key (Royal Palace, Kampot found; Kep Crab Market missing). Planned CP13 step 5, traveller-added places (owner request), to build after the phone check.
+
 - 2026-12-17 — Place search provider: TomTom first (no card), Google later via `PLACES_PROVIDER`; ids tagged `tomtom:` so switching keeps old places. Google key gave 403 while the owner's billing activated.
 
 - 2026-12-17 — CP13 step 4: Google Places search (owner choice: Google, inside the free limit). Server proxy + 30-day cache + daily caps (300 searches / 150 details); add-stop picker shows Google results below the trip's places. Owner must add `GOOGLE_PLACES_KEY` to `server/.env`.

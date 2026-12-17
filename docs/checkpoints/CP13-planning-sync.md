@@ -31,7 +31,16 @@
 - Invites are also easier to share: QR code on the invite card, **Scan QR code** on Join (expo-camera, needs the new dev build).
 - Step 4 done: **real place search with Google Places** (owner choice, kept to the free amount). Server proxy routes, `places` cache (migration `0009_places`), daily caps; the key lives only in `server/.env`. App: the add-stop picker searches Google under the trip's own places. 80 API tests. Needs the owner's key in `server/.env` to work for real (setup steps in server README).
 - Search starts on **TomTom** (free, no card) because Google billing for the owner wasn't active yet; Google stays ready behind `PLACES_PROVIDER=google`, and TomTom places keep working after a switch. 84 API tests.
-- Left for CP13: acceptance check on two phones; budget categories on the API.
+- TomTom checked for real (2026-12-17): finds the Royal Palace and Kampot, but not Kep Crab Market; small local places are missing, which step 5 answers.
+- Left for CP13: step 5 below; acceptance check on two phones; budget categories on the API.
+
+## Step 5 (planned, owner request 2026-12-17): traveller-added places
+Built after the TomTom check on the phone.
+- Database (migration `0010`): `places` gains `created_by`, `status` (`private` / `public` / `hidden`), `created_at`; traveller places use ids `doka:<uuid>` and are kept for good (our own data, no 30-day refresh). New `place_reports` (place, reporter, reason, date; one per person per place). `pg_trgm` for fuzzy names; GiST index on `places.location`.
+- API: `POST /api/v1/places` (name, category, lat/lng, trip id; private, linked to that trip); `GET /api/v1/places/similar?name=&lat=&lng=` (similar name within ~100 m); search lists Doka places near the trip first, then the provider's, without duplicates; `POST /api/v1/places/:placeId/report`.
+- Visibility: a private place shows only to its creator and members of trips that use it. It turns public after a check-in there or use by 2 travellers in different trips. 3 reports from different accounts hide it. A few new places per account per day. Tests for every route.
+- App: picker row "＋ Add “name” as a new place" once you've typed; new screen with a map and draggable pin (starts at your spot or the trip area), name and category; before saving, "Is it *X*?" with **Use that one** / **No, it's different**; saved place opens in the stop form; Doka places marked "added by travellers"; **Report** on the place screen (wrong spot, closed, not real, duplicate).
+- Docs: 05, 06, 07, 11 + change log, ADR-0004, this file, PROGRESS, server README.
 
 ## Acceptance criteria
 - [ ] Second account joins via link and sees the itinerary update within 2 s.
