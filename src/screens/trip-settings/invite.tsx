@@ -1,25 +1,27 @@
 import * as Clipboard from 'expo-clipboard';
 import * as Haptics from 'expo-haptics';
 import { useState } from 'react';
-import { Share, StyleSheet, View } from 'react-native';
+import { Alert, Share, StyleSheet, View } from 'react-native';
 
-import type { Trip } from '@/features/planning';
+import { showCode, useNewInviteCode, type Trip } from '@/features/planning';
 import { Button, Card, Text, radius, space, useTheme } from '@/ui';
 
-export function Invite({ trip }: { trip: Trip }) {
+export function Invite({ trip, isOwner }: { trip: Trip; isOwner: boolean }) {
   const { colors } = useTheme();
   const [isCopied, setCopied] = useState(false);
+  const renew = useNewInviteCode(trip.id);
+  const code = showCode(trip.inviteCode);
   const link = `tripwithdoka://join/${trip.inviteCode}`;
 
   const copy = async () => {
-    await Clipboard.setStringAsync(trip.inviteCode);
+    await Clipboard.setStringAsync(code);
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     setCopied(true);
   };
 
   const share = () =>
     Share.share({
-      message: `Join my trip “${trip.name}” on TripWithDoka with code ${trip.inviteCode}: ${link}`,
+      message: `Join my trip “${trip.name}” on TripWithDoka with code ${code}: ${link}`,
     });
 
   return (
@@ -31,8 +33,10 @@ export function Invite({ trip }: { trip: Trip }) {
           tone="primary"
           style={styles.letters}
           accessibilityLabel={trip.inviteCode.split('').join(' ')}
+          adjustsFontSizeToFit
+          numberOfLines={1}
         >
-          {trip.inviteCode}
+          {code}
         </Text>
       </View>
       <View style={styles.actions}>
@@ -44,6 +48,26 @@ export function Invite({ trip }: { trip: Trip }) {
         />
         <Button title="Share invite" onPress={share} style={styles.action} />
       </View>
+      {isOwner ? (
+        <Button
+          title="Get a new code"
+          variant="ghost"
+          loading={renew.isPending}
+          onPress={() =>
+            Alert.alert(
+              'Get a new code?',
+              'The current code and link stop working. Friends who haven’t joined yet need the new one.',
+              [
+                { text: 'Cancel', style: 'cancel' },
+                {
+                  text: 'New code',
+                  onPress: () => renew.mutate(undefined, { onSuccess: () => setCopied(false) }),
+                },
+              ],
+            )
+          }
+        />
+      ) : null}
     </Card>
   );
 }
@@ -56,7 +80,7 @@ const styles = StyleSheet.create({
     borderCurve: 'continuous',
   },
   letters: {
-    letterSpacing: 6,
+    letterSpacing: 3,
   },
   actions: {
     flexDirection: 'row',

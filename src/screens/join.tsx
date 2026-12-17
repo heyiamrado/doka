@@ -5,17 +5,18 @@ import { StyleSheet, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { useSession } from '@/features/auth';
-import { useJoinTrip, useTripByCode, type Invite } from '@/features/planning';
+import {
+  cleanCode,
+  codeLength,
+  showCode,
+  useJoinTrip,
+  useTripByCode,
+  type Invite,
+} from '@/features/planning';
 import { formatRange } from '@/lib/dates';
 import { AvatarStack, Button, Card, Doka, Screen, Skeleton, Text, TextField, space } from '@/ui';
 
 import { Stamp } from './trips/stamp';
-
-const clean = (text: string) =>
-  text
-    .replace(/[^a-z0-9]/gi, '')
-    .slice(0, 6)
-    .toUpperCase();
 
 function Preview({ invite: { trip, members } }: { invite: Invite }) {
   const session = useSession().data;
@@ -65,9 +66,9 @@ function Preview({ invite: { trip, members } }: { invite: Invite }) {
 }
 
 export function Join({ code: initial = '' }: { code?: string }) {
-  const [code, setCode] = useState(clean(initial));
+  const [code, setCode] = useState(cleanCode(initial));
   const found = useTripByCode(code);
-  const paste = async () => setCode(clean(await Clipboard.getStringAsync()));
+  const paste = async () => setCode(cleanCode(await Clipboard.getStringAsync()));
 
   return (
     <Screen>
@@ -75,7 +76,7 @@ export function Join({ code: initial = '' }: { code?: string }) {
         <Doka pose={found.data ? 'cheer' : 'hello'} size={120} />
         <Text variant="title">Join a trip</Text>
         <Text variant="callout" tone="muted" style={styles.center}>
-          Enter the 6-character code a friend shared with you.
+          Enter the 10-character code a friend shared with you.
         </Text>
       </View>
       <View style={styles.input}>
@@ -83,12 +84,12 @@ export function Join({ code: initial = '' }: { code?: string }) {
           <TextField
             label="Invite code"
             icon={{ ios: 'ticket', android: 'confirmation_number' }}
-            value={code}
-            onChangeText={(text) => setCode(clean(text))}
-            placeholder="ABC123"
+            value={showCode(code)}
+            onChangeText={(text) => setCode(cleanCode(text))}
+            placeholder="KX7P2-MQ9RT"
             autoCapitalize="characters"
             autoCorrect={false}
-            maxLength={6}
+            maxLength={codeLength + 1}
           />
         </View>
         <Button title="Paste" variant="secondary" onPress={paste} style={styles.paste} />

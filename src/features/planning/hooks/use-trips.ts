@@ -3,6 +3,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSession } from '@/features/auth';
 import { tripKeys } from '@/lib/query/keys';
 import { repositories } from '@/lib/repositories';
+
+import { codeLength } from '../domain/invite-code';
 import { usePreview } from '@/lib/preview';
 
 import type { NewTrip } from '../data/trip-repository';
@@ -30,7 +32,7 @@ export function useTripByCode(code: string) {
   return useQuery({
     queryKey: tripKeys.code(wanted),
     queryFn: () => trips.findByCode(wanted),
-    enabled: wanted.length === 6,
+    enabled: wanted.length === codeLength,
   });
 }
 
@@ -96,6 +98,14 @@ export function useDeleteTrip() {
       client.removeQueries({ queryKey: tripKeys.detail(id) });
       return client.invalidateQueries({ queryKey: tripKeys.list() });
     },
+  });
+}
+
+export function useNewInviteCode(id: string) {
+  const refresh = useRefresh();
+  return useMutation({
+    mutationFn: () => trips.newInviteCode(id),
+    onSuccess: () => refresh(id),
   });
 }
 

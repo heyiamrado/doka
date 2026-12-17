@@ -53,7 +53,7 @@ describe('/api/v1/trips', () => {
       budget: 150000,
       origin: { name: 'Phnom Penh', lat: 11.56, lng: 104.92 },
     });
-    expect(response.body.inviteCode).toMatch(/^[A-Z2-9]{6}$/);
+    expect(response.body.inviteCode).toMatch(/^[A-HJ-NP-Z2-9]{10}$/);
     const members = await api().get(`/api/v1/trips/${response.body.id}/members`).set('Cookie', cookie);
     expect(members.body.map((member: { role: string; name: string }) => [member.role, member.name])).toEqual([
       ['owner', 'Jane Traveler'],
@@ -175,7 +175,7 @@ describe('deleting a trip', () => {
     const reuse = pool.query('insert into invite_codes (code) values ($1)', [trip.inviteCode]);
     await expect(reuse).rejects.toThrow(/invite_codes_pkey/);
     const unknown = pool.query(
-      "insert into trips (id, name, destination, start_date, end_date, currency, invite_code, created_by) select gen_random_uuid(), 'x', 'x', '2027-01-01', '2027-01-01', 'USD', 'NOPE23', id from users limit 1",
+      "insert into trips (id, name, destination, start_date, end_date, currency, invite_code, created_by) select gen_random_uuid(), 'x', 'x', '2027-01-01', '2027-01-01', 'USD', 'NOPE234567', id from users limit 1",
     );
     await expect(unknown).rejects.toThrow(/invite_codes/);
   });

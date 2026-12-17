@@ -50,6 +50,13 @@
       "when": 1797481923327,
       "tag": "0006_drop_soft_delete",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797482202493,
+      "tag": "0007_long_invite_codes",
+      "breakpoints": true
     }
   ]
 }

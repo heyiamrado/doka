@@ -70,15 +70,12 @@ export const guest = z.object({ name: z.string().trim().min(1).max(60) }).strict
 
 export const roleChange = z.object({ role: z.enum(['editor', 'viewer']) }).strict();
 
-export const inviteParams = z
-  .object({
-    code: z
-      .string()
-      .trim()
-      .toUpperCase()
-      .regex(/^[A-Z0-9]{6}$/, 'Six letters or digits'),
-  })
-  .strict();
+const code = z
+  .string()
+  .transform((value) => value.replace(/[\s-]/g, '').toUpperCase())
+  .pipe(z.string().regex(/^[A-Z0-9]{10}$/, 'Ten letters or digits'));
+
+export const inviteParams = z.object({ code }).strict();
 
 export type NewTrip = z.infer<typeof newTrip>;
 export type TripChanges = z.infer<typeof tripChanges>;

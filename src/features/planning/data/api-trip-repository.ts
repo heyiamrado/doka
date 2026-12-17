@@ -51,6 +51,10 @@ export const apiTrips: TripRepository = {
     return remember(await request<Trip>(path(id), json('PATCH', { status })));
   },
 
+  async newInviteCode(id) {
+    return remember(await request<Trip>(`${path(id)}/invite-code`, json('POST')));
+  },
+
   async remove(id) {
     await request<void>(path(id), json('DELETE'));
     dropTrip(id);

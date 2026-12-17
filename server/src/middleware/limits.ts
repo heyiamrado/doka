@@ -27,8 +27,18 @@ export const signInLimits = rateLimit({
 
 export const inviteLimits = rateLimit({
   windowMs: 10 * 60_000,
-  limit: 30,
+  limit: 60,
   standardHeaders: 'draft-8',
   legacyHeaders: false,
   handler: tooMany('Too many invite code tries, try again in 10 minutes'),
+});
+
+export const wrongCodeLimits = rateLimit({
+  windowMs: 60 * 60_000,
+  limit: 10,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  skipSuccessfulRequests: true,
+  keyGenerator: (_req, res) => res.locals.userId,
+  handler: tooMany('Too many wrong invite codes, try again in an hour'),
 });

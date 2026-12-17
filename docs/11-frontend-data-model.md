@@ -55,7 +55,7 @@ erDiagram
 | startDate / endDate | date | inclusive | `start_date`, `end_date date` |
 | currency | string | trip base currency; all `baseAmount` values use it | `currency char(3)` |
 | status | 'planning' \| 'active' \| 'completed' \| 'archived' | | `status trip_status` |
-| inviteCode | string | 6 chars, unique | `invite_code text unique` |
+| inviteCode | string | 10 chars from `A–Z 2–9` without I O 0 1, shown as `KX7P2-MQ9RT`; unique and never reissued (server `invite_codes` ledger); the owner can replace it | `invite_code text unique` → `invite_codes.code` |
 | budget? | money | trip total limit | `budget_minor bigint` |
 | origin? | `{ name, lat, lng }` | "Starting from": where the trip begins (e.g. Phnom Penh); defaults in New trip to your exact current position, named by reverse geocoding ("Tuol Kouk, Phnom Penh", nearest known city as fallback), or a city chip; shown on Day 1 | `origin_name text null`, `origin geography(Point) null` |
 | createdBy | string | user id | `created_by uuid` |
@@ -222,7 +222,7 @@ Legs are not stored: the app splits a session's track at its check-ins (`splitLe
 - Day 1 walk: riverside hotel → Durian Roundabout → Old Market, then back to the hotel after a gap; check-ins at both. Dara (3 check-ins, 135 pts) and Mina (1, 50 pts) also checked in on day 1, so the leaderboard has Dara first and Jane second.
 - Featured places (with a blurb): Old French Bridge, Bokor Hill Station, La Plantation, Kep Crab Market; two each in Paris and Bali.
 - Public moments (`moments.ts`): 7 CC0 Wikimedia Commons photos (remote URLs) by Lena, Arun and Sofia (travelers outside the trip, profiles only) and Dara and Mina: 4 at Bokor, 1 each at Kep Crab Market, La Plantation and Old Market (Mina's, a stop moment on Kampot day 1). 9 stars, e.g. Bokor has 4.
-- Other trips: Paris (planning), Bali (completed), Seoul (Mina's, joinable with `SEOUL1`).
+- Other trips: Paris (planning), Bali (completed), Seoul (Mina's, joinable with `SEOULHAN26`).
 
 ## Device-only stores (never synced)
 
@@ -239,6 +239,8 @@ Legs are not stored: the app splits a session's track at its check-ins (`splitLe
 | walk (memory only) | `{ sessionId, live, total, isMoving }` | simulated walk; points flush to `tracks` every 10 |
 
 ## Change log
+
+- 2026-12-17 — v18 (reseed): invite codes are 10 characters (`KPT27ARVR4`, `PRS4LVSEN8`, `BALUBUD3SK`, `SEOULHAN26`); new ones come from `expo-crypto` random bytes on the phone (demo) or the server. `TripRepository.newInviteCode(tripId)`.
 
 - 2026-12-17 — CP13, no version bump: `Member.photo?` (signed link to the traveler's profile photo, from the API; not stored in the local copy). Deleting a trip removes it and everything linked to it on the phone too: members, days, stops, expenses and their shares, settlements, budgets, journey sessions and tracks, check-ins and photos (it used to leave money, journey and points rows behind).
 

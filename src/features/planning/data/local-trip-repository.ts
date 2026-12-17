@@ -5,6 +5,7 @@ import { toDate, toIso } from '@/lib/dates';
 import { newId } from '@/lib/ids';
 import { db, type MemberRecord, type Tables } from '@/lib/local-db';
 
+import { newCode } from '../domain/invite-code';
 import type { Day, Member, Trip } from '../domain/types';
 import type { TripRepository } from './trip-repository';
 
@@ -34,8 +35,6 @@ const daysFor = (trip: Trip, existing: Day[], hasStops: (dayId: string) => boole
   const kept = existing.filter((day) => !dates.includes(day.date) && hasStops(day.id));
   return [...inRange, ...kept];
 };
-
-const inviteCode = () => newId().replace(/-/g, '').slice(0, 6).toUpperCase();
 
 export const statusFor = (startDate: string) => (startDate <= toIso(new Date()) ? 'active' : 'planning');
 
@@ -80,7 +79,7 @@ export const localTrips: TripRepository = {
       ...input,
       id: newId(),
       status: statusFor(input.startDate),
-      inviteCode: inviteCode(),
+      inviteCode: newCode(),
       createdBy: userId,
     };
     const members: MemberRecord[] = [
@@ -100,6 +99,10 @@ export const localTrips: TripRepository = {
 
   async setStatus(id, status) {
     return keepTrip({ ...find(id), status });
+  },
+
+  async newInviteCode(id) {
+    return keepTrip({ ...find(id), inviteCode: newCode() });
   },
 
   async remove(id) {

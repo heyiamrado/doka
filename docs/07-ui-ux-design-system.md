@@ -74,7 +74,8 @@ Groups `(auth)` and `(app)` have no layout of their own: every route is a screen
 - Settings: editable info (name, destination, dates, currency, budget, Save), status with the next action (Start / Complete / Archive / Restore), invite card (big code, Copy, Share), travelers with their profile photo (initials when none) and role pills (owner can toggle viewer / editor or remove), add guest, **Delete trip** (owner only). Delete always asks first: “Delete “Kampot by the river”?” / “This permanently deletes the plan, expenses, budget, photos, check-ins and travelers for everyone in the trip. It can’t be undone.” with **Cancel** and a red **Delete for everyone**; afterwards back to Trips and a “… deleted” toast. No undo. Viewers see read-only rows and no actions.
 
 ### Join trip
-- `/join` and `/join/<code>`: code field with Paste, live trip preview (stamp, dates, avatars), Join / Open trip / Sign in to join.
+- `/join` and `/join/<code>`: code field with Paste (accepts `KX7P2-MQ9RT`, `kx7p2mq9rt`, spaces; shows the dash as you type), live trip preview once all 10 characters are in (stamp, dates, avatars), Join / Open trip / Sign in to join.
+- Invite card (trip settings): the code in two groups of five (`KX7P2-MQ9RT`, shrinks to fit one line), **Copy code**, **Share invite**; for the owner a ghost **Get a new code** that asks first (“The current code and link stop working. Friends who haven’t joined yet need the new one.”).
 
 ### Trip → Plan
 - Professional and quiet: one primary action on screen at a time, flat cards, few icons, no filler text.

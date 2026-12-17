@@ -22,6 +22,10 @@ export const update: RequestHandler = async (_req, res) => {
   res.json(await trips.update(tripIdOf(params), body as TripChanges));
 };
 
+export const newCode: RequestHandler = async (_req, res) => {
+  res.json(await trips.newInviteCode(tripIdOf(res.locals.input.params)));
+};
+
 export const destroy: RequestHandler = async (_req, res) => {
   await trips.remove(tripIdOf(res.locals.input.params));
   res.status(204).end();

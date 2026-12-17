@@ -12,6 +12,7 @@ export type TripRepository = {
   update(id: string, changes: Partial<TripInput>): Promise<Trip>;
   setStatus(id: string, status: TripStatus): Promise<Trip>;
   remove(id: string): Promise<void>;
+  newInviteCode(id: string): Promise<Trip>;
   members(tripId: string): Promise<Member[]>;
   join(code: string, userId: string): Promise<Trip>;
   addGuest(tripId: string, name: string): Promise<Member>;

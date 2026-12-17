@@ -14,7 +14,9 @@ type Origin = { name: string; lat: number; lng: number };
 
 const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
-const newCode = () => Array.from({ length: 6 }, () => alphabet[randomInt(alphabet.length)]).join('');
+export const codeLength = 10;
+
+const newCode = () => Array.from({ length: codeLength }, () => alphabet[randomInt(alphabet.length)]).join('');
 
 export const present = (row: Row) => ({
   id: row.id,
@@ -122,6 +124,18 @@ export async function update(id: string, { origin, ...changes }: TripChanges) {
       .returning();
     if (!row) throw notFound('Trip not found');
     if (changes.startDate || changes.endDate) await syncDays(tx, id, startDate, endDate);
+    return present(row);
+  });
+}
+
+export async function newInviteCode(id: string) {
+  return db.transaction(async (tx) => {
+    const [row] = await tx
+      .update(trip)
+      .set({ inviteCode: await claimCode(tx) })
+      .where(eq(trip.id, id))
+      .returning();
+    if (!row) throw notFound('Trip not found');
     return present(row);
   });
 }

@@ -34,7 +34,7 @@ describe('localTrips', () => {
   it('creates a trip with days, an owner and guests', async () => {
     const trip = await localTrips.create(demoUserId, input);
     expect(trip.status).toBe('planning');
-    expect(trip.inviteCode).toHaveLength(6);
+    expect(trip.inviteCode).toHaveLength(10);
     expect(await localItinerary.days(trip.id)).toHaveLength(5);
     const members = await localTrips.members(trip.id);
     expect(members.map((member) => [member.name, member.role])).toEqual([
@@ -51,11 +51,11 @@ describe('localTrips', () => {
   });
 
   it('joins by code once', async () => {
-    await localTrips.join('seoul1', demoUserId);
-    await localTrips.join('SEOUL1', demoUserId);
+    await localTrips.join('seoulhan26', demoUserId);
+    await localTrips.join('SEOULHAN26', demoUserId);
     const members = await localTrips.members('trip-seoul');
     expect(members.filter((member) => member.userId === demoUserId)).toHaveLength(1);
-    await expect(localTrips.join('NOPE00', demoUserId)).rejects.toMatchObject({ code: 'not-found' });
+    await expect(localTrips.join('NOPE234567', demoUserId)).rejects.toMatchObject({ code: 'not-found' });
   });
 
   it('removes a trip and everything in it', async () => {

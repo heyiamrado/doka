@@ -20,6 +20,7 @@ tripRoutes.patch(
   trips.update,
 );
 tripRoutes.delete('/:tripId', member('owner'), validate({ params: tripParams }), trips.destroy);
+tripRoutes.post('/:tripId/invite-code', member('owner'), validate({ params: tripParams }), trips.newCode);
 tripRoutes.get('/:tripId/members', member(), validate({ params: tripParams }), members.index);
 tripRoutes.post(
   '/:tripId/members',

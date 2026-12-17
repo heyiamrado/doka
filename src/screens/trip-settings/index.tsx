@@ -74,7 +74,7 @@ export function TripSettings({ tripId }: { tripId: string }) {
           />
         ) : null}
       </Card>
-      <Invite trip={data} />
+      <Invite trip={data} isOwner={isOwner} />
       <Members tripId={tripId} isOwner={isOwner} canEdit={canEdit} />
       {isOwner ? (
         <Button title="Delete trip" variant="danger" loading={remove.isPending} onPress={confirmDelete} />

@@ -19,4 +19,7 @@ jest.mock('expo-sqlite/kv-store', () => {
   };
 });
 
-jest.mock('expo-crypto', () => ({ randomUUID: () => require('node:crypto').randomUUID() }));
+jest.mock('expo-crypto', () => ({
+  randomUUID: () => require('node:crypto').randomUUID(),
+  getRandomBytes: (size: number) => new Uint8Array(require('node:crypto').randomBytes(size)),
+}));

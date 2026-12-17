@@ -1,5 +1,6 @@
 export { currencies, nearestCity, searchDestinations, type Destination } from './data/destinations';
 export type { Invite } from './data/trip-repository';
+export { cleanCode, codeLength, showCode } from './domain/invite-code';
 export { nextStatus, tripGroup, type TripGroup } from './domain/trip-groups';
 export type {
   Day,
@@ -35,6 +36,7 @@ export {
   useJoinTrip,
   useMembers,
   useMyMember,
+  useNewInviteCode,
   useRemoveMember,
   useSetRole,
   useSetTripStatus,
