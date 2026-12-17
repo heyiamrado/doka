@@ -24,7 +24,7 @@ export const around: RequestHandler = async (_req, res) => {
 
 export const link: RequestHandler = async (_req, res) => {
   const { url } = res.locals.input.query as { url: string };
-  res.json(await openLink(url));
+  res.json(await openLink(userOf(res.locals), url));
 };
 
 export const similar: RequestHandler = async (_req, res) => {

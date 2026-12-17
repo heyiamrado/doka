@@ -69,11 +69,14 @@ describe('reading the place from a Google Maps phone link', () => {
   });
 
   it('falls back to the town for a link with only a name and address', () => {
-    expect(readPlace(named)).toMatchObject({
+    const place = readPlace(named);
+    expect(place).toMatchObject({
       name: 'Kampot View Boutique',
       address: 'Kampot View Boutique, Kampong Bay Bridge, Kampot',
       isExact: false,
     });
+    expect(place?.lat).toBeCloseTo(10.61, 2);
+    expect(place?.lng).toBeCloseTo(104.18, 2);
   });
 
   it('answers the place with the opened link', async () => {
@@ -89,14 +92,52 @@ describe('reading the place from a Google Maps phone link', () => {
     globalThis.fetch = realFetch;
   });
 
-  it('reads a pasted full place link without fetching anything', async () => {
-    const fetcher = vi.fn();
+  it('finds a name-only place on OpenStreetMap near the town', async () => {
+    const asked: string[] = [];
+    globalThis.fetch = vi.fn(async (input: string | URL | Request) => {
+      const url = String(input);
+      asked.push(new URL(url).hostname);
+      if (url.startsWith('https://maps.app.goo.gl/')) return hop(named);
+      return new Response(
+        JSON.stringify([
+          { name: 'Kampot View Boutique Hotel', display_name: 'x', lat: '10.6122482', lon: '104.1728085' },
+        ]),
+      );
+    }) as typeof fetch;
+    const { cookie } = await signUp();
+    const response = await open('https://maps.app.goo.gl/zaFRD6iGS8KgESyv9', cookie);
+    expect(response.body.place).toMatchObject({
+      name: 'Kampot View Boutique',
+      lat: 10.6122482,
+      isExact: true,
+    });
+    expect(asked).toEqual(['maps.app.goo.gl', 'nominatim.openstreetmap.org']);
+    globalThis.fetch = realFetch;
+  });
+
+  it('leaves the pin in town when nobody knows the place', async () => {
+    globalThis.fetch = vi.fn(async (input: string | URL | Request) =>
+      String(input).startsWith('https://maps.app.goo.gl/')
+        ? hop(named)
+        : new Response(JSON.stringify({ places: [] })),
+    ) as typeof fetch;
+    const { cookie } = await signUp();
+    const response = await open('https://maps.app.goo.gl/zaFRD6iGS8KgESyv9', cookie);
+    expect(response.body.place).toMatchObject({ name: 'Kampot View Boutique', isExact: false });
+    expect(response.body.place.lat).toBeCloseTo(10.61, 2);
+    globalThis.fetch = realFetch;
+  });
+
+  it('reads a pasted full place link without opening it on Google', async () => {
+    const fetcher = vi.fn(async (_input: string | URL | Request) => new Response('[]'));
     globalThis.fetch = fetcher as typeof fetch;
     const { cookie } = await signUp();
     const response = await open(named, cookie);
     expect(response.status).toBe(200);
     expect(response.body.place).toMatchObject({ name: 'Kampot View Boutique', isExact: false });
-    expect(fetcher).not.toHaveBeenCalled();
+    expect(
+      fetcher.mock.calls.map(([input]) => String(input)).some((url) => url.includes('google.com/maps')),
+    ).toBe(false);
     globalThis.fetch = realFetch;
   });
 });

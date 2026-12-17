@@ -2,6 +2,7 @@ import { OpenLocationCode } from 'open-location-code';
 
 import { AppError } from '../../errors.js';
 import * as destinations from '../destinations.js';
+import { findByName } from './index.js';
 
 const hosts = new Set([
   'maps.app.goo.gl',
@@ -18,7 +19,14 @@ const codes = new OpenLocationCode();
 
 const plusCode = /^([23456789CFGHJMPQRVWX]{2,8}\+[23456789CFGHJMPQRVWX]{0,3})\s*/i;
 
-export type LinkPlace = { name?: string; address?: string; lat: number; lng: number; isExact: boolean };
+export type LinkPlace = {
+  name?: string;
+  address?: string;
+  lat: number;
+  lng: number;
+  isExact: boolean;
+  country?: string;
+};
 
 const allowed = (url: URL) => url.protocol === 'https:' && hosts.has(url.hostname);
 
@@ -30,9 +38,14 @@ const decode = (text: string) => {
   }
 };
 
+const rank = { city: 0, province: 1, country: 2 };
+
 const nearest = (parts: string[]) => {
   for (const part of [...parts].reverse()) {
-    const [found] = destinations.search(part);
+    const found = destinations
+      .search(part)
+      .filter((item) => item.name.toLowerCase() === part.toLowerCase())
+      .sort((a, b) => rank[a.kind] - rank[b.kind])[0];
     if (found) return found;
   }
   return undefined;
@@ -53,7 +66,11 @@ export function readPlace(url: string): LinkPlace | undefined {
   const name = (code ? first.slice(plusCode.exec(first)?.[0].length) : first).trim() || undefined;
   const address = rest.length ? [name, ...rest].filter(Boolean).join(', ') : undefined;
   const area = nearest(rest.length ? rest : parts);
-  const extra = { ...(name ? { name } : {}), ...(address ? { address } : {}) };
+  const extra = {
+    ...(name ? { name } : {}),
+    ...(address ? { address } : {}),
+    ...(area ? { country: area.code } : {}),
+  };
   if (code && codes.isValid(code)) {
     const full = codes.isFull(code)
       ? code
@@ -68,7 +85,7 @@ export function readPlace(url: string): LinkPlace | undefined {
   return area ? { ...extra, lat: area.lat, lng: area.lng, isExact: false } : undefined;
 }
 
-export async function openLink(link: string) {
+export async function openLink(userId: string, link: string) {
   let url = new URL(link);
   for (let hop = 0; hop < hops; hop += 1) {
     if (!allowed(url) || url.pathname.startsWith('/maps/place/')) break;
@@ -79,5 +96,11 @@ export async function openLink(link: string) {
   }
   if (!allowed(url)) throw new AppError(422, 'bad_link', 'That link doesn’t lead to a Google Maps place');
   const place = readPlace(url.toString());
-  return { url: url.toString(), ...(place ? { place } : {}) };
+  if (!place || place.isExact || !place.name) return { url: url.toString(), ...(place ? { place } : {}) };
+  const found = await findByName(userId, place.name, {
+    lat: place.lat,
+    lng: place.lng,
+    ...(place.country ? { countries: [place.country] } : {}),
+  }).catch(() => undefined);
+  return { url: url.toString(), place: found ? { ...place, ...found, isExact: true } : place };
 }

@@ -24,6 +24,7 @@ const schema = z.object({
     .string()
     .optional()
     .transform((value) => value || undefined),
+  NOMINATIM_URL: z.url().default('https://nominatim.openstreetmap.org'),
   TOMTOM_KEY: z
     .string()
     .optional()

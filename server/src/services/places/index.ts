@@ -1,5 +1,7 @@
 import { randomUUID } from 'node:crypto';
 
+import { getDistance } from 'geolib';
+
 import { and, count, countDistinct, desc, eq, exists, gt, ilike, inArray, ne, or, sql } from 'drizzle-orm';
 
 import { db } from '../../db/client.js';
@@ -7,6 +9,7 @@ import { place, placeReport, placesUsage, stop, tripMember } from '../../db/sche
 import { env } from '../../env.js';
 import { AppError, notFound } from '../../errors.js';
 import { google } from './google.js';
+import * as osm from './osm.js';
 import type { Category, Extra, Near, Suggestion } from './provider.js';
 import { prefix, tomtom } from './tomtom.js';
 
@@ -121,6 +124,43 @@ export async function search(userId: string, input: string, session?: string, ne
     ours.map((row) => asSuggestion(row)),
     theirs,
   );
+}
+
+const linkRange = 30_000;
+
+const simple = (text: string) =>
+  text
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim();
+
+const sameName = (a: string, b: string) => simple(a).includes(simple(b)) || simple(b).includes(simple(a));
+
+export async function findByName(userId: string, name: string, near: Near) {
+  const [known] = await db
+    .select()
+    .from(place)
+    .where(
+      and(
+        visibleTo(userId),
+        within(near, linkRange),
+        sql`similarity(lower(${place.name}), lower(${name})) > 0.5`,
+      ),
+    )
+    .orderBy(desc(sql`similarity(lower(${place.name}), lower(${name}))`))
+    .limit(1);
+  if (known) return { lat: known.location.y, lng: known.location.x };
+  const open = (await osm.lookup(name, near).catch(() => [])).find((item) => sameName(item.name, name));
+  if (open) return { lat: open.lat, lng: open.lng };
+  await spend('search', env.PLACES_SEARCH_DAILY);
+  const found = (await searcher().search(name, undefined, near)).find(
+    (item) =>
+      item.lat !== undefined &&
+      item.lng !== undefined &&
+      sameName(item.name, name) &&
+      getDistance(near, { lat: item.lat, lng: item.lng }) <= linkRange,
+  );
+  return found?.lat !== undefined && found.lng !== undefined ? { lat: found.lat, lng: found.lng } : undefined;
 }
 
 export async function nearby(userId: string, spot: Near, radius = range) {
