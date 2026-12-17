@@ -3,6 +3,7 @@ import { ActivityIndicator, FlatList, Pressable, StyleSheet, View } from 'react-
 
 import { usePosition } from '@/features/journey';
 import {
+  placeLine,
   usePickPlace,
   usePastedSpot,
   usePlaceSearch,
@@ -66,7 +67,7 @@ function Row({ title, detail, category, metres, isBusy, onPress }: RowProps) {
         <Text variant="headline" numberOfLines={1}>
           {title}
         </Text>
-        <Text variant="caption" tone="muted" numberOfLines={1}>
+        <Text variant="caption" tone="muted" numberOfLines={2}>
           {detail}
         </Text>
       </View>
@@ -170,7 +171,7 @@ export function PlacePicker({ places, planned, area, onPick }: Props) {
           <Row
             key={place.id}
             title={place.name}
-            detail={`${categories[place.category].label}${place.city ? ` · ${place.city}` : ''}`}
+            detail={`${categories[place.category].label} · ${placeLine(place) || place.city}`}
             category={place.category}
             metres={distanceTo(place)}
             onPress={() => take(place)}
@@ -192,7 +193,7 @@ export function PlacePicker({ places, planned, area, onPick }: Props) {
           detail={
             pasted.spot.isExact === false
               ? `${source} · near ${pasted.spot.address?.split(', ').at(-1) ?? 'the town'}, you’ll set the pin`
-              : `${source} · ${lat.toFixed(5)}, ${lng.toFixed(5)}`
+              : `${source} · ${pasted.spot.address ?? `${lat.toFixed(5)}, ${lng.toFixed(5)}`}`
           }
           category="other"
           metres={distanceTo({ lat, lng })}

@@ -106,10 +106,17 @@ const within = (spot: Near, metres: number) =>
 const metresFrom = (spot: Near) =>
   sql<number>`round(ST_Distance(${place.location}::geography, ${point(spot)}))::int`;
 
+const whereOf = (row: Row) =>
+  [
+    ...new Set(
+      [row.street, row.commune, row.district, row.city, row.province].filter((part) => part?.trim()),
+    ),
+  ].join(', ') || row.city;
+
 const asSuggestion = (row: Row, distance?: number): Suggestion => ({
   id: row.id,
   name: row.name,
-  address: row.city,
+  address: whereOf(row),
   lat: row.location.y,
   lng: row.location.x,
   ...(distance === undefined ? {} : { distance }),

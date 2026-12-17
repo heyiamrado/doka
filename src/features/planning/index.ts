@@ -10,6 +10,7 @@ export { useCities, useDestination, useDestinationSearch, useProvinces } from '.
 export type { Invite } from './data/trip-repository';
 export { cleanCode, codeLength, showCode } from './domain/invite-code';
 export { nextStatus, tripGroup, type TripGroup } from './domain/trip-groups';
+export { placeLine } from './domain/place-line';
 export type {
   Day,
   Member,

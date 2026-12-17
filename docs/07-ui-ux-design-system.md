@@ -116,6 +116,8 @@ Groups `(auth)` and `(app)` have no layout of their own: every route is a screen
 - Share a place: under Area, an **Address** block lists the same parts for the pin (“Finding the street, district and postal code…” while loading, “No street details for this spot yet” when OpenStreetMap has none); hidden until the exact spot is set; saved with the place.
 - Couldn’t read: Doka oops “Google Maps may be slow to answer. Try again, or share the place once more.” with a **Try again** button; the app retries once by itself and never remembers a failed answer.
 - Plus Codes like Grab: typing or pasting “J59F+GJ Kampot” in stop search or Pick on map finds the spot on the phone (`open-location-code`, no request): a short code is placed next to the named town from the destinations list, or next to you when no town is given; a full code (“7P26J59F+GJ”) works anywhere. Row: “J59F+GJ”, “Plus Code in Kampot · lat, lng”.
+- Pick on map stays above the keyboard (`KeyboardAvoidingView`, padding), so the Name box of “New place at the pin” is never hidden while typing.
+- Place rows say where a place is, so places with the same name can be told apart: search results from DokaTrip show “Street, Sangkat, Khan, City, Province” (`whereOf` on the server, repeats removed), Recent rows “Kind · Street, …” (`placeLine`), up to two lines. A pasted Google Maps short link (in stop search or map search) shows the place's name and address from the opened link instead of only coordinates.
 - Search fields (stop search, trip destination and start search, map search) show a clear ✕ once something is typed (`TextField clearable`).
 - Stop search paste row for a town-only spot: “From your map link · near Kampot, you’ll set the pin”.
 

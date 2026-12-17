@@ -3,6 +3,7 @@ import { useState } from 'react';
 import {
   ActivityIndicator,
   Keyboard,
+  KeyboardAvoidingView,
   Modal,
   Pressable,
   ScrollView,
@@ -232,8 +233,9 @@ export function MapPick({ start, area, name: typed, onClose, onPick }: Props) {
           <Text variant="headline" numberOfLines={1}>
             {spot.name ?? spot.code ?? 'Go to this spot'}
           </Text>
-          <Text variant="caption" tone="muted" numberOfLines={1}>
+          <Text variant="caption" tone="muted" numberOfLines={2}>
             {spot.code ? `Plus Code${spot.address ? ` in ${spot.address}` : ''}` : 'From your map link'} ·{' '}
+            {spot.code ? '' : spot.address ? `${spot.address} · ` : ''}
             {spot.lat.toFixed(5)}, {spot.lng.toFixed(5)}
           </Text>
         </View>
@@ -279,7 +281,7 @@ export function MapPick({ start, area, name: typed, onClose, onPick }: Props) {
             <Text variant="headline" numberOfLines={1}>
               {item.name}
             </Text>
-            <Text variant="caption" tone="muted" numberOfLines={1}>
+            <Text variant="caption" tone="muted" numberOfLines={2}>
               {item.address}
             </Text>
           </View>
@@ -388,7 +390,7 @@ export function MapPick({ start, area, name: typed, onClose, onPick }: Props) {
 
   return (
     <Modal visible animationType="slide" presentationStyle="fullScreen" onRequestClose={onClose}>
-      <View style={[styles.screen, { backgroundColor: colors.bg }]}>
+      <KeyboardAvoidingView behavior="padding" style={[styles.screen, { backgroundColor: colors.bg }]}>
         <PickMap
           start={start}
           spots={isNew ? [] : spots}
@@ -450,7 +452,7 @@ export function MapPick({ start, area, name: typed, onClose, onPick }: Props) {
         >
           {isNew ? form() : picked ? confirm(picked) : browse()}
         </View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }

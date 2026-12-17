@@ -429,7 +429,12 @@ describe('traveller places', () => {
       .get('/api/v1/places/search?q=crab&lat=10.48&lng=104.31')
       .set('Cookie', cookie);
     expect(response.body).toEqual([
-      { id: created.id, name: 'Kep Crab Market', address: 'Kep', ...kep },
+      {
+        id: created.id,
+        name: 'Kep Crab Market',
+        address: 'Street 33, Sangkat Kampong Kandal, Krong Kampot, Kep, Kampot',
+        ...kep,
+      },
       { id: 'tomtom:b2', name: 'Crab House', address: 'Kep' },
     ]);
   });
@@ -475,7 +480,13 @@ describe('traveller places', () => {
       .get(`/api/v1/places/nearby?lat=${kep.lat}&lng=${kep.lng}`)
       .set('Cookie', cookie);
     expect(response.body).toEqual([
-      { id: created.id, name: 'Kep Crab Market', address: 'Kep', distance: 0, ...kep },
+      {
+        id: created.id,
+        name: 'Kep Crab Market',
+        address: 'Street 33, Sangkat Kampong Kandal, Krong Kampot, Kep, Kampot',
+        distance: 0,
+        ...kep,
+      },
       { id: 'tomtom:near', name: 'Crab Stall 7', address: 'Kep', distance: 35 },
       { id: 'tomtom:far', name: 'Sea Breeze Guesthouse', address: 'Kep', distance: 120 },
     ]);
