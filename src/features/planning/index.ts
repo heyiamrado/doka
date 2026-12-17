@@ -68,3 +68,4 @@ export { useSearchArea } from './hooks/use-search-area';
 export type { Area } from './domain/search-area';
 export { closeness, type Closeness } from './domain/closeness';
 export { useRecentPlaces } from './hooks/use-recent-places';
+export { nextLookup } from './domain/lookup';

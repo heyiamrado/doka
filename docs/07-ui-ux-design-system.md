@@ -105,6 +105,12 @@ Groups `(auth)` and `(app)` have no layout of their own: every route is a screen
 ### Explore: saved places
 - The Explore map and its Nearby list also show places saved in DokaTrip within 20 km of you (provider places someone picked, and traveller places you're allowed to see), not only the trip's city. Loaded from our database only (no TomTom call), refreshed when you move ~1 km, kept on the phone.
 
+### Pick on map (round 2, owner request)
+- Top bar: round close button + pill search field “Search a place” (✕ clears). Typing (2+ letters, 350 ms debounce, same session token and trip area as the picker) drops a scrolling result panel (max 320 px) under the bar: pin icon, name, address, distance from the pin. Tapping one closes the keyboard and shows it on the map for **Add this stop** (Google results without a position open straight away).
+- Names on the map: each nearby dot has a white name pill beside it (max 150 px, one line); the chosen place shows a dark name pill above the big pin.
+- Nearby list holds up to 8 places in a scrolling area (max 248 px) inside the bottom card.
+- Request saving: the lookup waits until the map has been still for 0.7 s, then only asks again when the pin is more than 120 m from the last lookup (`nextLookup`). Results are cached per ~11 m spot for 5 minutes.
+
 ### Pick on map (redesign, owner request)
 - `PickMap`: the centre pin lifts while you drag and drops when you let go; only finger moves count (camera animations don't), so the list doesn't reload while the map glides.
 - When the map stops, places around the pin load by themselves (pin snapped to ~11 m so small nudges reuse the cache; the old list stays until the new one arrives, with a small spinner). No “What’s here?” button.

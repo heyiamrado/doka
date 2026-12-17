@@ -5,7 +5,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 
 import { Text } from '../text';
-import { useTheme } from '../theme';
+import { radius, space, useTheme } from '../theme';
 import { lngLat, mapStyle } from './base';
 import { PinShadow, PlacePin, pinHeight, pinSize } from './place-pin';
 import type { LatLng } from './types';
@@ -64,20 +64,34 @@ export function PickMap({ start, spots, selected, glyph, onMove, onSelect }: Pro
         {spots.map((spot) =>
           spot.id === selected ? (
             <Marker key={spot.id} id={spot.id} lngLat={lngLat(spot)} anchor="bottom">
-              <PlacePin glyph={glyph} isFeatured />
+              <View style={styles.picked}>
+                <View style={[styles.name, styles.strong, { backgroundColor: colors.text }]}>
+                  <Text variant="caption" numberOfLines={1} style={[styles.bold, { color: colors.bg }]}>
+                    {spot.label}
+                  </Text>
+                </View>
+                <PlacePin glyph={glyph} isFeatured />
+              </View>
             </Marker>
           ) : (
-            <Marker key={spot.id} id={spot.id} lngLat={lngLat(spot)} anchor="center">
+            <Marker key={spot.id} id={spot.id} lngLat={lngLat(spot)} anchor="left" offset={[-dot / 2, 0]}>
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel={`${spot.mark}. ${spot.label}`}
-                hitSlop={10}
+                accessibilityLabel={`${spot.mark}. ${spot.label}. Shows it on the map`}
+                hitSlop={8}
                 onPress={() => onSelect(spot.id)}
-                style={[styles.dot, { backgroundColor: colors.primary, borderColor: colors.surface }]}
+                style={styles.spot}
               >
-                <Text variant="caption" style={[styles.mark, { color: colors.onPrimary }]}>
-                  {spot.mark}
-                </Text>
+                <View style={[styles.dot, { backgroundColor: colors.primary, borderColor: colors.surface }]}>
+                  <Text variant="caption" style={[styles.bold, { color: colors.onPrimary }]}>
+                    {spot.mark}
+                  </Text>
+                </View>
+                <View style={[styles.name, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+                  <Text variant="caption" numberOfLines={1} style={styles.bold}>
+                    {spot.label}
+                  </Text>
+                </View>
               </Pressable>
             </Marker>
           ),
@@ -121,7 +135,28 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     boxShadow: '0 2px 6px rgba(15, 23, 42, 0.3)',
   },
-  mark: {
+  bold: {
     fontWeight: '700',
+  },
+  spot: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  name: {
+    maxWidth: 150,
+    marginLeft: -4,
+    paddingHorizontal: space.sm,
+    paddingVertical: 2,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: radius.pill,
+    boxShadow: '0 1px 4px rgba(15, 23, 42, 0.2)',
+  },
+  strong: {
+    marginLeft: 0,
+    marginBottom: space.xs,
+    maxWidth: 200,
+  },
+  picked: {
+    alignItems: 'center',
   },
 });

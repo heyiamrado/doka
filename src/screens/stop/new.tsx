@@ -69,6 +69,7 @@ export function NewStop({ tripId, dayId }: { tripId: string; dayId?: string }) {
       {isAdjusting ? (
         <MapPick
           start={place}
+          area={area}
           onClose={() => setAdjusting(false)}
           onPick={(picked) => {
             setAdjusting(false);

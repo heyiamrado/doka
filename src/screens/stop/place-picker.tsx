@@ -242,6 +242,7 @@ export function PlacePicker({ places, planned, area, onPick }: Props) {
       {map ? (
         <MapPick
           start={area ?? phnomPenh}
+          area={area}
           name={map.name}
           onClose={() => setMap(undefined)}
           onPick={(place) => {

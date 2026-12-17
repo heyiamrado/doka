@@ -1,14 +1,29 @@
+import { getDistance } from 'geolib';
 import { useState } from 'react';
-import { ActivityIndicator, Alert, Modal, Pressable, StyleSheet, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Alert,
+  Keyboard,
+  Modal,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  TextInput,
+  View,
+} from 'react-native';
+import { useDebounce } from 'use-debounce';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
   useAddPlace,
+  nextLookup,
   useNearbyPlaces,
+  usePlaceSearch,
   usePickPlace,
   useSimilarPlaces,
   type Place,
   type PlaceCategory,
+  type Area,
   type PlaceSuggestion,
 } from '@/features/planning';
 import { usePlaceName } from '@/lib/geocode';
@@ -42,6 +57,7 @@ const kinds = Object.entries(categories).map(([value, { label }]) => ({
 
 type Props = {
   start: LatLng;
+  area?: Area;
   name?: string;
   onClose: () => void;
   onPick: (place: Place) => void;
@@ -49,29 +65,50 @@ type Props = {
 
 const snap = (point: LatLng) => ({ lat: Number(point.lat.toFixed(4)), lng: Number(point.lng.toFixed(4)) });
 
-export function MapPick({ start, name: typed, onClose, onPick }: Props) {
+export function MapPick({ start, area, name: typed, onClose, onPick }: Props) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const [center, setCenter] = useState(start);
-  const [selected, setSelected] = useState<string>();
+  const [settled] = useDebounce(center, 700);
+  const [seen, setSeen] = useState<LatLng>();
+  const [lookup, setLookup] = useState<LatLng>();
+  if (settled !== seen) {
+    setSeen(settled);
+    setLookup(nextLookup(lookup, settled));
+  }
+  const [picked, setPicked] = useState<PlaceSuggestion>();
+  const [query, setQuery] = useState('');
   const [isNew, setNew] = useState(typed !== undefined);
   const [name, setName] = useState(typed ?? '');
   const [category, setCategory] = useState<PlaceCategory>();
   const [session] = useState(newId);
   const city = usePlaceName(center);
-  const nearby = useNearbyPlaces(isNew ? undefined : snap(center));
+  const nearby = useNearbyPlaces(isNew || !lookup ? undefined : snap(lookup));
+  const search = usePlaceSearch(query, session, area ?? { ...start, countries: [] });
+  const isSearching = query.trim().length >= 2;
   const pick = usePickPlace();
   const similar = useSimilarPlaces();
   const add = useAddPlace();
   const distanceTo = useDistanceFrom();
   const isSaving = similar.isPending || add.isPending;
-  const places = (nearby.data ?? []).slice(0, 5);
-  const chosen = places.find((item) => item.id === selected);
-  const spots: PickSpot[] = places.flatMap((item, index) =>
+  const places = (nearby.data ?? []).slice(0, 8);
+  const shown = picked && !places.some((item) => item.id === picked.id) ? [...places, picked] : places;
+  const spots: PickSpot[] = shown.flatMap((item, index) =>
     item.lat !== undefined && item.lng !== undefined
       ? [{ id: item.id, lat: item.lat, lng: item.lng, mark: String(index + 1), label: item.name }]
       : [],
   );
+  const select = (id?: string) => setPicked(shown.find((item) => item.id === id));
+  const fromPin = (item: PlaceSuggestion) =>
+    item.lat !== undefined && item.lng !== undefined
+      ? getDistance(center, { lat: item.lat, lng: item.lng })
+      : item.distance;
+  const take = (item: PlaceSuggestion) => {
+    Keyboard.dismiss();
+    setQuery('');
+    if (item.lat === undefined || item.lng === undefined) return choose(item.id);
+    setPicked(item);
+  };
 
   const choose = (id: string) =>
     pick.mutate(
@@ -133,7 +170,7 @@ export function MapPick({ start, name: typed, onClose, onPick }: Props) {
         key={item.id}
         accessibilityRole="button"
         accessibilityLabel={`${index + 1}. ${item.name}. Shows it on the map`}
-        onPress={() => setSelected(item.id)}
+        onPress={() => setPicked(item)}
         style={({ pressed }) => [styles.row, { opacity: pressed ? 0.6 : 1 }]}
       >
         <View style={[styles.mark, { backgroundColor: colors.primarySoft }]}>
@@ -146,13 +183,64 @@ export function MapPick({ start, name: typed, onClose, onPick }: Props) {
             {item.name}
           </Text>
           <Text variant="caption" tone="muted" numberOfLines={1}>
-            {formatDistance(item.distance ?? 0)} from the pin
+            {formatDistance(fromPin(item) ?? 0)} from the pin
             {item.id.startsWith('doka:') ? ' · Added by travellers' : ''}
           </Text>
         </View>
         <Icon name={{ ios: 'chevron.right', android: 'chevron_right' }} size={16} color={colors.textMuted} />
       </Pressable>
     ));
+  };
+
+  const found = () => {
+    if (search.isPending || (search.isFetching && !search.data?.length)) {
+      return <ActivityIndicator color={colors.primary} style={styles.wait} />;
+    }
+    if (search.isError) {
+      return (
+        <Text variant="callout" tone="muted" style={styles.note}>
+          {search.error.message}
+        </Text>
+      );
+    }
+    if (!search.data?.length) {
+      return (
+        <Text variant="callout" tone="muted" style={styles.note}>
+          Nothing found. Move the pin there and add it as a new place.
+        </Text>
+      );
+    }
+    return search.data.map((item) => {
+      const metres = fromPin(item);
+      return (
+        <Pressable
+          key={item.id}
+          accessibilityRole="button"
+          accessibilityLabel={`${item.name}. Shows it on the map`}
+          onPress={() => take(item)}
+          style={({ pressed }) => [styles.hit, { borderColor: colors.border, opacity: pressed ? 0.6 : 1 }]}
+        >
+          <Icon
+            name={{ ios: 'mappin.circle.fill', android: 'location_on' }}
+            size={22}
+            color={colors.primary}
+          />
+          <View style={styles.grow}>
+            <Text variant="headline" numberOfLines={1}>
+              {item.name}
+            </Text>
+            <Text variant="caption" tone="muted" numberOfLines={1}>
+              {item.address}
+            </Text>
+          </View>
+          {metres === undefined ? null : (
+            <Text variant="caption" tone="muted">
+              {formatDistance(metres)}
+            </Text>
+          )}
+        </Pressable>
+      );
+    });
   };
 
   const confirm = (place: PlaceSuggestion) => (
@@ -180,7 +268,7 @@ export function MapPick({ start, name: typed, onClose, onPick }: Props) {
         onPress={() => choose(place.id)}
         loading={pick.isPending}
       />
-      <Button title="Not this one" variant="ghost" onPress={() => setSelected(undefined)} />
+      <Button title="Not this one" variant="ghost" onPress={() => setPicked(undefined)} />
     </>
   );
 
@@ -225,7 +313,9 @@ export function MapPick({ start, name: typed, onClose, onPick }: Props) {
           Drag the map to look around {city}
         </Text>
       ) : null}
-      <View style={styles.rows}>{list()}</View>
+      <ScrollView style={styles.rows} nestedScrollEnabled keyboardShouldPersistTaps="handled">
+        {list()}
+      </ScrollView>
       <Button
         title="It’s not listed — add it here"
         variant="secondary"
@@ -241,13 +331,49 @@ export function MapPick({ start, name: typed, onClose, onPick }: Props) {
         <PickMap
           start={start}
           spots={isNew ? [] : spots}
-          selected={chosen?.id}
+          selected={picked?.id}
           onMove={setCenter}
-          onSelect={setSelected}
+          onSelect={select}
           glyph={<Icon name={{ ios: 'mappin', android: 'location_on' }} size={20} color="#ffffff" />}
         />
-        <View style={[styles.close, { top: insets.top + space.sm }]}>
-          <MapButton icon={{ ios: 'xmark', android: 'close' }} label="Close map" onPress={onClose} />
+        <View style={[styles.top, { top: insets.top + space.sm }]}>
+          <View style={styles.bar}>
+            <MapButton icon={{ ios: 'xmark', android: 'close' }} label="Close map" onPress={onClose} />
+            <View style={[styles.field, { backgroundColor: colors.surface, boxShadow: shadow.sheet }]}>
+              <Icon name={{ ios: 'magnifyingglass', android: 'search' }} size={18} color={colors.textMuted} />
+              <TextInput
+                value={query}
+                onChangeText={setQuery}
+                placeholder="Search a place"
+                placeholderTextColor={colors.textMuted}
+                autoCorrect={false}
+                returnKeyType="search"
+                accessibilityLabel="Search a place"
+                style={[styles.input, { color: colors.text }]}
+              />
+              {query ? (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Clear search"
+                  hitSlop={8}
+                  onPress={() => setQuery('')}
+                >
+                  <Icon
+                    name={{ ios: 'xmark.circle.fill', android: 'cancel' }}
+                    size={18}
+                    color={colors.textMuted}
+                  />
+                </Pressable>
+              ) : null}
+            </View>
+          </View>
+          {isSearching && !isNew ? (
+            <View style={[styles.drop, { backgroundColor: colors.surface, boxShadow: shadow.sheet }]}>
+              <ScrollView keyboardShouldPersistTaps="handled" nestedScrollEnabled>
+                {found()}
+              </ScrollView>
+            </View>
+          ) : null}
         </View>
         <View
           style={[
@@ -259,7 +385,7 @@ export function MapPick({ start, name: typed, onClose, onPick }: Props) {
             },
           ]}
         >
-          {isNew ? form() : chosen ? confirm(chosen) : browse()}
+          {isNew ? form() : picked ? confirm(picked) : browse()}
         </View>
       </View>
     </Modal>
@@ -271,9 +397,50 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'flex-end',
   },
-  close: {
+  top: {
     position: 'absolute',
     left: space.lg,
+    right: space.lg,
+    gap: space.sm,
+  },
+  bar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.sm,
+  },
+  field: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.sm,
+    height: 44,
+    paddingHorizontal: space.md,
+    borderRadius: radius.pill,
+  },
+  input: {
+    flex: 1,
+    fontSize: 16,
+    paddingVertical: 0,
+  },
+  drop: {
+    maxHeight: 320,
+    borderRadius: radius.lg,
+    borderCurve: 'continuous',
+    overflow: 'hidden',
+  },
+  hit: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.md,
+    paddingHorizontal: space.md,
+    paddingVertical: space.sm,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+  },
+  wait: {
+    padding: space.lg,
+  },
+  note: {
+    padding: space.md,
   },
   card: {
     gap: space.md,
@@ -293,7 +460,8 @@ const styles = StyleSheet.create({
     gap: space.md,
   },
   rows: {
-    gap: space.xs,
+    maxHeight: 248,
+    flexGrow: 0,
   },
   row: {
     flexDirection: 'row',
