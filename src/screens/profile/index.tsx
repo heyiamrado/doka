@@ -1,14 +1,17 @@
+import { format } from 'date-fns';
 import { router, type Href } from 'expo-router';
-import { Alert, StyleSheet, Switch, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, Switch, View } from 'react-native';
 
 import { useProfile, useSignOut, useUpdateProfile } from '@/features/auth';
 import { useLifetime } from '@/features/gamification';
-import { currencies } from '@/features/planning';
+import { currencies, tripGroup, useTrips } from '@/features/planning';
+import { toDate } from '@/lib/dates';
 import { useAppearance, type Mode } from '@/lib/appearance';
 import { usePreview } from '@/lib/preview';
 import { useResetDemo } from '@/lib/query/use-reset-demo';
+import { InkStamp } from '@/screens/trips/ink-stamp';
+import { codeOf, colorFor } from '@/screens/trips/stamp';
 import {
-  Avatar,
   Button,
   Card,
   ChipGroup,
@@ -21,6 +24,8 @@ import {
   space,
   useTheme,
 } from '@/ui';
+
+import { Passport } from './passport';
 
 const currencyOptions = currencies.map((code) => ({ label: code, value: code }));
 
@@ -41,7 +46,7 @@ const links: { label: string; href: Href }[] = [
     : []),
 ];
 
-const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`;
+const tilts = [-12, 8, -4, 14, -9];
 
 export function Profile() {
   const { colors } = useTheme();
@@ -50,6 +55,8 @@ export function Profile() {
   const signOut = useSignOut();
   const reset = useResetDemo();
   const lifetime = useLifetime();
+  const trips = useTrips();
+  const stamped = (trips.data ?? []).filter((trip) => tripGroup(trip) !== 'upcoming');
   const me = profile.data;
   const isViewer = usePreview((state) => state.isViewer);
   const setViewer = usePreview((state) => state.setViewer);
@@ -64,38 +71,56 @@ export function Profile() {
 
   return (
     <Screen title="Profile">
-      {me ? (
-        <View style={styles.person}>
-          <Avatar name={me.name} size={56} />
-          <View style={styles.grow}>
-            <Text variant="title" numberOfLines={1}>
-              {me.name}
-            </Text>
-            <Text variant="callout" tone="muted" numberOfLines={1}>
-              {me.email}
-            </Text>
-          </View>
-        </View>
-      ) : (
-        <Skeleton height={56} />
-      )}
-      <Card>
+      {me ? <Passport name={me.name} email={me.email} home={me.homeCurrency} /> : <Skeleton height={200} />}
+      <View style={[styles.points, { borderColor: colors.border }]}>
         {lifetime.isLoading ? (
-          <Skeleton height={88} />
+          <Skeleton height={72} />
         ) : (
-          <View style={styles.points}>
-            <Text variant="callout" tone="muted">
-              Your points
-            </Text>
-            <Text variant="display" style={styles.number}>
-              {lifetime.points}
-            </Text>
-            <Text variant="callout" tone="muted">
-              {plural(lifetime.checkIns, 'check-in')} · {plural(lifetime.trips, 'trip')}
-            </Text>
-          </View>
+          <>
+            <View style={styles.grow}>
+              <Text style={[styles.number, { color: colors.text }]}>{lifetime.points}</Text>
+              <Text variant="caption" tone="muted" style={styles.caps}>
+                POINTS EARNED
+              </Text>
+            </View>
+            <View style={styles.stats}>
+              <Text variant="headline">{lifetime.checkIns}</Text>
+              <Text variant="caption" tone="muted">
+                {lifetime.checkIns === 1 ? 'check-in' : 'check-ins'}
+              </Text>
+            </View>
+            <View style={styles.stats}>
+              <Text variant="headline">{stamped.length}</Text>
+              <Text variant="caption" tone="muted">
+                {stamped.length === 1 ? 'trip' : 'trips'}
+              </Text>
+            </View>
+          </>
         )}
-      </Card>
+      </View>
+      {stamped.length > 0 ? (
+        <Section title="Stamps">
+          <View style={styles.stamps}>
+            {stamped.map((trip, index) => (
+              <Pressable
+                key={trip.id}
+                accessibilityRole="button"
+                accessibilityLabel={`${trip.name}, ${trip.destination}`}
+                onPress={() => router.push(`/trip/${trip.id}/plan`)}
+                style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })}
+              >
+                <InkStamp
+                  top={codeOf(trip.destination.split(',')[0] ?? trip.destination)}
+                  bottom={format(toDate(trip.startDate), 'MMM yy').toUpperCase()}
+                  color={colorFor(trip.id)}
+                  tilt={tilts[index % tilts.length]}
+                  size={84}
+                />
+              </Pressable>
+            ))}
+          </View>
+        </Section>
+      ) : null}
       <Section title="Home currency">
         <ChipGroup
           options={currencyOptions}
@@ -140,20 +165,35 @@ export function Profile() {
 }
 
 const styles = StyleSheet.create({
-  person: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.md,
-  },
   grow: {
     flex: 1,
-    gap: 2,
   },
   points: {
-    gap: space.xs,
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    gap: space.lg,
+    paddingVertical: space.md,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderBottomWidth: StyleSheet.hairlineWidth,
   },
   number: {
+    fontSize: 48,
+    lineHeight: 52,
+    fontWeight: '800',
     fontVariant: ['tabular-nums'],
+  },
+  caps: {
+    letterSpacing: 1.4,
+    fontWeight: '600',
+  },
+  stats: {
+    alignItems: 'flex-end',
+  },
+  stamps: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: space.md,
+    paddingVertical: space.sm,
   },
   list: {
     paddingVertical: space.xs,

@@ -7,6 +7,7 @@ import { dayOfTrip, formatRange, toDate } from '@/lib/dates';
 import { AvatarStack, Text, radius, space, useTheme } from '@/ui';
 
 import { codeOf, colorFor } from './stamp';
+import { InkStamp } from './ink-stamp';
 import { Tear } from './ticket';
 
 function Countdown({ startDate, color }: { startDate: string; color: string }) {
@@ -25,19 +26,6 @@ function Countdown({ startDate, color }: { startDate: string; color: string }) {
         {days === 1 ? 'day to go' : 'days to go'}
       </Text>
     </>
-  );
-}
-
-function Visited({ endDate, color }: { endDate: string; color: string }) {
-  return (
-    <View style={[styles.visited, { borderColor: color }]}>
-      <Text variant="caption" style={[styles.ink, { color }]}>
-        VISITED
-      </Text>
-      <Text variant="caption" style={[styles.ink, { color }]}>
-        {format(toDate(endDate), 'MMM yyyy').toUpperCase()}
-      </Text>
-    </View>
   );
 }
 
@@ -76,7 +64,11 @@ export function TripCard({ trip }: { trip: Trip }) {
       <Tear vertical />
       <View style={styles.stub}>
         {isPast ? (
-          <Visited endDate={trip.endDate} color={accent} />
+          <InkStamp
+            top="VISITED"
+            bottom={format(toDate(trip.endDate), 'MMM yyyy').toUpperCase()}
+            color={accent}
+          />
         ) : (
           <Countdown startDate={trip.startDate} color={accent} />
         )}
@@ -126,20 +118,5 @@ const styles = StyleSheet.create({
   },
   center: {
     textAlign: 'center',
-  },
-  visited: {
-    width: 74,
-    height: 74,
-    borderRadius: 37,
-    borderWidth: 2,
-    alignItems: 'center',
-    justifyContent: 'center',
-    transform: [{ rotate: '-14deg' }],
-    opacity: 0.85,
-  },
-  ink: {
-    fontWeight: '800',
-    letterSpacing: 1,
-    fontSize: 11,
   },
 });

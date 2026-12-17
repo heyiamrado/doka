@@ -227,8 +227,9 @@ Groups `(auth)` and `(app)` have no layout of their own: every route is a screen
 - No check-ins: Doka `explore` empty state.
 
 ### Profile
-- Person: avatar, name (title), email. No card.
-- Points card: "Your points", lifetime points in display size, "2 check-ins · 1 trip". Points stay; badges and levels were removed (ADR-0012).
+- Passport ID page (`src/screens/profile/passport.tsx`): cream paper (same in dark mode, like the Explore postcards) with a soft shadow; a primary band "PASSPORT" (spaced caps) / "TRIPWITHDOKA"; a 76 × 96 photo box with initials; fields NAME, EMAIL, HOME CURRENCY (tiny spaced-caps labels); a machine-readable zone of two monospace lines (`P<TWD<TRAVELER<JANE<<<…`).
+- Points (no card, hairlines above and below): lifetime points in 48 pt heavy numerals, "POINTS EARNED" in spaced caps; on the right check-ins and trips (trips = stamps shown). Badges and levels are gone (ADR-0012).
+- **Stamps**: one tilted round ink stamp (`InkStamp`, shared with past-trip tickets) per active or past trip — destination code and "SEP 26", in the trip's accent colour, angles −12° / 8° / −4° / 14° / −9°. Tap → that trip.
 ### Profile settings
 - Sections with a muted label instead of cards: **Home currency** (chips), **Appearance** (segmented **System · Light · Dark**), **More** (one card of rows: Join a trip with a code, Sync issues, dev tools in dev builds), then **Reset demo data** (ghost) and **Sign out** (danger). The appearance choice is saved on the phone (`appearance` store) and switches the whole app at once (screens, headers, status bar, maps: OpenFreeMap `liberty` / `dark`).
 

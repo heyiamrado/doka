@@ -31,6 +31,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done
 
 ## Log
 
+- 2026-12-17 — Profile redesigned as a travel passport: cream ID page (photo box, NAME / EMAIL / HOME CURRENCY, machine-readable zone), big lifetime points with check-ins and trips, and a Stamps section with a tilted ink stamp per trip (tap to open). `InkStamp` extracted from the past-trip ticket and shared.
 - 2026-12-17 — Explore: more space under the featured postcards (bottom padding 16 → 32 px).
 - 2026-12-17 — Explore redesigned in the travel-journal language of the Trips boarding passes: featured places are tilted cream postcards with a postage stamp (category icon) in the photo corner; Today's plan is a time-first itinerary on a dashed rail; Nearby is distance-first (big "187 m"); no cards around the lists. Check-in sheet keeps its primary **Check in**.
 - 2026-12-17 — Explore cleanup: featured cards are larger editorial photo cards (220 × 260) with a "01 / 04" index, no gold border or "★ Featured" chip, no subtitle; location prompt is one compact row; Today's plan / Nearby use section labels; **Check in** buttons are soft; too-far hint reads "Get within 100 m to check in" instead of repeating the distance.
