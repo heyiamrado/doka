@@ -91,7 +91,7 @@
     "preset": "jest-expo",
     "testPathIgnorePatterns": [
       "/node_modules/",
-      "/supabase/",
+      "/server/",
       "/e2e/"
     ],
     "setupFiles": [

@@ -1,0 +1,1 @@
+CREATE INDEX "verifications_identifier_idx" ON "verifications" USING btree ("identifier");

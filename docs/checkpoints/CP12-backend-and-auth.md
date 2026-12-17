@@ -17,8 +17,12 @@
 4. Better Auth: email + password (min 8 chars), sessions in Postgres, Expo plugin; a profile row is created on sign-up.
 5. `GET /api/v1/me`, `PATCH /api/v1/me` (name, home currency) behind auth.
 6. App: `src/lib/api` client with `@better-auth/expo` (session in SecureStore); `ApiAuthRepository`, `ApiProfileRepository`; switch them on in `src/lib/repositories.ts`; `EXPO_PUBLIC_API_URL`.
-7. Phone reaches the local API through `adb reverse tcp:3000 tcp:3000` (USB) or the PC's LAN IP; documented in `README.md`.
+7. Phone reaches the local API through `adb reverse tcp:4000 tcp:4000` (USB) or the PC's LAN IP; documented in `README.md`.
 8. Tests (Vitest + Supertest on the test database): sign-up, sign-in, wrong password, rate limit, `/api/v1/me` needs a session, a user can't read or change another user's profile.
+
+## Status (2026-12-17)
+- Done: tasks 1–5 and 8 (server package, Docker Postgres + PostGIS, migrations, Better Auth with argon2, `/api/v1/me`, 19 API tests), Dockerfile for the VPS. Profiles are the `users` table (no separate `profiles`). API port is **4000** (3000 is used by another local project).
+- Next: task 6 (app `api` repositories with `@better-auth/expo`) and task 7 (phone access).
 
 ## Acceptance criteria
 - [ ] Real sign-up creates a user and a profile row; the session survives an app restart; sign-out clears it.

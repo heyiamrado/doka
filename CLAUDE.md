@@ -41,7 +41,7 @@ Validation & security
 
 API design
 - RESTful resources under `/api/v1` (`/api/v1/trips/:tripId/expenses`).
-- One error shape: `{ "error": "Readable message", "code": "snake_case_code" }`; no stack traces or SQL errors in responses.
+- One error shape: `{ "error": "Readable message", "code": "snake_case_code" }`; no stack traces or SQL errors in responses. Only `/api/auth/*` (Better Auth's own routes) answer `{ code, message }`.
 - Status codes match meaning: 200 / 201 / 204, 400 validation, 401 not signed in, 403 signed in but not allowed (role), 404 not found or not a member, 409 conflict, 422 rule broken (e.g. `too_far`), 429 rate limited, 500 unexpected.
 - Money as integer minor units + ISO currency; timestamps ISO 8601 UTC; ids UUID (client-generated for offline writes, writes are idempotent on id).
 - Lists are bounded (`limit` with a max) and ordered.

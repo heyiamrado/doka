@@ -13,6 +13,10 @@ npm run start:tunnel
 
 Scan the QR code with Expo Go.
 
+## Backend
+
+The API lives in [`server/`](server/README.md) (Express, ADR-0013): `cd server && npm run db:up && npm run db:migrate && npm run dev`, then `adb reverse tcp:4000 tcp:4000` for the phone.
+
 ## Checks
 
 ```bash

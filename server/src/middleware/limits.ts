@@ -1,0 +1,26 @@
+import { rateLimit } from 'express-rate-limit';
+
+import { env } from '../env.js';
+
+const tooMany =
+  (message: string) =>
+  (_req: unknown, res: { status: (code: number) => { json: (body: unknown) => void } }) => {
+    res.status(429).json({ error: message, code: 'rate_limited' });
+  };
+
+export const limits = rateLimit({
+  windowMs: 60_000,
+  limit: 300,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  skip: () => env.NODE_ENV === 'test',
+  handler: tooMany('Too many requests, try again in a minute'),
+});
+
+export const signInLimits = rateLimit({
+  windowMs: 15 * 60_000,
+  limit: 10,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  handler: tooMany('Too many sign-in attempts, try again in 15 minutes'),
+});

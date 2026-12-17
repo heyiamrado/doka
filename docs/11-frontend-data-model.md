@@ -39,10 +39,10 @@ erDiagram
 ### profiles (`Profile`, auth)
 | Field | Type | Notes | DB column |
 |---|---|---|---|
-| id | string | user id | `id uuid` = `auth.users.id` |
-| name | string | display name | `display_name text` |
-| email | string | | from `auth.users` |
-| homeCurrency | string | ISO code, default USD | `home_currency char(3)` |
+| id | string | user id | `users.id uuid` (Better Auth) |
+| name | string | display name | `users.name text` |
+| email | string | | `users.email text unique` |
+| homeCurrency | string | ISO code, default USD | `users.home_currency char(3)` |
 
 ### trips (`Trip`, planning)
 | Field | Type | Notes | DB column |
@@ -237,6 +237,7 @@ Legs are not stored: the app splits a session's track at its check-ins (`splitLe
 
 ## Change log
 
+- 2026-12-17 — Backend (CP12): profiles live in the API's `users` table (Better Auth) with `home_currency`; served by `GET / PATCH /api/v1/me` as `{ id, name, email, homeCurrency }`. App storage unchanged so far.
 - 2026-12-17 — v16 (reseed): three private demo photos on the Kampot trip (Jane ×1, Dara ×2) dated 2–9 h before seeding, so trip stories have content. Stories are derived from `photos` (by `userId`, `takenAt` within 24 h) plus featured places; no new table. Viewed story slides are session-only UI state (`useSeen`, not persisted).
 - 2026-12-17 — v14 (reseed): `badges` table removed, check-in results no longer return badges, no level (ADR-0012). Device: `gps` store gains `precise`; location is watched in battery-saver mode (Balanced, 25 m / 15 s) except on Navigate (best accuracy, 5 m / 2 s) and stops in the background.
 - 2026-12-14 — Storage: kv-store writes are async (`setItemAsync` / `removeItemAsync`) so saving the local DB no longer blocks the UI; reads stay sync at launch. No shape change.

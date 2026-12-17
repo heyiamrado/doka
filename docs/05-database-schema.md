@@ -1,5 +1,7 @@
 # 05 — Database Schema (Supabase Postgres + PostGIS)
 
+> **2026-12-17 (CP12):** auth tables come from Better Auth in `server/src/db/schema.ts`: `users` (with `home_currency`, so there is no separate `profiles` table; read `profiles` below as `users`), `sessions`, `accounts`, `verifications`, all with uuid ids. `postgis` is enabled by the first migration.
+>
 > **2026-12-17:** the backend is the Express API (ADR-0013), not Supabase. Read Supabase terms as: RLS → `member(roles)` middleware + access tests; RPC / security definer function → API service in a transaction; Edge Function → API proxy route; Storage → private S3 bucket with presigned URLs; Realtime → Socket.IO room per trip; pgTAP → Vitest + Supertest.
 
 > **Update 2026-12-17:** badges and levels were removed (ADR-0012). Ignore the badge and level parts below; points stay.

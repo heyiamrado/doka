@@ -25,10 +25,19 @@
 
 `expo-updates` with channels `preview` and `production`; runtime version policy `appVersion`. JS-only fixes ship via `eas update`; native changes require a new build.
 
+## Backend deployment (VPS)
+
+- The repo is public, so nothing secret is ever committed: server secrets live only in `/etc/doka/api.env` on the VPS.
+- The VPS never clones the repo. It runs the Docker image built from `server/` (multi-stage: compiled JS, production packages, `drizzle/` migrations; runs as the non-root `node` user; `.dockerignore` drops tests, `.env*`, logs). Mobile app code is outside the build context, so it can't end up on the server.
+- Release: build the image (locally or GitHub Actions → private GHCR), `docker run … node dist/db/migrate.js`, then restart the API container. Steps in `server/README.md`.
+- TLS and the public port come from a reverse proxy (Caddy or nginx); the API listens on `127.0.0.1:4000` and trusts one proxy hop.
+- Postgres with PostGIS: managed (Singapore region) or a container with a volume and daily backups; never exposed publicly.
+- Health: `/health` for liveness, `/health/ready` for readiness. SIGTERM drains requests and closes the pool within 10 s.
+
 ## Monitoring
 
 - Sentry: crashes, JS errors, performance traces on screen loads; tag events with `tripId` (no PII).
-- Supabase dashboard: slow queries, RLS errors, storage usage.
+- API logs (pino JSON, one request id per request, secrets redacted); Postgres slow-query log.
 - App-level metric events: `expense_logged`, `check_in_verified`, `check_in_rejected{reason}`, `outbox_failed{type}`.
 
 ## Data & privacy

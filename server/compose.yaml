@@ -1,0 +1,21 @@
+name: doka
+services:
+  db:
+    image: postgis/postgis:17-3.5
+    environment:
+      POSTGRES_USER: doka
+      POSTGRES_PASSWORD: doka
+      POSTGRES_DB: doka
+    ports:
+      - '127.0.0.1:5432:5432'
+    volumes:
+      - db:/var/lib/postgresql/data
+      - ./docker/test-db.sql:/docker-entrypoint-initdb.d/test-db.sql:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U doka -d doka']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  db:
