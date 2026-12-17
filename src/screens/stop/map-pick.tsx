@@ -9,6 +9,7 @@ import {
   useSimilarPlaces,
   type Place,
   type PlaceCategory,
+  type PlaceSuggestion,
 } from '@/features/planning';
 import { usePlaceName } from '@/lib/geocode';
 import { newId } from '@/lib/ids';
@@ -19,7 +20,7 @@ import {
   Icon,
   MapButton,
   Skeleton,
-  SpotMap,
+  PickMap,
   Text,
   TextField,
   radius,
@@ -28,9 +29,11 @@ import {
   toast,
   useTheme,
   type LatLng,
+  type PickSpot,
 } from '@/ui';
 
 import { categories } from './category';
+import { DistanceTag, useDistanceFrom } from './distance-tag';
 
 const kinds = Object.entries(categories).map(([value, { label }]) => ({
   value: value as PlaceCategory,
@@ -44,21 +47,31 @@ type Props = {
   onPick: (place: Place) => void;
 };
 
+const snap = (point: LatLng) => ({ lat: Number(point.lat.toFixed(4)), lng: Number(point.lng.toFixed(4)) });
+
 export function MapPick({ start, name: typed, onClose, onPick }: Props) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const [center, setCenter] = useState(start);
-  const [spot, setSpot] = useState<LatLng>();
+  const [selected, setSelected] = useState<string>();
   const [isNew, setNew] = useState(typed !== undefined);
   const [name, setName] = useState(typed ?? '');
   const [category, setCategory] = useState<PlaceCategory>();
   const [session] = useState(newId);
   const city = usePlaceName(center);
-  const nearby = useNearbyPlaces(spot);
+  const nearby = useNearbyPlaces(isNew ? undefined : snap(center));
   const pick = usePickPlace();
   const similar = useSimilarPlaces();
   const add = useAddPlace();
+  const distanceTo = useDistanceFrom();
   const isSaving = similar.isPending || add.isPending;
+  const places = (nearby.data ?? []).slice(0, 5);
+  const chosen = places.find((item) => item.id === selected);
+  const spots: PickSpot[] = places.flatMap((item, index) =>
+    item.lat !== undefined && item.lng !== undefined
+      ? [{ id: item.id, lat: item.lat, lng: item.lng, mark: String(index + 1), label: item.name }]
+      : [],
+  );
 
   const choose = (id: string) =>
     pick.mutate(
@@ -100,7 +113,6 @@ export function MapPick({ start, name: typed, onClose, onPick }: Props) {
     );
 
   const list = () => {
-    if (!spot) return null;
     if (nearby.isPending) return <Skeleton height={56} />;
     if (nearby.isError) {
       return (
@@ -109,45 +121,129 @@ export function MapPick({ start, name: typed, onClose, onPick }: Props) {
         </Text>
       );
     }
-    if (nearby.data.length === 0) {
+    if (places.length === 0) {
       return (
         <Text variant="callout" tone="muted">
-          Nothing known right here yet.
+          Nothing known right here yet. Move the map, or add it as a new place.
         </Text>
       );
     }
-    return nearby.data.slice(0, 4).map((item) => (
+    return places.map((item, index) => (
       <Pressable
         key={item.id}
         accessibilityRole="button"
-        onPress={() => choose(item.id)}
-        style={({ pressed }) => [styles.row, { backgroundColor: colors.bg, opacity: pressed ? 0.7 : 1 }]}
+        accessibilityLabel={`${index + 1}. ${item.name}. Shows it on the map`}
+        onPress={() => setSelected(item.id)}
+        style={({ pressed }) => [styles.row, { opacity: pressed ? 0.6 : 1 }]}
       >
+        <View style={[styles.mark, { backgroundColor: colors.primarySoft }]}>
+          <Text variant="caption" tone="primary" style={styles.bold}>
+            {index + 1}
+          </Text>
+        </View>
         <View style={styles.grow}>
           <Text variant="headline" numberOfLines={1}>
             {item.name}
           </Text>
           <Text variant="caption" tone="muted" numberOfLines={1}>
-            {formatDistance(item.distance ?? 0)} away
+            {formatDistance(item.distance ?? 0)} from the pin
             {item.id.startsWith('doka:') ? ' · Added by travellers' : ''}
           </Text>
         </View>
-        {pick.isPending && pick.variables?.id === item.id ? (
-          <ActivityIndicator color={colors.primary} />
-        ) : null}
+        <Icon name={{ ios: 'chevron.right', android: 'chevron_right' }} size={16} color={colors.textMuted} />
       </Pressable>
     ));
   };
 
+  const confirm = (place: PlaceSuggestion) => (
+    <>
+      <View style={styles.head}>
+        <View style={styles.grow}>
+          <Text variant="title" numberOfLines={2}>
+            {place.name}
+          </Text>
+          <Text variant="callout" tone="muted" numberOfLines={2}>
+            {place.address || city}
+          </Text>
+        </View>
+        <DistanceTag
+          metres={
+            place.lat !== undefined && place.lng !== undefined
+              ? distanceTo({ lat: place.lat, lng: place.lng })
+              : undefined
+          }
+        />
+      </View>
+      <Button
+        title="Add this stop"
+        icon={{ ios: 'plus', android: 'add' }}
+        onPress={() => choose(place.id)}
+        loading={pick.isPending}
+      />
+      <Button title="Not this one" variant="ghost" onPress={() => setSelected(undefined)} />
+    </>
+  );
+
+  const form = () => (
+    <>
+      <Text variant="headline">New place at the pin</Text>
+      <TextField
+        label="Name"
+        value={name}
+        onChangeText={setName}
+        placeholder="Bamboo Café"
+        autoCapitalize="words"
+      />
+      <ChipGroup
+        options={kinds}
+        selected={category ? [category] : []}
+        onChange={([value]) => setCategory(value)}
+      />
+      <View style={styles.actions}>
+        {typed === undefined ? (
+          <Button title="Cancel" variant="ghost" onPress={() => setNew(false)} style={styles.grow} />
+        ) : null}
+        <Button
+          title="Save place"
+          onPress={save}
+          loading={isSaving}
+          disabled={name.trim().length < 2 || !category}
+          style={styles.grow}
+        />
+      </View>
+    </>
+  );
+
+  const browse = () => (
+    <>
+      <View style={styles.title}>
+        <Text variant="headline">Places around the pin</Text>
+        {nearby.isFetching && !nearby.isPending ? <ActivityIndicator color={colors.primary} /> : null}
+      </View>
+      {city ? (
+        <Text variant="caption" tone="muted">
+          Drag the map to look around {city}
+        </Text>
+      ) : null}
+      <View style={styles.rows}>{list()}</View>
+      <Button
+        title="It’s not listed — add it here"
+        variant="secondary"
+        icon={{ ios: 'mappin.and.ellipse', android: 'add_location' }}
+        onPress={() => setNew(true)}
+      />
+    </>
+  );
+
   return (
     <Modal visible animationType="slide" presentationStyle="fullScreen" onRequestClose={onClose}>
       <View style={[styles.screen, { backgroundColor: colors.bg }]}>
-        <SpotMap
+        <PickMap
           start={start}
-          onMove={(point) => {
-            setCenter(point);
-            setSpot(undefined);
-          }}
+          spots={isNew ? [] : spots}
+          selected={chosen?.id}
+          onMove={setCenter}
+          onSelect={setSelected}
           glyph={<Icon name={{ ios: 'mappin', android: 'location_on' }} size={20} color="#ffffff" />}
         />
         <View style={[styles.close, { top: insets.top + space.sm }]}>
@@ -163,41 +259,7 @@ export function MapPick({ start, name: typed, onClose, onPick }: Props) {
             },
           ]}
         >
-          <Text variant="caption" tone="muted">
-            Move the map to put the pin on {isNew && name.trim() ? name.trim() : 'the place'}
-            {city ? ` · ${city}` : ''}
-          </Text>
-          {isNew ? (
-            <>
-              <TextField
-                label="Name"
-                value={name}
-                onChangeText={setName}
-                placeholder="Bamboo Café"
-                autoCapitalize="words"
-              />
-              <ChipGroup
-                options={kinds}
-                selected={category ? [category] : []}
-                onChange={([value]) => setCategory(value)}
-              />
-              <Button
-                title="Save place"
-                onPress={save}
-                loading={isSaving}
-                disabled={name.trim().length < 2 || !category}
-              />
-              {typed === undefined ? (
-                <Button title="Back" variant="ghost" onPress={() => setNew(false)} />
-              ) : null}
-            </>
-          ) : (
-            <>
-              {list()}
-              {spot ? null : <Button title="What’s here?" onPress={() => setSpot(center)} />}
-              <Button title="Add a new place here" variant="ghost" onPress={() => setNew(true)} />
-            </>
-          )}
+          {isNew ? form() : chosen ? confirm(chosen) : browse()}
         </View>
       </View>
     </Modal>
@@ -214,19 +276,44 @@ const styles = StyleSheet.create({
     left: space.lg,
   },
   card: {
-    gap: space.sm,
+    gap: space.md,
     marginHorizontal: space.lg,
     padding: space.lg,
     borderRadius: radius.lg,
     borderCurve: 'continuous',
   },
+  title: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  head: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: space.md,
+  },
+  rows: {
+    gap: space.xs,
+  },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.md,
-    padding: space.md,
-    borderRadius: radius.md,
-    borderCurve: 'continuous',
+    paddingVertical: space.sm,
+  },
+  mark: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  bold: {
+    fontWeight: '700',
+  },
+  actions: {
+    flexDirection: 'row',
+    gap: space.sm,
   },
   grow: {
     flex: 1,

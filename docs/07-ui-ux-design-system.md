@@ -97,6 +97,14 @@ Groups `(auth)` and `(app)` have no layout of their own: every route is a screen
 - `PlacePin`: one teardrop shape (SVG), brand blue (gold when featured), white 2.5 px outline, top-light-to-bottom-dark sheen, small glossy highlight on the head, white category/map icon in the head, and a soft oval ground shadow under the tip. Sizes 34 × 44 (42 × 55 featured).
 - Pick on map / trip start (`SpotMap`): while the map moves the pin lifts 14 px and its shadow shrinks; when it stops the pin drops back with a spring bounce and a light haptic.
 
+### Pick on map (redesign, owner request)
+- `PickMap`: the centre pin lifts while you drag and drops when you let go; only finger moves count (camera animations don't), so the list doesn't reload while the map glides.
+- When the map stops, places around the pin load by themselves (pin snapped to ~11 m so small nudges reuse the cache; the old list stays until the new one arrives, with a small spinner). No “What’s here?” button.
+- Bottom card, three states:
+  - **Browse**: “Places around the pin”, “Drag the map to look around {city}”, up to 5 rows with a numbered blue badge, the distance from the pin and a chevron; the same numbers sit on the map as blue dots. One secondary button “It’s not listed — add it here”.
+  - **Confirm** (tap a row or a dot): the map glides to the place and the big pin moves onto it; card shows the name (title), address, the distance-from-you tag, primary **Add this stop** and ghost **Not this one**. Dragging the map returns to Browse.
+  - **New place**: name, category chips, **Cancel** + **Save place** side by side.
+
 ### Trip → Plan
 - Live: while a trip is open, a change by another member (plan, members, trip details) refreshes it within a moment, with no banner. After a reconnect the whole trip refreshes.
 - Professional and quiet: one primary action on screen at a time, flat cards, few icons, no filler text.

@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { placeKeys, tripKeys } from '@/lib/query/keys';
 import { repositories } from '@/lib/repositories';
@@ -43,6 +43,7 @@ export function useNearbyPlaces(spot?: Spot) {
     queryFn: () => (spot ? itinerary.nearbyPlaces(spot) : []),
     enabled: !!spot,
     staleTime: 5 * 60_000,
+    placeholderData: keepPreviousData,
   });
 }
 

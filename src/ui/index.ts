@@ -24,6 +24,7 @@ export {
 export { MapButton } from './map/map-button';
 export { PlaceMap } from './map/place-map';
 export { SpotMap } from './map/spot-map';
+export { PickMap, type PickSpot } from './map/pick-map';
 export { NavMap } from './map/nav-map';
 export { Doka, type DokaPose } from './doka';
 export { PointsBurst } from './points-burst';

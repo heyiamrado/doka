@@ -36,10 +36,12 @@ export function SpotMap({ start, onMove, glyph }: Props) {
         mapStyle={mapStyle(scheme)}
         logo={false}
         compass={false}
-        onRegionWillChange={() => {
+        onRegionWillChange={({ nativeEvent }) => {
+          if (!nativeEvent.userInteraction) return;
           lift.set(withTiming(1, { duration: 140 }));
         }}
         onRegionDidChange={({ nativeEvent }) => {
+          if (!nativeEvent.userInteraction) return;
           lift.set(withSpring(0, { damping: 9, stiffness: 260 }));
           Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
           onMove({ lng: nativeEvent.center[0], lat: nativeEvent.center[1] });
