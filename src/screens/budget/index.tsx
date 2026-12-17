@@ -9,6 +9,7 @@ import { toDate } from '@/lib/dates';
 import { categoryLabels } from '@/screens/money/category-chips';
 import { Button, EmptyState, ProgressBar, Skeleton, Text, radius, space, useTheme } from '@/ui';
 
+import { CategoryRing } from './category-ring';
 import { DayBars } from './day-bars';
 
 function Loading() {
@@ -116,6 +117,12 @@ export function Budget({ tripId }: { tripId: string }) {
         {budget.data.categories.filter(isUsed).map((item) => {
           const limit = item.limit ?? item.expected;
           const isOver = limit > 0 && item.actual > limit;
+          const note =
+            limit === 0
+              ? 'Not planned'
+              : isOver
+                ? `${money(item.actual - limit)} over`
+                : `${Math.round((item.actual / limit) * 100)}% used`;
           return (
             <Pressable
               key={item.category}
@@ -129,17 +136,27 @@ export function Budget({ tripId }: { tripId: string }) {
               }
               style={({ pressed }) => [styles.category, { opacity: pressed ? 0.6 : 1 }]}
             >
-              <View style={styles.row}>
-                <Text variant="body" style={styles.grow}>
-                  {categoryLabels[item.category]}
-                </Text>
-                <Text variant="callout" tone={isOver ? 'danger' : 'muted'} style={styles.figure}>
-                  {limit > 0 ? `${money(item.actual)} / ${money(limit)}` : money(item.actual)}
+              <CategoryRing
+                category={item.category}
+                ratio={item.ratio}
+                state={limit > 0 ? item.state : 'none'}
+              />
+              <View style={styles.grow}>
+                <Text variant="body">{categoryLabels[item.category]}</Text>
+                <Text variant="caption" tone={isOver ? 'danger' : 'muted'}>
+                  {note}
                 </Text>
               </View>
-              {limit > 0 ? (
-                <ProgressBar ratio={item.ratio} label={`${categoryLabels[item.category]} used`} />
-              ) : null}
+              <View style={styles.amounts}>
+                <Text variant="headline" style={styles.figure}>
+                  {money(item.actual)}
+                </Text>
+                {limit > 0 ? (
+                  <Text variant="caption" tone="muted" style={styles.figure}>
+                    of {money(limit)}
+                  </Text>
+                ) : null}
+              </View>
             </Pressable>
           );
         })}
@@ -182,6 +199,11 @@ const styles = StyleSheet.create({
     fontVariant: ['tabular-nums'],
   },
   category: {
-    gap: space.sm,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.md,
+  },
+  amounts: {
+    alignItems: 'flex-end',
   },
 });

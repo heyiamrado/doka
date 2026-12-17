@@ -105,7 +105,7 @@ Groups `(auth)` and `(app)` have no layout of their own: every route is a screen
 ### Trip → Budget
 - Same quiet language as Plan: flat hairline cards, no icons, whole amounts drop ".00" (`formatMoney(…, { whole: true })`).
 - Summary card: "Left to spend" (or "Over budget" in red, or "Spent" with no limit or plan) with a quiet **Edit** link at the top right; the amount large (display); one `ProgressBar` (blue, amber from 80 %, red when over); "¥296 of ¥1,500" (+ " planned" when there is no limit) on the left and "¥301 a day · 4 days left" on the right during the trip.
-- Categories card: one row per category that has a limit, plan or spending (empty ones are hidden): label and "¥36 / ¥350" (red when over) on one line, the bar under it; no bar when there is no limit or plan. Tap → that category's expenses.
+- Categories card: one row per category that has a limit, plan or spending (empty ones are hidden). Each row: a 44 px `CategoryRing` (the two-tone category icon inside a thin 3 px ring that fills with the share spent: primary, amber when close, red when over; just the track when there is no plan), the label with "10% used" / "$12 over" (red) / "Not planned" under it, and on the right the spent amount (headline) over "of $350". The ring replaces the bar. Tap → category detail.
 - By day: "By day" title with the Planned / Spent keys on the same row; planned as a soft solid bar behind the solid blue spent bar, "Today" highlighted; each day has a spoken label.
 - No limit and no plan: Doka `explore` "No budget yet" + Set budget.
 - Expected = stop costs (place category → Tickets / Food / Shopping / Other) + each category's "planned" extra (hotel, transport passes).
