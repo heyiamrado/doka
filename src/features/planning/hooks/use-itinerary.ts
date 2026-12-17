@@ -8,7 +8,7 @@ import { useDebounce } from 'use-debounce';
 import type { Spot, StopChanges } from '../data/itinerary-repository';
 import { readMapLink, shareTitle, type LinkSpot } from '../domain/map-link';
 import type { Area } from '../domain/search-area';
-import type { PlaceInput, ReportReason, Stop, StopInput } from '../domain/types';
+import type { Address, PlaceInput, ReportReason, Stop, StopInput } from '../domain/types';
 
 const { itinerary } = repositories;
 
@@ -77,6 +77,15 @@ export function usePastedSpot(text: string, near?: Spot) {
     isBroken: !!link && !spot && !opened.isFetching,
     retry: () => opened.refetch(),
   };
+}
+
+export function useAddress(spot?: Spot) {
+  return useQuery({
+    queryKey: placeKeys.address(spot),
+    queryFn: (): Promise<Address> => (spot ? itinerary.addressAt(spot) : Promise.resolve({})),
+    enabled: !!spot,
+    staleTime: Infinity,
+  });
 }
 
 export function useSavedAround(spot?: Spot) {

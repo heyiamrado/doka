@@ -22,6 +22,11 @@ export const around: RequestHandler = async (_req, res) => {
   res.json(await places.around(userOf(res.locals), { lat, lng }));
 };
 
+export const address: RequestHandler = async (_req, res) => {
+  const { lat, lng } = res.locals.input.query as Spot;
+  res.json(await places.addressAt({ lat, lng }));
+};
+
 export const link: RequestHandler = async (_req, res) => {
   const { url, lat, lng } = res.locals.input.query as { url: string; lat?: number; lng?: number };
   const near = lat !== undefined && lng !== undefined ? { lat, lng } : undefined;

@@ -50,7 +50,9 @@ const providerFor = (id: string) => (id.startsWith(prefix) ? tomtom : google);
 
 const searcher = () => (env.PLACES_PROVIDER === 'tomtom' ? tomtom : google);
 
-const extras = ['address', 'province', 'country', 'phone', 'website', 'hours', 'link'] as const;
+const parts = ['street', 'village', 'commune', 'district', 'province', 'postcode'] as const;
+
+const extras = ['address', ...parts, 'country', 'phone', 'website', 'hours', 'link'] as const;
 
 const present = (row: Row) => ({
   id: row.id,
@@ -224,7 +226,10 @@ type NewPlace = {
   category: Category;
   lat: number;
   lng: number;
-} & Omit<Extra, 'hours' | 'tags'> & { link?: string };
+} & Omit<Extra, 'hours' | 'tags'> &
+  Omit<osm.Address, 'city' | 'country'> & { link?: string };
+
+export const addressAt = (spot: Near) => osm.address(spot).catch((): osm.Address => ({}));
 
 export async function create(userId: string, input: NewPlace) {
   const id = `${travellerPrefix}${input.id ?? randomUUID()}`;
@@ -240,18 +245,20 @@ export async function create(userId: string, input: NewPlace) {
   if ((today?.total ?? 0) >= env.PLACES_ADD_DAILY) {
     throw new AppError(429, 'places_limit', 'You have added a lot of places today, try again tomorrow');
   }
+  const known: osm.Address = parts.some((key) => input[key]) ? {} : await addressAt(input);
   const [row] = await db
     .insert(place)
     .values({
+      ...known,
       id,
       name: input.name,
-      city: input.city ?? '',
+      city: input.city || known.city || '',
       category: input.category,
       location: { x: input.lng, y: input.lat },
       radius: radii[input.category],
       address: input.address,
-      province: input.province,
-      country: input.country,
+      ...Object.fromEntries(parts.flatMap((key) => (input[key] ? [[key, input[key]]] : []))),
+      country: input.country ?? known.country,
       phone: input.phone,
       website: input.website,
       link: input.link,
@@ -302,13 +309,20 @@ export async function noteUse(placeId: string) {
 async function refresh(id: string, session?: string) {
   await spend('details', env.PLACES_DETAILS_DAILY);
   const { lat, lng, ...found } = await providerFor(id).details(id, session);
+  const known = await addressAt({ lat, lng });
   const values = {
     address: null,
+    street: null,
+    village: null,
+    commune: null,
+    district: null,
+    postcode: null,
     province: null,
     country: null,
     phone: null,
     website: null,
     hours: null,
+    ...known,
     ...found,
     location: { x: lng, y: lat },
     radius: radii[found.category],

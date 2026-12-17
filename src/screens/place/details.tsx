@@ -3,6 +3,8 @@ import { Linking, Pressable, StyleSheet, View } from 'react-native';
 import type { Place } from '@/features/planning';
 import { Card, Icon, Text, space, useTheme, type IconName } from '@/ui';
 
+import { AddressLines, hasAddress } from './address-lines';
+
 type Line = { icon: IconName; label: string; value: string; url?: string };
 
 const linesOf = (place: Place): Line[] => {
@@ -48,10 +50,12 @@ const linesOf = (place: Place): Line[] => {
 export function PlaceDetails({ place }: { place: Place }) {
   const { colors } = useTheme();
   const lines = linesOf(place);
-  if (lines.length === 0) return null;
+  const hasParts = hasAddress(place);
+  if (lines.length === 0 && !hasParts) return null;
   return (
     <Card>
       <Text variant="headline">Details</Text>
+      {hasParts ? <AddressLines address={place} /> : null}
       {lines.map((line) => {
         const body = (
           <>

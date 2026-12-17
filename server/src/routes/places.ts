@@ -23,6 +23,7 @@ placeRoutes.get('/search', validate({ query: placeSearch }), places.search);
 placeRoutes.get('/nearby', validate({ query: nearbyQuery }), places.nearby);
 placeRoutes.get('/link', validate({ query: mapLink }), places.link);
 placeRoutes.get('/around', validate({ query: spot }), places.around);
+placeRoutes.get('/address', validate({ query: spot }), places.address);
 placeRoutes.get('/similar', validate({ query: similarQuery }), places.similar);
 placeRoutes.post('/', validate({ body: newPlace }), places.create);
 placeRoutes.post('/:placeId/report', validate({ params: placeParams, body: placeReport }), places.report);

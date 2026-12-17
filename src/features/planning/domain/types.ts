@@ -70,15 +70,24 @@ export type PlaceSuggestion = {
   lng?: number;
 };
 
-export type PlaceInput = {
+export type Address = {
+  street?: string;
+  village?: string;
+  commune?: string;
+  district?: string;
+  city?: string;
+  province?: string;
+  postcode?: string;
+  country?: string;
+};
+
+export type PlaceInput = Omit<Address, 'city'> & {
   name: string;
   city?: string;
   category: PlaceCategory;
   lat: number;
   lng: number;
   address?: string;
-  province?: string;
-  country?: string;
   link?: string;
 };
 
@@ -101,7 +110,12 @@ export type Place = {
   blurb?: string;
   image?: string;
   address?: string;
+  street?: string;
+  village?: string;
+  commune?: string;
+  district?: string;
   province?: string;
+  postcode?: string;
   country?: string;
   phone?: string;
   website?: string;

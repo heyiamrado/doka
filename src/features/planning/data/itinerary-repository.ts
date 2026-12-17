@@ -1,5 +1,14 @@
 import type { Area } from '../domain/search-area';
-import type { Day, Place, PlaceInput, PlaceSuggestion, ReportReason, Stop, StopInput } from '../domain/types';
+import type {
+  Address,
+  Day,
+  Place,
+  PlaceInput,
+  PlaceSuggestion,
+  ReportReason,
+  Stop,
+  StopInput,
+} from '../domain/types';
 
 export type OpenedLink = {
   url: string;
@@ -18,6 +27,7 @@ export type ItineraryRepository = {
   place(id: string, session?: string): Promise<Place>;
   nearbyPlaces(spot: Spot, radius?: number): Promise<PlaceSuggestion[]>;
   savedAround(spot: Spot): Promise<Place[]>;
+  addressAt(spot: Spot): Promise<Address>;
   openMapLink(url: string, near?: Spot): Promise<OpenedLink>;
   similarPlaces(name: string, spot: Spot): Promise<Place[]>;
   addPlace(input: PlaceInput): Promise<Place>;

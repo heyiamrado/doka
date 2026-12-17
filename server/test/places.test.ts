@@ -23,12 +23,44 @@ const crab = {
 const google = vi.fn();
 const realFetch = globalThis.fetch;
 
+const reverse = {
+  address: {
+    road: 'Street 33',
+    village: 'Sangkat Kampong Kandal',
+    county: 'Krong Kampot',
+    city: 'Kampot',
+    state: 'Kampot',
+    postcode: '070201',
+    country_code: 'kh',
+  },
+};
+
+const streetParts = {
+  street: 'Street 33',
+  commune: 'Sangkat Kampong Kandal',
+  district: 'Krong Kampot',
+  postcode: '070201',
+};
+
+const kampotAddress = {
+  street: 'Street 33',
+  commune: 'Sangkat Kampong Kandal',
+  district: 'Krong Kampot',
+  city: 'Kampot',
+  province: 'Kampot',
+  postcode: '070201',
+  country: 'KH',
+};
+
 beforeEach(async () => {
   google.mockReset();
   await db.delete(place);
   await db.delete(placesUsage);
   vi.spyOn(globalThis, 'fetch').mockImplementation((input, init) => {
     const url = String(input);
+    if (url.startsWith(env.NOMINATIM_URL)) {
+      return Promise.resolve(new Response(JSON.stringify(url.includes('/reverse?') ? reverse : [])));
+    }
     if (!/^https:\/\/(places\.googleapis|api\.tomtom)\.com\//.test(url)) return realFetch(input, init);
     const reply = google(url, init) as { status?: number; body?: unknown };
     return Promise.resolve(new Response(JSON.stringify(reply.body ?? {}), { status: reply.status ?? 200 }));
@@ -109,6 +141,7 @@ describe('place search', () => {
     const first = await api().get(`/api/v1/places/${placeId}?session=${randomUUID()}`).set('Cookie', cookie);
     expect(first.status).toBe(200);
     expect(first.body).toEqual({
+      ...streetParts,
       id: placeId,
       name: 'Kep Crab Market',
       city: 'Kep',
@@ -225,6 +258,7 @@ describe('TomTom places', () => {
     google.mockReturnValue({ body: { results: [detailed] } });
     const response = await api().get(`/api/v1/places/tomtom:${entity}`).set('Cookie', cookie);
     expect(response.body).toEqual({
+      ...streetParts,
       id: `tomtom:${entity}`,
       name: 'Kep Crab Market',
       city: 'Kep',
@@ -306,7 +340,7 @@ describe('traveller places', () => {
     const id = randomUUID();
     const first = await add(cookie, { ...stall, id });
     expect(first.status).toBe(201);
-    expect(first.body).toEqual({ id: `doka:${id}`, ...stall, radius: 50 });
+    expect(first.body).toEqual({ id: `doka:${id}`, ...stall, ...kampotAddress, city: 'Kep', radius: 50 });
     expect((await add(cookie, { ...stall, id })).body.id).toBe(`doka:${id}`);
     const other = await signUp();
     expect((await add(other.cookie, { ...stall, id })).status).toBe(409);
@@ -356,6 +390,28 @@ describe('traveller places', () => {
 
     await planIn(mate.cookie, created.id);
     expect((await api().get(path).set('Cookie', stranger.cookie)).status).toBe(200);
+  });
+
+  it('looks up the full address at a spot', async () => {
+    const { cookie } = await signUp();
+    const response = await api().get('/api/v1/places/address?lat=10.61&lng=104.18').set('Cookie', cookie);
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual(kampotAddress);
+    expect((await api().get('/api/v1/places/address?lat=99&lng=104').set('Cookie', cookie)).status).toBe(400);
+    expect((await api().get('/api/v1/places/address?lat=10.61&lng=104.18')).status).toBe(401);
+  });
+
+  it('fills the street, commune, district and postal code of a new place', async () => {
+    const { cookie } = await signUp();
+    const response = await add(cookie, { ...stall, city: undefined });
+    expect(response.body).toMatchObject({ ...kampotAddress, city: 'Kampot' });
+  });
+
+  it('keeps the address parts a traveller sends without looking them up', async () => {
+    const { cookie } = await signUp();
+    const response = await add(cookie, { ...stall, street: 'Riverside Road', district: 'Krong Kep' });
+    expect(response.body).toMatchObject({ street: 'Riverside Road', district: 'Krong Kep' });
+    expect(response.body.postcode).toBeUndefined();
   });
 
   it('lists traveller places first in search, without the same name twice', async () => {

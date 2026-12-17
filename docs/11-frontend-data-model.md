@@ -90,7 +90,12 @@ The screen-facing `Member` adds `name`, resolved from the profile or `guestName`
 | blurb? | string | one line for featured places; a place with a blurb is **featured** on Explore | `blurb text null`, `is_featured boolean` |
 | image? | string | photo key; Phase A maps it to a bundled photo + credit in `assets/images/places` (`placePhoto`), the backend stores a storage URL and credit | `image_path text null`, `image_credit text null` |
 | address? | string | full address (TomTom `freeformAddress`, Google `formattedAddress`, traveller: the Area they confirmed) | `address text null` |
+| street? | string | house number + road, from OpenStreetMap at the pin (“Street 184”) | `street text null` |
+| village? | string | village / hamlet (Phum) | `village text null` |
+| commune? | string | commune or Sangkat / Khum | `commune text null` |
+| district? | string | district or Khan / Srok / Krong | `district text null` |
 | province? | string | province / state | `province text null` |
+| postcode? | string | postal code (Cambodia: 6 digits, province·district·commune) | `postcode text null` |
 | country? | string | ISO 3166-1 alpha-2, e.g. `KH` | `country char(2) null` |
 | phone? | string | when the provider has it (TomTom); tap to call | `phone text null` |
 | website? | string | `https://…` only | `website text null` |
@@ -265,6 +270,8 @@ Legs are not stored: the app splits a session's track at its check-ins (`splitLe
 | walk (memory only) | `{ sessionId, live, total, isMoving }` | simulated walk; points flush to `tracks` every 10 |
 
 ## Change log
+
+- 2026-12-17 — Server migration `0013_address_parts`: `places` gains `street`, `village`, `commune`, `district`, `postcode`. Filled from OpenStreetMap reverse lookup (Nominatim) at the pin when a traveller adds a place without them, and on each provider refresh; a traveller's own values win. `Place`/`PlaceInput` gain the same optional fields, new `Address` type and `ItineraryRepository.addressAt(spot)`. No local DB version bump (optional fields).
 
 - 2026-12-17 — Trip status follows the dates (planning → active on the first day, re-set when the start date changes); `GET /days` and the local days list hide empty days outside the trip dates. No schema change.
 

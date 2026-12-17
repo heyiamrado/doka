@@ -85,6 +85,8 @@ Phone share links often open to a place link with no coordinates. For a link wit
 
 ## Saved places around you
 
+`GET /api/v1/places/address?lat&lng` (signed in): street, village, commune (Sangkat/Khum), district (Khan/Srok/Krong), city, province, postal code and country at a spot, from Nominatim reverse (`zoom=18`, same 1-per-second gate and User-Agent); `{}` when the lookup fails. New traveller places get these filled automatically unless the app sent them; provider refreshes fill them too.
+
 `GET /api/v1/places/around?lat&lng` (signed in): up to 60 places from our own `places` table within 20 km, nearest first, using the same visibility rule as search (no hidden ones, private traveller places only for their maker and trip mates). Never calls the provider and doesn't count toward the daily caps.
 
 ## Destinations

@@ -2,7 +2,7 @@ import { request } from '@/lib/api/client';
 import { AppError } from '@/lib/app-error';
 import { newId } from '@/lib/ids';
 
-import type { Day, Place, PlaceSuggestion, Stop } from '../domain/types';
+import type { Address, Day, Place, PlaceSuggestion, Stop } from '../domain/types';
 import type { ItineraryRepository, OpenedLink, Spot } from './itinerary-repository';
 import { keepDays, keepPlaces, keepStop, keepStops, localItinerary } from './local-itinerary-repository';
 
@@ -51,6 +51,10 @@ export const apiItinerary: ItineraryRepository = {
       ...(near ? { lat: near.lat.toFixed(4), lng: near.lng.toFixed(4) } : {}),
     });
     return request<OpenedLink>(`/api/v1/places/link?${params}`);
+  },
+
+  addressAt({ lat, lng }: Spot) {
+    return request<Address>(`/api/v1/places/address?lat=${lat}&lng=${lng}`);
   },
 
   async savedAround({ lat, lng }: Spot) {

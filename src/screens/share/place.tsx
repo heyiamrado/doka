@@ -7,6 +7,7 @@ import {
   guessCategory,
   tripGroup,
   useAddPlace,
+  useAddress,
   usePastedSpot,
   useSimilarPlaces,
   useTrips,
@@ -19,6 +20,7 @@ import { formatRange } from '@/lib/dates';
 import { useCountryAt, usePlaceName } from '@/lib/geocode';
 import { SpotPicker } from '@/screens/new-trip/spot-picker';
 import { PlaceIcon } from '@/screens/stop/place-icon';
+import { AddressLines, hasAddress } from '@/screens/place/address-lines';
 import { KindPicker } from '@/screens/stop/kind-picker';
 import {
   Button,
@@ -119,6 +121,9 @@ export function SharePlace({ text }: { text: string }) {
   const point = pinned ?? (spot && { lat: spot.lat, lng: spot.lng });
   const city = usePlaceName(point);
   const country = useCountryAt(point);
+  const found = useAddress(
+    pinned ?? (spot && spot.isExact !== false ? { lat: spot.lat, lng: spot.lng } : undefined),
+  );
   const similar = useSimilarPlaces();
   const add = useAddPlace();
 
@@ -146,6 +151,7 @@ export function SharePlace({ text }: { text: string }) {
   const placeName = (name ?? spot.name ?? '').trim();
   const chosen = category ?? guessCategory(placeName);
   const where = (town ?? city ?? '').trim();
+  const { city: _city, country: foundCountry, ...parts } = found.data ?? {};
   const spotPoint = point ?? { lat: spot.lat, lng: spot.lng };
   const needsPin = spot.isExact === false && !pinned;
   const link = /https:\/\/\S+/.exec(text)?.[0];
@@ -159,7 +165,8 @@ export function SharePlace({ text }: { text: string }) {
         category: chosen,
         ...spotPoint,
         ...(spot.address || where ? { address: spot.address ?? where } : {}),
-        ...(country ? { country } : {}),
+        ...parts,
+        ...(country || foundCountry ? { country: country ?? foundCountry } : {}),
         ...(link ? { link } : {}),
       },
       {
@@ -242,6 +249,24 @@ export function SharePlace({ text }: { text: string }) {
         placeholder="Town or district"
         autoCapitalize="words"
       />
+      {needsPin ? null : (
+        <View style={styles.block}>
+          <Text variant="caption" tone="muted">
+            Address
+          </Text>
+          {found.isLoading ? (
+            <Text variant="callout" tone="muted">
+              Finding the street, district and postal code…
+            </Text>
+          ) : hasAddress(found.data ?? {}) ? (
+            <AddressLines address={found.data ?? {}} />
+          ) : (
+            <Text variant="callout" tone="muted">
+              No street details for this spot yet
+            </Text>
+          )}
+        </View>
+      )}
       <View style={styles.block}>
         <Text variant="caption" tone="muted">
           {chosen && !category ? 'Kind · our best guess, change it if it’s wrong' : 'Kind'}

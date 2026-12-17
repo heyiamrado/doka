@@ -92,6 +92,13 @@
       "when": 1797496313464,
       "tag": "0012_more_categories",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797497366899,
+      "tag": "0013_address_parts",
+      "breakpoints": true
     }
   ]
 }

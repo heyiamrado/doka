@@ -20,6 +20,8 @@ export const placeKeys = {
   link: (url: string, near?: { lat: number; lng: number }) =>
     ['place-link', url, near?.lat.toFixed(2), near?.lng.toFixed(2)] as const,
   all: ['places'] as const,
+  address: (spot?: { lat: number; lng: number }) =>
+    ['place-address', spot?.lat.toFixed(5), spot?.lng.toFixed(5)] as const,
   around: (spot?: { lat: number; lng: number }) =>
     ['place-around', spot?.lat.toFixed(2), spot?.lng.toFixed(2)] as const,
   nearby: (spot?: { lat: number; lng: number }, radius = 150) =>

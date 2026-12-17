@@ -68,7 +68,15 @@ export const newPlace = z
     lat: z.number().min(-90).max(90),
     lng: z.number().min(-180).max(180),
     address: z.string().trim().min(1).max(200).optional(),
+    street: z.string().trim().min(1).max(100).optional(),
+    village: z.string().trim().min(1).max(100).optional(),
+    commune: z.string().trim().min(1).max(100).optional(),
+    district: z.string().trim().min(1).max(100).optional(),
     province: z.string().trim().min(1).max(100).optional(),
+    postcode: z
+      .string()
+      .regex(/^[\w -]{3,12}$/)
+      .optional(),
     country: z
       .string()
       .regex(/^[A-Z]{2}$/)

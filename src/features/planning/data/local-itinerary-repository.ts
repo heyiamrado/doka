@@ -105,6 +105,10 @@ export const localItinerary: ItineraryRepository = {
     return { url };
   },
 
+  async addressAt() {
+    return {};
+  },
+
   async savedAround(spot) {
     return Object.values(db.getState().places)
       .map((place) => ({ place, distance: getDistance(spot, place) }))
