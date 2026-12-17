@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { readPlace } from '../src/services/places/link.js';
 import { api, signUp } from './helpers.js';
 
 const realFetch = globalThis.fetch;
@@ -25,8 +26,8 @@ describe('map share links', () => {
     const { cookie } = await signUp();
     const response = await open('https://maps.app.goo.gl/AbC123xyz', cookie);
     expect(response.status).toBe(200);
-    expect(response.body).toEqual({ url: full });
-    expect(calls).toEqual(['https://maps.app.goo.gl/AbC123xyz', full]);
+    expect(response.body).toMatchObject({ url: full });
+    expect(calls).toEqual(['https://maps.app.goo.gl/AbC123xyz']);
   });
 
   it('stops at a redirect away from Google', async () => {
@@ -47,5 +48,55 @@ describe('map share links', () => {
 
   it('needs a signed-in user', async () => {
     expect((await open('https://maps.app.goo.gl/AbC123xyz')).status).toBe(401);
+  });
+});
+
+describe('reading the place from a Google Maps phone link', () => {
+  const coded =
+    'https://www.google.com/maps/place/J56C%2B5R7+Monyda+boutique,+Kampot/data=!4m2!3m1!1s0x310837f8bf331e31:0x36daa1f9b186bbbf!18m1!1e1?utm_source=mstt_1';
+  const named =
+    'https://www.google.com/maps/place/Kampot+View+Boutique,+Kampong+Bay+Bridge,+Kampot/data=!4m2!3m1!1s0x31083661ad775b29:0xc320f9b76a6fa331';
+
+  it('turns a Plus Code next to a town into the exact spot', () => {
+    const place = readPlace(coded);
+    expect(place).toMatchObject({
+      name: 'Monyda boutique',
+      address: 'Monyda boutique, Kampot',
+      isExact: true,
+    });
+    expect(place?.lat).toBeCloseTo(10.6102, 3);
+    expect(place?.lng).toBeCloseTo(104.172, 3);
+  });
+
+  it('falls back to the town for a link with only a name and address', () => {
+    expect(readPlace(named)).toMatchObject({
+      name: 'Kampot View Boutique',
+      address: 'Kampot View Boutique, Kampong Bay Bridge, Kampot',
+      isExact: false,
+    });
+  });
+
+  it('answers the place with the opened link', async () => {
+    let calls = 0;
+    globalThis.fetch = vi.fn(async () => {
+      calls += 1;
+      return calls === 1 ? hop(coded) : hop();
+    }) as typeof fetch;
+    const { cookie } = await signUp();
+    const response = await open('https://maps.app.goo.gl/CXFeVLE7Lq52uoz58', cookie);
+    expect(response.status).toBe(200);
+    expect(response.body).toMatchObject({ url: coded, place: { name: 'Monyda boutique', isExact: true } });
+    globalThis.fetch = realFetch;
+  });
+
+  it('reads a pasted full place link without fetching anything', async () => {
+    const fetcher = vi.fn();
+    globalThis.fetch = fetcher as typeof fetch;
+    const { cookie } = await signUp();
+    const response = await open(named, cookie);
+    expect(response.status).toBe(200);
+    expect(response.body.place).toMatchObject({ name: 'Kampot View Boutique', isExact: false });
+    expect(fetcher).not.toHaveBeenCalled();
+    globalThis.fetch = realFetch;
   });
 });

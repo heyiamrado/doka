@@ -1,5 +1,13 @@
-export type MapLink =
-  { kind: 'spot'; lat: number; lng: number; name?: string } | { kind: 'short'; url: string };
+export type LinkSpot = {
+  kind: 'spot';
+  lat: number;
+  lng: number;
+  name?: string;
+  address?: string;
+  isExact?: boolean;
+};
+
+export type MapLink = LinkSpot | { kind: 'open'; url: string };
 
 const number = String.raw`(-?\d{1,3}(?:\.\d+)?)`;
 
@@ -11,6 +19,8 @@ const patterns = [
 ];
 
 const short = /https:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps)\/[\w-]+/;
+
+const placeLink = /https:\/\/(www\.)?google\.com\/maps\/place\/[^\s]+/;
 
 const decode = (text: string) => {
   try {
@@ -29,7 +39,7 @@ const nameIn = (text: string) => {
 export function readMapLink(input: string): MapLink | undefined {
   const text = input.trim();
   const shortLink = short.exec(text)?.[0];
-  if (shortLink) return { kind: 'short', url: shortLink };
+  if (shortLink) return { kind: 'open', url: shortLink };
   const plain = decode(text);
   for (const pattern of patterns) {
     const match = pattern.exec(plain);
@@ -40,7 +50,8 @@ export function readMapLink(input: string): MapLink | undefined {
     const name = nameIn(plain);
     return name ? { kind: 'spot', lat, lng, name } : { kind: 'spot', lat, lng };
   }
-  return undefined;
+  const place = placeLink.exec(text)?.[0];
+  return place ? { kind: 'open', url: place } : undefined;
 }
 
 export const shareTitle = (text: string) =>

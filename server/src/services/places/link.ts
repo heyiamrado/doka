@@ -1,4 +1,7 @@
+import { OpenLocationCode } from 'open-location-code';
+
 import { AppError } from '../../errors.js';
+import * as destinations from '../destinations.js';
 
 const hosts = new Set([
   'maps.app.goo.gl',
@@ -11,17 +14,70 @@ const hosts = new Set([
 
 const hops = 5;
 
+const codes = new OpenLocationCode();
+
+const plusCode = /^([23456789CFGHJMPQRVWX]{2,8}\+[23456789CFGHJMPQRVWX]{0,3})\s*/i;
+
+export type LinkPlace = { name?: string; address?: string; lat: number; lng: number; isExact: boolean };
+
 const allowed = (url: URL) => url.protocol === 'https:' && hosts.has(url.hostname);
+
+const decode = (text: string) => {
+  try {
+    return decodeURIComponent(text);
+  } catch {
+    return text;
+  }
+};
+
+const nearest = (parts: string[]) => {
+  for (const part of [...parts].reverse()) {
+    const [found] = destinations.search(part);
+    if (found) return found;
+  }
+  return undefined;
+};
+
+export function readPlace(url: string): LinkPlace | undefined {
+  const segment = /\/maps\/place\/([^/?]+)/.exec(url)?.[1];
+  if (!segment) return undefined;
+  const parts = segment
+    .split('+')
+    .map((piece) => decode(piece))
+    .join(' ')
+    .split(',')
+    .map((part) => part.trim())
+    .filter(Boolean);
+  const [first = '', ...rest] = parts;
+  const code = plusCode.exec(first)?.[1]?.toUpperCase();
+  const name = (code ? first.slice(plusCode.exec(first)?.[0].length) : first).trim() || undefined;
+  const address = rest.length ? [name, ...rest].filter(Boolean).join(', ') : undefined;
+  const area = nearest(rest.length ? rest : parts);
+  const extra = { ...(name ? { name } : {}), ...(address ? { address } : {}) };
+  if (code && codes.isValid(code)) {
+    const full = codes.isFull(code)
+      ? code
+      : area
+        ? codes.recoverNearest(code, area.lat, area.lng)
+        : undefined;
+    if (full) {
+      const spot = codes.decode(full);
+      return { ...extra, lat: spot.latitudeCenter, lng: spot.longitudeCenter, isExact: true };
+    }
+  }
+  return area ? { ...extra, lat: area.lat, lng: area.lng, isExact: false } : undefined;
+}
 
 export async function openLink(link: string) {
   let url = new URL(link);
   for (let hop = 0; hop < hops; hop += 1) {
-    if (!allowed(url)) break;
+    if (!allowed(url) || url.pathname.startsWith('/maps/place/')) break;
     const response = await fetch(url, { redirect: 'manual', signal: AbortSignal.timeout(5000) });
     const next = response.headers.get('location');
-    if (response.status < 300 || response.status >= 400 || !next) return { url: url.toString() };
+    if (response.status < 300 || response.status >= 400 || !next) break;
     url = new URL(next, url);
   }
-  if (allowed(url)) return { url: url.toString() };
-  throw new AppError(422, 'bad_link', 'That link doesn’t lead to a Google Maps place');
+  if (!allowed(url)) throw new AppError(422, 'bad_link', 'That link doesn’t lead to a Google Maps place');
+  const place = readPlace(url.toString());
+  return { url: url.toString(), ...(place ? { place } : {}) };
 }

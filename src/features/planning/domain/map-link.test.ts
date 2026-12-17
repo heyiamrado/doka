@@ -26,7 +26,7 @@ describe('readMapLink', () => {
 
   it('spots a short share link for the server to open', () => {
     expect(readMapLink('https://maps.app.goo.gl/AbC123xyz?g_st=ic')).toEqual({
-      kind: 'short',
+      kind: 'open',
       url: 'https://maps.app.goo.gl/AbC123xyz',
     });
   });
@@ -37,11 +37,19 @@ describe('readMapLink', () => {
   });
 });
 
+describe('a Google Maps place link without coordinates', () => {
+  it('is sent to the server to work out the spot', () => {
+    const link =
+      'https://www.google.com/maps/place/J56C%2B5R7+Monyda+boutique,+Kampot/data=!4m2!3m1!1s0x31:0x36';
+    expect(readMapLink(link)).toEqual({ kind: 'open', url: link });
+  });
+});
+
 describe('shared text from Google Maps', () => {
   const shared = 'Monyda boutique\nhttps://maps.app.goo.gl/CXFeVLE7Lq52uoz58';
 
   it('finds the short link inside the shared text', () => {
-    expect(readMapLink(shared)).toEqual({ kind: 'short', url: 'https://maps.app.goo.gl/CXFeVLE7Lq52uoz58' });
+    expect(readMapLink(shared)).toEqual({ kind: 'open', url: 'https://maps.app.goo.gl/CXFeVLE7Lq52uoz58' });
   });
 
   it('takes the place name from the first line', () => {

@@ -17,6 +17,7 @@ import {
 import { formatRange } from '@/lib/dates';
 import { useCountryAt, usePlaceName } from '@/lib/geocode';
 import { categories } from '@/screens/stop/category';
+import { SpotPicker } from '@/screens/new-trip/spot-picker';
 import { PlaceIcon } from '@/screens/stop/place-icon';
 import {
   Button,
@@ -109,15 +110,19 @@ function Saved({ place, onDone }: { place: Place; onDone: () => void }) {
 }
 
 export function SharePlace({ text }: { text: string }) {
+  const { colors } = useTheme();
   const { resetShareIntent } = useShareIntentContext();
   const pasted = usePastedSpot(text);
   const spot = pasted.spot;
-  const city = usePlaceName(spot);
-  const country = useCountryAt(spot);
   const [name, setName] = useState<string>();
   const [town, setTown] = useState<string>();
   const [category, setCategory] = useState<PlaceCategory>();
   const [saved, setSaved] = useState<Place>();
+  const [pinned, setPinned] = useState<{ lat: number; lng: number }>();
+  const [isPinning, setPinning] = useState(false);
+  const point = pinned ?? (spot && { lat: spot.lat, lng: spot.lng });
+  const city = usePlaceName(point);
+  const country = useCountryAt(point);
   const similar = useSimilarPlaces();
   const add = useAddPlace();
 
@@ -139,7 +144,8 @@ export function SharePlace({ text }: { text: string }) {
   const placeName = (name ?? spot.name ?? '').trim();
   const chosen = category ?? guessCategory(placeName);
   const where = (town ?? city ?? '').trim();
-  const point = { lat: spot.lat, lng: spot.lng };
+  const spotPoint = point ?? { lat: spot.lat, lng: spot.lng };
+  const needsPin = spot.isExact === false && !pinned;
   const link = /https:\/\/\S+/.exec(text)?.[0];
 
   const create = () => {
@@ -149,8 +155,8 @@ export function SharePlace({ text }: { text: string }) {
         name: placeName,
         city: where,
         category: chosen,
-        ...point,
-        ...(where ? { address: where } : {}),
+        ...spotPoint,
+        ...(spot.address || where ? { address: spot.address ?? where } : {}),
         ...(country ? { country } : {}),
         ...(link ? { link } : {}),
       },
@@ -163,7 +169,7 @@ export function SharePlace({ text }: { text: string }) {
 
   const save = () =>
     similar.mutate(
-      { name: placeName, spot: point },
+      { name: placeName, spot: spotPoint },
       {
         onSuccess: ([match]) => {
           if (!match) return create();
@@ -179,13 +185,47 @@ export function SharePlace({ text }: { text: string }) {
   return (
     <Screen>
       <PlaceMap
-        point={point}
+        point={spotPoint}
         glyph={<PlaceIcon category={chosen ?? 'other'} color="#ffffff" size={18} />}
         label={`Map of ${placeName || 'the shared place'}`}
       />
-      <Text variant="caption" tone="muted">
-        From Google Maps · {spot.lat.toFixed(5)}, {spot.lng.toFixed(5)}
-      </Text>
+      {needsPin ? (
+        <View style={[styles.done, { backgroundColor: colors.primarySoft }]}>
+          <Icon
+            name={{ ios: 'mappin.and.ellipse', android: 'add_location' }}
+            size={24}
+            color={colors.warning}
+          />
+          <Text variant="callout" style={styles.grow}>
+            Google didn’t share the exact spot, so the pin is on{' '}
+            {spot.address?.split(', ').at(-1) ?? 'the town'}. Put it on the place before saving.
+          </Text>
+        </View>
+      ) : (
+        <Text variant="caption" tone="muted">
+          {pinned ? 'Pin set by you' : 'From Google Maps'} · {spotPoint.lat.toFixed(5)},{' '}
+          {spotPoint.lng.toFixed(5)}
+        </Text>
+      )}
+      <Button
+        title={needsPin ? 'Set the exact spot' : 'Adjust the pin'}
+        variant={needsPin ? 'primary' : 'ghost'}
+        size={needsPin ? 'md' : 'sm'}
+        icon={{ ios: 'map', android: 'map' }}
+        onPress={() => setPinning(true)}
+      />
+      {isPinning ? (
+        <SpotPicker
+          start={spotPoint}
+          hint={`Move the map to put the pin on ${placeName || 'the place'}`}
+          action="Use this spot"
+          onClose={() => setPinning(false)}
+          onPick={({ lat, lng }) => {
+            setPinning(false);
+            setPinned({ lat, lng });
+          }}
+        />
+      ) : null}
       <TextField
         label="Name"
         value={name ?? spot.name ?? ''}
@@ -215,7 +255,7 @@ export function SharePlace({ text }: { text: string }) {
         icon={{ ios: 'plus', android: 'add' }}
         onPress={save}
         loading={similar.isPending || add.isPending}
-        disabled={placeName.length < 2 || !chosen}
+        disabled={placeName.length < 2 || !chosen || needsPin}
       />
     </Screen>
   );

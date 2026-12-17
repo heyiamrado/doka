@@ -184,7 +184,11 @@ export function PlacePicker({ places, planned, area, onPick }: Props) {
       return (
         <Row
           title={name ?? 'Spot from your map link'}
-          detail={`From your map link · ${lat.toFixed(5)}, ${lng.toFixed(5)}`}
+          detail={
+            pasted.spot.isExact === false
+              ? `From your map link · near ${pasted.spot.address?.split(', ').at(-1) ?? 'the town'}, you’ll set the pin`
+              : `From your map link · ${lat.toFixed(5)}, ${lng.toFixed(5)}`
+          }
           category="other"
           metres={distanceTo({ lat, lng })}
           onPress={() => setMap({ name, start: { lat, lng } })}

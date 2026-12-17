@@ -3,7 +3,7 @@ import { AppError } from '@/lib/app-error';
 import { newId } from '@/lib/ids';
 
 import type { Day, Place, PlaceSuggestion, Stop } from '../domain/types';
-import type { Spot, ItineraryRepository } from './itinerary-repository';
+import type { ItineraryRepository, OpenedLink, Spot } from './itinerary-repository';
 import { keepDays, keepPlaces, keepStop, keepStops, localItinerary } from './local-itinerary-repository';
 
 const json = (method: string, body?: unknown) => ({
@@ -46,7 +46,7 @@ export const apiItinerary: ItineraryRepository = {
   },
 
   openMapLink(url: string) {
-    return request<{ url: string }>(`/api/v1/places/link?${new URLSearchParams({ url })}`);
+    return request<OpenedLink>(`/api/v1/places/link?${new URLSearchParams({ url })}`);
   },
 
   async savedAround({ lat, lng }: Spot) {

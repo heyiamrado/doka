@@ -77,6 +77,8 @@ Every place keeps what its source gives: `address`, `province`, `country` (ISO-2
 
 `GET /api/v1/places/link?url=https://maps.app.goo.gl/…` (signed in) follows the short link's redirects (max 5, 5 s each) and answers `{ url }` with the full Google Maps link; the app reads the spot from it. Only `https` Google hosts are followed (`maps.app.goo.gl`, `goo.gl`, `google.com`, `www.google.com`, `maps.google.com`, `consent.google.com`); anything else answers 422 `bad_link`. No Google API key, no cost.
 
+Phone share links often open to a place link with no coordinates. `/places/link` then also answers `place: { name, address, lat, lng, isExact }`: a Plus Code in the link is decoded next to the town (`open-location-code` + the destinations list), otherwise the town's centre with `isExact: false`. The `url` may also be a full `https://www.google.com/maps/place/…` link (read directly, nothing fetched).
+
 ## Saved places around you
 
 `GET /api/v1/places/around?lat&lng` (signed in): up to 60 places from our own `places` table within 20 km, nearest first, using the same visibility rule as search (no hidden ones, private traveller places only for their maker and trip mates). Never calls the provider and doesn't count toward the daily caps.

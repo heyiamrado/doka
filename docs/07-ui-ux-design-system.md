@@ -110,6 +110,11 @@ Groups `(auth)` and `(app)` have no layout of their own: every route is a screen
 - The searched area is drawn on the map as a light blue circle with a dashed edge (`@turf/circle`), centred where the last lookup happened.
 - Each size is its own cached request; the 0.7 s / 120 m rule still applies to dragging.
 
+### Links without coordinates (fix, 2026-12-17)
+- Links shared from the Google Maps phone app open to `…/maps/place/<Plus Code> <name>, <town>/…` or `…/maps/place/<name>, <street>, <town>/…`, with no coordinates. The server reads that part: a Plus Code (“J56C+5R7”) is decoded next to the town (`open-location-code`, town from the world list) → exact spot; a name + address only → the town's centre, marked not exact. Pasted full place links go the same way without any fetch.
+- Add a place, when not exact: a soft blue notice “Google didn’t share the exact spot, so the pin is on Kampot. Put it on the place before saving.” and a primary **Set the exact spot** (full-screen map, “Use this spot”); **Add to DokaTrip** stays off until the pin is set. When exact: caption “From Google Maps · lat, lng” (or “Pin set by you”) and a ghost **Adjust the pin**. The address from the link fills `address`.
+- Stop search paste row for a town-only spot: “From your map link · near Kampot, you’ll set the pin”.
+
 ### Place details
 - Place screen: a **Details** card under the title facts, only when there is something to show: Address, Phone (tap to call), Website (tap to open), Opening hours (one line per day), Google Maps (“Open the original pin”, for shared or pasted places). Rows without data are left out; tappable values are blue.
 

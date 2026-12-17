@@ -34,6 +34,7 @@
     "geolib": "^4.0.2",
     "helmet": "^9.0.0",
     "multer": "^2.5.0",
+    "open-location-code": "^1.0.3",
     "pg": "^8.23.1",
     "pino": "^10.4.0",
     "pino-http": "^11.0.0",

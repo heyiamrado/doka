@@ -6,7 +6,7 @@ import { repositories } from '@/lib/repositories';
 import { useDebounce } from 'use-debounce';
 
 import type { Spot, StopChanges } from '../data/itinerary-repository';
-import { readMapLink, shareTitle } from '../domain/map-link';
+import { readMapLink, shareTitle, type LinkSpot } from '../domain/map-link';
 import type { Area } from '../domain/search-area';
 import type { PlaceInput, ReportReason, Stop, StopInput } from '../domain/types';
 
@@ -50,7 +50,7 @@ export function useNearbyPlaces(spot?: Spot, radius = 150) {
 
 export function usePastedSpot(text: string) {
   const link = readMapLink(text);
-  const url = link?.kind === 'short' ? link.url : '';
+  const url = link?.kind === 'open' ? link.url : '';
   const opened = useQuery({
     queryKey: placeKeys.link(url),
     queryFn: () => itinerary.openMapLink(url),
@@ -58,9 +58,18 @@ export function usePastedSpot(text: string) {
     staleTime: Infinity,
     retry: false,
   });
-  const read = link?.kind === 'short' ? opened.data && readMapLink(opened.data.url) : link;
+  const fromUrl = opened.data && readMapLink(opened.data.url);
+  const place = opened.data?.place;
+  const read: LinkSpot | undefined =
+    link?.kind === 'spot'
+      ? link
+      : fromUrl?.kind === 'spot'
+        ? fromUrl
+        : place
+          ? { kind: 'spot', ...place }
+          : undefined;
   const title = shareTitle(text);
-  const spot = read?.kind === 'spot' ? { ...read, name: read.name ?? title } : undefined;
+  const spot = read && { ...read, name: read.name ?? title };
   return {
     isLink: !!link,
     spot,

@@ -10,9 +10,17 @@ type Props = {
   start: LatLng;
   onClose: () => void;
   onPick: (origin: Origin) => void;
+  hint?: string;
+  action?: string;
 };
 
-export function SpotPicker({ start, onClose, onPick }: Props) {
+export function SpotPicker({
+  start,
+  onClose,
+  onPick,
+  hint = 'Move the map to put the pin on your start',
+  action = 'Start here',
+}: Props) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const [center, setCenter] = useState(start);
@@ -36,12 +44,12 @@ export function SpotPicker({ start, onClose, onPick }: Props) {
           ]}
         >
           <Text variant="caption" tone="muted">
-            Move the map to put the pin on your start
+            {hint}
           </Text>
           <Text variant="headline" numberOfLines={2}>
             {name}
           </Text>
-          <Button title="Start here" onPress={() => onPick({ name, lat: center.lat, lng: center.lng })} />
+          <Button title={action} onPress={() => onPick({ name, lat: center.lat, lng: center.lng })} />
         </View>
       </View>
     </Modal>

@@ -46,8 +46,10 @@ export const mapLink = z
   .object({
     url: z
       .string()
-      .max(200)
-      .regex(/^https:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps)\/[\w-]+$/),
+      .max(2000)
+      .regex(
+        /^https:\/\/((maps\.app\.goo\.gl|goo\.gl\/maps)\/[\w-]+|(www\.)?google\.com\/maps\/place\/\S+)$/,
+      ),
   })
   .strict();
 
