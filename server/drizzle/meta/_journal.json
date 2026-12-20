@@ -120,6 +120,13 @@
       "when": 1797754014140,
       "tag": "0016_finance",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1797754245569,
+      "tag": "0017_spent_local",
+      "breakpoints": true
     }
   ]
 }

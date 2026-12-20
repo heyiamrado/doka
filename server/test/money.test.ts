@@ -22,7 +22,7 @@ const dinner = (me: string, friend: string, changes: object = {}) => ({
   rate: 1,
   baseAmount: 2500,
   paidBy: me,
-  spentAt: '2027-01-10T19:30:00.000Z',
+  spentAt: '2027-01-10T19:30:00',
   splitMethod: 'equal',
   shares: [
     { id: randomUUID(), memberId: me, amount: 1250 },
@@ -41,7 +41,7 @@ describe('trip expenses', () => {
     expect(first.status).toBe(200);
     expect(first.body).toMatchObject({ id, title: 'Crab dinner', baseAmount: 2500, paidBy: me });
     expect(first.body.shares).toHaveLength(2);
-    expect(first.body.spentAt).toBe('2027-01-10T19:30:00.000Z');
+    expect(first.body.spentAt).toBe('2027-01-10T19:30:00');
     expect((await api().put(`${base}/expenses/${id}`).set('Cookie', owner.cookie).send(body)).status).toBe(
       200,
     );
@@ -76,6 +76,7 @@ describe('trip expenses', () => {
     expect(outsider.body.code).toBe('not_a_member');
     expect((await send(dinner(me, friend, { amount: 0 }))).status).toBe(400);
     expect((await send(dinner(me, friend, { currency: 'usd' }))).status).toBe(400);
+    expect((await send(dinner(me, friend, { spentAt: 'yesterday' }))).status).toBe(400);
     expect((await send({ ...dinner(me, friend), tip: 1 })).status).toBe(400);
   });
 

@@ -150,7 +150,7 @@ On the server since 2026-12-20 (migration `0016_finance`). Ids are made on the p
 | paidBy | string | member id | `paid_by uuid` → trip_members (a member with money can't be removed: 409 `member_has_money`) |
 | stopId? | string | planned stop it belongs to | `stop_id uuid null` (no foreign key) |
 | receipt? | string | local image URI; stays on the phone for now (upload planned in CP14) | — |
-| spentAt | timestamp | | `spent_at timestamptz` |
+| spentAt | local date-time | trip wall-clock time without a zone (`2027-01-10T19:30:00`); day grouping uses its first 10 characters | `spent_at timestamp` (no zone, migration `0017_spent_local`) |
 | splitMethod | 'equal' \| 'exact' \| 'percent' \| 'shares' | | `split_method split_method` |
 | updatedAt | timestamp | set by the phone on every save; the server keeps the newest edit | `updated_at timestamptz` |
 | createdBy | — | server only, who first saved it | `created_by uuid null` → users |
@@ -270,6 +270,7 @@ Legs are not stored: the app splits a session's track at its check-ins (`splitLe
 | `session` | `{ userId }` | demo sign-in (no API URL) |
 | `tripwithdoka_cookie`, `tripwithdoka_session_data` | Better Auth Expo client | API session (CP12): session cookie and cached session, SecureStore |
 | `recent-currencies` | `{ codes: string[] }` | last 5 picked currencies |
+| `outbox` (v1) | `{ commands: { id, tripId, type, key, body, createdAt, attempts, nextAt, status: 'ready' \| 'failed', error? }[] }` | money changes waiting for the server (CP14): `expense.upsert`, `expense.delete`, `settlement.upsert`; `key` is the expense / payment id, a newer change for the same key replaces a waiting one |
 | `recent-places` | `{ byUser: Record<userId, Place[]> }` | last 14 places picked in the stop picker per account, newest first, no duplicates (`addRecent`); whole `Place` kept so picking one again needs no search or details request; cleared for that account on **Sign out**; phone only |
 | `budget-alerts` | `{ reached: Record<"tripId:category", 'ok' \| 'warning' \| 'over'> }` | show each 80 % / 100 % alert once |
 | `demo-position` | `{ teleport?: { placeId, lat, lng } }` | Dev menu "Teleport to place"; wins over the walk position |
@@ -279,6 +280,8 @@ Legs are not stored: the app splits a session's track at its check-ins (`splitLe
 | walk (memory only) | `{ sessionId, live, total, isMoving }` | simulated walk; points flush to `tracks` every 10 |
 
 ## Change log
+
+- 2026-12-20 — CP14 step 2: new device store `outbox`. With the API on, expenses and payments are saved in the local DB first and sent through the outbox; reading money pulls the trip's expenses and payments from the server into the local DB and keeps local ones that are still waiting (and hides ones waiting to be deleted). `spent_at` is now `timestamp` without a zone (migration `0017_spent_local`) because `spentAt` is the trip's local time. Local receipts are kept when the server copy replaces an expense.
 
 - 2026-12-20 — CP14 step 1, no version bump: expenses, shares and settlements on the server (migration `0016_finance`: enum `split_method`, tables `expenses`, `expense_shares`, `settlements`). `Expense.updatedAt` added for the newest-edit-wins rule. Receipts stay on the phone for now.
 

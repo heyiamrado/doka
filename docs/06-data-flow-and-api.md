@@ -105,6 +105,14 @@ create table if not exists outbox (
 create index if not exists outbox_ready on outbox (status, next_at, created_at);
 ```
 
+### As built (2026-12-20, CP14 step 2)
+- The outbox is a zustand store persisted in the expo-sqlite kv store (`outbox` key, like the local DB), not its own SQL table: it holds at most a few hundred small commands and is read whole. `src/lib/outbox`: `enqueue`, `drain(handlers)`, `useOutbox`.
+- A command is `{ tripId, type, key, body }`; a new command for the same key replaces one still waiting (edit twice offline → one request; delete before sending → only the delete).
+- Permanent errors: `validation` (400 / 422), `forbidden`, `not-found`, `conflict` → `failed`, the queue moves on. `auth` stops the run until the next trigger. Network and 5xx retry with the backoff below; a waiting command holds back later ones of the same trip only.
+- Money handlers live in `api-money-repository.ts` (`moneyCommands`); `useMoneySync` in the root layout starts it while signed in and refreshes that trip's money screens after a run.
+- Reads: the money screens read the local DB after a pull of `/expenses` and `/settlements` (one pull per trip at a time; offline → the local copy).
+- FX: still the demo rates until step 4.
+
 ### Processor rules
 
 - Triggers: app start, app foreground, NetInfo `isInternetReachable` → true, after enqueue, every 30 s while items are pending.

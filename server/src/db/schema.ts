@@ -209,7 +209,7 @@ export const expense = pgTable(
       .notNull()
       .references(() => tripMember.id, { onDelete: 'restrict' }),
     stopId: uuid('stop_id'),
-    spentAt: timestamp('spent_at', { withTimezone: true }).notNull(),
+    spentAt: timestamp('spent_at', { mode: 'string' }).notNull(),
     splitMethod: splitMethod('split_method').notNull(),
     createdBy: uuid('created_by').references(() => user.id, { onDelete: 'set null' }),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull(),

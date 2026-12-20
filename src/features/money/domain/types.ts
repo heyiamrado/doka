@@ -27,6 +27,7 @@ export type Expense = {
   receipt?: string;
   spentAt: string;
   splitMethod: SplitMethod;
+  updatedAt?: string;
 };
 
 export type Share = {

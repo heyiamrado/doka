@@ -23,3 +23,7 @@ jest.mock('expo-crypto', () => ({
   randomUUID: () => require('node:crypto').randomUUID(),
   getRandomBytes: (size: number) => new Uint8Array(require('node:crypto').randomBytes(size)),
 }));
+
+jest.mock('@react-native-community/netinfo', () =>
+  require('@react-native-community/netinfo/jest/netinfo-mock.js'),
+);

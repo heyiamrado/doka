@@ -26,7 +26,8 @@
 
 ## Status
 - Step 1 done (2026-12-20): **money on the API**. Migration `0016_finance` (expenses, expense shares, settlements; no Postgres functions: the API service checks and writes in one transaction). Routes in the server README; live topic `money`. Repeat-safe on ids made on the phone; newest `updatedAt` wins; a traveler with money can't be removed from the trip. 10 new API tests (139 total).
-- Next: step 2 outbox in the app, step 3 sync status UI, step 4 live FX rates, step 5 receipt upload.
+- Step 2 done (2026-12-20): **outbox in the app** (`src/lib/outbox`, persisted in the kv store, drain with one runner, per-trip order, backoff, failed state, auth pause; triggers: start, foreground, network back, after enqueue, every 30 s while waiting). `apiMoney` saves locally then queues `expense.upsert` / `expense.delete` / `settlement.upsert`; reads merge the server with what's still waiting. Test: 3 expenses offline → sent once each when back, no duplicates. Migration `0017_spent_local`. 183 app tests.
+- Next: step 3 sync status UI, step 4 live FX rates, step 5 receipt upload.
 
 ## Acceptance criteria
 - [ ] Airplane mode: add 3 expenses, restart, reconnect → synced, no duplicates.

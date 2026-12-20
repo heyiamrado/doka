@@ -22,7 +22,7 @@ Order is **frontend first**, and Phase A is **UI/UX only** on demo data. See [AD
 | 11 | [Badges, leaderboard, summary & replay (UI)](./checkpoints/CP11-badges-leaderboard-summary-replay.md) | A | 🟨 | Built; web-previewed (Points, badge celebration, Profile progress, Summary, Replay, Explore featured); phone UX review pending |
 | 12 | [Express API & real auth](./checkpoints/CP12-backend-and-auth.md) | B | ✅ | Done 2026-12-17: API auth, usernames, profile photos; phone-checked |
 | 13 | [Planning sync](./checkpoints/CP13-planning-sync.md) | B | ✅ | Done 2026-12-20 (trips, members, itinerary, live updates, places, OpenStreetMap, budgets) |
-| 14 | [Offline outbox & finance sync](./checkpoints/CP14-offline-outbox-and-finance-sync.md) | B | 🟨 | Step 1 (money on the API) done 2026-12-20 |
+| 14 | [Offline outbox & finance sync](./checkpoints/CP14-offline-outbox-and-finance-sync.md) | B | 🟨 | Steps 1–2 (money on the API, outbox) done 2026-12-20 |
 | 15 | [Journey & gamification sync](./checkpoints/CP15-journey-and-gamification-sync.md) | B | ⬜ | |
 | 16 | [Hardening](./checkpoints/CP16-hardening.md) | C | ⬜ | |
 | 17 | [Dev build, background location & release](./checkpoints/CP17-dev-build-background-and-release.md) | C | ⬜ | |
@@ -31,6 +31,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done
 
 ## Log
 
+- 2026-12-20 — CP14 step 2: offline outbox for expenses and payments (saved on the phone first, sent when online, no duplicates); `spent_at` as local time (migration `0017`). 183 app tests, 139 API tests.
 - 2026-12-20 — CP14 started. Step 1: expenses, shares and settlements on the API (migration `0016_finance`, live topic `money`, 139 API tests).
 
 - 2026-12-20 — CP13 closed: budget categories on the API (migration `0015_budget_categories`, `GET/PUT /api/v1/trips/:tripId/budget`, live `budget` topic, app `apiMoney` budgets); second-account join + live update within 2 s covered by an API test; CP03/CP04 rules checked against the API tests. Restored the original `expo-secure-store` web file. 129 API tests, 172 app tests.

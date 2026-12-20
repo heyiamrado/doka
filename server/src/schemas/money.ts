@@ -18,7 +18,7 @@ export const savedExpense = z
     baseAmount: minor,
     paidBy: z.uuid(),
     stopId: z.uuid().nullable().default(null),
-    spentAt: when,
+    spentAt: z.iso.datetime({ local: true }),
     splitMethod: z.enum(['equal', 'exact', 'percent', 'shares']),
     shares: z
       .array(

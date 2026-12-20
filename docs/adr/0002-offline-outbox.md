@@ -11,6 +11,9 @@ Travellers are often offline (roaming off, subway, mountains). Expenses, check-i
 - Writes for offline-critical entities: client-generated UUID (`expo-crypto` `randomUUID`) + optimistic cache update + command appended to a SQLite outbox; a processor drains it with backoff. Server writes are idempotent upserts.
 - Other edits are online-only with optimistic update and rollback.
 
+## As built (2026-12-20)
+The outbox and the cached data live in the expo-sqlite kv store through zustand persist (the local DB already works this way), not in separate SQL tables; see doc 06 “As built”. Server writes are idempotent PUTs on ids made on the phone, newest `updatedAt` wins.
+
 ## Consequences
 - Each offline-capable entity needs: client id, idempotent server write, outbox handler, sync state in UI.
 - Conflicts resolved by last-write-wins on `updated_at`; acceptable because expenses are mostly edited by their creator.

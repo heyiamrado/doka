@@ -29,7 +29,7 @@ const presentExpense = (
   shares: ShareRow[],
 ) => ({
   ...row,
-  spentAt: spentAt.toISOString(),
+  spentAt: spentAt.replace(' ', 'T'),
   updatedAt: updatedAt.toISOString(),
   ...(stopId ? { stopId } : {}),
   shares: shares.filter((item) => item.expenseId === row.id).map(presentShare),
@@ -61,7 +61,7 @@ export async function expenses(tripId: string) {
 
 export async function saveExpense(tripId: string, id: string, userId: string, input: SavedExpense) {
   const { shares, spentAt, updatedAt, ...rest } = input;
-  const fields = { ...rest, spentAt: new Date(spentAt), updatedAt: new Date(updatedAt) };
+  const fields = { ...rest, spentAt, updatedAt: new Date(updatedAt) };
   const total = shares.reduce((sum, item) => sum + item.amount, 0);
   if (total !== fields.baseAmount) {
     throw new AppError(422, 'shares_do_not_sum', 'The shares must add up to the amount');
