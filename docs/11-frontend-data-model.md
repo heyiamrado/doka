@@ -171,13 +171,14 @@ The screen-facing `Member` adds `name`, resolved from the profile or `guestName`
 | settledAt | timestamp | | `settled_at timestamptz` |
 
 ### budgets (`BudgetCategory`, money)
+Live on the server since 2026-12-20 (`budget_categories`, migration `0015_budget_categories`); `category` is the `expense_category` enum (food, transport, stay, tickets, shopping, other). The app keeps a copy in the local DB for the money screens.
 | Field | Type | Notes | DB column |
 |---|---|---|---|
 | id | string | | `id uuid` |
 | tripId | string | | `trip_id uuid` |
 | category | expense category | one row per category | unique (trip_id, category) |
 | limit? | money | cap for the category | `limit_minor bigint null` |
-| extra | money | planned costs that are not stops (hotel, passes) | `extra_minor bigint` |
+| extra | money | planned costs that are not stops (hotel, passes) | `extra_minor bigint default 0` |
 
 ### sessions (`DaySession`, journey)
 | Field | Type | Notes | DB column |
@@ -271,6 +272,8 @@ Legs are not stored: the app splits a session's track at its check-ins (`splitLe
 | walk (memory only) | `{ sessionId, live, total, isMoving }` | simulated walk; points flush to `tracks` every 10 |
 
 ## Change log
+
+- 2026-12-20 — CP13, no version bump: budgets on the server. Migration `0015_budget_categories` (`expense_category` enum, `budget_categories` with unique trip + category, amounts ≥ 0, cascade with the trip). `GET/PUT /api/v1/trips/:tripId/budget` saves the trip total and all category rows at once; trip mates' screens refresh through the live `budget` topic. Local ids for budgets from the server are UUIDs.
 
 - 2026-12-20 — ADR-0014 accepted. Server migration `0014_osm_seen`: `places.seen_at`. `osm:` places imported weekly from OpenStreetMap (about 17,500 in Cambodia); search and “what’s here” answer from DokaTrip + OpenStreetMap places first and ask TomTom only below 3 matches; TomTom/Google copies are visible only to trips that use them and forgotten 30 days after their last refresh when no stop uses them. No app data change (new id prefix only).
 

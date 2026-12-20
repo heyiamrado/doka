@@ -1,5 +1,6 @@
 import { Router } from 'express';
 
+import * as budgets from '../controllers/budgets.js';
 import * as members from '../controllers/members.js';
 import * as places from '../controllers/places.js';
 import * as stops from '../controllers/stops.js';
@@ -9,7 +10,15 @@ import { announces } from '../middleware/announce.js';
 import { signedIn } from '../middleware/session.js';
 import { validate } from '../middleware/validate.js';
 import { dayParams, newStop, order, savedStop, stopChanges, stopParams } from '../schemas/stops.js';
-import { guest, memberParams, newTrip, roleChange, tripChanges, tripParams } from '../schemas/trips.js';
+import {
+  budget,
+  guest,
+  memberParams,
+  newTrip,
+  roleChange,
+  tripChanges,
+  tripParams,
+} from '../schemas/trips.js';
 
 export const tripRoutes = Router();
 
@@ -63,6 +72,14 @@ tripRoutes.delete(
 
 const editors = member('owner', 'editor');
 
+tripRoutes.get('/:tripId/budget', member(), validate({ params: tripParams }), budgets.index);
+tripRoutes.put(
+  '/:tripId/budget',
+  announces('budget'),
+  editors,
+  validate({ params: tripParams, body: budget }),
+  budgets.save,
+);
 tripRoutes.get('/:tripId/days', member(), validate({ params: tripParams }), stops.days);
 tripRoutes.put(
   '/:tripId/days/:dayId/order',

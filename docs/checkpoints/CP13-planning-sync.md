@@ -33,6 +33,7 @@
 - Search starts on **TomTom** (free, no card) because Google billing for the owner wasn't active yet; Google stays ready behind `PLACES_PROVIDER=google`, and TomTom places keep working after a switch. 84 API tests.
 - TomTom checked for real (2026-12-17): finds the Royal Palace and Kampot, but not Kep Crab Market; small local places are missing, which step 5 answers.
 - Left for CP13: acceptance check on two phones; budget categories on the API.
+- 2026-12-20: **budget categories on the API** (`GET/PUT /api/v1/trips/:tripId/budget`, migration `0015`, live topic `budget`, app `apiMoney` for budgets; expenses stay local until CP14). Two-account join + live update covered by an API test. 129 API tests, 172 app tests. CP13 is done; only the optional two-phone look remains.
 
 ## Step 5 (done 2026-12-17, owner request): traveller-added places + pick on map
 Built after the TomTom check. Done as planned, except: going public on a check-in waits for check-ins on the API (CP14); today it's 2 trips using the place. The place's trip link isn't stored separately: visibility comes from the stops that use it. 93 API tests, 139 app tests.
@@ -52,6 +53,6 @@ Design in [ADR-0014](../adr/0014-own-places-from-openstreetmap.md), with what wa
 6. Docs: 05, 06, 07, 11 + change log, server README, PROGRESS.
 
 ## Acceptance criteria
-- [ ] Second account joins via link and sees the itinerary update within 2 s.
+- [x] Second account joins via link and sees the itinerary update within 2 s (API test in `server/test/live.test.ts`: a new account opens the invite, joins, watches, and gets the owner's new stop in under 2 s; on two real phones still worth a look).
 - [x] Places API key absent from the app bundle (only `server/.env`; the app calls `/api/v1/places`).
-- [ ] CP03/CP04 acceptance criteria still pass on the server implementation.
+- [x] CP03/CP04 acceptance criteria still pass on the server implementation (create → list → open, edit, delete, add / reorder / move / undo stops are API-tested in `trips.test.ts` and `stops.test.ts`; on-phone looks stay in CP03/CP04).

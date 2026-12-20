@@ -67,6 +67,38 @@ describe('live trip updates', () => {
     expect(Date.now() - started).toBeLessThan(2000);
   });
 
+  it('lets a second account join by the invite link and see the owner change the plan within 2 s', async () => {
+    const owner = await signUp();
+    const trip = await createTrip(owner.cookie);
+    const newcomer = await signUp();
+    const invite = await api().get(`/api/v1/invites/${trip.inviteCode}`).set('Cookie', newcomer.cookie);
+    expect(invite.body.trip.id).toBe(trip.id);
+    await joinTrip(newcomer.cookie, trip.inviteCode);
+    const socket = open(newcomer.cookie);
+    expect(await watch(socket, trip.id)).toBe(true);
+    const days = (await api().get(`/api/v1/trips/${trip.id}/days`).set('Cookie', owner.cookie)).body as {
+      id: string;
+    }[];
+    const heard = next(socket);
+    const started = Date.now();
+    const added = await api()
+      .post(`/api/v1/trips/${trip.id}/stops`)
+      .set('Cookie', owner.cookie)
+      .send({ dayId: days[0]?.id, placeId: 'place-kep' });
+    expect(await heard).toEqual({ tripId: trip.id, topic: 'itinerary' });
+    const stops = (await api().get(`/api/v1/trips/${trip.id}/stops`).set('Cookie', newcomer.cookie)).body as {
+      id: string;
+    }[];
+    expect(Date.now() - started).toBeLessThan(2000);
+    expect(stops.map((item) => item.id)).toContain(added.body.id);
+    const budget = next(socket);
+    await api()
+      .put(`/api/v1/trips/${trip.id}/budget`)
+      .set('Cookie', owner.cookie)
+      .send({ total: 30000, rows: [] });
+    expect((await budget).topic).toBe('budget');
+  });
+
   it('announces joins and keeps strangers out of the room', async () => {
     const owner = await signUp();
     const trip = await createTrip(owner.cookie);

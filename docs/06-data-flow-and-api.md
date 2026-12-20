@@ -138,6 +138,7 @@ Subscribe in `useTripRealtime(tripId)` mounted in the trip layout; unsubscribe o
 | `check_in` | RPC | `CheckInDTO` | `{ status, reject_reason?, points[], badges[] }` |
 | `rebuild_legs` | RPC | `session_id` | `Leg[]` |
 | `trip_leaderboard` | RPC | `trip_id` | `{ member_id, display_name, points, check_ins }[]` |
+| `budget` | `GET/PUT /api/v1/trips/:tripId/budget` (2026-12-20) | `{ total?, rows }` | `BudgetCategory[]`; live topic `budget` |
 | `places-search` | Edge Fn → `GET /api/v1/places/search` (2026-12-17; since 2026-12-20 our own DokaTrip + OpenStreetMap places first, best name match then nearest, up to 8; the provider only below 3 matches) | `{ q, lat?, lng?, countries?, session }` | `PlaceSuggestion[]` |
 | `places-details` | Edge Fn | `{ providerId }` | `PlaceDetails` (also upserts into `places`) |
 | `places-nearby` | Edge Fn | `{ lat, lng, radius }` | `PlaceSummary[]` |

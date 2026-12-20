@@ -1,6 +1,6 @@
 # Progress
 
-Current checkpoint: **CP13** — trips, members and itinerary on the Express API (ADR-0013). Phase A screens are built; their on-device checks (CP00–CP11) stay open and are done alongside.
+Current checkpoint: **CP14** (next) — CP13 done 2026-12-20. Previous: **CP13** — trips, members and itinerary on the Express API (ADR-0013). Phase A screens are built; their on-device checks (CP00–CP11) stay open and are done alongside.
 
 Tick a checkpoint only when every acceptance criterion in its file passes and the Definition of Done (doc 09) holds. Add a short note (date, anything surprising, follow-ups).
 
@@ -21,7 +21,7 @@ Order is **frontend first**, and Phase A is **UI/UX only** on demo data. See [AD
 | 10 | [Check-ins & points (UI)](./checkpoints/CP10-check-ins-and-points.md) | A | 🟨 | Built; web-previewed (Explore no position / teleport, reasons, success, duplicate, journey check-in, dark + Reduce Motion); phone check pending |
 | 11 | [Badges, leaderboard, summary & replay (UI)](./checkpoints/CP11-badges-leaderboard-summary-replay.md) | A | 🟨 | Built; web-previewed (Points, badge celebration, Profile progress, Summary, Replay, Explore featured); phone UX review pending |
 | 12 | [Express API & real auth](./checkpoints/CP12-backend-and-auth.md) | B | ✅ | Done 2026-12-17: API auth, usernames, profile photos; phone-checked |
-| 13 | [Planning sync](./checkpoints/CP13-planning-sync.md) | B | 🟨 | Step 1 (trips + members on the API) done 2026-12-17 |
+| 13 | [Planning sync](./checkpoints/CP13-planning-sync.md) | B | ✅ | Done 2026-12-20 (trips, members, itinerary, live updates, places, OpenStreetMap, budgets) |
 | 14 | [Offline outbox & finance sync](./checkpoints/CP14-offline-outbox-and-finance-sync.md) | B | ⬜ | |
 | 15 | [Journey & gamification sync](./checkpoints/CP15-journey-and-gamification-sync.md) | B | ⬜ | |
 | 16 | [Hardening](./checkpoints/CP16-hardening.md) | C | ⬜ | |
@@ -31,6 +31,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done
 
 ## Log
 
+- 2026-12-20 — CP13 closed: budget categories on the API (migration `0015_budget_categories`, `GET/PUT /api/v1/trips/:tripId/budget`, live `budget` topic, app `apiMoney` budgets); second-account join + live update within 2 s covered by an API test; CP03/CP04 rules checked against the API tests. Restored the original `expo-secure-store` web file. 129 API tests, 172 app tests.
 - 2026-12-20 — CP13 step 6 (ADR-0014): our own places from OpenStreetMap. Weekly import (`osm:import`, 17,508 Cambodian places incl. Angkor Wat, Royal Palace, Ta Prohm), search and “what’s here” from our data first (TomTom only below 3 matches, 0 TomTom calls in the Kampot checks), TomTom copies private to their trips and forgotten after 30 days (`places:forget`), source labels, Data sources line in Profile, VPS cron in the server README. Migration `0014_osm_seen`.
 
 - 2026-12-20 — OpenStreetMap credit under every address (place Details and share screen), linking to the licence page.

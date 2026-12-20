@@ -43,6 +43,8 @@ Tests run against the `doka_test` database (migrated and emptied before each run
 | PATCH | `/api/v1/trips/:tripId` | owner, editor | any trip field, `budget` / `origin` may be `null`; days follow the dates |
 | DELETE | `/api/v1/trips/:tripId` | owner | 204; permanent, removes members and days with it |
 | POST | `/api/v1/trips/:tripId/invite-code` | owner | replaces the invite code; the old one never works again |
+| GET | `/api/v1/trips/:tripId/budget` | member | category rows (food, transport, stay, tickets, shopping, other), ordered |
+| PUT | `/api/v1/trips/:tripId/budget` | owner, editor | `{ total?, rows: [{ category, limit?, extra }] }` replaces the trip total and every row in one go; one row per category; announces `budget` |
 | GET | `/api/v1/trips/:tripId/days` | member | ordered by date |
 | PUT | `/api/v1/trips/:tripId/days/:dayId/order` | owner, editor | `{ ids }` → 204; ids from other days are ignored |
 | GET | `/api/v1/trips/:tripId/stops` | member | ordered by position, max 2000 |

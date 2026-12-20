@@ -163,6 +163,32 @@ export const day = pgTable(
   ],
 );
 
+export const expenseCategory = pgEnum('expense_category', [
+  'food',
+  'transport',
+  'stay',
+  'tickets',
+  'shopping',
+  'other',
+]);
+
+export const budgetCategory = pgTable(
+  'budget_categories',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tripId: uuid('trip_id')
+      .notNull()
+      .references(() => trip.id, { onDelete: 'cascade' }),
+    category: expenseCategory('category').notNull(),
+    limit: bigint('limit_minor', { mode: 'number' }),
+    extra: bigint('extra_minor', { mode: 'number' }).notNull().default(0),
+  },
+  (table) => [
+    unique('budget_categories_trip_category_unique').on(table.tripId, table.category),
+    check('budget_categories_amounts_check', sql`${table.limit} >= 0 and ${table.extra} >= 0`),
+  ],
+);
+
 export const stopVisit = pgEnum('stop_visit', ['arrived', 'skipped']);
 
 export const stopSource = pgEnum('stop_source', ['check-in']);

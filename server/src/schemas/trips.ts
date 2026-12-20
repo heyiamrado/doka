@@ -64,6 +64,29 @@ export const tripChanges = z
 
 export const tripParams = z.object({ tripId: z.uuid() }).strict();
 
+export const budget = z
+  .object({
+    total: money.optional(),
+    rows: z
+      .array(
+        z
+          .object({
+            category: z.enum(['food', 'transport', 'stay', 'tickets', 'shopping', 'other']),
+            limit: money.optional(),
+            extra: money.default(0),
+          })
+          .strict(),
+      )
+      .max(6)
+      .refine(
+        (rows) => new Set(rows.map((row) => row.category)).size === rows.length,
+        'One row per category',
+      ),
+  })
+  .strict();
+
+export type Budget = z.infer<typeof budget>;
+
 export const memberParams = z.object({ tripId: z.uuid(), memberId: z.uuid() }).strict();
 
 export const guest = z.object({ name: z.string().trim().min(1).max(60) }).strict();
