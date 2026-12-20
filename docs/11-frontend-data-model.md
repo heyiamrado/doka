@@ -84,7 +84,7 @@ The screen-facing `Member` adds `name`, resolved from the profile or `guestName`
 | id | string | demo ids `place-…`; OpenStreetMap places `osm:n<id>` (point), `osm:w<id>` (outline), `osm:r<id>` (multi-part site), stored at their centre; traveller places `doka:<uuid>`; provider copies `tomtom:…` or the bare Google place id | `id text` |
 | name | string | | `name text` |
 | city | string | demo catalogue grouping; Google places: locality, else province, else short address | `city text` |
-| category | 'food' \| 'cafe' \| 'bar' \| 'stay' \| 'temple' \| 'landmark' \| 'museum' \| 'nature' \| 'beach' \| 'viewpoint' \| 'activity' \| 'market' \| 'shopping' \| 'transport' \| 'fuel' \| 'money' \| 'health' \| 'other' | 18 kinds, list in `server/src/categories.ts` | `category text` |
+| category | 'food' \| 'cafe' \| 'bar' \| 'stay' \| 'temple' \| 'landmark' \| 'museum' \| 'nature' \| 'beach' \| 'viewpoint' \| 'activity' \| 'market' \| 'shopping' \| 'transport' \| 'fuel' \| 'money' \| 'health' \| 'other' | 18 kinds, list in `server/src/categories.ts` | `category expense_category` |
 | lat / lng | number | | `location geometry(Point,4326)` |
 | radius | number | check-in radius in metres; provider places get one by category (money 40; food/cafe/bar/health 50; fuel 60; stay/other 80; museum/shopping/activity/transport 100; landmark/temple/viewpoint/market 120; nature 200; beach 250) | `radius int` |
 | blurb? | string | one line for featured places; a place with a blurb is **featured** on Explore | `blurb text null`, `is_featured boolean` |
@@ -136,6 +136,7 @@ The screen-facing `Member` adds `name`, resolved from the profile or `guestName`
 | source? | 'check-in' | the stop was created from a check-in that wasn't on the plan ("Added from check-in") | `source stop_source null` |
 
 ### expenses (`Expense`, money)
+On the server since 2026-12-20 (migration `0016_finance`). Ids are made on the phone, so saving again with the same id updates instead of duplicating.
 | Field | Type | Notes | DB column |
 |---|---|---|---|
 | id | string | | `id uuid` |
@@ -144,13 +145,15 @@ The screen-facing `Member` adds `name`, resolved from the profile or `guestName`
 | category | 'food' \| 'transport' \| 'stay' \| 'tickets' \| 'shopping' \| 'other' | | `category text` |
 | amount | money | in `currency` | `amount_minor bigint` |
 | currency | string | what was paid | `currency char(3)` |
-| rate | number | currency → trip currency at save time | `rate numeric` |
+| rate | number | currency → trip currency at save time | `fx_rate double precision` (> 0) |
 | baseAmount | money | in trip currency | `base_amount_minor bigint` |
-| paidBy | string | member id | `paid_by uuid` |
-| stopId? | string | planned stop it belongs to | `stop_id uuid null` |
-| receipt? | string | local image URI | `receipt_path text` |
+| paidBy | string | member id | `paid_by uuid` → trip_members (a member with money can't be removed: 409 `member_has_money`) |
+| stopId? | string | planned stop it belongs to | `stop_id uuid null` (no foreign key) |
+| receipt? | string | local image URI; stays on the phone for now (upload planned in CP14) | — |
 | spentAt | timestamp | | `spent_at timestamptz` |
 | splitMethod | 'equal' \| 'exact' \| 'percent' \| 'shares' | | `split_method split_method` |
+| updatedAt | timestamp | set by the phone on every save; the server keeps the newest edit | `updated_at timestamptz` |
+| createdBy | — | server only, who first saved it | `created_by uuid null` → users |
 
 ### shares (`Share`, money)
 | Field | Type | Notes | DB column |
@@ -159,7 +162,9 @@ The screen-facing `Member` adds `name`, resolved from the profile or `guestName`
 | expenseId | string | | `expense_id uuid` |
 | memberId | string | | `member_id uuid` |
 | amount | money | trip currency; shares sum to `baseAmount` | `amount_minor bigint` |
-| raw? | number | what was typed: exact minor amount, percent or share count | `input numeric` |
+| raw? | number | what was typed: exact minor amount, percent or share count | `raw double precision null` |
+
+Server table `expense_shares`: unique (expense, member), amount ≥ 0, deleted with the expense; the shares must add up to `baseAmount` (422 `shares_do_not_sum`).
 
 ### settlements (`Settlement`, money)
 | Field | Type | Notes | DB column |
@@ -169,6 +174,8 @@ The screen-facing `Member` adds `name`, resolved from the profile or `guestName`
 | from / to | string | member ids, `from` pays `to` | `from_member`, `to_member uuid` |
 | amount | money | trip currency | `amount_minor bigint` |
 | settledAt | timestamp | | `settled_at timestamptz` |
+
+On the server since 2026-12-20. A payment can't be to yourself; amount > 0; saved once per id and never edited.
 
 ### budgets (`BudgetCategory`, money)
 Live on the server since 2026-12-20 (`budget_categories`, migration `0015_budget_categories`); `category` is the `expense_category` enum (food, transport, stay, tickets, shopping, other). The app keeps a copy in the local DB for the money screens.
@@ -272,6 +279,8 @@ Legs are not stored: the app splits a session's track at its check-ins (`splitLe
 | walk (memory only) | `{ sessionId, live, total, isMoving }` | simulated walk; points flush to `tracks` every 10 |
 
 ## Change log
+
+- 2026-12-20 — CP14 step 1, no version bump: expenses, shares and settlements on the server (migration `0016_finance`: enum `split_method`, tables `expenses`, `expense_shares`, `settlements`). `Expense.updatedAt` added for the newest-edit-wins rule. Receipts stay on the phone for now.
 
 - 2026-12-20 — CP13, no version bump: budgets on the server. Migration `0015_budget_categories` (`expense_category` enum, `budget_categories` with unique trip + category, amounts ≥ 0, cascade with the trip). `GET/PUT /api/v1/trips/:tripId/budget` saves the trip total and all category rows at once; trip mates' screens refresh through the live `budget` topic. Local ids for budgets from the server are UUIDs.
 

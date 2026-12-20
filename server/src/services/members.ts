@@ -4,6 +4,7 @@ import { db } from '../db/client.js';
 import { tripMember, user } from '../db/schema.js';
 import { AppError, notFound } from '../errors.js';
 import { link } from '../storage.js';
+import { hasMoney } from './money.js';
 
 type Role = (typeof tripMember.$inferSelect)['role'];
 
@@ -85,5 +86,8 @@ export async function setRole(tripId: string, memberId: string, role: Exclude<Ro
 
 export async function remove(tripId: string, memberId: string) {
   await editable(tripId, memberId);
+  if (await hasMoney(memberId)) {
+    throw new AppError(409, 'member_has_money', 'This traveler has expenses or payments in the trip');
+  }
   await db.delete(tripMember).where(eq(tripMember.id, memberId));
 }

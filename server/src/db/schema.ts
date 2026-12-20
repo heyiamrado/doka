@@ -5,6 +5,7 @@ import {
   char,
   check,
   date,
+  doublePrecision,
   foreignKey,
   geometry,
   index,
@@ -186,6 +187,82 @@ export const budgetCategory = pgTable(
   (table) => [
     unique('budget_categories_trip_category_unique').on(table.tripId, table.category),
     check('budget_categories_amounts_check', sql`${table.limit} >= 0 and ${table.extra} >= 0`),
+  ],
+);
+
+export const splitMethod = pgEnum('split_method', ['equal', 'exact', 'percent', 'shares']);
+
+export const expense = pgTable(
+  'expenses',
+  {
+    id: uuid('id').primaryKey(),
+    tripId: uuid('trip_id')
+      .notNull()
+      .references(() => trip.id, { onDelete: 'cascade' }),
+    title: text('title').notNull(),
+    category: expenseCategory('category').notNull(),
+    amount: bigint('amount_minor', { mode: 'number' }).notNull(),
+    currency: char('currency', { length: 3 }).notNull(),
+    rate: doublePrecision('fx_rate').notNull(),
+    baseAmount: bigint('base_amount_minor', { mode: 'number' }).notNull(),
+    paidBy: uuid('paid_by')
+      .notNull()
+      .references(() => tripMember.id, { onDelete: 'restrict' }),
+    stopId: uuid('stop_id'),
+    spentAt: timestamp('spent_at', { withTimezone: true }).notNull(),
+    splitMethod: splitMethod('split_method').notNull(),
+    createdBy: uuid('created_by').references(() => user.id, { onDelete: 'set null' }),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull(),
+  },
+  (table) => [
+    index('expenses_trip_spent_idx').on(table.tripId, table.spentAt),
+    check(
+      'expenses_amounts_check',
+      sql`${table.amount} > 0 and ${table.baseAmount} >= 0 and ${table.rate} > 0`,
+    ),
+  ],
+);
+
+export const share = pgTable(
+  'expense_shares',
+  {
+    id: uuid('id').primaryKey(),
+    expenseId: uuid('expense_id')
+      .notNull()
+      .references(() => expense.id, { onDelete: 'cascade' }),
+    memberId: uuid('member_id')
+      .notNull()
+      .references(() => tripMember.id, { onDelete: 'restrict' }),
+    amount: bigint('amount_minor', { mode: 'number' }).notNull(),
+    raw: doublePrecision('raw'),
+  },
+  (table) => [
+    unique('expense_shares_expense_member_unique').on(table.expenseId, table.memberId),
+    index('expense_shares_member_idx').on(table.memberId),
+    check('expense_shares_amount_check', sql`${table.amount} >= 0`),
+  ],
+);
+
+export const settlement = pgTable(
+  'settlements',
+  {
+    id: uuid('id').primaryKey(),
+    tripId: uuid('trip_id')
+      .notNull()
+      .references(() => trip.id, { onDelete: 'cascade' }),
+    from: uuid('from_member')
+      .notNull()
+      .references(() => tripMember.id, { onDelete: 'restrict' }),
+    to: uuid('to_member')
+      .notNull()
+      .references(() => tripMember.id, { onDelete: 'restrict' }),
+    amount: bigint('amount_minor', { mode: 'number' }).notNull(),
+    settledAt: timestamp('settled_at', { withTimezone: true }).notNull(),
+    createdBy: uuid('created_by').references(() => user.id, { onDelete: 'set null' }),
+  },
+  (table) => [
+    index('settlements_trip_idx').on(table.tripId, table.settledAt),
+    check('settlements_check', sql`${table.amount} > 0 and ${table.from} <> ${table.to}`),
   ],
 );
 

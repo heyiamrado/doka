@@ -24,6 +24,10 @@
 - Money engine from the old CP05: conversion with half-even rounding, split strategies with largest remainder, balances, settle-up, budget summary, doc 09 cases, coverage ≥ 90 %.
 - Live FX rates.
 
+## Status
+- Step 1 done (2026-12-20): **money on the API**. Migration `0016_finance` (expenses, expense shares, settlements; no Postgres functions: the API service checks and writes in one transaction). Routes in the server README; live topic `money`. Repeat-safe on ids made on the phone; newest `updatedAt` wins; a traveler with money can't be removed from the trip. 10 new API tests (139 total).
+- Next: step 2 outbox in the app, step 3 sync status UI, step 4 live FX rates, step 5 receipt upload.
+
 ## Acceptance criteria
 - [ ] Airplane mode: add 3 expenses, restart, reconnect → synced, no duplicates.
 - [ ] Permanently failing command visible in Sync issues and discardable.

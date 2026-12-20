@@ -43,6 +43,11 @@ Tests run against the `doka_test` database (migrated and emptied before each run
 | PATCH | `/api/v1/trips/:tripId` | owner, editor | any trip field, `budget` / `origin` may be `null`; days follow the dates |
 | DELETE | `/api/v1/trips/:tripId` | owner | 204; permanent, removes members and days with it |
 | POST | `/api/v1/trips/:tripId/invite-code` | owner | replaces the invite code; the old one never works again |
+| GET | `/api/v1/trips/:tripId/expenses` | member | newest first, each with its `shares`; up to 1000 |
+| PUT | `/api/v1/trips/:tripId/expenses/:expenseId` | owner, editor | whole expense + `shares` + `updatedAt`; id made on the phone, so retries don't duplicate; an older `updatedAt` than the stored one leaves it as is; 422 `shares_do_not_sum` / `not_a_member`; 409 `id_taken` for an id in another trip; announces `money` |
+| DELETE | `/api/v1/trips/:tripId/expenses/:expenseId` | owner, editor | 204, also when already gone; announces `money` |
+| GET | `/api/v1/trips/:tripId/settlements` | member | newest first; up to 1000 |
+| PUT | `/api/v1/trips/:tripId/settlements/:settlementId` | owner, editor | `{ from, to, amount, settledAt }`; saved once per id; announces `money` |
 | GET | `/api/v1/trips/:tripId/budget` | member | category rows (food, transport, stay, tickets, shopping, other), ordered |
 | PUT | `/api/v1/trips/:tripId/budget` | owner, editor | `{ total?, rows: [{ category, limit?, extra }] }` replaces the trip total and every row in one go; one row per category; announces `budget` |
 | GET | `/api/v1/trips/:tripId/days` | member | ordered by date |

@@ -2,6 +2,7 @@ import { Router } from 'express';
 
 import * as budgets from '../controllers/budgets.js';
 import * as members from '../controllers/members.js';
+import * as money from '../controllers/money.js';
 import * as places from '../controllers/places.js';
 import * as stops from '../controllers/stops.js';
 import * as trips from '../controllers/trips.js';
@@ -9,6 +10,7 @@ import { member } from '../middleware/access.js';
 import { announces } from '../middleware/announce.js';
 import { signedIn } from '../middleware/session.js';
 import { validate } from '../middleware/validate.js';
+import { expenseParams, newSettlement, savedExpense, settlementParams } from '../schemas/money.js';
 import { dayParams, newStop, order, savedStop, stopChanges, stopParams } from '../schemas/stops.js';
 import {
   budget,
@@ -72,6 +74,29 @@ tripRoutes.delete(
 
 const editors = member('owner', 'editor');
 
+tripRoutes.get('/:tripId/expenses', member(), validate({ params: tripParams }), money.expenses);
+tripRoutes.put(
+  '/:tripId/expenses/:expenseId',
+  announces('money'),
+  editors,
+  validate({ params: expenseParams, body: savedExpense }),
+  money.saveExpense,
+);
+tripRoutes.delete(
+  '/:tripId/expenses/:expenseId',
+  announces('money'),
+  editors,
+  validate({ params: expenseParams }),
+  money.removeExpense,
+);
+tripRoutes.get('/:tripId/settlements', member(), validate({ params: tripParams }), money.settlements);
+tripRoutes.put(
+  '/:tripId/settlements/:settlementId',
+  announces('money'),
+  editors,
+  validate({ params: settlementParams, body: newSettlement }),
+  money.settle,
+);
 tripRoutes.get('/:tripId/budget', member(), validate({ params: tripParams }), budgets.index);
 tripRoutes.put(
   '/:tripId/budget',
