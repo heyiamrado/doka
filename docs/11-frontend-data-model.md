@@ -147,9 +147,9 @@ On the server since 2026-12-20 (migration `0016_finance`). Ids are made on the p
 | currency | string | what was paid | `currency char(3)` |
 | rate | number | currency → trip currency at save time | `fx_rate double precision` (> 0) |
 | baseAmount | money | in trip currency | `base_amount_minor bigint` |
-| paidBy | string | member id | `paid_by uuid` → trip_members (a member with money can't be removed: 409 `member_has_money`) |
+| paidBy | string | member id | `paid_by uuid` → trip_members (a member with money can't be removed: 409 `member_has_money`; `no action` since migration `0020`) |
 | stopId? | string | planned stop it belongs to | `stop_id uuid null` (no foreign key) |
-| receipt? | string | local image URI; stays on the phone for now (upload planned in CP14) | — |
+| receipt? | string | on the phone that took it: the local image URI; on others: a 1-hour signed link to the server copy (WebP, max 1600 px, EXIF removed) | `receipt_key text null` (S3 key `receipts/<trip>/<expense>/<uuid>.webp`, migration `0019_receipts`) |
 | spentAt | local date-time | trip wall-clock time without a zone (`2027-01-10T19:30:00`); day grouping uses its first 10 characters | `spent_at timestamp` (no zone, migration `0017_spent_local`) |
 | splitMethod | 'equal' \| 'exact' \| 'percent' \| 'shares' | | `split_method split_method` |
 | updatedAt | timestamp | set by the phone on every save; the server keeps the newest edit | `updated_at timestamptz` |
@@ -271,7 +271,7 @@ Legs are not stored: the app splits a session's track at its check-ins (`splitLe
 | `tripwithdoka_cookie`, `tripwithdoka_session_data` | Better Auth Expo client | API session (CP12): session cookie and cached session, SecureStore |
 | `recent-currencies` | `{ codes: string[] }` | last 5 picked currencies |
 | `fx-rates` (v1) | `{ pairs: Record<"USD:KHR", { rate, asOf }> }` | last exchange rate seen per currency pair, for saving expenses offline (CP14) |
-| `outbox` (v1) | `{ commands: { id, tripId, type, key, body, createdAt, attempts, nextAt, status: 'ready' \| 'failed', error? }[] }` | money changes waiting for the server (CP14): `expense.upsert`, `expense.delete`, `settlement.upsert`; `key` is the expense / payment id, a newer change for the same key replaces a waiting one |
+| `outbox` (v1) | `{ commands: { id, tripId, type, key, body, createdAt, attempts, nextAt, status: 'ready' \| 'failed', error? }[] }` | money changes waiting for the server (CP14): `expense.upsert`, `expense.delete`, `settlement.upsert`, `receipt.upload` / `receipt.delete` (key `<expenseId>:receipt`, body `{ uri }`); `key` is the expense / payment id, a newer change for the same key replaces a waiting one |
 | `recent-places` | `{ byUser: Record<userId, Place[]> }` | last 14 places picked in the stop picker per account, newest first, no duplicates (`addRecent`); whole `Place` kept so picking one again needs no search or details request; cleared for that account on **Sign out**; phone only |
 | `budget-alerts` | `{ reached: Record<"tripId:category", 'ok' \| 'warning' \| 'over'> }` | show each 80 % / 100 % alert once |
 | `demo-position` | `{ teleport?: { placeId, lat, lng } }` | Dev menu "Teleport to place"; wins over the walk position |
@@ -281,6 +281,8 @@ Legs are not stored: the app splits a session's track at its check-ins (`splitLe
 | walk (memory only) | `{ sessionId, live, total, isMoving }` | simulated walk; points flush to `tracks` every 10 |
 
 ## Change log
+
+- 2026-12-20 — CP14 step 5: receipt photos sync. Server `expenses.receipt_key` (migration `0019_receipts`); the API answers `receipt` as a signed link. Phone keeps its own local file; other phones get the link. Migration `0020_money_member_keys`: the four money → member foreign keys are `no action` instead of `restrict`, and deleting a trip clears its payments and expenses first (deleting a trip with expenses used to fail).
 
 - 2026-12-20 — CP14 step 4: live exchange rates. New device store `fx-rates`; server table `fx_rates(base, quote, rate, as_of, fetched_at)` (migration `0018_fx_rates`, primary key base + quote). `Expense.rate` now comes from the server at first save (offline: last known, then the demo rate) and is kept on edits while the currency is unchanged.
 

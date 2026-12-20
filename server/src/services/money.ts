@@ -2,7 +2,9 @@ import { and, desc, eq, inArray, lt, or } from 'drizzle-orm';
 
 import { db } from '../db/client.js';
 import { expense, settlement, share, tripMember } from '../db/schema.js';
-import { AppError } from '../errors.js';
+import { AppError, notFound } from '../errors.js';
+import { link, remove, save } from '../storage.js';
+import { receiptKey, toReceipt } from './avatars.js';
 import type { NewSettlement, SavedExpense } from '../schemas/money.js';
 
 const limit = 1000;
@@ -24,11 +26,12 @@ const presentSettlement = ({ createdBy: _, settledAt, ...row }: typeof settlemen
 
 const presentShare = ({ raw, ...row }: ShareRow) => ({ ...row, ...(raw === null ? {} : { raw }) });
 
-const presentExpense = (
-  { stopId, createdBy: _, spentAt, updatedAt, ...row }: ExpenseRow,
+const presentExpense = async (
+  { stopId, createdBy: _, receipt, spentAt, updatedAt, ...row }: ExpenseRow,
   shares: ShareRow[],
 ) => ({
   ...row,
+  ...(receipt ? { receipt: await link(receipt) } : {}),
   spentAt: spentAt.replace(' ', 'T'),
   updatedAt: updatedAt.toISOString(),
   ...(stopId ? { stopId } : {}),
@@ -56,7 +59,7 @@ export async function expenses(tripId: string) {
     .orderBy(desc(expense.spentAt), desc(expense.id))
     .limit(limit);
   const shares = await sharesOf(rows.map((row) => row.id));
-  return rows.map((row) => presentExpense(row, shares));
+  return Promise.all(rows.map((row) => presentExpense(row, shares)));
 }
 
 export async function saveExpense(tripId: string, id: string, userId: string, input: SavedExpense) {
@@ -91,7 +94,42 @@ export async function saveExpense(tripId: string, id: string, userId: string, in
 }
 
 export async function removeExpense(tripId: string, id: string) {
-  await db.delete(expense).where(and(eq(expense.id, id), eq(expense.tripId, tripId)));
+  const [gone] = await db
+    .delete(expense)
+    .where(and(eq(expense.id, id), eq(expense.tripId, tripId)))
+    .returning({ receipt: expense.receipt });
+  if (gone?.receipt) await remove(gone.receipt);
+}
+
+async function setReceipt(tripId: string, id: string, key: string | null) {
+  const [found] = await db
+    .select({ receipt: expense.receipt })
+    .from(expense)
+    .where(and(eq(expense.id, id), eq(expense.tripId, tripId)));
+  if (!found) throw notFound('Expense not found');
+  const [row] = await db.update(expense).set({ receipt: key }).where(eq(expense.id, id)).returning();
+  if (found.receipt) await remove(found.receipt);
+  if (!row) throw notFound('Expense not found');
+  return presentExpense(row, await sharesOf([id]));
+}
+
+export async function attachReceipt(tripId: string, id: string, upload: Buffer) {
+  const receipt = await toReceipt(upload);
+  const key = receiptKey(tripId, id);
+  await save(key, receipt, 'image/webp');
+  return setReceipt(tripId, id, key);
+}
+
+export const clearReceipt = (tripId: string, id: string) => setReceipt(tripId, id, null);
+
+export async function clearMoney(tx: Tx, tripId: string) {
+  await tx.delete(settlement).where(eq(settlement.tripId, tripId));
+  await tx.delete(expense).where(eq(expense.tripId, tripId));
+}
+
+export async function receiptsOf(tripId: string) {
+  const rows = await db.select({ receipt: expense.receipt }).from(expense).where(eq(expense.tripId, tripId));
+  return rows.flatMap((row) => (row.receipt ? [row.receipt] : []));
 }
 
 export async function settlements(tripId: string) {

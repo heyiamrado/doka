@@ -6,6 +6,7 @@ import { tripKeys } from '@/lib/query/keys';
 
 export const titleOf = ({ type, body }: Command) => {
   if (type === 'settlement.upsert') return 'Payment';
+  if (type.startsWith('receipt.')) return 'Receipt photo';
   if (type === 'expense.delete') return 'Deleted expense';
   const title = (body as { title?: string } | null)?.title;
   return title ? `Expense · ${title}` : 'Expense';

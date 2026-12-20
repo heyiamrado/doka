@@ -6,6 +6,8 @@ import { and, asc, eq, notExists, notInArray } from 'drizzle-orm';
 import { db } from '../db/client.js';
 import { day, inviteCode, stop, trip, tripMember } from '../db/schema.js';
 import { AppError, notFound } from '../errors.js';
+import { remove as removeFile } from '../storage.js';
+import { clearMoney, receiptsOf } from './money.js';
 import { dateMessage, fits, type NewTrip, type TripChanges } from '../schemas/trips.js';
 
 type Row = typeof trip.$inferSelect;
@@ -142,5 +144,10 @@ export async function newInviteCode(id: string) {
 }
 
 export async function remove(id: string) {
-  await db.delete(trip).where(eq(trip.id, id));
+  const receipts = await receiptsOf(id);
+  await db.transaction(async (tx) => {
+    await clearMoney(tx, id);
+    await tx.delete(trip).where(eq(trip.id, id));
+  });
+  await Promise.all(receipts.map((key) => removeFile(key)));
 }

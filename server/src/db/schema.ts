@@ -207,8 +207,9 @@ export const expense = pgTable(
     baseAmount: bigint('base_amount_minor', { mode: 'number' }).notNull(),
     paidBy: uuid('paid_by')
       .notNull()
-      .references(() => tripMember.id, { onDelete: 'restrict' }),
+      .references(() => tripMember.id, { onDelete: 'no action' }),
     stopId: uuid('stop_id'),
+    receipt: text('receipt_key'),
     spentAt: timestamp('spent_at', { mode: 'string' }).notNull(),
     splitMethod: splitMethod('split_method').notNull(),
     createdBy: uuid('created_by').references(() => user.id, { onDelete: 'set null' }),
@@ -232,7 +233,7 @@ export const share = pgTable(
       .references(() => expense.id, { onDelete: 'cascade' }),
     memberId: uuid('member_id')
       .notNull()
-      .references(() => tripMember.id, { onDelete: 'restrict' }),
+      .references(() => tripMember.id, { onDelete: 'no action' }),
     amount: bigint('amount_minor', { mode: 'number' }).notNull(),
     raw: doublePrecision('raw'),
   },
@@ -252,10 +253,10 @@ export const settlement = pgTable(
       .references(() => trip.id, { onDelete: 'cascade' }),
     from: uuid('from_member')
       .notNull()
-      .references(() => tripMember.id, { onDelete: 'restrict' }),
+      .references(() => tripMember.id, { onDelete: 'no action' }),
     to: uuid('to_member')
       .notNull()
-      .references(() => tripMember.id, { onDelete: 'restrict' }),
+      .references(() => tripMember.id, { onDelete: 'no action' }),
     amount: bigint('amount_minor', { mode: 'number' }).notNull(),
     settledAt: timestamp('settled_at', { withTimezone: true }).notNull(),
     createdBy: uuid('created_by').references(() => user.id, { onDelete: 'set null' }),

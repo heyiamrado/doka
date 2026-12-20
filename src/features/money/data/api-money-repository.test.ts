@@ -9,6 +9,8 @@ const mockRequest = jest.fn();
 
 jest.mock('@/lib/api/client', () => ({ request: (...args: unknown[]) => mockRequest(...args) }));
 
+jest.mock('@/lib/api/upload', () => ({ formWith: async (field: string, uri: string) => ({ field, uri }) }));
+
 const tripId = 'trip-money';
 
 const base = `/api/v1/trips/${tripId}`;
@@ -169,5 +171,47 @@ describe('apiMoney rates', () => {
     mockRequest.mockResolvedValue({ rate: 2, asOf: '2026-12-21T00:00:00.000Z' });
     const edited = await apiMoney.saveExpense(tripId, { ...euros, title: 'Museum + guide' }, expense.id);
     expect(edited).toMatchObject({ rate: 1.1, baseAmount: 1100 });
+  });
+});
+
+describe('apiMoney receipts', () => {
+  beforeEach(() => {
+    mockRequest.mockReset();
+    outbox.setState({ commands: [] });
+  });
+
+  it('uploads a new receipt photo after its expense, and keeps the photo on this phone', async () => {
+    mockRequest.mockResolvedValue({});
+    const expense = await apiMoney.saveExpense(tripId, {
+      ...input('Dinner'),
+      receipt: 'file:///receipt.jpg',
+    });
+    await drain(moneyCommands);
+    expect(mockRequest.mock.calls.map(([path, init]) => `${init?.method} ${path}`)).toEqual([
+      `PUT ${base}/expenses/${expense.id}`,
+      `POST ${base}/expenses/${expense.id}/receipt`,
+    ]);
+    expect(mockRequest.mock.calls[1]?.[1].body).toEqual({ field: 'receipt', uri: 'file:///receipt.jpg' });
+    mockRequest.mockImplementation(async (path: string) =>
+      path.endsWith('/expenses') ? [{ ...expense, receipt: 'https://files/r.webp', shares: [] }] : [],
+    );
+    expect((await apiMoney.expenses(tripId)).find((item) => item.id === expense.id)?.receipt).toBe(
+      'file:///receipt.jpg',
+    );
+  });
+
+  it('removes the photo on the server when it is taken off, and forgets a waiting upload when deleted', async () => {
+    mockRequest.mockRejectedValue(new AppError('network', 'offline'));
+    const expense = await apiMoney.saveExpense(tripId, {
+      ...input('Dinner'),
+      receipt: 'https://files/r.webp',
+    });
+    outbox.setState({ commands: [] });
+    await apiMoney.saveExpense(tripId, { ...input('Dinner') }, expense.id);
+    expect(outbox.getState().commands.map((item) => item.type)).toEqual(['expense.upsert', 'receipt.delete']);
+    outbox.setState({ commands: [] });
+    await apiMoney.saveExpense(tripId, { ...input('Dinner'), receipt: 'file:///new.jpg' }, expense.id);
+    await apiMoney.removeExpense(expense.id);
+    expect(outbox.getState().commands.map((item) => item.type)).toEqual(['expense.delete']);
   });
 });

@@ -1,8 +1,9 @@
 import { request } from '@/lib/api/client';
+import { formWith } from '@/lib/api/upload';
 import { AppError } from '@/lib/app-error';
 import { newId } from '@/lib/ids';
 import { db } from '@/lib/local-db';
-import { enqueue, queued, type Handlers } from '@/lib/outbox';
+import { enqueue, outbox, queued, type Handlers } from '@/lib/outbox';
 
 import type { BudgetCategory, Expense, Settlement, Share } from '../domain/types';
 import { rateFor } from './fx';
@@ -47,6 +48,25 @@ const queueExpense = (expense: Expense, shares: Share[]) => {
   });
 };
 
+const isLocal = (uri?: string) => !!uri && !/^https?:/.test(uri);
+
+const receiptKey = (id: string) => `${id}:receipt`;
+
+const queueReceipt = (expense: Expense, before?: string) => {
+  if (expense.receipt === before) return;
+  const key = receiptKey(expense.id);
+  if (isLocal(expense.receipt)) {
+    enqueue({ tripId: expense.tripId, type: 'receipt.upload', key, body: { uri: expense.receipt } });
+  } else if (!expense.receipt && before) {
+    enqueue({ tripId: expense.tripId, type: 'receipt.delete', key, body: null });
+  }
+};
+
+const dropReceipt = (id: string) =>
+  outbox.setState(({ commands }) => ({
+    commands: commands.filter((item) => item.key !== receiptKey(id) || item.status === 'failed'),
+  }));
+
 const byId = <T extends { id: string }>(rows: T[]) => Object.fromEntries(rows.map((row) => [row.id, row]));
 
 function keep(tripId: string, remote: Saved[], payments: Settlement[]) {
@@ -60,7 +80,7 @@ function keep(tripId: string, remote: Saved[], payments: Settlement[]) {
     const fresh = remote.filter((expense) => !keptIds.has(expense.id) && !gone.has(expense.id));
     const expenses = fresh.map(({ shares: _, ...expense }) => {
       const receipt = state.expenses[expense.id]?.receipt;
-      return receipt ? { ...expense, receipt } : expense;
+      return isLocal(receipt) ? { ...expense, receipt } : expense;
     });
     const trip = new Set([...local, ...remote].map((expense) => expense.id));
     const otherExpenses = Object.values(state.expenses).filter((expense) => expense.tripId !== tripId);
@@ -114,6 +134,13 @@ export const moneyCommands: Handlers = {
   'expense.upsert': ({ tripId, key, body }) =>
     request(`${base(tripId)}/expenses/${key}`, { method: 'PUT', body: JSON.stringify(body) }),
   'expense.delete': ({ tripId, key }) => request(`${base(tripId)}/expenses/${key}`, { method: 'DELETE' }),
+  'receipt.upload': async ({ tripId, key, body }) =>
+    request(`${base(tripId)}/expenses/${key.replace(':receipt', '')}/receipt`, {
+      method: 'POST',
+      body: await formWith('receipt', (body as { uri: string }).uri),
+    }),
+  'receipt.delete': ({ tripId, key }) =>
+    request(`${base(tripId)}/expenses/${key.replace(':receipt', '')}/receipt`, { method: 'DELETE' }),
   'settlement.upsert': ({ tripId, key, body }) =>
     request(`${base(tripId)}/settlements/${key}`, { method: 'PUT', body: JSON.stringify(body) }),
 };
@@ -153,11 +180,13 @@ export const apiMoney: MoneyRepository = {
     const kept = saved?.currency === input.currency ? saved.rate : undefined;
     const expense = writeExpense(tripId, input, id, kept ?? (await rateFor(input.currency, trip.currency)));
     queueExpense(expense, sharesOf(expense.id));
+    queueReceipt(expense, saved?.receipt);
     return expense;
   },
 
   async removeExpense(id) {
     const removed = await localMoney.removeExpense(id);
+    dropReceipt(id);
     enqueue({ tripId: removed.expense.tripId, type: 'expense.delete', key: id, body: null });
     return removed;
   },
@@ -165,6 +194,7 @@ export const apiMoney: MoneyRepository = {
   async restoreExpense(removed) {
     await localMoney.restoreExpense(removed);
     queueExpense(removed.expense, removed.shares);
+    queueReceipt(removed.expense);
   },
 
   async settle(tripId, transfer) {

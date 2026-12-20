@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
+import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
 
 import { api, createTrip, joinTrip, memberIdOf, signUp, userIdOf } from './helpers.js';
@@ -172,5 +173,107 @@ describe('trip settlements', () => {
       .set('Cookie', stranger.cookie)
       .send(body);
     expect(put.status).toBe(404);
+  });
+});
+
+const receipt = () =>
+  sharp({ create: { width: 3000, height: 4000, channels: 3, background: '#ffffff' } })
+    .jpeg()
+    .toBuffer();
+
+const download = async (url: string) => {
+  const response = await fetch(url);
+  return { status: response.status, body: Buffer.from(await response.arrayBuffer()) };
+};
+
+describe('receipt photos', () => {
+  it('stores a smaller private copy, links it on the expense, and replaces it', async () => {
+    const { owner, mate, me, friend, base } = await setup();
+    const id = randomUUID();
+    await api().put(`${base}/expenses/${id}`).set('Cookie', owner.cookie).send(dinner(me, friend));
+    const path = `${base}/expenses/${id}/receipt`;
+    const first = await api()
+      .post(path)
+      .set('Cookie', owner.cookie)
+      .attach('receipt', await receipt(), 'r.jpg');
+    expect(first.status).toBe(200);
+    expect(first.body.receipt).toContain('X-Amz-Expires=3600');
+    const { status, body } = await download(first.body.receipt);
+    expect(status).toBe(200);
+    expect(await sharp(body).metadata()).toMatchObject({ format: 'webp', width: 1200, height: 1600 });
+    const listed = await api().get(`${base}/expenses`).set('Cookie', mate.cookie);
+    expect(listed.body[0].receipt).toContain('receipts/');
+    await api()
+      .post(path)
+      .set('Cookie', owner.cookie)
+      .attach('receipt', await receipt(), 'r.jpg');
+    expect((await download(first.body.receipt)).status).toBe(404);
+  });
+
+  it('removes the photo with the receipt, with the expense, and with the trip', async () => {
+    const { owner, trip, me, friend, base } = await setup();
+    const add = async () => {
+      const id = randomUUID();
+      await api().put(`${base}/expenses/${id}`).set('Cookie', owner.cookie).send(dinner(me, friend));
+      const sent = await api()
+        .post(`${base}/expenses/${id}/receipt`)
+        .set('Cookie', owner.cookie)
+        .attach('receipt', await receipt(), 'r.jpg');
+      return { id, url: sent.body.receipt as string };
+    };
+    const one = await add();
+    const cleared = await api().delete(`${base}/expenses/${one.id}/receipt`).set('Cookie', owner.cookie);
+    expect(cleared.status).toBe(200);
+    expect(cleared.body.receipt).toBeUndefined();
+    expect((await download(one.url)).status).toBe(404);
+    const two = await add();
+    await api().delete(`${base}/expenses/${two.id}`).set('Cookie', owner.cookie);
+    expect((await download(two.url)).status).toBe(404);
+    const three = await add();
+    const gone = await api().delete(`/api/v1/trips/${trip.id}`).set('Cookie', owner.cookie);
+    expect(gone.status).toBe(204);
+    expect((await download(three.url)).status).toBe(404);
+  });
+
+  it('rejects non-images, unknown expenses, strangers and viewers', async () => {
+    const { owner, trip, me, friend, base } = await setup();
+    const id = randomUUID();
+    const path = `${base}/expenses/${id}/receipt`;
+    const fake = await api()
+      .post(path)
+      .set('Cookie', owner.cookie)
+      .attach('receipt', Buffer.from('not a photo'), { filename: 'r.jpg', contentType: 'image/jpeg' });
+    expect(fake.status).toBe(415);
+    const missing = await api()
+      .post(path)
+      .set('Cookie', owner.cookie)
+      .attach('receipt', await receipt(), 'r.jpg');
+    expect(missing.status).toBe(404);
+    await api().put(`${base}/expenses/${id}`).set('Cookie', owner.cookie).send(dinner(me, friend));
+    expect(
+      (
+        await api()
+          .post(path)
+          .attach('receipt', await receipt(), 'r.jpg')
+      ).status,
+    ).toBe(401);
+    const stranger = await signUp();
+    const outside = await api()
+      .post(path)
+      .set('Cookie', stranger.cookie)
+      .attach('receipt', await receipt(), 'r.jpg');
+    expect(outside.status).toBe(404);
+    const viewer = await signUp();
+    await joinTrip(viewer.cookie, trip.inviteCode);
+    const viewerId = await memberIdOf(owner.cookie, trip.id, await userIdOf(viewer.cookie));
+    await api()
+      .patch(`/api/v1/trips/${trip.id}/members/${viewerId}`)
+      .set('Cookie', owner.cookie)
+      .send({ role: 'viewer' });
+    const read = await api()
+      .post(path)
+      .set('Cookie', viewer.cookie)
+      .attach('receipt', await receipt(), 'r.jpg');
+    expect(read.status).toBe(403);
   });
 });

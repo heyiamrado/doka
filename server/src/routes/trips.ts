@@ -9,6 +9,7 @@ import * as trips from '../controllers/trips.js';
 import { member } from '../middleware/access.js';
 import { announces } from '../middleware/announce.js';
 import { signedIn } from '../middleware/session.js';
+import { image } from '../middleware/upload.js';
 import { validate } from '../middleware/validate.js';
 import { expenseParams, newSettlement, savedExpense, settlementParams } from '../schemas/money.js';
 import { dayParams, newStop, order, savedStop, stopChanges, stopParams } from '../schemas/stops.js';
@@ -88,6 +89,21 @@ tripRoutes.delete(
   editors,
   validate({ params: expenseParams }),
   money.removeExpense,
+);
+tripRoutes.post(
+  '/:tripId/expenses/:expenseId/receipt',
+  announces('money'),
+  editors,
+  validate({ params: expenseParams }),
+  image('receipt'),
+  money.attachReceipt,
+);
+tripRoutes.delete(
+  '/:tripId/expenses/:expenseId/receipt',
+  announces('money'),
+  editors,
+  validate({ params: expenseParams }),
+  money.clearReceipt,
 );
 tripRoutes.get('/:tripId/settlements', member(), validate({ params: tripParams }), money.settlements);
 tripRoutes.put(

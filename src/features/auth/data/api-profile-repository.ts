@@ -1,7 +1,5 @@
-import { File } from 'expo-file-system';
-import { Platform } from 'react-native';
-
 import { request } from '@/lib/api/client';
+import { formWith } from '@/lib/api/upload';
 import { db } from '@/lib/local-db';
 
 import type { Profile } from '../types';
@@ -10,15 +8,6 @@ import type { Availability, ProfileRepository } from './profile-repository';
 const remember = (profile: Profile) => {
   db.setState((state) => ({ profiles: { ...state.profiles, [profile.id]: profile } }));
   return profile;
-};
-
-const file = async (uri: string): Promise<Blob> =>
-  Platform.OS === 'web' ? (await fetch(uri)).blob() : new File(uri);
-
-const photo = async (uri: string) => {
-  const body = new FormData();
-  body.append('avatar', await file(uri), 'avatar.jpg');
-  return body;
 };
 
 export const apiProfiles: ProfileRepository = {
@@ -35,7 +24,9 @@ export const apiProfiles: ProfileRepository = {
   },
 
   async setAvatar(_id, uri) {
-    return remember(await request<Profile>('/api/v1/me/avatar', { method: 'POST', body: await photo(uri) }));
+    return remember(
+      await request<Profile>('/api/v1/me/avatar', { method: 'POST', body: await formWith('avatar', uri) }),
+    );
   },
 
   async removeAvatar() {

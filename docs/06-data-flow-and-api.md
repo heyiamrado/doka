@@ -111,7 +111,7 @@ create index if not exists outbox_ready on outbox (status, next_at, created_at);
 - Permanent errors: `validation` (400 / 422), `forbidden`, `not-found`, `conflict` → `failed`, the queue moves on. `auth` stops the run until the next trigger. Network and 5xx retry with the backoff below; a waiting command holds back later ones of the same trip only.
 - Money handlers live in `api-money-repository.ts` (`moneyCommands`); `useMoneySync` in the root layout starts it while signed in and refreshes that trip's money screens after a run.
 - Reads: the money screens read the local DB after a pull of `/expenses` and `/settlements` (one pull per trip at a time; offline → the local copy).
-- FX: still the demo rates until step 4.
+- Receipts (step 5): after `expense.upsert`, a changed local photo queues `receipt.upload` (multipart POST); a removed one queues `receipt.delete`; deleting the expense drops a waiting upload. A photo file that's gone fails permanently (“The photo is no longer on this phone.”).
 
 ### Processor rules
 

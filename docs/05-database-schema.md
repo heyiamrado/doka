@@ -10,6 +10,8 @@
 
 > **2026-12-17 (CP13 step 4):** `places` is live (migration `0009_places`) as a cache of Google places: `id text` primary key = provider place id, `tomtom:<id>` for TomTom and bare for Google (no separate provider column; demo ids never reach the server), `name`, `city`, `category place_category`, `location geometry(Point,4326)`, `radius int`, `refreshed_at`. Google's terms allow keeping place ids for good but other place data only for 30 days, so rows older than 30 days are refreshed before use. `stops.place_id` stays `text` without a foreign key (demo places). `places_usage(day, kind, count)` counts Google calls per day for the cost cap.
 
+> **2026-12-20 (CP14 step 5):** migration `0019_receipts`: `expenses.receipt_key text null` (private S3 object, removed with the receipt, the expense or the trip). Migration `0020_money_member_keys`: money → `trip_members` keys are `no action`; Postgres still refused a trip delete that cascades through `expense_shares`, so the trip delete service removes settlements and expenses first in the same transaction.
+
 > **2026-12-20 (CP14 step 4):** migration `0018_fx_rates`: `fx_rates(base char(3), quote char(3), rate double precision > 0, as_of timestamptz, fetched_at timestamptz)`, primary key (base, quote); one row per pair, refreshed from the rate source at most every 12 hours. Not per trip and not per day.
 
 > **2026-12-20 (CP14 step 2):** migration `0017_spent_local`: `expenses.spent_at` becomes `timestamp` without a zone; it is the trip's local wall-clock time, as the app has always stored it.

@@ -29,9 +29,10 @@
 - Step 2 done (2026-12-20): **outbox in the app** (`src/lib/outbox`, persisted in the kv store, drain with one runner, per-trip order, backoff, failed state, auth pause; triggers: start, foreground, network back, after enqueue, every 30 s while waiting). `apiMoney` saves locally then queues `expense.upsert` / `expense.delete` / `settlement.upsert`; reads merge the server with what's still waiting. Test: 3 expenses offline → sent once each when back, no duplicates. Migration `0017_spent_local`. 183 app tests.
 - Step 3 done (2026-12-20): **sync status**. Trip header sync pill (not synced / offline / syncing); the Sync issues sheet (Profile → Sync issues, or tap the pill) lists refused changes with Try again and Discard. Offline is NetInfo `isInternetReachable === false`. The query cache isn't persisted separately: money screens read the local DB, which is already saved on the phone. 184 app tests.
 - Step 4 done (2026-12-20): **live FX rates** from ExchangeRate-API's free endpoint through `GET /api/v1/fx` (migration `0018_fx_rates`, 12-hour copy, last rate when down); the app remembers the last rate per pair for offline saves and keeps a saved expense's rate on edits. Credit line in Profile. 144 API tests, 188 app tests.
-- Next: step 5 receipt upload.
+- Step 5 done (2026-12-20): **receipt photos** upload through the outbox to the private bucket (`POST/DELETE …/expenses/:id/receipt`, migration `0019_receipts`). Found and fixed: deleting a trip with expenses failed (500) on the member foreign keys; migration `0020` + the trip delete clears money first. 147 API tests, 190 app tests.
+- Not built from the task list: separate SQLite tables (kv store used, see doc 06), query cache persistence (screens read the saved local DB), a parallel upload lane (receipts go in trip order), half-even rounding, Postgres functions / pgTAP (service + Vitest).
 
 ## Acceptance criteria
-- [ ] Airplane mode: add 3 expenses, restart, reconnect → synced, no duplicates.
+- [ ] Airplane mode: add 3 expenses, restart, reconnect → synced, no duplicates. (Covered by `api-money-repository.test.ts` and the repeat-safe PUT tests; the outbox is saved on the phone; on-phone run still open.)
 - [x] Permanently failing command visible in Sync issues and discardable (drain test marks it failed; the sheet's Try again / Discard; on-phone look still open).
-- [ ] CP06/CP07 acceptance criteria still pass.
+- [ ] CP06/CP07 acceptance criteria still pass. (Money screens unchanged and still update at once because saves go to the local DB first; their on-phone checks stay open.)

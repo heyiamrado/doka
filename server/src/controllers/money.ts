@@ -23,6 +23,16 @@ export const removeExpense: RequestHandler = async (_req, res) => {
   res.status(204).end();
 };
 
+export const attachReceipt: RequestHandler = async (req, res) => {
+  const { tripId, expenseId } = paramsOf(res.locals.input.params);
+  res.json(await money.attachReceipt(tripId, expenseId, req.file?.buffer ?? Buffer.alloc(0)));
+};
+
+export const clearReceipt: RequestHandler = async (_req, res) => {
+  const { tripId, expenseId } = paramsOf(res.locals.input.params);
+  res.json(await money.clearReceipt(tripId, expenseId));
+};
+
 export const settlements: RequestHandler = async (_req, res) => {
   res.json(await money.settlements(paramsOf(res.locals.input.params).tripId));
 };
