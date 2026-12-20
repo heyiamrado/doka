@@ -156,6 +156,14 @@ Edge Functions validate input with zod, require a valid JWT, and rate-limit per 
 
 ## FX conversion rules
 
+As built (2026-12-20, CP14 step 4):
+- Source: ExchangeRate-API's open access (`FX_URL`, default `https://open.er-api.com/v6/latest`): free, no key, 166 currencies including KHR, updated once a day, attribution required (Profile shows “Rates By Exchange Rate API”). Historical rates need a paid plan, so the rate is today's rate when the expense is first saved, not the `spent_at` day's.
+- `GET /api/v1/fx?base=USD&quote=KHR` → `{ rate, asOf }`. The server stores every quote of a base in `fx_rates` and asks the source again after 12 hours; source down → the last stored rate; never seen → 502 `fx_unavailable`; unknown code → 422 `unknown_currency`.
+- The app remembers the last rate per pair (`fx-rates` store). Offline it uses that, else the built-in demo rate, else asks you to connect once. No `fxEstimated` flag and no re-rating before upload: a rate is never changed after saving, and an edit keeps the stored rate while the currency stays the same.
+- Rounding stays `Math.round` in `convert` (the planned half-even rounding is not built).
+
+Planned:
+
 - Rate fetched when the expense is created (date = `spent_at` date), stored on the expense (`fx_rate`). Never recomputed later.
 - Offline: use last cached rate for the pair from SQLite; mark `fxEstimated = true`; outbox handler refreshes the rate before upload if the expense is still pending.
 - `base_amount_minor = roundHalfEven(amount_minor × rate × 10^(baseExp − quoteExp))`.

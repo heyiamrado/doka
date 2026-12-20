@@ -100,6 +100,8 @@ DokaTrip's own places in search, nearby and around answer `address` as “street
 
 ## Destinations
 
+`GET /api/v1/fx?base=USD&quote=KHR` (signed in) → `{ rate, asOf }`: today's rate from ExchangeRate-API's free open endpoint (`FX_URL`, no key), stored in `fx_rates` and refreshed after 12 hours; the last stored rate when the source is down; 502 `fx_unavailable` / 422 `unknown_currency`. Show “Rates By Exchange Rate API” somewhere in the app (their terms).
+
 `GET /api/v1/destinations` (signed in) with exactly one of `q` (search by name, “Kep, Cambodia” narrows by country), `country=KH` (its provinces) or `province=KH-7` (its towns, up to 200). Items: `{ id, kind: country|province|city, name, label, country, code, flag, currency, lat, lng, region?, provinceId? }`. Data comes from the bundled `country-state-city` package (250 countries, ~5k provinces, ~148k cities): no external call, no cost. Cambodia's currency is given as USD (how trips there are paid).
 
 ## Place search (TomTom now, Google Places API New later)

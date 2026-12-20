@@ -266,6 +266,21 @@ export const settlement = pgTable(
   ],
 );
 
+export const fxRate = pgTable(
+  'fx_rates',
+  {
+    base: char('base', { length: 3 }).notNull(),
+    quote: char('quote', { length: 3 }).notNull(),
+    rate: doublePrecision('rate').notNull(),
+    asOf: timestamp('as_of', { withTimezone: true }).notNull(),
+    fetchedAt: timestamp('fetched_at', { withTimezone: true }).notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.base, table.quote] }),
+    check('fx_rates_rate_check', sql`${table.rate} > 0`),
+  ],
+);
+
 export const stopVisit = pgEnum('stop_visit', ['arrived', 'skipped']);
 
 export const stopSource = pgEnum('stop_source', ['check-in']);

@@ -154,3 +154,20 @@ describe('apiMoney', () => {
     expect(db.getState().trips[tripId]?.budget).toBe(50000);
   });
 });
+
+describe('apiMoney rates', () => {
+  beforeEach(() => {
+    mockRequest.mockReset();
+    outbox.setState({ commands: [] });
+  });
+
+  it('converts with the live rate and keeps that rate when the expense is edited later', async () => {
+    mockRequest.mockResolvedValue({ rate: 1.1, asOf: '2026-12-20T00:00:00.000Z' });
+    const euros = { ...input('Museum'), currency: 'EUR' };
+    const expense = await apiMoney.saveExpense(tripId, euros);
+    expect(expense).toMatchObject({ rate: 1.1, baseAmount: 1100 });
+    mockRequest.mockResolvedValue({ rate: 2, asOf: '2026-12-21T00:00:00.000Z' });
+    const edited = await apiMoney.saveExpense(tripId, { ...euros, title: 'Museum + guide' }, expense.id);
+    expect(edited).toMatchObject({ rate: 1.1, baseAmount: 1100 });
+  });
+});

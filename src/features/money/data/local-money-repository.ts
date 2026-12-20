@@ -5,7 +5,7 @@ import { convert, demoRate } from '@/lib/local-db/rates';
 
 import { balances, transfers } from '../domain/balances';
 import { allocate, checkSplit, weightsOf } from '../domain/split';
-import type { Expense, Share } from '../domain/types';
+import type { Expense, ExpenseInput, Share } from '../domain/types';
 import type { MoneyRepository } from './money-repository';
 
 const tripExpenses = (tripId: string) =>
@@ -33,6 +33,33 @@ const tripBalances = (tripId: string) => {
 const withoutShares = (shares: Record<string, Share>, expenseId: string) =>
   Object.fromEntries(Object.entries(shares).filter(([, share]) => share.expenseId !== expenseId));
 
+export function writeExpense(tripId: string, input: ExpenseInput, id: string, rate: number) {
+  const trip = db.getState().trips[tripId];
+  if (!trip) throw new AppError('not-found', 'Trip not found');
+  if (input.amount <= 0 || !checkSplit(input.amount, input.split).isValid) {
+    throw new AppError('validation', 'The split does not add up.');
+  }
+  const baseAmount = convert(input.amount, input.currency, trip.currency, rate);
+  const { split, ...fields } = input;
+  const expense: Expense = { id, tripId, ...fields, rate, baseAmount, splitMethod: split.method };
+  const weights = weightsOf(split);
+  const shares = Object.entries(allocate(baseAmount, weights)).map(([memberId, amount]): Share => ({
+    id: newId(),
+    expenseId: id,
+    memberId,
+    amount,
+    raw: split.method === 'equal' ? undefined : weights[memberId],
+  }));
+  db.setState((state) => ({
+    expenses: { ...state.expenses, [id]: expense },
+    shares: {
+      ...withoutShares(state.shares, id),
+      ...Object.fromEntries(shares.map((share) => [share.id, share])),
+    },
+  }));
+  return expense;
+}
+
 export const localMoney: MoneyRepository = {
   async expenses(tripId) {
     return tripExpenses(tripId);
@@ -59,28 +86,7 @@ export const localMoney: MoneyRepository = {
     if (!trip) throw new AppError('not-found', 'Trip not found');
     const rate = demoRate(input.currency, trip.currency);
     if (!rate) throw new AppError('validation', `No demo rate for ${input.currency} yet.`);
-    if (input.amount <= 0 || !checkSplit(input.amount, input.split).isValid) {
-      throw new AppError('validation', 'The split does not add up.');
-    }
-    const baseAmount = convert(input.amount, input.currency, trip.currency, rate);
-    const { split, ...fields } = input;
-    const expense: Expense = { id, tripId, ...fields, rate, baseAmount, splitMethod: split.method };
-    const weights = weightsOf(split);
-    const shares = Object.entries(allocate(baseAmount, weights)).map(([memberId, amount]): Share => ({
-      id: newId(),
-      expenseId: id,
-      memberId,
-      amount,
-      raw: split.method === 'equal' ? undefined : weights[memberId],
-    }));
-    db.setState((state) => ({
-      expenses: { ...state.expenses, [id]: expense },
-      shares: {
-        ...withoutShares(state.shares, id),
-        ...Object.fromEntries(shares.map((share) => [share.id, share])),
-      },
-    }));
-    return expense;
+    return writeExpense(tripId, input, id, rate);
   },
 
   async removeExpense(id) {

@@ -1,9 +1,12 @@
 import { request } from '@/lib/api/client';
+import { AppError } from '@/lib/app-error';
+import { newId } from '@/lib/ids';
 import { db } from '@/lib/local-db';
 import { enqueue, queued, type Handlers } from '@/lib/outbox';
 
 import type { BudgetCategory, Expense, Settlement, Share } from '../domain/types';
-import { localMoney } from './local-money-repository';
+import { rateFor } from './fx';
+import { localMoney, writeExpense } from './local-money-repository';
 import type { MoneyRepository } from './money-repository';
 
 type Saved = Expense & { shares: Share[] };
@@ -143,8 +146,12 @@ export const apiMoney: MoneyRepository = {
     return localMoney.transfers(tripId);
   },
 
-  async saveExpense(tripId, input, id) {
-    const expense = await localMoney.saveExpense(tripId, input, id);
+  async saveExpense(tripId, input, id = newId()) {
+    const trip = db.getState().trips[tripId];
+    if (!trip) throw new AppError('not-found', 'Trip not found');
+    const saved = db.getState().expenses[id];
+    const kept = saved?.currency === input.currency ? saved.rate : undefined;
+    const expense = writeExpense(tripId, input, id, kept ?? (await rateFor(input.currency, trip.currency)));
     queueExpense(expense, sharesOf(expense.id));
     return expense;
   },

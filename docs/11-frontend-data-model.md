@@ -270,6 +270,7 @@ Legs are not stored: the app splits a session's track at its check-ins (`splitLe
 | `session` | `{ userId }` | demo sign-in (no API URL) |
 | `tripwithdoka_cookie`, `tripwithdoka_session_data` | Better Auth Expo client | API session (CP12): session cookie and cached session, SecureStore |
 | `recent-currencies` | `{ codes: string[] }` | last 5 picked currencies |
+| `fx-rates` (v1) | `{ pairs: Record<"USD:KHR", { rate, asOf }> }` | last exchange rate seen per currency pair, for saving expenses offline (CP14) |
 | `outbox` (v1) | `{ commands: { id, tripId, type, key, body, createdAt, attempts, nextAt, status: 'ready' \| 'failed', error? }[] }` | money changes waiting for the server (CP14): `expense.upsert`, `expense.delete`, `settlement.upsert`; `key` is the expense / payment id, a newer change for the same key replaces a waiting one |
 | `recent-places` | `{ byUser: Record<userId, Place[]> }` | last 14 places picked in the stop picker per account, newest first, no duplicates (`addRecent`); whole `Place` kept so picking one again needs no search or details request; cleared for that account on **Sign out**; phone only |
 | `budget-alerts` | `{ reached: Record<"tripId:category", 'ok' \| 'warning' \| 'over'> }` | show each 80 % / 100 % alert once |
@@ -280,6 +281,8 @@ Legs are not stored: the app splits a session's track at its check-ins (`splitLe
 | walk (memory only) | `{ sessionId, live, total, isMoving }` | simulated walk; points flush to `tracks` every 10 |
 
 ## Change log
+
+- 2026-12-20 — CP14 step 4: live exchange rates. New device store `fx-rates`; server table `fx_rates(base, quote, rate, as_of, fetched_at)` (migration `0018_fx_rates`, primary key base + quote). `Expense.rate` now comes from the server at first save (offline: last known, then the demo rate) and is kept on edits while the currency is unchanged.
 
 - 2026-12-20 — CP14 step 2: new device store `outbox`. With the API on, expenses and payments are saved in the local DB first and sent through the outbox; reading money pulls the trip's expenses and payments from the server into the local DB and keeps local ones that are still waiting (and hides ones waiting to be deleted). `spent_at` is now `timestamp` without a zone (migration `0017_spent_local`) because `spentAt` is the trip's local time. Local receipts are kept when the server copy replaces an expense.
 

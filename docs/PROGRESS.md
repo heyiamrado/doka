@@ -22,7 +22,7 @@ Order is **frontend first**, and Phase A is **UI/UX only** on demo data. See [AD
 | 11 | [Badges, leaderboard, summary & replay (UI)](./checkpoints/CP11-badges-leaderboard-summary-replay.md) | A | 🟨 | Built; web-previewed (Points, badge celebration, Profile progress, Summary, Replay, Explore featured); phone UX review pending |
 | 12 | [Express API & real auth](./checkpoints/CP12-backend-and-auth.md) | B | ✅ | Done 2026-12-17: API auth, usernames, profile photos; phone-checked |
 | 13 | [Planning sync](./checkpoints/CP13-planning-sync.md) | B | ✅ | Done 2026-12-20 (trips, members, itinerary, live updates, places, OpenStreetMap, budgets) |
-| 14 | [Offline outbox & finance sync](./checkpoints/CP14-offline-outbox-and-finance-sync.md) | B | 🟨 | Steps 1–3 (money on the API, outbox, sync status) done 2026-12-20 |
+| 14 | [Offline outbox & finance sync](./checkpoints/CP14-offline-outbox-and-finance-sync.md) | B | 🟨 | Steps 1–4 (money on the API, outbox, sync status, live rates) done 2026-12-20 |
 | 15 | [Journey & gamification sync](./checkpoints/CP15-journey-and-gamification-sync.md) | B | ⬜ | |
 | 16 | [Hardening](./checkpoints/CP16-hardening.md) | C | ⬜ | |
 | 17 | [Dev build, background location & release](./checkpoints/CP17-dev-build-background-and-release.md) | C | ⬜ | |
@@ -31,6 +31,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done
 
 ## Log
 
+- 2026-12-20 — CP14 step 4: live exchange rates (ExchangeRate-API free endpoint via `/api/v1/fx`, migration `0018_fx_rates`, last rate kept on the phone for offline). 144 API tests, 188 app tests.
 - 2026-12-20 — CP14 step 3: sync pill in the trip header and a working Sync issues sheet (Try again / Discard). 184 app tests.
 - 2026-12-20 — CP14 step 2: offline outbox for expenses and payments (saved on the phone first, sent when online, no duplicates); `spent_at` as local time (migration `0017`). 183 app tests, 139 API tests.
 - 2026-12-20 — CP14 started. Step 1: expenses, shares and settlements on the API (migration `0016_finance`, live topic `money`, 139 API tests).

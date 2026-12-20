@@ -28,7 +28,8 @@
 - Step 1 done (2026-12-20): **money on the API**. Migration `0016_finance` (expenses, expense shares, settlements; no Postgres functions: the API service checks and writes in one transaction). Routes in the server README; live topic `money`. Repeat-safe on ids made on the phone; newest `updatedAt` wins; a traveler with money can't be removed from the trip. 10 new API tests (139 total).
 - Step 2 done (2026-12-20): **outbox in the app** (`src/lib/outbox`, persisted in the kv store, drain with one runner, per-trip order, backoff, failed state, auth pause; triggers: start, foreground, network back, after enqueue, every 30 s while waiting). `apiMoney` saves locally then queues `expense.upsert` / `expense.delete` / `settlement.upsert`; reads merge the server with what's still waiting. Test: 3 expenses offline → sent once each when back, no duplicates. Migration `0017_spent_local`. 183 app tests.
 - Step 3 done (2026-12-20): **sync status**. Trip header sync pill (not synced / offline / syncing); the Sync issues sheet (Profile → Sync issues, or tap the pill) lists refused changes with Try again and Discard. Offline is NetInfo `isInternetReachable === false`. The query cache isn't persisted separately: money screens read the local DB, which is already saved on the phone. 184 app tests.
-- Next: step 4 live FX rates, step 5 receipt upload.
+- Step 4 done (2026-12-20): **live FX rates** from ExchangeRate-API's free endpoint through `GET /api/v1/fx` (migration `0018_fx_rates`, 12-hour copy, last rate when down); the app remembers the last rate per pair for offline saves and keeps a saved expense's rate on edits. Credit line in Profile. 144 API tests, 188 app tests.
+- Next: step 5 receipt upload.
 
 ## Acceptance criteria
 - [ ] Airplane mode: add 3 expenses, restart, reconnect → synced, no duplicates.

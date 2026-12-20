@@ -188,13 +188,26 @@ export function Profile() {
           travellers
         </Text>
       </Pressable>
+      <Pressable
+        accessibilityRole="link"
+        accessibilityLabel="Exchange rates by ExchangeRate-API, open their site"
+        onPress={() => Linking.openURL('https://www.exchangerate-api.com')}
+        style={({ pressed }) => [styles.rates, { opacity: pressed ? 0.6 : 1 }]}
+      >
+        <Text variant="caption" tone="muted" style={styles.center}>
+          Rates By Exchange Rate API
+        </Text>
+      </Pressable>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
   sources: {
-    paddingVertical: space.md,
+    paddingTop: space.md,
+  },
+  rates: {
+    paddingBottom: space.md,
   },
   center: {
     textAlign: 'center',

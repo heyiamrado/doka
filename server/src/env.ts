@@ -24,6 +24,7 @@ const schema = z.object({
     .string()
     .optional()
     .transform((value) => value || undefined),
+  FX_URL: z.url().default('https://open.er-api.com/v6/latest'),
   NOMINATIM_URL: z.url().default('https://nominatim.openstreetmap.org'),
   OSM_EXTRACT_URL: z.url().default('https://download.geofabrik.de/asia/cambodia-latest.osm.pbf'),
   OSM_COUNTRY: z
