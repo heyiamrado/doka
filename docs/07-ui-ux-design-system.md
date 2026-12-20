@@ -43,7 +43,7 @@ src/app/
 │  │  ├─ photo/[photoId].tsx        Photo viewer (modal)
 │  │  ├─ check-in.tsx               Check-in flow (form sheet)
 │  │  └─ replay.tsx                 Journey replay (modal)
-│  ├─ sync-issues.tsx               Failed outbox items (form sheet)
+│  ├─ sync-issues.tsx               Failed outbox items (form sheet): a card per change (“Expense · Crab dinner”, “Deleted expense”, “Payment”), the trip name, the server's reason in red, **Try again** (secondary) and **Discard** (ghost; the trip's money reloads from the server). Empty: Doka cheer, “All synced”.
 │  └─ dev/gallery.tsx               Component gallery (dev builds only, linked from Profile)
 └─ join/[code].tsx                  Deep link: join trip
 ```
@@ -72,6 +72,7 @@ Groups `(auth)` and `(app)` have no layout of their own: every route is a screen
 
 ### Trip header & settings
 - Trip screen title is the trip name; above the section tabs: destination, dates (plus a status pill only when the trip is not in progress), member avatars (tap → settings).
+- Sync pill (CP14) after the dates, only when there is something to say, one at a time: **“n not synced”** (danger, tap → Sync issues), **“Offline · n to send”** or **“Offline”** (warning), **“Syncing n”** (primary). Nothing when all is sent; there is no separate offline banner.
 - Section tabs: Plan · Budget · Split · Journey · Points as plain text tabs of equal width over a hairline; the active one is semibold with a 2 px primary underline. Five labels fit on one line, unlike the old pill control.
 - Settings: editable info (name, destination, dates, currency, budget, Save), status with the next action (Start / Complete / Archive / Restore), invite card (big code, Copy, Share), travelers with their profile photo (initials when none) and role pills (owner can toggle viewer / editor or remove), add guest, **Delete trip** (owner only). Delete always asks first: “Delete “Kampot by the river”?” / “This permanently deletes the plan, expenses, budget, photos, check-ins and travelers for everyone in the trip. It can’t be undone.” with **Cancel** and a red **Delete for everyone**; afterwards back to Trips and a “… deleted” toast. No undo. Viewers see read-only rows and no actions.
 

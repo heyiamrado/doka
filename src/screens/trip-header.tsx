@@ -5,6 +5,8 @@ import { useMembers, useTrip } from '@/features/planning';
 import { formatRange } from '@/lib/dates';
 import { AvatarStack, Pill, Skeleton, Text, space } from '@/ui';
 
+import { SyncBadge } from './sync-badge';
+
 export const statusLabel = {
   planning: 'Planning',
   active: 'In progress',
@@ -27,6 +29,7 @@ export function TripHeader({ tripId }: { tripId: string }) {
             {formatRange(trip.startDate, trip.endDate)}
           </Text>
           {trip.status === 'active' ? null : <Pill label={statusLabel[trip.status]} />}
+          <SyncBadge tripId={tripId} />
         </View>
       </View>
       <Pressable

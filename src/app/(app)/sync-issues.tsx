@@ -1,13 +1,5 @@
-import { Placeholder } from '@/screens/placeholder';
+import { SyncIssues } from '@/screens/sync-issues';
 
 export default function SyncIssuesScreen() {
-  return (
-    <Placeholder
-      heading="Sync issues"
-      pose="oops"
-      title="All synced"
-      message="Items that failed to upload will show here."
-      checkpoint="CP14"
-    />
-  );
+  return <SyncIssues />;
 }

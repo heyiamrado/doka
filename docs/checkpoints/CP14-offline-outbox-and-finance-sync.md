@@ -27,9 +27,10 @@
 ## Status
 - Step 1 done (2026-12-20): **money on the API**. Migration `0016_finance` (expenses, expense shares, settlements; no Postgres functions: the API service checks and writes in one transaction). Routes in the server README; live topic `money`. Repeat-safe on ids made on the phone; newest `updatedAt` wins; a traveler with money can't be removed from the trip. 10 new API tests (139 total).
 - Step 2 done (2026-12-20): **outbox in the app** (`src/lib/outbox`, persisted in the kv store, drain with one runner, per-trip order, backoff, failed state, auth pause; triggers: start, foreground, network back, after enqueue, every 30 s while waiting). `apiMoney` saves locally then queues `expense.upsert` / `expense.delete` / `settlement.upsert`; reads merge the server with what's still waiting. Test: 3 expenses offline → sent once each when back, no duplicates. Migration `0017_spent_local`. 183 app tests.
-- Next: step 3 sync status UI, step 4 live FX rates, step 5 receipt upload.
+- Step 3 done (2026-12-20): **sync status**. Trip header sync pill (not synced / offline / syncing); the Sync issues sheet (Profile → Sync issues, or tap the pill) lists refused changes with Try again and Discard. Offline is NetInfo `isInternetReachable === false`. The query cache isn't persisted separately: money screens read the local DB, which is already saved on the phone. 184 app tests.
+- Next: step 4 live FX rates, step 5 receipt upload.
 
 ## Acceptance criteria
 - [ ] Airplane mode: add 3 expenses, restart, reconnect → synced, no duplicates.
-- [ ] Permanently failing command visible in Sync issues and discardable.
+- [x] Permanently failing command visible in Sync issues and discardable (drain test marks it failed; the sheet's Try again / Discard; on-phone look still open).
 - [ ] CP06/CP07 acceptance criteria still pass.
