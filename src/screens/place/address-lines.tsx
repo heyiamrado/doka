@@ -1,4 +1,4 @@
-import { StyleSheet, View } from 'react-native';
+import { Linking, Pressable, StyleSheet, View } from 'react-native';
 
 import type { Address } from '@/features/planning';
 import { space, Text } from '@/ui';
@@ -30,6 +30,17 @@ export function AddressLines({ address }: { address: Address }) {
           </View>
         ) : null,
       )}
+      <Pressable
+        accessibilityRole="link"
+        accessibilityLabel="Address data © OpenStreetMap contributors, open the licence"
+        hitSlop={8}
+        onPress={() => Linking.openURL('https://www.openstreetmap.org/copyright')}
+        style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })}
+      >
+        <Text variant="caption" tone="muted">
+          Address © OpenStreetMap contributors
+        </Text>
+      </Pressable>
     </View>
   );
 }
