@@ -28,6 +28,14 @@ const plain = (text: string) =>
     .replace(/\p{Diacritic}/gu, '')
     .toLowerCase();
 
+const isOwn = (id: string) => id.startsWith('doka:') || id.startsWith('osm:');
+
+const tagOf = (id: string) => {
+  if (id.startsWith('doka:')) return 'Added by travellers';
+  if (id.startsWith('osm:')) return 'OpenStreetMap';
+  return undefined;
+};
+
 const sourceOf = (id: string) => {
   if (id.startsWith('tomtom:')) return 'TomTom';
   if (id.startsWith('place-')) return 'demo places';
@@ -128,7 +136,7 @@ export function PlacePicker({ places, planned, area, onPick }: Props) {
         </Text>
       ) : null;
     }
-    const source = found.find((suggestion) => !suggestion.id.startsWith('doka:'));
+    const source = found.find((suggestion) => !isOwn(suggestion.id));
     return (
       <>
         <Text variant="caption" tone="muted">
@@ -140,8 +148,8 @@ export function PlacePicker({ places, planned, area, onPick }: Props) {
             key={suggestion.id}
             title={suggestion.name}
             detail={
-              suggestion.id.startsWith('doka:')
-                ? `${suggestion.address || 'Nearby'} · Added by travellers`
+              tagOf(suggestion.id)
+                ? `${suggestion.address || 'Nearby'} · ${tagOf(suggestion.id)}`
                 : suggestion.address
             }
             category="other"

@@ -1,6 +1,6 @@
 # ADR-0014 — Our own place data, built on OpenStreetMap
 
-- Status: Proposed (owner request, 2026-12-17), waiting for owner review
+- Status: Accepted (owner go, 2026-12-20); built in CP13 step 6
 - Date: 2026-12-17
 
 ## Context
@@ -40,3 +40,14 @@ DokaTrip is already on the same tile and drawing stack. What's missing is the ba
 - Our `places` table grows to tens of thousands of rows for Cambodia; GiST and trigram indexes already exist. Other countries are a later import (one extract each).
 - ODbL: we may keep and use the data freely with attribution. If we ever publish the place database itself, the OSM-derived part must be shared under ODbL too. Traveller additions mixed into it count as derived data.
 - New server dependency (PBF reader) and a weekly job on the VPS; the app doesn't change except credits and source labels (“from OpenStreetMap”).
+
+## As built (2026-12-20)
+- Kinds follow the 18 place kinds (stay, temple, cafe, bar, beach, fuel, money, health… in `server/src/osm/tags.ts`); anything else is skipped, so no `other` rows come from OpenStreetMap.
+- The reader (`osm-pbf-parser-node`) reads the file three times so memory stays small: named places, then the outlines that multi-part sites use, then the points those outlines need. Places with an outline are stored at the centre of its box; a point and an outline with the same name within about 1 km are kept once.
+- City and province come from `addr:*` tags, else the nearest town in the `country-state-city` list.
+- First Cambodia run: 17,508 places (15,326 points, 2,110 outlines, 72 multi-part sites such as Angkor Wat and Ta Prohm), about 3.5 minutes and 500 MB of memory.
+- If a run reads fewer than half the places already stored for that country, it stops and changes nothing (a broken or partial download).
+- Search ranks by name match (`word_similarity`, rounded to 0.1) then distance, so “kampot view” finds Kampot View Boutique Hotel first.
+- Explore keeps showing traveller places and your trips' places only; OpenStreetMap places appear in search and “what’s here”.
+- Provider copies are forgotten 30 days after their last refresh when no stop uses them (`refreshed_at` stands in for “last used”).
+

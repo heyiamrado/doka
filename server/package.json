@@ -16,7 +16,11 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx --env-file=.env src/db/migrate.ts",
     "db:migrate:prod": "node dist/db/migrate.js",
-    "db:studio": "drizzle-kit studio"
+    "db:studio": "drizzle-kit studio",
+    "osm:import": "tsx --env-file=.env src/jobs/osm-import.ts",
+    "osm:import:prod": "node dist/jobs/osm-import.js",
+    "places:forget": "tsx --env-file=.env src/jobs/forget-copies.ts",
+    "places:forget:prod": "node dist/jobs/forget-copies.js"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1192.0",
@@ -35,6 +39,7 @@
     "helmet": "^9.0.0",
     "multer": "^2.5.0",
     "open-location-code": "^1.0.3",
+    "osm-pbf-parser-node": "^1.1.4",
     "p-throttle": "^8.1.1",
     "pg": "^8.23.1",
     "pino": "^10.4.0",

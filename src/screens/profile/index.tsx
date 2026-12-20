@@ -1,5 +1,5 @@
 import { router, type Href } from 'expo-router';
-import { Alert, StyleSheet, Switch, View } from 'react-native';
+import { Alert, Linking, Pressable, StyleSheet, Switch, View } from 'react-native';
 
 import { useProfile, useRemoveAvatar, useSetAvatar, useSignOut, useUpdateProfile } from '@/features/auth';
 import { AppError } from '@/lib/app-error';
@@ -177,11 +177,28 @@ export function Profile() {
           onPress={() => signOut.mutate(undefined, { onSuccess: recent.clear })}
         />
       </View>
+      <Pressable
+        accessibilityRole="link"
+        accessibilityLabel="Data sources: map and places © OpenStreetMap contributors, open the licence"
+        onPress={() => Linking.openURL('https://www.openstreetmap.org/copyright')}
+        style={({ pressed }) => [styles.sources, { opacity: pressed ? 0.6 : 1 }]}
+      >
+        <Text variant="caption" tone="muted" style={styles.center}>
+          Data sources · Map and places © OpenStreetMap contributors · More places from TomTom and DokaTrip
+          travellers
+        </Text>
+      </Pressable>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
+  sources: {
+    paddingVertical: space.md,
+  },
+  center: {
+    textAlign: 'center',
+  },
   grow: {
     flex: 1,
   },

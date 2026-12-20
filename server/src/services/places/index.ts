@@ -2,7 +2,25 @@ import { randomUUID } from 'node:crypto';
 
 import { getDistance } from 'geolib';
 
-import { and, count, countDistinct, desc, eq, exists, gt, ilike, inArray, ne, or, sql } from 'drizzle-orm';
+import {
+  and,
+  count,
+  countDistinct,
+  desc,
+  eq,
+  exists,
+  gt,
+  ilike,
+  inArray,
+  isNull,
+  like,
+  lt,
+  ne,
+  notExists,
+  notLike,
+  or,
+  sql,
+} from 'drizzle-orm';
 
 import { db } from '../../db/client.js';
 import { place, placeReport, placesUsage, stop, tripMember } from '../../db/schema.js';
@@ -19,7 +37,7 @@ type Row = typeof place.$inferSelect;
 
 const freshFor = 30 * 24 * 60 * 60_000;
 
-const radii: Record<Category, number> = {
+export const radii: Record<Category, number> = {
   nature: 200,
   beach: 250,
   landmark: 120,
@@ -46,7 +64,17 @@ const range = 150;
 
 const sameSpot = 25;
 
+export const osmPrefix = 'osm:';
+
 const isTraveller = (id: string) => id.startsWith(travellerPrefix);
+
+const isOwn = (id: string) => isTraveller(id) || id.startsWith(osmPrefix);
+
+const ownRow = or(like(place.id, `${travellerPrefix}%`), like(place.id, `${osmPrefix}%`));
+
+const enough = 3;
+
+const forgetAfter = 30 * 24 * 60 * 60_000;
 
 const providerFor = (id: string) => (id.startsWith(prefix) ? tomtom : google);
 
@@ -86,7 +114,7 @@ const visibleTo = (userId: string) =>
   and(
     ne(place.status, 'hidden'),
     or(
-      eq(place.status, 'public'),
+      and(eq(place.status, 'public'), ownRow),
       eq(place.createdBy, userId),
       exists(
         db
@@ -133,13 +161,19 @@ export async function search(userId: string, input: string, session?: string, ne
     .from(place)
     .where(
       and(
-        sql`${place.id} like ${`${travellerPrefix}%`}`,
         visibleTo(userId),
         or(ilike(place.name, `%${input}%`), sql`lower(${place.name}) % lower(${input})`),
+        near?.countries?.length
+          ? or(inArray(place.country, near.countries), isNull(place.country))
+          : undefined,
       ),
     )
-    .orderBy(near ? metresFrom(near) : desc(place.createdAt))
-    .limit(3);
+    .orderBy(
+      desc(sql`round(word_similarity(lower(${input}), lower(${place.name}))::numeric, 1)`),
+      near ? metresFrom(near) : desc(place.createdAt),
+    )
+    .limit(8);
+  if (ours.length >= enough) return ours.map((row) => asSuggestion(row));
   await spend('search', env.PLACES_SEARCH_DAILY);
   const theirs = await searcher().search(input, session, near);
   return withoutDuplicates(
@@ -189,9 +223,10 @@ export async function nearby(userId: string, spot: Near, radius = range) {
   const ours = await db
     .select({ row: place, distance: metresFrom(spot) })
     .from(place)
-    .where(and(sql`${place.id} like ${`${travellerPrefix}%`}`, visibleTo(userId), within(spot, radius)))
+    .where(and(visibleTo(userId), within(spot, radius)))
     .orderBy(metresFrom(spot))
-    .limit(5);
+    .limit(8);
+  if (ours.length >= enough) return ours.map(({ row, distance }) => asSuggestion(row, distance));
   await spend('search', env.PLACES_SEARCH_DAILY);
   const theirs = await searcher().nearby(spot, radius);
   return withoutDuplicates(
@@ -206,7 +241,7 @@ export async function around(userId: string, spot: Near) {
   const rows = await db
     .select()
     .from(place)
-    .where(and(visibleTo(userId), within(spot, aroundRange)))
+    .where(and(visibleTo(userId), notLike(place.id, `${osmPrefix}%`), within(spot, aroundRange)))
     .orderBy(metresFrom(spot))
     .limit(60);
   return rows.map(present);
@@ -349,7 +384,7 @@ async function refresh(id: string, session?: string) {
 }
 
 export async function details(userId: string, id: string, session?: string) {
-  if (isTraveller(id)) {
+  if (isOwn(id)) {
     const [mine] = await db
       .select()
       .from(place)
@@ -372,10 +407,26 @@ export async function ofTrip(tripId: string) {
     .where(and(inArray(place.id, used), ne(place.status, 'hidden')))
     .limit(2000);
   const stale = rows
-    .filter((row) => !isTraveller(row.id) && row.refreshedAt < new Date(Date.now() - freshFor))
+    .filter((row) => !isOwn(row.id) && row.refreshedAt < new Date(Date.now() - freshFor))
     .slice(0, 20);
   const refreshed = new Map(
     (await Promise.all(stale.map((row) => refresh(row.id).catch(() => row)))).map((row) => [row.id, row]),
   );
   return rows.map((row) => present(refreshed.get(row.id) ?? row));
+}
+
+export async function forgetCopies(now = new Date()) {
+  const used = db.select({ id: stop.id }).from(stop).where(eq(stop.placeId, place.id));
+  const gone = await db
+    .delete(place)
+    .where(
+      and(
+        notLike(place.id, `${travellerPrefix}%`),
+        notLike(place.id, `${osmPrefix}%`),
+        lt(place.refreshedAt, new Date(now.getTime() - forgetAfter)),
+        notExists(used),
+      ),
+    )
+    .returning({ id: place.id });
+  return gone.length;
 }

@@ -81,7 +81,7 @@ The screen-facing `Member` adds `name`, resolved from the profile or `guestName`
 ### places (`Place`, planning)
 | Field | Type | Notes | DB column |
 |---|---|---|---|
-| id | string | demo ids `place-…`; real places use the provider id: `tomtom:…` (TomTom) or the bare Google place id | `id text` |
+| id | string | demo ids `place-…`; OpenStreetMap places `osm:n<id>` (point), `osm:w<id>` (outline), `osm:r<id>` (multi-part site), stored at their centre; traveller places `doka:<uuid>`; provider copies `tomtom:…` or the bare Google place id | `id text` |
 | name | string | | `name text` |
 | city | string | demo catalogue grouping; Google places: locality, else province, else short address | `city text` |
 | category | 'food' \| 'cafe' \| 'bar' \| 'stay' \| 'temple' \| 'landmark' \| 'museum' \| 'nature' \| 'beach' \| 'viewpoint' \| 'activity' \| 'market' \| 'shopping' \| 'transport' \| 'fuel' \| 'money' \| 'health' \| 'other' | 18 kinds, list in `server/src/categories.ts` | `category text` |
@@ -96,6 +96,7 @@ The screen-facing `Member` adds `name`, resolved from the profile or `guestName`
 | district? | string | district or Khan / Srok / Krong | `district text null` |
 | province? | string | province / state | `province text null` |
 | postcode? | string | postal code (Cambodia: 6 digits, province·district·commune) | `postcode text null` |
+| — | — | server only: when the weekly OpenStreetMap import last saw this place (`osm:` rows only) | `seen_at timestamptz null` |
 | country? | string | ISO 3166-1 alpha-2, e.g. `KH` | `country char(2) null` |
 | phone? | string | when the provider has it (TomTom); tap to call | `phone text null` |
 | website? | string | `https://…` only | `website text null` |
@@ -270,6 +271,8 @@ Legs are not stored: the app splits a session's track at its check-ins (`splitLe
 | walk (memory only) | `{ sessionId, live, total, isMoving }` | simulated walk; points flush to `tracks` every 10 |
 
 ## Change log
+
+- 2026-12-20 — ADR-0014 accepted. Server migration `0014_osm_seen`: `places.seen_at`. `osm:` places imported weekly from OpenStreetMap (about 17,500 in Cambodia); search and “what’s here” answer from DokaTrip + OpenStreetMap places first and ask TomTom only below 3 matches; TomTom/Google copies are visible only to trips that use them and forgotten 30 days after their last refresh when no stop uses them. No app data change (new id prefix only).
 
 - 2026-12-17 — Server migration `0013_address_parts`: `places` gains `street`, `village`, `commune`, `district`, `postcode`. Filled from OpenStreetMap reverse lookup (Nominatim) at the pin when a traveller adds a place without them, and on each provider refresh; a traveller's own values win. `Place`/`PlaceInput` gain the same optional fields, new `Address` type and `ItineraryRepository.addressAt(spot)`. No local DB version bump (optional fields).
 

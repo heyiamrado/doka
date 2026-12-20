@@ -1,9 +1,12 @@
 import { randomUUID } from 'node:crypto';
 
-import { eq } from 'drizzle-orm';
+import { eq, inArray, like } from 'drizzle-orm';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { categoryOf } from '../src/services/places/index.js';
+import { importPlaces } from '../src/osm/import.js';
+import type { Item, Open } from '../src/osm/read.js';
+import { kindOf, placeOf } from '../src/osm/tags.js';
+import { categoryOf, forgetCopies } from '../src/services/places/index.js';
 import { api, createTrip, joinTrip, sampleTrip, signUp } from './helpers.js';
 import { db } from '../src/db/client.js';
 import { place, placesUsage } from '../src/db/schema.js';
@@ -562,5 +565,205 @@ describe('traveller places', () => {
     }
     env.PLACES_ADD_DAILY = 10;
     expect(statuses).toEqual([201, 201, 429]);
+  });
+});
+
+const osmKampot = { lat: 10.6104, lon: 104.1815 };
+
+const cafe: Item = {
+  type: 'node',
+  id: 1,
+  ...osmKampot,
+  tags: {
+    amenity: 'cafe',
+    name: 'ហាងកាហ្វេ',
+    'name:en': 'Epic Arts Café',
+    'addr:street': 'Street 724',
+    'addr:housenumber': '7',
+    phone: '+855 12 345 678; +855 99 000 000',
+    website: 'epicarts.org.uk',
+    opening_hours: 'Mo-Sa 07:00-16:00',
+  },
+};
+
+const lodge: Item = {
+  type: 'node',
+  id: 2,
+  lat: 10.6105,
+  lon: 104.1738,
+  tags: { tourism: 'guest_house', name: 'The River Lodge' },
+};
+
+const temple: Item = {
+  type: 'way',
+  id: 10,
+  refs: [100, 101],
+  tags: { amenity: 'place_of_worship', name: 'Wat Kampot' },
+};
+
+const corners: Item[] = [
+  { type: 'node', id: 100, lat: 10.6, lon: 104.18 },
+  { type: 'node', id: 101, lat: 10.62, lon: 104.2 },
+];
+
+const noise: Item[] = [
+  { type: 'node', id: 3, ...osmKampot, tags: { highway: 'bus_stop', name: 'Stop 4' } },
+  { type: 'node', id: 4, ...osmKampot, tags: { amenity: 'cafe' } },
+];
+
+const fromItems =
+  (items: Item[]): Open =>
+  (withTags) => ({
+    async *[Symbol.asyncIterator]() {
+      for (const item of items) yield withTags ? item : { ...item, tags: undefined };
+    },
+  });
+
+const osmRows = () => db.select().from(place).where(like(place.id, 'osm:%'));
+
+const copies = ['tomtom:old-unused', 'tomtom:old-used', 'tomtom:fresh'];
+
+const cafes: Item[] = [1, 2, 3].map((id) => ({
+  type: 'node',
+  id: 500 + id,
+  lat: 10.6104 + id * 0.0003,
+  lon: 104.1815,
+  tags: { amenity: 'cafe', name: `Riverside Café ${id}` },
+}));
+
+const copy = (id: string, refreshedAt: Date) => ({
+  id,
+  name: 'Durian Roundabout',
+  city: 'Kampot',
+  category: 'landmark' as const,
+  location: { x: 104.1823, y: 10.6146 },
+  radius: 120,
+  refreshedAt,
+});
+
+describe('OpenStreetMap tags', () => {
+  it('sorts tags into DokaTrip kinds', () => {
+    expect(kindOf({ tourism: 'hotel', amenity: 'restaurant' })).toBe('stay');
+    expect(kindOf({ amenity: 'place_of_worship', religion: 'buddhist' })).toBe('temple');
+    expect(kindOf({ natural: 'beach' })).toBe('beach');
+    expect(kindOf({ historic: 'ruins' })).toBe('landmark');
+    expect(kindOf({ shop: 'bakery' })).toBe('cafe');
+    expect(kindOf({ shop: 'clothes' })).toBe('shopping');
+    expect(kindOf({ amenity: 'atm' })).toBe('money');
+    expect(kindOf({ highway: 'bus_stop' })).toBeUndefined();
+  });
+
+  it('keeps the English name and the details OpenStreetMap has', () => {
+    expect(placeOf(cafe.tags ?? {})).toMatchObject({
+      name: 'Epic Arts Café',
+      category: 'cafe',
+      street: '7 Street 724',
+      phone: '+855 12 345 678',
+      website: 'https://epicarts.org.uk',
+      hours: ['Mo-Sa 07:00-16:00'],
+      tags: ['amenity=cafe'],
+    });
+    expect(placeOf({ amenity: 'cafe' })).toBeUndefined();
+  });
+});
+
+describe('OpenStreetMap import', () => {
+  it('adds named traveller places with their town, and areas at their centre', async () => {
+    const total = await importPlaces(fromItems([cafe, lodge, ...noise, ...corners, temple]), 'KH');
+    expect(total).toBe(3);
+    const rows = await osmRows();
+    expect(rows.map((row) => row.id).sort()).toEqual(['osm:n1', 'osm:n2', 'osm:w10']);
+    const area = rows.find((row) => row.id === 'osm:w10');
+    expect(area).toMatchObject({ category: 'temple', city: 'Kampot', province: 'Kampot', country: 'KH' });
+    expect(area?.location.y).toBeCloseTo(10.61, 5);
+    expect(area?.location.x).toBeCloseTo(104.19, 5);
+  });
+
+  it('updates in place when run again', async () => {
+    await importPlaces(fromItems([cafe, lodge]), 'KH');
+    const renamed = { ...lodge, tags: { ...lodge.tags, name: 'River Lodge Kampot' } };
+    await importPlaces(fromItems([cafe, renamed]), 'KH', new Date(Date.now() + 1000));
+    const rows = await osmRows();
+    expect(rows).toHaveLength(2);
+    expect(rows.find((row) => row.id === 'osm:n2')?.name).toBe('River Lodge Kampot');
+  });
+
+  it('deletes a dropped place, but only hides one a stop still uses', async () => {
+    await importPlaces(fromItems([cafe, lodge, ...corners, temple]), 'KH');
+    const { cookie } = await signUp();
+    const trip = await createTrip(cookie);
+    const [day] = (await api().get(`/api/v1/trips/${trip.id}/days`).set('Cookie', cookie)).body as {
+      id: string;
+    }[];
+    await api()
+      .post(`/api/v1/trips/${trip.id}/stops`)
+      .set('Cookie', cookie)
+      .send({ id: randomUUID(), dayId: day?.id, placeId: 'osm:n2' });
+    await importPlaces(fromItems([cafe, ...corners, temple]), 'KH', new Date(Date.now() + 1000));
+    const rows = await osmRows();
+    expect(rows.map((row) => [row.id, row.status]).sort()).toEqual([
+      ['osm:n1', 'public'],
+      ['osm:n2', 'hidden'],
+      ['osm:w10', 'public'],
+    ]);
+  });
+
+  it('changes nothing when the file looks broken', async () => {
+    await importPlaces(fromItems([cafe, lodge, ...corners, temple]), 'KH');
+    await expect(importPlaces(fromItems([cafe]), 'KH', new Date(Date.now() + 1000))).rejects.toThrow(
+      'nothing changed',
+    );
+    expect(await osmRows()).toHaveLength(3);
+  });
+});
+
+describe('our own places first', () => {
+  it('answers search and what is here from our places without asking the provider', async () => {
+    await importPlaces(fromItems(cafes), 'KH');
+    const { cookie } = await signUp();
+    const found = await api()
+      .get('/api/v1/places/search?q=riverside caf&lat=10.61&lng=104.18&countries=KH')
+      .set('Cookie', cookie);
+    expect(found.status).toBe(200);
+    expect(found.body.map((item: { id: string }) => item.id)).toEqual(['osm:n501', 'osm:n502', 'osm:n503']);
+    const here = await api()
+      .get('/api/v1/places/nearby?lat=10.6104&lng=104.1815&radius=150')
+      .set('Cookie', cookie);
+    expect(here.body).toHaveLength(3);
+    expect(google).not.toHaveBeenCalled();
+  });
+
+  it('shows a provider copy only to trips that use it, and forgets old unused ones', async () => {
+    const old = new Date(Date.now() - 40 * 24 * 60 * 60_000);
+    await db
+      .insert(place)
+      .values([
+        copy('tomtom:old-unused', old),
+        copy('tomtom:old-used', old),
+        copy('tomtom:fresh', new Date()),
+      ]);
+    const owner = await signUp();
+    const trip = await createTrip(owner.cookie);
+    const [day] = (await api().get(`/api/v1/trips/${trip.id}/days`).set('Cookie', owner.cookie)).body as {
+      id: string;
+    }[];
+    await api()
+      .post(`/api/v1/trips/${trip.id}/stops`)
+      .set('Cookie', owner.cookie)
+      .send({ id: randomUUID(), dayId: day?.id, placeId: 'tomtom:old-used' });
+    const stranger = await signUp();
+    const ids = async (cookie: string[]) =>
+      (
+        (await api().get('/api/v1/places/around?lat=10.6146&lng=104.1823').set('Cookie', cookie)).body as {
+          id: string;
+        }[]
+      )
+        .map((item) => item.id)
+        .filter((id) => copies.includes(id));
+    expect(await ids(owner.cookie)).toEqual(['tomtom:old-used']);
+    expect(await ids(stranger.cookie)).toEqual([]);
+    expect(await forgetCopies()).toBeGreaterThanOrEqual(1);
+    const left = await db.select({ id: place.id }).from(place).where(inArray(place.id, copies));
+    expect(left.map((row) => row.id).sort()).toEqual(['tomtom:fresh', 'tomtom:old-used']);
   });
 });

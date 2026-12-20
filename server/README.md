@@ -125,6 +125,12 @@ Set up the Google key (once, when switching):
 5. Billing → Budgets & alerts → budget $1 with email alerts.
 6. Put the key in `server/.env` as `GOOGLE_PLACES_KEY=...` (never in the app, never in git) and restart the API.
 
+## Our own places (OpenStreetMap, ADR-0014)
+
+`npm run osm:import` downloads `OSM_EXTRACT_URL` (default the Geofabrik Cambodia extract, about 40 MB) and imports named traveller places as `osm:` rows for `OSM_COUNTRY` (default `KH`): kind from tags (`src/osm/tags.ts`), details from `addr:*`, `phone`, `website`, `opening_hours`, city and province from the nearest town when untagged. Pass a file path to use a downloaded `.osm.pbf` instead. Places OpenStreetMap dropped are deleted, or hidden if a stop uses them; a run that reads fewer than half the current places stops without changing anything. Needs about 600 MB free memory and 4 minutes.
+
+Search and `/nearby` answer from DokaTrip + OpenStreetMap places first (best name match, then nearest, up to 8) and call the provider only when fewer than 3 are found. Provider copies are only visible to the trips that use them; `npm run places:forget` deletes the ones no stop uses after 30 days.
+
 ## Schema changes
 
 Edit `src/db/schema.ts`, then `npm run db:generate` and commit the new SQL in `drizzle/`. Never edit a migration that has run anywhere.
@@ -138,5 +144,14 @@ docker build -t doka-api .
 docker run --env-file /etc/doka/api.env doka-api node dist/db/migrate.js
 docker run -d --restart unless-stopped --env-file /etc/doka/api.env -p 127.0.0.1:4000:4000 doka-api
 ```
+
+Jobs, from the host's crontab (same image and env file):
+
+```sh
+0 3 * * 1 docker run --rm --env-file /etc/doka/api.env doka-api node dist/jobs/osm-import.js
+30 3 * * * docker run --rm --env-file /etc/doka/api.env doka-api node dist/jobs/forget-copies.js
+```
+
+The import runs Mondays at 03:00 (Geofabrik updates daily); clean-up runs daily at 03:30. Run the import once by hand after the first deploy.
 
 Put a TLS reverse proxy (Caddy or nginx) in front; the API trusts one proxy hop for client IPs. `api.env` holds `NODE_ENV=production`, `DATABASE_URL`, `AUTH_SECRET`, `AUTH_URL`, `CORS_ORIGINS`, `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY`, `S3_SECRET_KEY` (a private bucket on any S3-compatible store) and lives only on the VPS.

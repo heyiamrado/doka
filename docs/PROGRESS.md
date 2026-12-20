@@ -31,6 +31,8 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done
 
 ## Log
 
+- 2026-12-20 — CP13 step 6 (ADR-0014): our own places from OpenStreetMap. Weekly import (`osm:import`, 17,508 Cambodian places incl. Angkor Wat, Royal Palace, Ta Prohm), search and “what’s here” from our data first (TomTom only below 3 matches, 0 TomTom calls in the Kampot checks), TomTom copies private to their trips and forgotten after 30 days (`places:forget`), source labels, Data sources line in Profile, VPS cron in the server README. Migration `0014_osm_seen`.
+
 - 2026-12-20 — OpenStreetMap credit under every address (place Details and share screen), linking to the licence page.
 
 - 2026-12-17 — Map picker moves above the keyboard; search, recent and link rows show the full address (street, Sangkat, Khan, city, province) so same-name places are clear; pasted short links show their address.

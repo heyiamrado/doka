@@ -25,6 +25,11 @@ const schema = z.object({
     .optional()
     .transform((value) => value || undefined),
   NOMINATIM_URL: z.url().default('https://nominatim.openstreetmap.org'),
+  OSM_EXTRACT_URL: z.url().default('https://download.geofabrik.de/asia/cambodia-latest.osm.pbf'),
+  OSM_COUNTRY: z
+    .string()
+    .regex(/^[A-Z]{2}$/)
+    .default('KH'),
   TOMTOM_KEY: z
     .string()
     .optional()
