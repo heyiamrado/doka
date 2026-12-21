@@ -2,6 +2,7 @@ import { apiAuth } from '@/features/auth/data/api-auth-repository';
 import { apiProfiles } from '@/features/auth/data/api-profile-repository';
 import { localAuth } from '@/features/auth/data/local-auth-repository';
 import { localProfiles } from '@/features/auth/data/local-profile-repository';
+import { apiCheckIns } from '@/features/gamification/data/api-check-in-repository';
 import { localCheckIns } from '@/features/gamification/data/local-check-in-repository';
 import { localJourney } from '@/features/journey/data/local-journey-repository';
 import { apiMoney } from '@/features/money/data/api-money-repository';
@@ -24,7 +25,7 @@ export const repositories = {
   destinations: hasApi() ? apiDestinations : localDestinations,
   money: hasApi() ? apiMoney : localMoney,
   journey: localJourney,
-  checkIns: localCheckIns,
+  checkIns: hasApi() ? apiCheckIns : localCheckIns,
   places: localPlaces,
   demo: { reset: async () => resetToSeed() },
 };

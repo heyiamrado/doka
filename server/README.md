@@ -43,6 +43,8 @@ Tests run against the `doka_test` database (migrated and emptied before each run
 | PATCH | `/api/v1/trips/:tripId` | owner, editor | any trip field, `budget` / `origin` may be `null`; days follow the dates |
 | DELETE | `/api/v1/trips/:tripId` | owner | 204; permanent, removes members and days with it |
 | POST | `/api/v1/trips/:tripId/invite-code` | owner | replaces the invite code; the old one never works again |
+| GET | `/api/v1/trips/:tripId/check-ins` | member | everyone's check-ins with server points, oldest first; up to 2000 |
+| PUT | `/api/v1/trips/:tripId/check-ins/:checkInId` | member (viewers too) | `{ placeId, stopId?, sessionId?, lat, lng, at, localAt, isMocked }` → the check-in with `points`; scored by the server (`src/points.ts`); marks the matching stop arrived; same id again returns it; 422 `mocked_location` / `too_far` / `duplicate` / `trip_not_active` / `bad_time`, 404 unknown place; announces `points` and `itinerary` |
 | GET | `/api/v1/trips/:tripId/expenses` | member | newest first, each with its `shares`; up to 1000 |
 | PUT | `/api/v1/trips/:tripId/expenses/:expenseId` | owner, editor | whole expense + `shares` + `updatedAt`; `spentAt` is a local time without a zone (`2027-01-10T19:30:00`); id made on the phone, so retries don't duplicate; an older `updatedAt` than the stored one leaves it as is; 422 `shares_do_not_sum` / `not_a_member`; 409 `id_taken` for an id in another trip; announces `money` |
 | DELETE | `/api/v1/trips/:tripId/expenses/:expenseId` | owner, editor | 204, also when already gone; announces `money` |

@@ -90,6 +90,9 @@ Profile shows lifetime points (Σ ledger), level = floor(sqrt(points / 50)) + 1,
 
 ## Anti-cheat summary
 
+As built (CP15 step 1, 2026-12-21): `PUT /api/v1/trips/:tripId/check-ins/:id` scores on the server (`server/src/points.ts`); both sides run the shared `docs/features/points-cases.json`. The server refuses Android mock locations (`mocked_location`), times in the future or a local time more than 14 h from the real one (`bad_time`), a local date outside the trip (`trip_not_active`), distance beyond the place radius (`too_far`), and a check-in within 6 hours of another at the same place, before or after (`duplicate`). Not built yet: accuracy thresholds, track-point corroboration and the 30-per-hour limit (the general API rate limit applies).
+
+
 - Server is the only writer of `points_ledger` and `user_badges`.
 - Mock-location flag (Android) and accuracy thresholds.
 - Duplicate window and timestamp sanity.

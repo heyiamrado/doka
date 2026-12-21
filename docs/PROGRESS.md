@@ -1,6 +1,6 @@
 # Progress
 
-Current checkpoint: **CP15** (next) — CP14 done 2026-12-21, CP13 done 2026-12-20. Previous: **CP14** — trips, members and itinerary on the Express API (ADR-0013). Phase A screens are built; their on-device checks (CP00–CP11) stay open and are done alongside.
+Current checkpoint: **CP15** — CP14 done 2026-12-21, CP13 done 2026-12-20. Previous: **CP14** — trips, members and itinerary on the Express API (ADR-0013). Phase A screens are built; their on-device checks (CP00–CP11) stay open and are done alongside.
 
 Tick a checkpoint only when every acceptance criterion in its file passes and the Definition of Done (doc 09) holds. Add a short note (date, anything surprising, follow-ups).
 
@@ -23,13 +23,15 @@ Order is **frontend first**, and Phase A is **UI/UX only** on demo data. See [AD
 | 12 | [Express API & real auth](./checkpoints/CP12-backend-and-auth.md) | B | ✅ | Done 2026-12-17: API auth, usernames, profile photos; phone-checked |
 | 13 | [Planning sync](./checkpoints/CP13-planning-sync.md) | B | ✅ | Done 2026-12-20 (trips, members, itinerary, live updates, places, OpenStreetMap, budgets) |
 | 14 | [Offline outbox & finance sync](./checkpoints/CP14-offline-outbox-and-finance-sync.md) | B | ✅ | Done 2026-12-21 (money on the API, outbox, sync status, live rates, receipts) |
-| 15 | [Journey & gamification sync](./checkpoints/CP15-journey-and-gamification-sync.md) | B | ⬜ | |
+| 15 | [Journey & gamification sync](./checkpoints/CP15-journey-and-gamification-sync.md) | B | 🟨 | Step 1 (check-ins on the API) done 2026-12-21 |
 | 16 | [Hardening](./checkpoints/CP16-hardening.md) | C | ⬜ | |
 | 17 | [Dev build, background location & release](./checkpoints/CP17-dev-build-background-and-release.md) | C | ⬜ | |
 
 Legend: ⬜ not started · 🟨 in progress · ✅ done
 
 ## Log
+
+- 2026-12-21 — CP15 started. Step 1: check-ins scored on the server (mock locations refused, live leaderboard, offline queue). 157 API tests, 199 app tests.
 
 - 2026-12-21 — Logo: clean DokaTrip logo (blue “D” with a yellow map pin + wordmark), light, white, symbol and app-icon versions in `assets/brand/` (owner request).
 

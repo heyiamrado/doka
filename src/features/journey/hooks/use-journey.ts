@@ -182,7 +182,8 @@ export function usePosition() {
   const fix = useGps((state) => state.fix);
   if (teleport) return { lat: teleport.lat, lng: teleport.lng, at: head?.at, sessionId, isTeleport: true };
   if (head) return { lat: head.lat, lng: head.lng, at: head.at, sessionId, isTeleport: false };
-  if (fix) return { lat: fix.lat, lng: fix.lng, at: fix.at, sessionId, isTeleport: false };
+  if (fix)
+    return { lat: fix.lat, lng: fix.lng, at: fix.at, sessionId, isTeleport: false, isMocked: fix.isMocked };
   return undefined;
 }
 

@@ -1,0 +1,71 @@
+[
+  {
+    "name": "first visit to a temple, unplanned",
+    "category": "temple",
+    "isFirstVisit": true,
+    "isPlanned": false,
+    "at": "2027-01-10T09:20:00",
+    "lines": [
+      { "key": "base", "points": 20 },
+      { "key": "first_visit", "points": 15 }
+    ]
+  },
+  {
+    "name": "planned cafe, on time",
+    "category": "cafe",
+    "isFirstVisit": true,
+    "isPlanned": true,
+    "plannedTime": "09:00",
+    "at": "2027-01-10T09:25:00",
+    "lines": [
+      { "key": "base", "points": 10 },
+      { "key": "first_visit", "points": 15 },
+      { "key": "planned_stop", "points": 10 },
+      { "key": "on_time", "points": 5 }
+    ]
+  },
+  {
+    "name": "planned beach, 45 minutes late",
+    "category": "beach",
+    "isFirstVisit": false,
+    "isPlanned": true,
+    "plannedTime": "14:00",
+    "at": "2027-01-10T14:45:00",
+    "lines": [
+      { "key": "base", "points": 25 },
+      { "key": "planned_stop", "points": 10 }
+    ]
+  },
+  {
+    "name": "planned market without a time",
+    "category": "market",
+    "isFirstVisit": false,
+    "isPlanned": true,
+    "at": "2027-01-10T08:00:00",
+    "lines": [
+      { "key": "base", "points": 10 },
+      { "key": "planned_stop", "points": 10 }
+    ]
+  },
+  {
+    "name": "repeat visit to a shop",
+    "category": "shopping",
+    "isFirstVisit": false,
+    "isPlanned": false,
+    "at": "2027-01-10T18:00:00",
+    "lines": [{ "key": "base", "points": 5 }]
+  },
+  {
+    "name": "on time exactly 30 minutes early",
+    "category": "viewpoint",
+    "isFirstVisit": false,
+    "isPlanned": true,
+    "plannedTime": "17:30",
+    "at": "2027-01-10T17:00:00",
+    "lines": [
+      { "key": "base", "points": 25 },
+      { "key": "planned_stop", "points": 10 },
+      { "key": "on_time", "points": 5 }
+    ]
+  }
+]

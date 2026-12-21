@@ -2,7 +2,7 @@ export type { Balance, Transfer } from './domain/balances';
 export { stopCategory, type BudgetLine, type BudgetState, type BudgetSummary } from './domain/budget';
 export type { BudgetInput } from './data/money-repository';
 export { useBudget } from './hooks/use-budget';
-export { useMoneySync } from './hooks/use-money-sync';
+export { moneyCommands } from './data/api-money-repository';
 export { useSyncIssues, useSyncStatus } from './hooks/use-sync-issues';
 export { checkSplit, type SplitInput } from './domain/split';
 export { readReceipt, type ReceiptGuess } from './domain/receipt';

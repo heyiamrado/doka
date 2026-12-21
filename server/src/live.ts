@@ -8,7 +8,7 @@ import { auth } from './auth.js';
 import { env } from './env.js';
 import * as members from './services/members.js';
 
-export type Topic = 'trip' | 'members' | 'itinerary' | 'budget' | 'money';
+export type Topic = 'trip' | 'members' | 'itinerary' | 'budget' | 'money' | 'points';
 
 const tripId = z.uuid();
 

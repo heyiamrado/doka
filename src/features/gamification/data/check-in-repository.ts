@@ -8,6 +8,7 @@ export type CheckInInput = {
   lat: number;
   lng: number;
   at: string;
+  isMocked?: boolean;
 };
 
 export type CheckInRepository = {

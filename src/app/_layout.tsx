@@ -8,10 +8,10 @@ import { ShareIntentProvider } from 'expo-share-intent';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { useProfile, useSession, useSignOut } from '@/features/auth';
-import { useMoneySync } from '@/features/money';
 import { AppError } from '@/lib/app-error';
 import { queryClient } from '@/lib/query/client';
 import { useOpenShare } from '@/screens/share/use-open-share';
+import { useSync } from '@/screens/use-sync';
 import { TripSettingsButton } from '@/screens/trip-settings-button';
 import { Busy, Toaster, useTheme } from '@/ui';
 import { useApplyAppearance } from '@/lib/appearance';
@@ -51,7 +51,7 @@ function Navigator() {
   const isWaiting = isSignedIn && profile.isPending;
   const needsSetup = isSignedIn && !!profile.data && !profile.data.username;
   const { mutate: leave } = useSignOut();
-  useMoneySync(isSignedIn);
+  useSync(isSignedIn);
   const isExpired = profile.error instanceof AppError && profile.error.code === 'auth';
 
   useEffect(() => {

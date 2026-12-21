@@ -1,6 +1,7 @@
 import { Router } from 'express';
 
 import * as budgets from '../controllers/budgets.js';
+import * as checkIns from '../controllers/check-ins.js';
 import * as members from '../controllers/members.js';
 import * as money from '../controllers/money.js';
 import * as places from '../controllers/places.js';
@@ -11,6 +12,7 @@ import { announces } from '../middleware/announce.js';
 import { signedIn } from '../middleware/session.js';
 import { image } from '../middleware/upload.js';
 import { validate } from '../middleware/validate.js';
+import { checkInParams, newCheckIn } from '../schemas/check-ins.js';
 import { expenseParams, newSettlement, savedExpense, settlementParams } from '../schemas/money.js';
 import { dayParams, newStop, order, savedStop, stopChanges, stopParams } from '../schemas/stops.js';
 import {
@@ -75,6 +77,15 @@ tripRoutes.delete(
 
 const editors = member('owner', 'editor');
 
+tripRoutes.get('/:tripId/check-ins', member(), validate({ params: tripParams }), checkIns.index);
+tripRoutes.put(
+  '/:tripId/check-ins/:checkInId',
+  announces('points'),
+  announces('itinerary'),
+  member(),
+  validate({ params: checkInParams, body: newCheckIn }),
+  checkIns.create,
+);
 tripRoutes.get('/:tripId/expenses', member(), validate({ params: tripParams }), money.expenses);
 tripRoutes.put(
   '/:tripId/expenses/:expenseId',

@@ -215,11 +215,14 @@ Locally stored as `Record<sessionId, TrackPoint[]>`; in the backend one row per 
 | userId | string | | `user_id uuid` |
 | sessionId? | string | open recording day at check-in time; splits the route into legs | `session_id uuid null` |
 | stopId? | string | stop it matches: the one passed in, else the same place on the check-in's day; marks it `visit = arrived`. Set later when the user adds an unplanned check-in to the plan | `stop_id uuid null` |
-| placeId | string | | `place_id uuid` |
-| at | timestamp | route time while a walk is live, else now | `checked_in_at timestamptz` |
-| points | `{ key, points }[]` | breakdown; keys `base`, `first_visit`, `planned_stop`, `on_time` | rows in `points_ledger (check_in_id, rule_key, points)` |
+| placeId | string | | `place_id text` (no foreign key) |
+| at | timestamp | route time while a walk is live, else now | `at timestamptz` |
+| points | `{ key, points }[]` | breakdown; keys `base`, `first_visit`, `planned_stop`, `on_time`; with the API on, the server's are the real ones | `points jsonb` (written only by the server) |
+| isPending? | boolean | phone only: the phone's preview, waiting for the server | — |
+| — | — | server only: where the phone was | `lat`, `lng double precision` |
+| — | — | server only | `created_at timestamptz` |
 
-Status (`pending` / `verified` / `rejected`) is not stored yet: the local repository accepts or refuses at once with a reason (`too_far`, `duplicate`, `trip_not_active`, `no_position`). It comes with the outbox in CP14–CP15.
+Since CP15 step 1 (migration `0021_check_ins`): the phone checks the same rules and shows a pending preview; the outbox sends `checkin.create` with the trip's local time (`localAt`) and Android's mock flag; the server checks again and scores. Refused on the server → shows in Sync issues with the reason (`mocked_location`, `too_far`, `duplicate`, `trip_not_active`, `bad_time`); Discard removes the preview. There is no stored status column: a row exists only once the server accepted it.
 
 Lifetime points are not stored: points = sum of the user's check-in points. Badges and levels were removed (ADR-0012).
 
@@ -281,6 +284,8 @@ Legs are not stored: the app splits a session's track at its check-ins (`splitLe
 | walk (memory only) | `{ sessionId, live, total, isMoving }` | simulated walk; points flush to `tracks` every 10 |
 
 ## Change log
+
+- 2026-12-21 — CP15 step 1, no version bump: check-ins on the server (migration `0021_check_ins`, `points jsonb` instead of a `points_ledger` table). `CheckIn.isPending` (phone only). The GPS fix carries `isMocked` from Android (not stored). Outbox command `checkin.create`.
 
 - 2026-12-20 — CP14 step 5: receipt photos sync. Server `expenses.receipt_key` (migration `0019_receipts`); the API answers `receipt` as a signed link. Phone keeps its own local file; other phones get the link. Migration `0020_money_member_keys`: the four money → member foreign keys are `no action` instead of `restrict`, and deleting a trip clears its payments and expenses first (deleting a trip with expenses used to fail).
 

@@ -38,6 +38,7 @@ export type CheckIn = {
   placeId: string;
   at: string;
   points: PointsLine[];
+  isPending?: boolean;
 };
 
 export type Photo = Coordinate & {

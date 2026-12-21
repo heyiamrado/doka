@@ -138,10 +138,8 @@ export function useCheckIn(tripId: string) {
         lat: position.lat,
         lng: position.lng,
         at: isLive && position.at ? position.at : new Date().toISOString(),
+        isMocked: 'isMocked' in position ? position.isMocked : false,
       });
-    },
-    onSuccess: async (_, { stop }) => {
-      if (stop) await repositories.itinerary.updateStop(tripId, stop.id, { visit: 'arrived' });
     },
     onSettled: () =>
       Promise.all([

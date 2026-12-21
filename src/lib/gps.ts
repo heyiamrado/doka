@@ -5,7 +5,7 @@ import { create } from 'zustand';
 
 import { useLocationAccess, type Access } from './location-access';
 
-export type Fix = { lat: number; lng: number; at: string };
+export type Fix = { lat: number; lng: number; at: string; isMocked?: boolean };
 
 export const useGps = create<{ fix?: Fix; precise: number }>(() => ({ fix: undefined, precise: 0 }));
 
@@ -55,9 +55,14 @@ export function useGpsWatch() {
     if (access !== 'granted' || !isActive) return;
     let isLive = true;
     let subscription: Location.LocationSubscription | undefined;
-    Location.watchPositionAsync(isPrecise ? modes.precise : modes.saver, ({ coords, timestamp }) =>
+    Location.watchPositionAsync(isPrecise ? modes.precise : modes.saver, ({ coords, timestamp, mocked }) =>
       useGps.setState({
-        fix: { lat: coords.latitude, lng: coords.longitude, at: new Date(timestamp).toISOString() },
+        fix: {
+          lat: coords.latitude,
+          lng: coords.longitude,
+          at: new Date(timestamp).toISOString(),
+          isMocked: !!mocked,
+        },
       }),
     )
       .then((watch) => {

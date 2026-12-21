@@ -24,6 +24,10 @@
 - Photo EXIF, compression, storage and upload.
 - Check-in guard, points rules and fixtures, badges, leaderboard and level.
 
+## Status
+- Step 1 done (2026-12-21): **check-ins and points on the API**, server-scored (migration `0021_check_ins`, shared `points-cases.json`), mock locations refused, live topic `points` refreshes the leaderboard on other phones, outbox `checkin.create` with a pending preview on the phone. 157 API tests, 199 app tests.
+- Next: step 2 day recordings (sessions + track points), step 3 journey photos.
+
 ## Acceptance criteria
 - [ ] Airplane mode mid-walk → points and photos upload on reconnect, no duplicates.
 - [ ] Mock location on Android → `mocked_location`.

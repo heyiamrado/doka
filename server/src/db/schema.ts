@@ -10,6 +10,7 @@ import {
   geometry,
   index,
   integer,
+  jsonb,
   pgEnum,
   pgTable,
   primaryKey,
@@ -279,6 +280,31 @@ export const fxRate = pgTable(
   (table) => [
     primaryKey({ columns: [table.base, table.quote] }),
     check('fx_rates_rate_check', sql`${table.rate} > 0`),
+  ],
+);
+
+export const checkIn = pgTable(
+  'check_ins',
+  {
+    id: uuid('id').primaryKey(),
+    tripId: uuid('trip_id')
+      .notNull()
+      .references(() => trip.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    placeId: text('place_id').notNull(),
+    stopId: uuid('stop_id'),
+    sessionId: uuid('session_id'),
+    lat: doublePrecision('lat').notNull(),
+    lng: doublePrecision('lng').notNull(),
+    at: timestamp('at', { withTimezone: true }).notNull(),
+    points: jsonb('points').$type<{ key: string; points: number }[]>().notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index('check_ins_trip_at_idx').on(table.tripId, table.at),
+    index('check_ins_user_place_idx').on(table.userId, table.placeId, table.at),
   ],
 );
 
