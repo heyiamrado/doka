@@ -31,6 +31,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done
 
 ## Log
 
+- 2026-12-21 — App icon and logo changed to the Doka pin (symmetric flat blue pin with Doka's yellow horns and cut-out eyes, in the style of the owner's reference sheet); icon images, brand files and `LogoMark` regenerated (doc 07).
 - 2026-12-21 — App icon and logo: the Doka D (option K, flat blue D with Doka's horns, face and pin tail on sky `#EAF1FF`). New `icon`, Android adaptive foreground / background / monochrome, favicon and splash in `assets/images/`; logo files in `assets/brand/`; `LogoMark` redrawn. Needs a native rebuild to show on the phone (doc 07).
 
 - 2026-12-21 — CP16 step 4, part 2: API security review; fixed viewers seeing the invite code and recording days, removed members still hearing live updates, private places usable as stops, and smaller leaks. 172 API tests.
