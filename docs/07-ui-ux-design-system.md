@@ -480,6 +480,8 @@ Every list screen defines all three. Copy examples:
 - Not recording: "Start your day to draw your route on the map."
 - Location denied: explain why + "Open settings".
 
+When a screen breaks (since CP16, 2026-12-21): every route exports the shared `ErrorBoundary` (`src/screens/error-screen.tsx`), so only that screen is replaced: Doka `oops`, "Something went wrong", "This screen hit a problem. Your trips and plans are safe.", primary **Try again** (renders the screen again) and ghost **Go to my trips**. The error is sent to crash reports.
+
 ## Accessibility checklist
 
 - All money read as full phrase ("twelve dollars fifty, over budget").

@@ -36,7 +36,7 @@
 
 ## Monitoring
 
-- Sentry: crashes, JS errors, performance traces on screen loads; tag events with `tripId` (no PII).
+- Sentry (`@sentry/react-native`, `src/lib/crash.ts`, since CP16): on only when `EXPO_PUBLIC_SENTRY_DSN` is set (free Developer plan is enough). Crashes and every error a screen's error boundary catches. No PII: `sendDefaultPii` off, no user on events, no screenshots, console breadcrumbs dropped, query strings removed from URLs, invite codes hidden (`/invites/…`). No performance traces yet (`tracesSampleRate: 0`). The Sentry build plugin (source-map upload) is added with the release build in CP17; until then stack traces in release builds are minified.
 - API logs (pino JSON, one request id per request, secrets redacted); Postgres slow-query log.
 - App-level metric events: `expense_logged`, `check_in_verified`, `check_in_rejected{reason}`, `outbox_failed{type}`.
 

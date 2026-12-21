@@ -4,6 +4,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button, Doka, Text, space, useTheme } from '@/ui';
 
+export { ErrorBoundary } from '@/screens/error-screen';
+
 export default function WelcomeScreen() {
   const { colors } = useTheme();
   return (

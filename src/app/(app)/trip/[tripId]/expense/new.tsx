@@ -2,6 +2,8 @@ import { useLocalSearchParams } from 'expo-router';
 
 import { ExpenseSheet } from '@/screens/expense';
 
+export { ErrorBoundary } from '@/screens/error-screen';
+
 type Params = {
   tripId: string;
   expenseId?: string;

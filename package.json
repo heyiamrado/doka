@@ -11,6 +11,7 @@
     "@react-native-community/datetimepicker": "9.2.1",
     "@react-native-community/netinfo": "12.0.1",
     "@react-native-community/slider": "5.2.1",
+    "@sentry/react-native": "~8.28.1",
     "@shopify/flash-list": "~2.3.2",
     "@tanstack/react-query": "^5.108.7",
     "@turf/circle": "^7.5.1",
@@ -109,7 +110,7 @@
       "<rootDir>/jest.setup.ts"
     ],
     "transformIgnorePatterns": [
-      "/node_modules/(?!((jest-)?react-native|@react-native(-community)?)|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|@sentry/react-native|native-base|react-native-svg|fractional-indexing)"
+      "/node_modules/(?!((jest-)?react-native|@react-native(-community)?)|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|@sentry/.*|native-base|react-native-svg|fractional-indexing)"
     ]
   }
 }

@@ -9,6 +9,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { useProfile, useSession, useSignOut } from '@/features/auth';
 import { AppError } from '@/lib/app-error';
+import { startCrashReports } from '@/lib/crash';
 import { queryClient } from '@/lib/query/client';
 import { useOpenShare } from '@/screens/share/use-open-share';
 import { useSync } from '@/screens/use-sync';
@@ -18,6 +19,8 @@ import { useApplyAppearance } from '@/lib/appearance';
 import { useGpsWatch } from '@/lib/gps';
 import { useIsSaving } from '@/lib/query/use-is-saving';
 
+export { ErrorBoundary } from '@/screens/error-screen';
+
 const sheet = {
   presentation: 'formSheet' as const,
   headerShown: false,
@@ -26,6 +29,7 @@ const sheet = {
 };
 
 SplashScreen.preventAutoHideAsync();
+startCrashReports();
 
 export default function RootLayout() {
   return (
