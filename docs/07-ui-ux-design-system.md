@@ -399,6 +399,13 @@ Files in `assets/brand/` (SVG is the source; PNGs are 1024 / 2400 px exports; le
 - Keep clear space of half the symbol's width around the logo; the symbol alone works down to 24 px. Don't recolour the pin, stretch, or add effects.
 - Doka the mascot stays the app's friendly character in screens; the logo is for the brand (store, splash, website). The app icon is still the mascot until the owner picks.
 
+
+### App icon options (2026-12-21)
+Owner asked for a professional, symmetric icon with a pattern. Three options in `assets/brand/icon-options/` (1024 px SVG + PNG; `preview.png` shows each as a rounded square, small, and as an Android circle; everything sits inside the round safe zone):
+- **A · Ripple**: blue gradient, yellow pin with a white ring and blue centre, ripples spreading from the tip.
+- **B · Map grid**: blue gradient with a dot grid that fades in toward the edges, white pin with a yellow centre, a thin ring.
+- **C · Compass**: navy-to-blue, yellow four-point compass star over a faint second star, 72 ticks around, a small blue pin in the white centre.
+The app icon stays the mascot until the owner picks one.
 ## Mascot — Doka
 
 Doka is a chubby baby dragon and your travel buddy. Wings say adventure, the tail ends in a yellow map pin (every place you plan, check in at and pass through), and the yellow horns tie it to rewards. Big sparkly eyes, pink cheeks and one tiny fang keep it cute rather than scary. In the app Doka is the animated `<Doka pose size />` component (`src/ui/doka`), built from `react-native-svg` layers moved by Reanimated. The SVGs in `assets/mascot/` are the source artwork for the app icon and splash.
