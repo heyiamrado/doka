@@ -51,3 +51,21 @@ export const wrongCodeLimits = rateLimit({
   keyGenerator: (_req, res) => res.locals.userId,
   handler: tooMany('Too many wrong invite codes, try again in an hour'),
 });
+
+export const checkInLimits = rateLimit({
+  windowMs: 60 * 60_000,
+  limit: 30,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  keyGenerator: (_req, res) => res.locals.userId,
+  handler: tooMany('Too many check-ins, try again in an hour'),
+});
+
+export const uploadLimits = rateLimit({
+  windowMs: 60 * 60_000,
+  limit: 300,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  keyGenerator: (_req, res) => res.locals.userId,
+  handler: tooMany('Too many photos, try again in an hour'),
+});

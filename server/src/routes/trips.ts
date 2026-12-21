@@ -12,6 +12,7 @@ import * as trips from '../controllers/trips.js';
 import { member } from '../middleware/access.js';
 import { announces } from '../middleware/announce.js';
 import { signedIn } from '../middleware/session.js';
+import { checkInLimits, uploadLimits } from '../middleware/limits.js';
 import { image } from '../middleware/upload.js';
 import { validate } from '../middleware/validate.js';
 import { checkInParams, newCheckIn } from '../schemas/check-ins.js';
@@ -113,6 +114,7 @@ tripRoutes.put(
   announces('photos'),
   member(),
   validate({ params: photoParams }),
+  uploadLimits,
   image('photo'),
   photos.attach,
 );
@@ -129,6 +131,7 @@ tripRoutes.put(
   announces('points'),
   announces('itinerary'),
   member(),
+  checkInLimits,
   validate({ params: checkInParams, body: newCheckIn }),
   checkIns.create,
 );
@@ -152,6 +155,7 @@ tripRoutes.post(
   announces('money'),
   editors,
   validate({ params: expenseParams }),
+  uploadLimits,
   image('receipt'),
   money.attachReceipt,
 );

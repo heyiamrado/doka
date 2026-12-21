@@ -167,3 +167,25 @@ describe('check-ins', () => {
     ).toBe(409);
   });
 });
+
+describe('check-in limit', () => {
+  it('allows 30 check-in attempts an hour per person', async () => {
+    const { owner, trip, base } = await setup();
+    const send = () =>
+      api().put(`${base}/check-ins/${randomUUID()}`).set('Cookie', owner.cookie).send({ placeId: 'bad' });
+    for (let attempt = 0; attempt < 30; attempt += 1) expect((await send()).status).toBe(400);
+    const blocked = await send();
+    expect(blocked.status).toBe(429);
+    expect(blocked.body.code).toBe('rate_limited');
+    const mate = await signUp();
+    await joinTrip(mate.cookie, trip.inviteCode);
+    expect(
+      (
+        await api()
+          .put(`${base}/check-ins/${randomUUID()}`)
+          .set('Cookie', mate.cookie)
+          .send({ placeId: 'bad' })
+      ).status,
+    ).toBe(400);
+  });
+});

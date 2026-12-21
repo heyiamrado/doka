@@ -22,6 +22,10 @@
 ## Picked up from Phase A ([ADR-0007](../adr/0007-ui-first-phase-a.md))
 - Budget alert notifications with `expo-notifications`.
 
+## Status
+Owner's scope (2026-12-21): crashes and errors, server limits, database backups and indexes, accessibility / performance passes and an API security review.
+- Step 1 done (2026-12-21): per-account limits, 30 check-in attempts an hour and 300 image uploads an hour (429 `rate_limited`).
+
 ## Acceptance criteria
 - [ ] Definition of Done checklist (doc 09) holds for the whole app.
 - [ ] 5 Maestro flows green.

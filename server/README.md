@@ -83,7 +83,7 @@ Trip routes answer 404 to anyone who isn't a member (the trip's existence isn't 
 
 `/api/auth/*` is Better Auth's; its errors use Better Auth's shape `{ code, message }`. Everything under `/api/v1` uses `{ error, code }`.
 
-Sign-in and sign-up are limited to 10 attempts per IP per 15 minutes; all of `/api` to 300 requests per minute.
+Sign-in and sign-up are limited to 10 attempts per IP per 15 minutes; all of `/api` to 300 requests per minute. Per account: 30 check-in attempts an hour (also counting refused ones) and 300 image uploads an hour (journey photos, receipts and avatars together); past either the API answers 429 `rate_limited`. Invite codes: 60 tries per IP per 10 minutes and 10 wrong codes per account an hour; places: 150 requests per account per 10 minutes.
 
 ## Place details stored
 
