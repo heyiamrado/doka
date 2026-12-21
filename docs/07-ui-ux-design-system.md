@@ -425,6 +425,11 @@ Pin-in-the-middle versions (owner: "location middle creative with eye"), same Do
 - **M · Pin eyes**: both eyes are yellow map pins with navy pupils.
 - **N · One pin eye**: one big yellow pin in the middle whose round head is Doka's eye.
 - **O · Pin face**: a big white pin fills the bowl and Doka's face sits inside it; the tail ends in a yellow dot.
+
+Symmetric versions (owner: "not symmetric, I want creative symmetric"): the letter and side tail are dropped so the mark mirrors left to right; Doka himself is the shape, flat, in the K colours on sky; `sym-preview.png`:
+- **P · Doka is the pin**: Doka's body is a map pin — horns and spikes on top, wings on both sides, face in the round head, a yellow pin dot on his belly.
+- **Q · Pin eye**: the same pin body with one big centred eye in a yellow ring (the pin's hole).
+- **R · Pin eyes**: a round Doka head with wings and horns; both eyes are yellow map pins.
 - **L · Doka D on navy**: navy background, yellow horns and pin.
 ## Mascot — Doka
 
