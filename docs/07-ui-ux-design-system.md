@@ -420,6 +420,11 @@ D-mark versions (owner: likes the D logo but it looked AI-made): flat colours on
 Doka D versions (owner: "not too clean? should have our mascot also?"): the D becomes Doka — flat, same grid letter, with Doka's short rounded horns and spikes on top, his eyes, cheeks and smile inside the bowl, and his tail curling out of the D into the map pin, like the mascot. Optically centred (shifted left to balance the tail). `dokad-preview.png`:
 - **J · Doka D on yellow**: blue Doka D, white horns and white pin.
 - **K · Doka D on sky**: pale blue background, yellow horns and pin. **Chosen** — now the app icon and logo.
+
+Pin-in-the-middle versions (owner: "location middle creative with eye"), same Doka D on sky, the map pin moved from the tail into the face; `eyes-preview.png`:
+- **M · Pin eyes**: both eyes are yellow map pins with navy pupils.
+- **N · One pin eye**: one big yellow pin in the middle whose round head is Doka's eye.
+- **O · Pin face**: a big white pin fills the bowl and Doka's face sits inside it; the tail ends in a yellow dot.
 - **L · Doka D on navy**: navy background, yellow horns and pin.
 ## Mascot — Doka
 
