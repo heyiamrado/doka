@@ -31,6 +31,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done
 
 ## Log
 
+- 2026-12-21 — Icon work parked (owner: "not good at all, let's move on"): app icon, logo files and `LogoMark` restored to the mascot icon and D-with-pin mark; every option kept in `assets/brand/icon-options/` (doc 07).
 - 2026-12-21 — Doka pin reworked (owner: "it is like an alien"): round sparkly eyes, cheeks, smile, wings and attached horns; icon images, brand files and `LogoMark` regenerated (doc 07).
 - 2026-12-21 — App icon and logo changed to the Doka pin (symmetric flat blue pin with Doka's yellow horns and cut-out eyes, in the style of the owner's reference sheet); icon images, brand files and `LogoMark` regenerated (doc 07).
 - 2026-12-21 — App icon and logo: the Doka D (option K, flat blue D with Doka's horns, face and pin tail on sky `#EAF1FF`). New `icon`, Android adaptive foreground / background / monochrome, favicon and splash in `assets/images/`; logo files in `assets/brand/`; `LogoMark` redrawn. Needs a native rebuild to show on the phone (doc 07).
