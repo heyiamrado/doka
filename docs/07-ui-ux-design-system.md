@@ -422,6 +422,8 @@ Doka D versions (owner: "not too clean? should have our mascot also?"): the D be
 - **L · Doka D on navy**: navy background, yellow horns and pin.
 
 Later the same day (2026-12-21) the owner also saw: M–O, the pin moved into the face (`eyes-preview.png`); P–R, symmetric Doka-pin shapes (`sym-preview.png`); and a flat geometric Doka pin with a wordmark, after a reference sheet of geometric logos (tried as the icon, then a cuter version with wings and a face). The owner rejected all of them ("not good at all"), so the app icon, logo files and `LogoMark` went back to the mascot icon and the D-with-pin mark. **The icon is still open**; pick it up again later.
+
+D with Doka inside (owner's reference: a solid D with a dog's head in negative space): a solid one-colour D with baby Doka's head in profile cut out of it — chubby round head, short snout, a horn curving back, small spikes down the neck, a sparkly eye and a little smile — his neck leaving through the bottom of the D while the stem and the bottom stay solid. `dd-sky.svg` (blue on sky), `dd-yellow.svg` (navy on yellow), `dd-blue.svg` (white on blue); `dd-preview.png`.
 ## Mascot — Doka
 
 Doka is a chubby baby dragon and your travel buddy. Wings say adventure, the tail ends in a yellow map pin (every place you plan, check in at and pass through), and the yellow horns tie it to rewards. Big sparkly eyes, pink cheeks and one tiny fang keep it cute rather than scary. In the app Doka is the animated `<Doka pose size />` component (`src/ui/doka`), built from `react-native-svg` layers moved by Reanimated. The SVGs in `assets/mascot/` are the source artwork for the app icon and splash.
