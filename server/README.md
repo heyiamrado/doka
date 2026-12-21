@@ -47,6 +47,11 @@ Tests run against the `doka_test` database (migrated and emptied before each run
 | PUT | `/api/v1/trips/:tripId/sessions/:sessionId` | member | `{ dayId, status, startedAt, endedAt? }` → the recording; saving again updates it; 422 `unknown_day`, 409 `id_taken` (someone else's id) |
 | GET | `/api/v1/trips/:tripId/sessions/:sessionId/points` | member, owner of the recording | the track, oldest first; up to 20 000 points; 404 for others |
 | POST | `/api/v1/trips/:tripId/sessions/:sessionId/points` | member, owner of the recording | `{ points: [{ lat, lng, at, gap? }] }` (1–500) → 204; a point at the same `at` is ignored |
+| GET | `/api/v1/trips/:tripId/photos` | member | the trip's photos with a file, oldest first, `uri` a 1-hour private link; up to 1000 |
+| PUT | `/api/v1/trips/:tripId/photos/:photoId` | member (viewers too); only the person who added it changes it | `{ sessionId?, stopId?, lat, lng, takenAt, width, height, caption? (≤140), isPublic }` → the photo (`uri` null until the file arrives); place filled from the stop; 409 `id_taken` |
+| PUT | `/api/v1/trips/:tripId/photos/:photoId/file` | the person who added it | multipart `photo` (≤8 MB) → stored as WebP ≤2048 px, replaces the old file; 404 before the photo is saved, 415 not an image |
+| DELETE | `/api/v1/trips/:tripId/photos/:photoId` | the person who added it | 204, also when already gone; removes the file |
+| GET | `/api/v1/places/:placeId/photos` | signed in | public photos at the place, newest first, up to 60, with `name` |
 | GET | `/api/v1/trips/:tripId/check-ins` | member | everyone's check-ins with server points, oldest first; up to 2000 |
 | PUT | `/api/v1/trips/:tripId/check-ins/:checkInId` | member (viewers too) | `{ placeId, stopId?, sessionId?, lat, lng, at, localAt, isMocked }` → the check-in with `points`; scored by the server (`src/points.ts`); marks the matching stop arrived; same id again returns it; 422 `mocked_location` / `too_far` / `duplicate` / `trip_not_active` / `bad_time`, 404 unknown place; announces `points` and `itinerary` |
 | GET | `/api/v1/trips/:tripId/expenses` | member | newest first, each with its `shares`; up to 1000 |

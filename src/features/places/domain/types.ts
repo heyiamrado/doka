@@ -7,6 +7,6 @@ export type Star = {
   at: string;
 };
 
-export type Moment = Photo & {
+export type Moment = Omit<Photo, 'tripId' | 'sessionId' | 'stopId'> & {
   name: string;
 };

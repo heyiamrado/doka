@@ -27,7 +27,8 @@
 ## Status
 - Step 1 done (2026-12-21): **check-ins and points on the API**, server-scored (migration `0021_check_ins`, shared `points-cases.json`), mock locations refused, live topic `points` refreshes the leaderboard on other phones, outbox `checkin.create` with a pending preview on the phone. 157 API tests, 199 app tests.
 - Step 2 done (2026-12-21): **day recordings and tracks on the API** (migration `0022_day_sessions`), private to their owner, sent through the outbox in order (start → point batches → pause / end); legs are cut on the phone from the track and check-ins. 160 API tests, 201 app tests.
-- Next: step 3 journey photos.
+- Step 3 done (2026-12-21): **journey photos on the API** (migration `0023_photos`): private WebP copies in S3, uploaded through the outbox (save → file → edits), Undo-safe delete, trip members see the trip's photos, public ones on the place page, live topic `photos`. 165 API tests, 205 app tests.
+- Next: phone check of all three steps.
 
 ## Acceptance criteria
 - [ ] Airplane mode mid-walk → points and photos upload on reconnect, no duplicates.

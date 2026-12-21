@@ -234,13 +234,16 @@ Lifetime points are not stored: points = sum of the user's check-in points. Badg
 | userId | string | who added it | `user_id uuid` |
 | sessionId? | string | set when pinned on a recorded day | `session_id uuid null` |
 | stopId? | string | set when shared as a stop moment on the Plan tab | `stop_id uuid null` |
-| lat / lng | number | walk point (journey) or the stop's place (moment); EXIF from CP15 | `location geography(Point)` |
+| lat / lng | number | walk point (journey) or the stop's place (moment) | `lat`, `lng double precision` |
 | takenAt | timestamp | route time of the point for journey photos, so it falls in the right leg | `taken_at timestamptz` |
-| uri | string | local file URI now | `storage_path text` |
-| width / height | number | pixels, for the viewer's aspect ratio | `width int`, `height int` |
+| uri | string | the local file until it is uploaded; from the API a private link that lasts 1 hour | `file text` (S3 key of a WebP copy, at most 2048 px; null until the file arrives, and the API lists only photos with a file) |
+| width / height | number | pixels, for the viewer's aspect ratio; the server replaces them with the stored copy's size | `width int`, `height int` |
 | caption? | string | up to 140 chars | `caption text` |
-| placeId? | string | the stop's place, filled from `stopId` when the moment is added or shared | `place_id uuid null` |
+| placeId? | string | the stop's place, filled from `stopId` (the server looks it up) | `place_id text null` |
 | isPublic? | boolean | moment shared on the place page for every traveler (owner toggles Public / Only trip in the viewer) | `is_public boolean default false` |
+| — | — | server only | `created_at`, `updated_at timestamptz` |
+
+Since CP15 step 3 (migration `0023_photos`): adding a photo queues `photo.save` (key `new:<id>`, never replaced) then `photo.file` (the upload); caption / Public edits queue `photo.save` with key `<id>` after them. Deleting a photo that never reached the server just drops its commands; deleting a sent one queues `photo.delete` 6 seconds later so **Undo** (4-second toast) cancels it. Trip members see every trip photo; only the person who added a photo can change or delete it; public ones show on the place page (`GET /api/v1/places/:placeId/photos`, newest first, up to 60, with the traveler's name). Deleting the trip deletes the files.
 
 ### stars (`Star`, places)
 | Field | Type | Notes | DB column |
@@ -284,6 +287,8 @@ Legs are not stored: the app splits a session's track at its check-ins (`splitLe
 | walk (memory only) | `{ sessionId, live, total, isMoving }` | simulated walk; points flush to `tracks` every 10 |
 
 ## Change log
+
+- 2026-12-21 — CP15 step 3, no version bump: journey photos on the server (migration `0023_photos`, files in S3 as WebP), `Moment` no longer carries `tripId` / `sessionId` / `stopId`. Outbox commands `photo.save`, `photo.file`, `photo.delete`.
 
 - 2026-12-21 — Trip status also completes by date: a planning or active trip shows as completed once its end date has passed; changing the dates of a completed trip reopens it. No schema change.
 

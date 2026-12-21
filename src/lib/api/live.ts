@@ -5,7 +5,7 @@ import { env } from '@/lib/env';
 
 import { authClient } from './client';
 
-export type Topic = 'trip' | 'members' | 'itinerary' | 'budget' | 'money' | 'points';
+export type Topic = 'trip' | 'members' | 'itinerary' | 'budget' | 'money' | 'points' | 'photos';
 
 type Change = { tripId: string; topic: Topic };
 

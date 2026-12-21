@@ -69,3 +69,53 @@ describe('apiJourney', () => {
     expect(mockRequest).toHaveBeenLastCalledWith('/api/v1/trips/trip-kampot/sessions/remote-day/points');
   });
 });
+
+const photoInput = {
+  lat: 10.61,
+  lng: 104.18,
+  takenAt: point(5).at,
+  uri: 'file:///photo.jpg',
+  width: 4000,
+  height: 3000,
+};
+
+describe('apiJourney photos', () => {
+  beforeEach(() => {
+    resetToSeed();
+    mockRequest.mockReset();
+    outbox.setState({ commands: [] });
+  });
+
+  it('saves the photo, then uploads the file, then sends later edits', async () => {
+    const [photo] = await apiJourney.addPhotos('trip-kampot', 'user-jane', [photoInput]);
+    await apiJourney.updatePhoto(photo?.id ?? '', { caption: 'Sunset', isPublic: true });
+    expect(outbox.getState().commands.map((item) => [item.type, item.key])).toEqual([
+      ['photo.save', `new:${photo?.id}`],
+      ['photo.file', `${photo?.id}:file`],
+      ['photo.save', photo?.id],
+    ]);
+    expect(outbox.getState().commands[2]?.body).toMatchObject({ caption: 'Sunset', isPublic: true });
+  });
+
+  it('drops a photo that never reached the server, and waits before deleting a sent one so Undo works', async () => {
+    const [unsent] = await apiJourney.addPhotos('trip-kampot', 'user-jane', [photoInput]);
+    await apiJourney.removePhoto(unsent?.id ?? '');
+    expect(outbox.getState().commands).toEqual([]);
+    const sent = Object.values(db.getState().photos).find((item) => item.tripId === 'trip-kampot');
+    if (!sent) throw new Error('seed has no photo');
+    const removed = await apiJourney.removePhoto(sent.id);
+    const [command] = outbox.getState().commands;
+    expect(command).toMatchObject({ type: 'photo.delete', key: sent.id });
+    expect(command?.nextAt).toBeGreaterThan(Date.now() + 4000);
+    await apiJourney.restorePhoto(removed);
+    expect(outbox.getState().commands).toEqual([]);
+    expect(db.getState().photos[sent.id]).toBeDefined();
+  });
+
+  it('keeps photos still waiting when the server list doesn’t have them', async () => {
+    const [photo] = await apiJourney.addPhotos('trip-kampot', 'user-jane', [photoInput]);
+    mockRequest.mockResolvedValue([]);
+    const listed = await apiJourney.photos('trip-kampot');
+    expect(listed.map((item) => item.id)).toEqual([photo?.id]);
+  });
+});

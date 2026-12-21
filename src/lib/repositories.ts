@@ -14,6 +14,7 @@ import { localDestinations } from '@/features/planning/data/local-destination-re
 import { apiItinerary } from '@/features/planning/data/api-itinerary-repository';
 import { localItinerary } from '@/features/planning/data/local-itinerary-repository';
 import { localTrips } from '@/features/planning/data/local-trip-repository';
+import { apiPlaces } from '@/features/places/data/api-place-repository';
 import { localPlaces } from '@/features/places/data/local-place-repository';
 import { hasApi } from '@/lib/env';
 import { resetToSeed } from '@/lib/local-db';
@@ -27,6 +28,6 @@ export const repositories = {
   money: hasApi() ? apiMoney : localMoney,
   journey: hasApi() ? apiJourney : localJourney,
   checkIns: hasApi() ? apiCheckIns : localCheckIns,
-  places: localPlaces,
+  places: hasApi() ? apiPlaces : localPlaces,
   demo: { reset: async () => resetToSeed() },
 };

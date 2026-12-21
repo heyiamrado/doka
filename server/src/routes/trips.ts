@@ -4,6 +4,7 @@ import * as budgets from '../controllers/budgets.js';
 import * as checkIns from '../controllers/check-ins.js';
 import * as members from '../controllers/members.js';
 import * as money from '../controllers/money.js';
+import * as photos from '../controllers/photos.js';
 import * as places from '../controllers/places.js';
 import * as sessions from '../controllers/sessions.js';
 import * as stops from '../controllers/stops.js';
@@ -14,6 +15,7 @@ import { signedIn } from '../middleware/session.js';
 import { image } from '../middleware/upload.js';
 import { validate } from '../middleware/validate.js';
 import { checkInParams, newCheckIn } from '../schemas/check-ins.js';
+import { photoParams, savedPhoto } from '../schemas/photos.js';
 import { newPoints, savedSession, sessionParams } from '../schemas/sessions.js';
 import { expenseParams, newSettlement, savedExpense, settlementParams } from '../schemas/money.js';
 import { dayParams, newStop, order, savedStop, stopChanges, stopParams } from '../schemas/stops.js';
@@ -97,6 +99,29 @@ tripRoutes.post(
   member(),
   validate({ params: sessionParams, body: newPoints }),
   sessions.append,
+);
+tripRoutes.get('/:tripId/photos', member(), validate({ params: tripParams }), photos.index);
+tripRoutes.put(
+  '/:tripId/photos/:photoId',
+  announces('photos'),
+  member(),
+  validate({ params: photoParams, body: savedPhoto }),
+  photos.save,
+);
+tripRoutes.put(
+  '/:tripId/photos/:photoId/file',
+  announces('photos'),
+  member(),
+  validate({ params: photoParams }),
+  image('photo'),
+  photos.attach,
+);
+tripRoutes.delete(
+  '/:tripId/photos/:photoId',
+  announces('photos'),
+  member(),
+  validate({ params: photoParams }),
+  photos.remove,
 );
 tripRoutes.get('/:tripId/check-ins', member(), validate({ params: tripParams }), checkIns.index);
 tripRoutes.put(

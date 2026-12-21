@@ -7,6 +7,7 @@ import { db } from '../db/client.js';
 import { day, inviteCode, stop, trip, tripMember } from '../db/schema.js';
 import { AppError, notFound } from '../errors.js';
 import { remove as removeFile } from '../storage.js';
+import { filesOf } from './photos.js';
 import { clearMoney, receiptsOf } from './money.js';
 import { dateMessage, fits, type NewTrip, type TripChanges } from '../schemas/trips.js';
 
@@ -144,10 +145,10 @@ export async function newInviteCode(id: string) {
 }
 
 export async function remove(id: string) {
-  const receipts = await receiptsOf(id);
+  const files = [...(await receiptsOf(id)), ...(await filesOf(id))];
   await db.transaction(async (tx) => {
     await clearMoney(tx, id);
     await tx.delete(trip).where(eq(trip.id, id));
   });
-  await Promise.all(receipts.map((key) => removeFile(key)));
+  await Promise.all(files.map((key) => removeFile(key)));
 }

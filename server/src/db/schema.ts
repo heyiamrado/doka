@@ -446,3 +446,34 @@ export const placesUsage = pgTable(
   },
   (table) => [primaryKey({ columns: [table.day, table.kind] })],
 );
+
+export const photo = pgTable(
+  'photos',
+  {
+    id: uuid('id').primaryKey(),
+    tripId: uuid('trip_id')
+      .notNull()
+      .references(() => trip.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    sessionId: uuid('session_id'),
+    stopId: uuid('stop_id'),
+    placeId: text('place_id'),
+    lat: doublePrecision('lat').notNull(),
+    lng: doublePrecision('lng').notNull(),
+    takenAt: timestamp('taken_at', { withTimezone: true }).notNull(),
+    width: integer('width').notNull(),
+    height: integer('height').notNull(),
+    caption: text('caption'),
+    isPublic: boolean('is_public').notNull().default(false),
+    file: text('file'),
+    ...timestamps,
+  },
+  (table) => [
+    index('photos_trip_taken_idx').on(table.tripId, table.takenAt),
+    index('photos_public_place_idx')
+      .on(table.placeId, table.takenAt)
+      .where(sql`${table.isPublic}`),
+  ],
+);
