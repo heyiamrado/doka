@@ -405,7 +405,11 @@ Owner asked for a professional, symmetric icon with a pattern. Three options in 
 - **A · Ripple**: blue gradient, yellow pin with a white ring and blue centre, ripples spreading from the tip.
 - **B · Map grid**: blue gradient with a dot grid that fades in toward the edges, white pin with a yellow centre, a thin ring.
 - **C · Compass**: navy-to-blue, yellow four-point compass star over a faint second star, 72 ticks around, a small blue pin in the white centre.
-The app icon stays the mascot until the owner picks one.
+Doka versions (owner asked "should look like Doka?"), a symmetric close-up of the mascot's face: round blue head, short rounded yellow horns, soft wings, the yellow pin on his belly; `doka-preview.png`:
+- **D · Doka sky**: pale blue with a faint dot grid.
+- **E · Doka sun**: warm yellow with soft white rings.
+- **F · Doka night**: navy with dots and faint gold rings.
+The app icon stays the full-body mascot until the owner picks one.
 ## Mascot — Doka
 
 Doka is a chubby baby dragon and your travel buddy. Wings say adventure, the tail ends in a yellow map pin (every place you plan, check in at and pass through), and the yellow horns tie it to rewards. Big sparkly eyes, pink cheeks and one tiny fang keep it cute rather than scary. In the app Doka is the animated `<Doka pose size />` component (`src/ui/doka`), built from `react-native-svg` layers moved by Reanimated. The SVGs in `assets/mascot/` are the source artwork for the app icon and splash.
