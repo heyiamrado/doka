@@ -169,6 +169,13 @@
       "when": 1797826911227,
       "tag": "0023_photos",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1797828236885,
+      "tag": "0024_foreign_key_indexes",
+      "breakpoints": true
     }
   ]
 }

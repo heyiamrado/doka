@@ -26,6 +26,7 @@
 Owner's scope (2026-12-21): crashes and errors, server limits, database backups and indexes, accessibility / performance passes and an API security review.
 - Step 1 done (2026-12-21): per-account limits, 30 check-in attempts an hour and 300 image uploads an hour (429 `rate_limited`).
 - Step 2 done (2026-12-21): crash reports (Sentry, off without `EXPO_PUBLIC_SENTRY_DSN`, no PII) and a friendly error screen on every route (Try again / Go to my trips) instead of one error taking down the app.
+- Step 3 done (2026-12-21): nightly database backups (`server/scripts/backup.sh`: checked dump, 14 days kept, optional off-server S3 copy; restore tested with identical row counts) and indexes on every foreign key that lacked one (migration `0024`).
 
 ## Acceptance criteria
 - [ ] Definition of Done checklist (doc 09) holds for the whole app.

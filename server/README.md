@@ -176,4 +176,23 @@ Jobs, from the host's crontab (same image and env file):
 
 The import runs Mondays at 03:00 (Geofabrik updates daily); clean-up runs daily at 03:30. Run the import once by hand after the first deploy.
 
+### Backups
+
+`scripts/backup.sh` (copy it to the VPS, e.g. `/opt/doka/backup.sh`) runs from the host's crontab every night:
+
+```sh
+15 2 * * * /opt/doka/backup.sh /etc/doka/backup.env >> /var/log/doka-backup.log 2>&1
+```
+
+It dumps the database with `pg_dump --format=custom` (the `postgis/postgis:17-3.5` image, same major version as the server), checks the dump reads back (`pg_restore --list`) before keeping it, stores it in `/var/backups/doka/doka-<UTC time>.dump`, and deletes dumps older than 14 days (`BACKUP_DIR`, `BACKUP_DAYS` change both). `/etc/doka/backup.env` (root only, never in git) holds `DATABASE_URL`, and for an off-server copy `BACKUP_S3_BUCKET`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_DEFAULT_REGION` and, for a non-AWS store, `BACKUP_S3_ENDPOINT`. Use a different bucket (ideally a different provider) from the photos bucket, with object versioning or a retention rule. Photos and receipts live in S3 and are not in the dump.
+
+Restore (into an empty database, then point the API at it):
+
+```sh
+docker run --rm --env-file /etc/doka/backup.env -v /var/backups/doka:/backups:ro postgis/postgis:17-3.5 \
+  sh -c 'pg_restore --no-owner --exit-on-error -d "$RESTORE_URL" /backups/doka-2026-12-21T0215.dump'
+```
+
+`RESTORE_URL` is the new empty database (add it to the env file for the restore only). Tested 2026-12-21: a dump of the dev database restored with identical row counts.
+
 Put a TLS reverse proxy (Caddy or nginx) in front; the API trusts one proxy hop for client IPs. `api.env` holds `NODE_ENV=production`, `DATABASE_URL`, `AUTH_SECRET`, `AUTH_URL`, `CORS_ORIGINS`, `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY`, `S3_SECRET_KEY` (a private bucket on any S3-compatible store) and lives only on the VPS.

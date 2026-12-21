@@ -288,6 +288,8 @@ Legs are not stored: the app splits a session's track at its check-ins (`splitLe
 
 ## Change log
 
+- 2026-12-21 — CP16: migration `0024_foreign_key_indexes` (indexes only, no field changes).
+
 - 2026-12-21 — CP15 step 3, no version bump: journey photos on the server (migration `0023_photos`, files in S3 as WebP), `Moment` no longer carries `tripId` / `sessionId` / `stopId`. Outbox commands `photo.save`, `photo.file`, `photo.delete`.
 
 - 2026-12-21 — Trip status also completes by date: a planning or active trip shows as completed once its end date has passed; changing the dates of a completed trip reopens it. No schema change.

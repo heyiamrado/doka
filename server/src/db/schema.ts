@@ -123,6 +123,7 @@ export const trip = pgTable(
     ...timestamps,
   },
   (table) => [
+    index('trips_created_by_idx').on(table.createdBy),
     check('trips_dates_check', sql`${table.endDate} >= ${table.startDate}`),
     check('trips_budget_check', sql`${table.budget} >= 0`),
   ],
@@ -218,6 +219,8 @@ export const expense = pgTable(
   },
   (table) => [
     index('expenses_trip_spent_idx').on(table.tripId, table.spentAt),
+    index('expenses_paid_by_idx').on(table.paidBy),
+    index('expenses_created_by_idx').on(table.createdBy),
     check(
       'expenses_amounts_check',
       sql`${table.amount} > 0 and ${table.baseAmount} >= 0 and ${table.rate} > 0`,
@@ -264,6 +267,9 @@ export const settlement = pgTable(
   },
   (table) => [
     index('settlements_trip_idx').on(table.tripId, table.settledAt),
+    index('settlements_from_idx').on(table.from),
+    index('settlements_to_idx').on(table.to),
+    index('settlements_created_by_idx').on(table.createdBy),
     check('settlements_check', sql`${table.amount} > 0 and ${table.from} <> ${table.to}`),
   ],
 );
@@ -302,7 +308,11 @@ export const daySession = pgTable(
     startedAt: timestamp('started_at', { withTimezone: true }).notNull(),
     endedAt: timestamp('ended_at', { withTimezone: true }),
   },
-  (table) => [index('day_sessions_trip_user_idx').on(table.tripId, table.userId)],
+  (table) => [
+    index('day_sessions_trip_user_idx').on(table.tripId, table.userId),
+    index('day_sessions_user_idx').on(table.userId),
+    index('day_sessions_day_idx').on(table.dayId),
+  ],
 );
 
 export const trackPoint = pgTable(
@@ -434,7 +444,10 @@ export const placeReport = pgTable(
     reason: reportReason('reason').notNull(),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
-  (table) => [primaryKey({ columns: [table.placeId, table.userId] })],
+  (table) => [
+    primaryKey({ columns: [table.placeId, table.userId] }),
+    index('place_reports_user_idx').on(table.userId),
+  ],
 );
 
 export const placesUsage = pgTable(
@@ -472,6 +485,7 @@ export const photo = pgTable(
   },
   (table) => [
     index('photos_trip_taken_idx').on(table.tripId, table.takenAt),
+    index('photos_user_idx').on(table.userId),
     index('photos_public_place_idx')
       .on(table.placeId, table.takenAt)
       .where(sql`${table.isPublic}`),

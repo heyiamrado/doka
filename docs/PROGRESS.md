@@ -24,12 +24,14 @@ Order is **frontend first**, and Phase A is **UI/UX only** on demo data. See [AD
 | 13 | [Planning sync](./checkpoints/CP13-planning-sync.md) | B | ✅ | Done 2026-12-20 (trips, members, itinerary, live updates, places, OpenStreetMap, budgets) |
 | 14 | [Offline outbox & finance sync](./checkpoints/CP14-offline-outbox-and-finance-sync.md) | B | ✅ | Done 2026-12-21 (money on the API, outbox, sync status, live rates, receipts) |
 | 15 | [Journey & gamification sync](./checkpoints/CP15-journey-and-gamification-sync.md) | B | 🟨 | Steps 1–3 (check-ins, day recordings, photos) done 2026-12-21; phone check next |
-| 16 | [Hardening](./checkpoints/CP16-hardening.md) | C | 🟨 | Steps 1–2 (limits, crash reports and error screens) done 2026-12-21 |
+| 16 | [Hardening](./checkpoints/CP16-hardening.md) | C | 🟨 | Steps 1–3 (limits, crash reports and error screens, backups and indexes) done 2026-12-21 |
 | 17 | [Dev build, background location & release](./checkpoints/CP17-dev-build-background-and-release.md) | C | ⬜ | |
 
 Legend: ⬜ not started · 🟨 in progress · ✅ done
 
 ## Log
+
+- 2026-12-21 — CP16 step 3: nightly database backups with a tested restore; indexes added for the foreign keys that had none. 166 API tests.
 
 - 2026-12-21 — CP16 step 2: error screen on every screen (Try again), crash reports through Sentry when a key is set. 206 app tests.
 

@@ -31,7 +31,7 @@
 - The VPS never clones the repo. It runs the Docker image built from `server/` (multi-stage: compiled JS, production packages, `drizzle/` migrations; runs as the non-root `node` user; `.dockerignore` drops tests, `.env*`, logs). Mobile app code is outside the build context, so it can't end up on the server.
 - Release: build the image (locally or GitHub Actions → private GHCR), `docker run … node dist/db/migrate.js`, then restart the API container. Steps in `server/README.md`.
 - TLS and the public port come from a reverse proxy (Caddy or nginx); the API listens on `127.0.0.1:4000` and trusts one proxy hop.
-- Postgres with PostGIS: managed (Singapore region) or a container with a volume and daily backups; never exposed publicly.
+- Postgres with PostGIS: managed (Singapore region) or a container with a volume and daily backups; never exposed publicly. Backups (CP16): `server/scripts/backup.sh` nightly from cron, 14 days on the VPS plus an optional copy to a separate S3 bucket; restore steps and the tested restore are in `server/README.md` → Backups. Check a restore every few months.
 - Health: `/health` for liveness, `/health/ready` for readiness. SIGTERM drains requests and closes the pool within 10 s.
 
 ## Monitoring
