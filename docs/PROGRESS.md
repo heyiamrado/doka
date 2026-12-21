@@ -31,6 +31,8 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done
 
 ## Log
 
+- 2026-12-21 — Map: lighter, cleaner light style (white roads, yellow/orange main roads, light blue water, green parks), built by `npm run map:styles` (owner request).
+
 - 2026-12-21 — CP14 done: owner checked on the phone; 3 expenses reached the server once each, no duplicates. Next: CP15 (journey and gamification sync).
 
 - 2026-12-20 — CP14 step 5: receipt photos sync (outbox upload, private bucket, migration `0019`); fixed deleting a trip with expenses (migration `0020`). Code for CP14 done; on-phone checks open. 147 API tests, 190 app tests.
