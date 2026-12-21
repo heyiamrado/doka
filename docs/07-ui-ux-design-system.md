@@ -382,6 +382,23 @@ Soft and round, Zenly-like: generous radii, pill buttons, chunky bottom sheets, 
 
 One screen with two modes (`src/screens/auth`). Soft blue background, Doka (140) sitting on the edge of a white sheet that holds the form. The "Create an account" / "Sign in" link swaps the form in place; only Doka animates: Doka runs off-screen with the backpack (left toward register, right toward sign in), the form swaps while Doka is away, Doka runs back in from the other side and pops into `hello` (sign in) or `explore` (register); `shy` while typing a password. Reduce Motion skips the run. After credentials are accepted a full-screen **Preparing** moment shows Doka running in place with the backpack over a moving dashed path and stepping captions ("Packing the backpack…", "Unfolding the map…", "Counting the coins…", "Ready to go!") while the profile and trips are prefetched (minimum 1.6 s), then the app opens. Unexpected errors show a friendly message instead of the raw error. Back returns to welcome even when there is no history; the auth gate redirects signed-out users to `/welcome`. Fields have a leading icon, show/hide password, inline errors and hints; server errors show in a banner above the button.
 
+## Logo (2026-12-21)
+
+Files in `assets/brand/` (SVG is the source; PNGs are 1024 / 2400 px exports; letters are outlined shapes, so no font is needed to show them):
+
+| File | Use |
+|---|---|
+| `dokatrip-logo.svg` | main logo on light backgrounds: symbol + “Doka” navy `#0E1A3B` + “Trip” blue `#2A5CF2` |
+| `dokatrip-logo-white.svg` | on blue or photos: white symbol and wordmark, yellow pin |
+| `dokatrip-mark.svg` | symbol alone (avatars, favicon, small spaces) |
+| `dokatrip-icon.svg` | square app-icon artwork: white symbol on blue (the store / launcher rounds the corners) |
+| `dokatrip-preview.png` | all versions on one sheet |
+
+- Symbol: a bold rounded “D” with a yellow `#FFC83D` map pin inside it (the pin's hole shows the D's colour): DokaTrip + “where you go”.
+- Wordmark: Plus Jakarta Sans ExtraBold (OFL), letter spacing −2 %.
+- Keep clear space of half the symbol's width around the logo; the symbol alone works down to 24 px. Don't recolour the pin, stretch, or add effects.
+- Doka the mascot stays the app's friendly character in screens; the logo is for the brand (store, splash, website). The app icon is still the mascot until the owner picks.
+
 ## Mascot — Doka
 
 Doka is a chubby baby dragon and your travel buddy. Wings say adventure, the tail ends in a yellow map pin (every place you plan, check in at and pass through), and the yellow horns tie it to rewards. Big sparkly eyes, pink cheeks and one tiny fang keep it cute rather than scary. In the app Doka is the animated `<Doka pose size />` component (`src/ui/doka`), built from `react-native-svg` layers moved by Reanimated. The SVGs in `assets/mascot/` are the source artwork for the app icon and splash.

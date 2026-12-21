@@ -31,6 +31,8 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done
 
 ## Log
 
+- 2026-12-21 — Logo: clean DokaTrip logo (blue “D” with a yellow map pin + wordmark), light, white, symbol and app-icon versions in `assets/brand/` (owner request).
+
 - 2026-12-21 — Map: lighter, cleaner light style (white roads, yellow/orange main roads, light blue water, green parks), built by `npm run map:styles` (owner request).
 
 - 2026-12-21 — CP14 done: owner checked on the phone; 3 expenses reached the server once each, no duplicates. Next: CP15 (journey and gamification sync).
