@@ -8,6 +8,8 @@ export const titleOf = ({ type, body }: Command) => {
   if (type === 'settlement.upsert') return 'Payment';
   if (type.startsWith('receipt.')) return 'Receipt photo';
   if (type === 'checkin.create') return 'Check-in';
+  if (type === 'session.save') return 'Day recording';
+  if (type === 'track.append') return 'Route points';
   if (type === 'expense.delete') return 'Deleted expense';
   const title = (body as { title?: string } | null)?.title;
   return title ? `Expense · ${title}` : 'Expense';

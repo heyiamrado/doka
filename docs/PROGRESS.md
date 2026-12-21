@@ -23,13 +23,15 @@ Order is **frontend first**, and Phase A is **UI/UX only** on demo data. See [AD
 | 12 | [Express API & real auth](./checkpoints/CP12-backend-and-auth.md) | B | ✅ | Done 2026-12-17: API auth, usernames, profile photos; phone-checked |
 | 13 | [Planning sync](./checkpoints/CP13-planning-sync.md) | B | ✅ | Done 2026-12-20 (trips, members, itinerary, live updates, places, OpenStreetMap, budgets) |
 | 14 | [Offline outbox & finance sync](./checkpoints/CP14-offline-outbox-and-finance-sync.md) | B | ✅ | Done 2026-12-21 (money on the API, outbox, sync status, live rates, receipts) |
-| 15 | [Journey & gamification sync](./checkpoints/CP15-journey-and-gamification-sync.md) | B | 🟨 | Step 1 (check-ins on the API) done 2026-12-21 |
+| 15 | [Journey & gamification sync](./checkpoints/CP15-journey-and-gamification-sync.md) | B | 🟨 | Steps 1–2 (check-ins, day recordings) done 2026-12-21 |
 | 16 | [Hardening](./checkpoints/CP16-hardening.md) | C | ⬜ | |
 | 17 | [Dev build, background location & release](./checkpoints/CP17-dev-build-background-and-release.md) | C | ⬜ | |
 
 Legend: ⬜ not started · 🟨 in progress · ✅ done
 
 ## Log
+
+- 2026-12-21 — CP15 step 2: day recordings and their routes saved on the server (offline-safe, private to the walker). Fixed a test race: the places tests no longer wipe other tests' places. 160 API tests, 201 app tests.
 
 - 2026-12-21 — Map like the owner's Grab example: grey roads, near-white land, labels coloured by type; flat category-coloured pins in the logo's shape; new-place pins show the logo mark.
 

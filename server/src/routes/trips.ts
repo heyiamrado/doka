@@ -5,6 +5,7 @@ import * as checkIns from '../controllers/check-ins.js';
 import * as members from '../controllers/members.js';
 import * as money from '../controllers/money.js';
 import * as places from '../controllers/places.js';
+import * as sessions from '../controllers/sessions.js';
 import * as stops from '../controllers/stops.js';
 import * as trips from '../controllers/trips.js';
 import { member } from '../middleware/access.js';
@@ -13,6 +14,7 @@ import { signedIn } from '../middleware/session.js';
 import { image } from '../middleware/upload.js';
 import { validate } from '../middleware/validate.js';
 import { checkInParams, newCheckIn } from '../schemas/check-ins.js';
+import { newPoints, savedSession, sessionParams } from '../schemas/sessions.js';
 import { expenseParams, newSettlement, savedExpense, settlementParams } from '../schemas/money.js';
 import { dayParams, newStop, order, savedStop, stopChanges, stopParams } from '../schemas/stops.js';
 import {
@@ -77,6 +79,25 @@ tripRoutes.delete(
 
 const editors = member('owner', 'editor');
 
+tripRoutes.get('/:tripId/sessions', member(), validate({ params: tripParams }), sessions.index);
+tripRoutes.put(
+  '/:tripId/sessions/:sessionId',
+  member(),
+  validate({ params: sessionParams, body: savedSession }),
+  sessions.save,
+);
+tripRoutes.get(
+  '/:tripId/sessions/:sessionId/points',
+  member(),
+  validate({ params: sessionParams }),
+  sessions.points,
+);
+tripRoutes.post(
+  '/:tripId/sessions/:sessionId/points',
+  member(),
+  validate({ params: sessionParams, body: newPoints }),
+  sessions.append,
+);
 tripRoutes.get('/:tripId/check-ins', member(), validate({ params: tripParams }), checkIns.index);
 tripRoutes.put(
   '/:tripId/check-ins/:checkInId',

@@ -43,6 +43,10 @@ Tests run against the `doka_test` database (migrated and emptied before each run
 | PATCH | `/api/v1/trips/:tripId` | owner, editor | any trip field, `budget` / `origin` may be `null`; days follow the dates |
 | DELETE | `/api/v1/trips/:tripId` | owner | 204; permanent, removes members and days with it |
 | POST | `/api/v1/trips/:tripId/invite-code` | owner | replaces the invite code; the old one never works again |
+| GET | `/api/v1/trips/:tripId/sessions` | member | your own day recordings, oldest first |
+| PUT | `/api/v1/trips/:tripId/sessions/:sessionId` | member | `{ dayId, status, startedAt, endedAt? }` → the recording; saving again updates it; 422 `unknown_day`, 409 `id_taken` (someone else's id) |
+| GET | `/api/v1/trips/:tripId/sessions/:sessionId/points` | member, owner of the recording | the track, oldest first; up to 20 000 points; 404 for others |
+| POST | `/api/v1/trips/:tripId/sessions/:sessionId/points` | member, owner of the recording | `{ points: [{ lat, lng, at, gap? }] }` (1–500) → 204; a point at the same `at` is ignored |
 | GET | `/api/v1/trips/:tripId/check-ins` | member | everyone's check-ins with server points, oldest first; up to 2000 |
 | PUT | `/api/v1/trips/:tripId/check-ins/:checkInId` | member (viewers too) | `{ placeId, stopId?, sessionId?, lat, lng, at, localAt, isMocked }` → the check-in with `points`; scored by the server (`src/points.ts`); marks the matching stop arrived; same id again returns it; 422 `mocked_location` / `too_far` / `duplicate` / `trip_not_active` / `bad_time`, 404 unknown place; announces `points` and `itinerary` |
 | GET | `/api/v1/trips/:tripId/expenses` | member | newest first, each with its `shares`; up to 1000 |

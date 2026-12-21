@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
-import { eq, inArray, like } from 'drizzle-orm';
+import { eq, inArray, like, notLike } from 'drizzle-orm';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { importPlaces } from '../src/osm/import.js';
@@ -57,7 +57,7 @@ const kampotAddress = {
 
 beforeEach(async () => {
   google.mockReset();
-  await db.delete(place);
+  await db.delete(place).where(notLike(place.id, 'fixture:%'));
   await db.delete(placesUsage);
   vi.spyOn(globalThis, 'fetch').mockImplementation((input, init) => {
     const url = String(input);

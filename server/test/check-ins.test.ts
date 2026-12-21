@@ -24,14 +24,14 @@ const cases = JSON.parse(
   readFileSync(new URL('../../docs/features/points-cases.json', import.meta.url), 'utf8'),
 ) as Case[];
 
-const spot = { lat: 10.6146, lng: 104.1823 };
+const spot = { lat: 0.5146, lng: 0.5823 };
 
 const today = format(new Date(), 'yyyy-MM-dd');
 
 const localNow = () => format(new Date(), "yyyy-MM-dd'T'HH:mm:ss");
 
 async function setup() {
-  const placeId = `doka:${randomUUID()}`;
+  const placeId = `fixture:${randomUUID()}`;
   await db.insert(place).values({
     id: placeId,
     name: 'Kampot Riverside',

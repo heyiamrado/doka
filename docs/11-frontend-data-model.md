@@ -193,19 +193,19 @@ Live on the server since 2026-12-20 (`budget_categories`, migration `0015_budget
 | id | string | | `id uuid` |
 | tripId | string | | `trip_id uuid` |
 | userId | string | one open session per user | `user_id uuid` |
-| dayId | string | | `day_id uuid` |
-| status | 'active' \| 'paused' \| 'ended' | see the state machine in [02](02-domain-model.md) | `status session_status` |
+| dayId | string | must be a day of the trip (422 `unknown_day`) | `day_id uuid` → days cascade |
+| status | 'active' \| 'paused' \| 'ended' | see the state machine in [02](02-domain-model.md); the phone enforces it, the server stores what it is sent | `status session_status` |
 | startedAt | timestamp | | `started_at timestamptz` |
 | endedAt? | timestamp | set on End day | `ended_at timestamptz` |
 
 ### tracks (`TrackPoint[]` per session id, journey)
 | Field | Type | Notes | DB column (`track_points`) |
 |---|---|---|---|
-| lat / lng | number | | `location geography(Point)` |
-| at | timestamp | | `recorded_at timestamptz` |
-| gap? | true | first point after a pause or a closed app; draw a dotted line before it | `is_gap boolean` |
+| lat / lng | number | | `lat`, `lng double precision` |
+| at | timestamp | one point per moment: the same `at` again is ignored, so a resent batch adds nothing | `at timestamptz`, primary key (`session_id`, `at`) |
+| gap? | true | first point after a pause or a closed app; draw a dotted line before it | `gap boolean default false` |
 
-Locally stored as `Record<sessionId, TrackPoint[]>`; in the backend one row per point with `session_id`.
+Locally stored as `Record<sessionId, TrackPoint[]>`; in the backend one row per point with `session_id`. Since CP15 step 2 (migration `0022_day_sessions`) both go to the API through the outbox: `session.save` (start, keyed `start:<id>`, never replaced; later pause / resume / end share key `<id>`), `track.append` (each batch of 10 points). A day and its track are private to the person who recorded it. Legs (the route between two stops) are not stored: the phone cuts the track at the check-ins with the same `sessionId`.
 
 ### checkIns (`CheckIn`, gamification; read by journey for legs)
 | Field | Type | Notes | DB column |
@@ -284,6 +284,8 @@ Legs are not stored: the app splits a session's track at its check-ins (`splitLe
 | walk (memory only) | `{ sessionId, live, total, isMoving }` | simulated walk; points flush to `tracks` every 10 |
 
 ## Change log
+
+- 2026-12-21 — CP15 step 2, no version bump: day recordings and track points on the server (migration `0022_day_sessions`); `track_points` uses `lat`/`lng` columns and the (`session_id`, `at`) key instead of a PostGIS point and its own id; no `accuracy_m` / `speed_mps` yet. Outbox commands `session.save`, `track.append`.
 
 - 2026-12-21 — CP15 step 1, no version bump: check-ins on the server (migration `0021_check_ins`, `points jsonb` instead of a `points_ledger` table). `CheckIn.isPending` (phone only). The GPS fix carries `isMocked` from Android (not stored). Outbox command `checkin.create`.
 

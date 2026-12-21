@@ -283,6 +283,42 @@ export const fxRate = pgTable(
   ],
 );
 
+export const sessionStatus = pgEnum('session_status', ['active', 'paused', 'ended']);
+
+export const daySession = pgTable(
+  'day_sessions',
+  {
+    id: uuid('id').primaryKey(),
+    tripId: uuid('trip_id')
+      .notNull()
+      .references(() => trip.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    dayId: uuid('day_id')
+      .notNull()
+      .references(() => day.id, { onDelete: 'cascade' }),
+    status: sessionStatus('status').notNull(),
+    startedAt: timestamp('started_at', { withTimezone: true }).notNull(),
+    endedAt: timestamp('ended_at', { withTimezone: true }),
+  },
+  (table) => [index('day_sessions_trip_user_idx').on(table.tripId, table.userId)],
+);
+
+export const trackPoint = pgTable(
+  'track_points',
+  {
+    sessionId: uuid('session_id')
+      .notNull()
+      .references(() => daySession.id, { onDelete: 'cascade' }),
+    at: timestamp('at', { withTimezone: true }).notNull(),
+    lat: doublePrecision('lat').notNull(),
+    lng: doublePrecision('lng').notNull(),
+    gap: boolean('gap').notNull().default(false),
+  },
+  (table) => [primaryKey({ columns: [table.sessionId, table.at] })],
+);
+
 export const checkIn = pgTable(
   'check_ins',
   {
