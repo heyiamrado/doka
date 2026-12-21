@@ -5,7 +5,9 @@ import { useProfile, useRemoveAvatar, useSetAvatar, useSignOut, useUpdateProfile
 import { AppError } from '@/lib/app-error';
 import { pickAvatar } from '@/lib/media';
 import { useLifetime } from '@/features/gamification';
-import { currencies, tripGroup, useTrips, useRecentPlaces } from '@/features/planning';
+import { askBackgroundLocation, currencies, tripGroup, useTrips, useRecentPlaces } from '@/features/planning';
+import { useAlertSettings } from '@/lib/alert-settings';
+import { askNotifications } from '@/lib/notifications';
 import { useAppearance, type Mode } from '@/lib/appearance';
 import { usePreview } from '@/lib/preview';
 import { useResetDemo } from '@/lib/query/use-reset-demo';
@@ -64,6 +66,7 @@ export function Profile() {
   const setViewer = usePreview((state) => state.setViewer);
   const mode = useAppearance((state) => state.mode);
   const setMode = useAppearance((state) => state.setMode);
+  const alerts = useAlertSettings();
 
   const failed = (error: Error) =>
     toast(error instanceof AppError ? error.message : "Couldn't update the photo. Try again.");
@@ -85,6 +88,38 @@ export function Profile() {
           { text: 'Cancel', style: 'cancel' },
         ])
       : choosePhoto();
+
+  const toggleBudget = async (isOn: boolean) => {
+    if (isOn && !(await askNotifications())) {
+      toast('Turn on notifications for DokaTrip in Settings.');
+      return;
+    }
+    alerts.setBudget(isOn);
+  };
+
+  const turnOnNearby = async () => {
+    if (!(await askNotifications())) {
+      toast('Turn on notifications for DokaTrip in Settings.');
+      return;
+    }
+    if (!(await askBackgroundLocation())) {
+      toast('Nearby alerts need location set to “Allow all the time”.');
+      return;
+    }
+    alerts.setNearby(true);
+  };
+
+  const toggleNearby = (isOn: boolean) =>
+    isOn
+      ? Alert.alert(
+          'Nearby stop alerts',
+          'Doka will let you know when you reach one of today’s stops, even when the app is closed. On the next screen, choose “Allow all the time”. Only today’s stops are watched, and you can turn this off any time.',
+          [
+            { text: 'Not now', style: 'cancel' },
+            { text: 'Continue', onPress: turnOnNearby },
+          ],
+        )
+      : alerts.setNearby(false);
 
   const confirmReset = () =>
     Alert.alert('Reset demo data?', 'All your local changes will be replaced by the demo trips.', [
@@ -147,6 +182,34 @@ export function Profile() {
       </Section>
       <Section title="Appearance">
         <SegmentedControl options={modes} value={mode} onChange={setMode} />
+      </Section>
+      <Section title="Alerts">
+        <Card style={styles.list}>
+          <ListRow
+            title="Budget alerts"
+            subtitle="When a trip or category reaches 80% or goes over"
+            trailing={
+              <Switch
+                value={alerts.budget}
+                onValueChange={toggleBudget}
+                trackColor={{ true: colors.primary }}
+                accessibilityLabel="Budget alerts"
+              />
+            }
+          />
+          <ListRow
+            title="Nearby stop alerts"
+            subtitle="When you reach one of today’s stops"
+            trailing={
+              <Switch
+                value={alerts.nearby}
+                onValueChange={toggleNearby}
+                trackColor={{ true: colors.primary }}
+                accessibilityLabel="Nearby stop alerts"
+              />
+            }
+          />
+        </Card>
       </Section>
       <Section title="More">
         <Card style={styles.list}>

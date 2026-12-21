@@ -59,7 +59,7 @@ flowchart LR
 | Lists | `@shopify/flash-list` | Performance | ✅ |
 | Forms | `react-hook-form` + `zod` | Typed validation shared with domain | ✅ |
 | Animation | `react-native-reanimated`, `react-native-gesture-handler` | Drag reorder, sheets, replay | ✅ |
-| Notifications | `expo-notifications` (local) | Budget alerts | ✅ (local) |
+| Notifications | `expo-notifications` (local) + `expo-task-manager` geofencing | Budget alerts, nearby stop alerts (ADR-0015) | ✅ (local) |
 | Haptics | `expo-haptics` | Check-in success | ✅ |
 | Places | Google Places API (New) through Edge Function — see ADR-0004 | Rich POI data, key stays server-side | — |
 | FX rates | Frankfurter (ECB) through Edge Function, cached daily in `fx_rates` | Free, no key | — |

@@ -20,7 +20,7 @@
 8. Strings centralised in `src/i18n/strings.ts`.
 
 ## Picked up from Phase A ([ADR-0007](../adr/0007-ui-first-phase-a.md))
-- Budget alert notifications with `expo-notifications`.
+- Budget alert notifications with `expo-notifications` — done 2026-12-21 together with nearby stop alerts (geofencing, ADR-0015).
 
 ## Status
 Owner's scope (2026-12-21): crashes and errors, server limits, database backups and indexes, accessibility / performance passes and an API security review.

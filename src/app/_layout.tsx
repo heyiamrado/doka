@@ -8,6 +8,7 @@ import { ShareIntentProvider } from 'expo-share-intent';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { useProfile, useSession, useSignOut } from '@/features/auth';
+import { useStopAlerts } from '@/features/planning';
 import { AppError } from '@/lib/app-error';
 import { startCrashReports } from '@/lib/crash';
 import { queryClient } from '@/lib/query/client';
@@ -17,6 +18,7 @@ import { TripSettingsButton } from '@/screens/trip-settings-button';
 import { Busy, Toaster, useTheme } from '@/ui';
 import { useApplyAppearance } from '@/lib/appearance';
 import { useGpsWatch } from '@/lib/gps';
+import { useNotificationLinks } from '@/lib/notifications';
 import { useIsSaving } from '@/lib/query/use-is-saving';
 
 export { ErrorBoundary } from '@/screens/error-screen';
@@ -62,6 +64,8 @@ function Navigator() {
     if (isExpired) leave();
   }, [isExpired, leave]);
   useOpenShare(isReady && isSignedIn);
+  useStopAlerts(isSignedIn);
+  useNotificationLinks(isReady && isSignedIn && !needsSetup && !isWaiting);
 
   useEffect(() => {
     if (isReady && !isWaiting) SplashScreen.hideAsync();

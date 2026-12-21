@@ -46,6 +46,16 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       {
         locationWhenInUsePermission:
           'Doka uses your location to show places near you, check you in and draw the route you walk.',
+        locationAlwaysAndWhenInUsePermission:
+          'With nearby stop alerts on, Doka lets you know when you reach one of today’s stops, even when the app is closed.',
+        isAndroidBackgroundLocationEnabled: true,
+      },
+    ],
+    [
+      'expo-notifications',
+      {
+        icon: './assets/images/notification-icon.png',
+        color: '#2A5CF2',
       },
     ],
     [

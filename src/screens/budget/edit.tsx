@@ -11,6 +11,8 @@ import {
 } from '@/features/money';
 import { useTrip, type Trip } from '@/features/planning';
 import { formatMoney, moneyText, parseMoney } from '@/domain/money';
+import { useAlertSettings } from '@/lib/alert-settings';
+import { askNotifications } from '@/lib/notifications';
 import { categoryLabels } from '@/screens/money/category-chips';
 import { CategoryTile } from '@/screens/money/category-tile';
 import { Button, Card, MoneyInput, Screen, Skeleton, Text, TextField, space, toast } from '@/ui';
@@ -52,6 +54,7 @@ function Form({ trip, budgets }: { trip: Trip; budgets: BudgetCategory[] }) {
         onSuccess: () => {
           router.back();
           toast('Budget saved');
+          if (useAlertSettings.getState().budget) askNotifications().catch(() => undefined);
         },
         onError: () => toast("Couldn't save the budget.", { isError: true }),
       },

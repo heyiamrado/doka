@@ -30,3 +30,4 @@
 - [ADR-0012 — Drop badges and levels, keep points](./0012-drop-badges-and-levels.md)
 - [ADR-0013 — Express API instead of Supabase](./0013-express-backend.md) (supersedes ADR-0001)
 - [ADR-0014 — Our own place data, built on OpenStreetMap](./0014-own-places-from-openstreetmap.md)
+- [ADR-0015 — Alerts with local notifications and OS geofencing](./0015-alerts-with-local-notifications-and-geofencing.md)

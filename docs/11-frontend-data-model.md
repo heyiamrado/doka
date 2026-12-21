@@ -280,6 +280,9 @@ Legs are not stored: the app splits a session's track at its check-ins (`splitLe
 | `outbox` (v1) | `{ commands: { id, tripId, type, key, body, createdAt, attempts, nextAt, status: 'ready' \| 'failed', error? }[] }` | money changes waiting for the server (CP14): `expense.upsert`, `expense.delete`, `settlement.upsert`, `receipt.upload` / `receipt.delete` (key `<expenseId>:receipt`, body `{ uri }`); `key` is the expense / payment id, a newer change for the same key replaces a waiting one |
 | `recent-places` | `{ byUser: Record<userId, Place[]> }` | last 14 places picked in the stop picker per account, newest first, no duplicates (`addRecent`); whole `Place` kept so picking one again needs no search or details request; cleared for that account on **Sign out**; phone only |
 | `budget-alerts` | `{ reached: Record<"tripId:category", 'ok' \| 'warning' \| 'over'> }` | show each 80 % / 100 % alert once |
+| `alert-settings` | `{ budget: boolean, nearby: boolean }` | Profile → Alerts switches; `budget` default true, `nearby` default false (ADR-0015) |
+| `stop-alert:<stopId>:<yyyy-MM-dd>` | `'sent'` | written by the geofence task so each stop alerts once a day; one tiny key per alert |
+| geofences (OS, task `stop-alerts`) | `{ identifier: "tripId\|stopId\|place name", latitude, longitude, radius }[]` | today's open stops of active trips, radius ≥ 100 m, max 20; rebuilt whenever trips, stops or the switch change; cleared on sign-out |
 | `demo-position` | `{ teleport?: { placeId, lat, lng } }` | Dev menu "Teleport to place"; wins over the walk position |
 | `location-access` | `{ access: 'unknown' \| 'granted' \| 'denied' }` | mirrors the real foreground permission (`expo-location`, ADR-0008): `granted`; `denied` only when the system will not ask again (then the app offers Open Settings); else `unknown`. Re-read on launch and every time the app comes back to the foreground |
 | `appearance` | `{ mode: 'auto' \| 'light' \| 'dark' }` | Profile → Appearance; default `auto` follows the phone. Applied app-wide with `Appearance.setColorScheme` (`useApplyAppearance` in the root layout) |
@@ -287,6 +290,8 @@ Legs are not stored: the app splits a session's track at its check-ins (`splitLe
 | walk (memory only) | `{ sessionId, live, total, isMoving }` | simulated walk; points flush to `tracks` every 10 |
 
 ## Change log
+
+- 2026-12-21 — Alerts (ADR-0015): device-only stores `alert-settings`, `stop-alert:<stopId>:<date>` and the OS geofences for today's stops. Nothing synced, no schema change.
 
 - 2026-12-21 — CP16 security: `Trip.inviteCode` is optional (viewers don't receive it); `Moment` keeps only `id, placeId, takenAt, width, height, caption, isPublic, uri, name`. No schema change.
 

@@ -195,7 +195,12 @@ Groups `(auth)` and `(app)` have no layout of their own: every route is a screen
 - No limit and no plan: Doka `explore` "No budget yet" + Set budget.
 - Expected = stop costs (place category → Tickets / Food / Shopping / Other) + each category's "planned" extra (hotel, transport passes).
 - Plan tab stop cards show a money bar once the stop has a planned cost: fill = spent / planned (blue, amber from 80 %, red when over) and "¥12,600 / ¥4,000" beside it (red when over). Stops with no planned cost show the spent amount as text.
-- Budget alerts: crossing 80 % or 100 % (trip or category) shows a toast with Doka (`shy` / `oops`), once per threshold; the first look at a trip only records the current state.
+- Budget alerts: crossing 80 % or 100 % (trip or category) shows a toast with Doka (`shy` / `oops`), once per threshold; the first look at a trip only records the current state. When the app is not in front it is a notification instead ("Food is over budget" · "Open the budget to see where it went.", tap → Budget tab), if Profile → Alerts → Budget alerts is on. Saving a budget asks for notification permission once (ADR-0015).
+
+### Profile → Alerts
+- Card with two switches: **Budget alerts** ("When a trip or category reaches 80% or goes over", default on; turning it on asks for notifications) and **Nearby stop alerts** ("When you reach one of today’s stops", default off).
+- Turning nearby on first explains it in an alert ("Doka will let you know when you reach one of today’s stops, even when the app is closed. On the next screen, choose “Allow all the time”…" · Not now / Continue), then asks for notifications and "Allow all the time" location; if either is refused, a toast says what to change and the switch stays off.
+- The alert: "You’re near <place>" · "Open Doka and check in to collect your points.", once per stop per day; tap → the trip's Journey tab.
 
 ### Edit budget (modal)
 - Trip total (`MoneyInput`), "¥0 not given to a category" / "Category limits are ¥X over the total", per category a Limit and a Planned field, Save budget.

@@ -31,6 +31,8 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done
 
 ## Log
 
+- 2026-12-21 — Alerts (ADR-0015): `expo-notifications` + `expo-task-manager`. Budget alerts become notifications when the app is not in front; nearby stop alerts via OS geofencing around today's open stops (works with the app closed, once per stop per day, opt-in with "Allow all the time"). Profile → Alerts switches; tap opens Budget / Journey. 210 app tests. Needs a new dev build.
+
 - 2026-12-21 — CP16 step 5: 5 Maestro golden flows in `e2e/` (plan a trip, invite, money, journey, offline) with shared steps; Maestro 2.14 + Java 17 on Windows; `npm run e2e` via `scripts/e2e.sh` (doc 09). Waiting for the phone to run them.
 
 - 2026-12-21 — Icon work parked (owner: "not good at all, let's move on"): app icon, logo files and `LogoMark` restored to the mascot icon and D-with-pin mark; every option kept in `assets/brand/icon-options/` (doc 07).

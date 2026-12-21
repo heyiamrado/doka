@@ -13,7 +13,7 @@
 1. `eas init`, `eas.json` profiles; `expo-dev-client`; first `development` build for Android (and iOS if Apple account available).
 2. Add `expo-task-manager`; background strategy in `LocationService` (`startLocationUpdatesAsync`, Android foreground service notification, iOS background mode, `showsBackgroundLocationIndicator`).
 3. Background task runs the same filter, writes to SQLite `track_buffer`; foreground app drains buffer into outbox.
-4. Background permission flow (ask only after the user has used foreground tracking; explain why).
+4. Background permission flow (ask only after the user has used foreground tracking; explain why). The "Allow all the time" request, its explanation and `isAndroidBackgroundLocationEnabled` already exist since 2026-12-21 for nearby stop alerts (ADR-0015); reuse them.
 5. ~~Google Maps API key for Android builds~~ — not needed since ADR-0011 (MapLibre + OpenFreeMap).
 6. `expo-updates` channels; `preview` build to testers; staging Supabase project + migrations deploy (`supabase db push`).
 7. Store assets, privacy policy, demo account; `production` build and submission.
