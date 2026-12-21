@@ -182,7 +182,7 @@ Groups `(auth)` and `(app)` have no layout of their own: every route is a screen
 
 ### Navigate to a stop (`trip/[tripId]/navigate/[stopId]`)
 - Opens from **Navigate** on the Plan's next stop or on any stop page (viewers too). Full-screen, no header; the screen stays awake (`expo-keep-awake`).
-- Map (`NavMap`, MapLibre): follows you at street zoom with the road route (6 px blue on a white casing) and the stop pin; pan to look around, **Follow me** brings the camera back.
+- Map (`NavMap`, MapLibre): follows you at street zoom with the road route (6 px blue on a white casing) and the destination as the large place pin (`PlacePin`, featured size) with the place's category icon in its category colour, so the end of the route reads as the place (since 2026-12-21; was a plain dot); pan to look around, **Follow me** brings the camera back.
 - Top card (blue): turn icon, distance to the next turn ("200 m") and the instruction ("Turn left onto Street 1", "Take exit 2 at the roundabout", "Arrive at Epic Arts Café"). Built from OSRM steps (ADR-0009); the route is re-asked whenever you move about 100 m, keeping the old one on screen meanwhile.
 - Bottom panel: place name; "8 min · 3.1 km · arrive 11:42"; **End**. Within the place radius (at least 50 m) the top card says "You're at …" and **Arrived** marks the stop arrived, toasts and closes.
 - No position: "Finding you…" / "Location is off" with **Use my location** or **Open Settings**. Offline / no route: "Can't load directions" + **Try again**.

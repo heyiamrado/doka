@@ -14,6 +14,8 @@ import { formatDistance, formatDuration } from '@/lib/units';
 import { Button, Icon, NavMap, Skeleton, Text, radius, shadow, space, toast, useTheme } from '@/ui';
 
 import { turnIcon } from './turn';
+import { PlaceIcon } from '@/screens/stop/place-icon';
+import { categories } from '@/screens/stop/category';
 
 const panel = 196;
 
@@ -68,7 +70,14 @@ export function Navigate({ tripId, stopId }: { tripId: string; stopId: string })
       <NavMap
         here={here}
         path={way.data?.path}
-        target={{ id: stopId, lat: place.lat, lng: place.lng, label: place.name }}
+        target={{
+          id: stopId,
+          lat: place.lat,
+          lng: place.lng,
+          label: place.name,
+          glyph: <PlaceIcon category={place.category} color="#ffffff" size={20} />,
+          tint: categories[place.category].tint,
+        }}
         inset={panel}
       />
       <View

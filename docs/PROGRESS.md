@@ -31,6 +31,8 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done
 
 ## Log
 
+- 2026-12-21 — Navigate: the destination is the place's category pin instead of a dot.
+
 - 2026-12-21 — CP15 step 3: journey photos uploaded to the server (offline-safe, Undo on delete), shared with the trip, public ones on the place page. 165 API tests, 205 app tests.
 
 - 2026-12-21 — Fix: a trip whose last day has passed now shows as completed (it stayed active).

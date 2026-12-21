@@ -6,7 +6,8 @@ import { space, useTheme } from '../theme';
 import { Line, lngLat, mapStyle } from './base';
 import { Here } from './here';
 import { MapButton } from './map-button';
-import { StopMarker } from './stop-marker';
+import { LogoMark } from '../logo-mark';
+import { PlacePin } from './place-pin';
 import type { LatLng, NavMapProps } from './types';
 
 export function NavMap({ here, path, target, inset }: NavMapProps) {
@@ -41,7 +42,11 @@ export function NavMap({ here, path, target, inset }: NavMapProps) {
             <Line id="nav" points={path} color={colors.primary} width={6} />
           </>
         ) : null}
-        <StopMarker point={target} mark={target.mark ?? '●'} />
+        <Marker id="target" lngLat={lngLat(target)} anchor="bottom">
+          <View accessible accessibilityLabel={`Destination: ${target.label}`}>
+            <PlacePin glyph={target.glyph ?? <LogoMark size={26} isLight />} tint={target.tint} isFeatured />
+          </View>
+        </Marker>
         {here ? (
           <Marker id="here" lngLat={lngLat(here)} anchor="center">
             <Here />
