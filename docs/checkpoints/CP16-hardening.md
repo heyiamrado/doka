@@ -29,6 +29,7 @@ Owner's scope (2026-12-21): crashes and errors, server limits, database backups 
 - Step 3 done (2026-12-21): nightly database backups (`server/scripts/backup.sh`: checked dump, 14 days kept, optional off-server S3 copy; restore tested with identical row counts) and indexes on every foreign key that lacked one (migration `0024`).
 - Step 4 (checks), part 1 (2026-12-21): money spoken as full phrases, reduced motion confirmed, Split expenses on FlashList; lists that stay short (stops per day, 12 nearby places) keep plain views. Startup time is measured on the release build in CP17.
 - Step 4, part 2 (2026-12-21): API security review (independent reviewer) — no high findings; 2 medium and 7 low fixed (see `server/README.md` → Security review). 172 API tests, 207 app tests.
+- Step 5 (2026-12-21): the 5 Maestro golden flows written in `e2e/` and syntax-checked; Maestro + Java 17 installed on Windows; `npm run e2e` (doc 09). First run on the phone next.
 
 ## Acceptance criteria
 - [ ] Definition of Done checklist (doc 09) holds for the whole app.

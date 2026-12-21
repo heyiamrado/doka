@@ -96,7 +96,8 @@
     "android:dev": "expo run:android",
     "ios:dev": "expo run:ios",
     "start:dev": "expo start --dev-client --tunnel",
-    "map:styles": "node scripts/map-styles.mjs"
+    "map:styles": "node scripts/map-styles.mjs",
+    "e2e": "bash scripts/e2e.sh"
   },
   "private": true,
   "jest": {

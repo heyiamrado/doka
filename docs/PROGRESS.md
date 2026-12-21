@@ -24,12 +24,14 @@ Order is **frontend first**, and Phase A is **UI/UX only** on demo data. See [AD
 | 13 | [Planning sync](./checkpoints/CP13-planning-sync.md) | B | ✅ | Done 2026-12-20 (trips, members, itinerary, live updates, places, OpenStreetMap, budgets) |
 | 14 | [Offline outbox & finance sync](./checkpoints/CP14-offline-outbox-and-finance-sync.md) | B | ✅ | Done 2026-12-21 (money on the API, outbox, sync status, live rates, receipts) |
 | 15 | [Journey & gamification sync](./checkpoints/CP15-journey-and-gamification-sync.md) | B | 🟨 | Steps 1–3 (check-ins, day recordings, photos) done 2026-12-21; phone check next |
-| 16 | [Hardening](./checkpoints/CP16-hardening.md) | C | 🟨 | Steps 1–4 (limits, crash reports, backups and indexes, a11y / performance / security checks) done 2026-12-21; phone check next |
+| 16 | [Hardening](./checkpoints/CP16-hardening.md) | C | 🟨 | Steps 1–4 (limits, crash reports, backups and indexes, a11y / performance / security checks) done 2026-12-21; step 5 Maestro flows written, first run on the phone next |
 | 17 | [Dev build, background location & release](./checkpoints/CP17-dev-build-background-and-release.md) | C | ⬜ | |
 
 Legend: ⬜ not started · 🟨 in progress · ✅ done
 
 ## Log
+
+- 2026-12-21 — CP16 step 5: 5 Maestro golden flows in `e2e/` (plan a trip, invite, money, journey, offline) with shared steps; Maestro 2.14 + Java 17 on Windows; `npm run e2e` via `scripts/e2e.sh` (doc 09). Waiting for the phone to run them.
 
 - 2026-12-21 — Icon work parked (owner: "not good at all, let's move on"): app icon, logo files and `LogoMark` restored to the mascot icon and D-with-pin mark; every option kept in `assets/brand/icon-options/` (doc 07).
 - 2026-12-21 — Doka pin reworked (owner: "it is like an alien"): round sparkly eyes, cheeks, smile, wings and attached horns; icon images, brand files and `LogoMark` regenerated (doc 07).

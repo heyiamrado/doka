@@ -1,0 +1,39 @@
+appId: com.tripwithdoka.app
+name: Invite a friend by code, friend joins
+---
+- runFlow: common/open.yaml
+- runFlow:
+    file: common/sign-up.yaml
+    env:
+      NAME: Host
+- runFlow:
+    file: common/new-trip.yaml
+    env:
+      GUEST: ""
+      TODAY: "no"
+- tapOn: "Trip settings"
+- scrollUntilVisible:
+    element: "Copy code"
+- copyTextFrom: "[A-Z0-9]{5}-[A-Z0-9]{5}"
+- tapOn: "Copy code"
+- assertVisible: "Copied!"
+- back
+- back
+- runFlow: common/sign-out.yaml
+- runFlow:
+    file: common/sign-up.yaml
+    env:
+      NAME: Friend
+- tapOn: "Join a trip with a code"
+- tapOn: "Invite code"
+- inputText: ${maestro.copiedText}
+- hideKeyboard
+- extendedWaitUntil:
+    visible: "Join trip"
+    timeout: 20000
+- assertVisible: "2 travelers|1 traveler"
+- tapOn: "Join trip"
+- extendedWaitUntil:
+    visible: "Day 1 is wide open"
+    timeout: 20000
+- assertVisible: "2 members.*"

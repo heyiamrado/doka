@@ -1,0 +1,24 @@
+appId: com.tripwithdoka.app
+---
+- scrollUntilVisible:
+    element: "Add stop"
+- tapOn: "Add stop"
+- tapOn: "Pick on map"
+- extendedWaitUntil:
+    visible: "It’s not listed — add it here"
+    timeout: 20000
+- tapOn: "It’s not listed — add it here"
+- tapOn: "Name"
+- inputText: ${PLACE}
+- hideKeyboard
+- tapOn: "Café"
+- tapOn: "Save place|No, add mine"
+- extendedWaitUntil:
+    visible: "Add to plan"
+    timeout: 20000
+- scrollUntilVisible:
+    element: "Add to plan"
+- tapOn: "Add to plan"
+- extendedWaitUntil:
+    visible: ${PLACE + ' added to day 1'}
+    timeout: 20000

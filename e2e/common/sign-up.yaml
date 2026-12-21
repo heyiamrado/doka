@@ -1,0 +1,26 @@
+appId: com.tripwithdoka.app
+---
+- evalScript: ${output.run = String(Date.now()).slice(-7) + String(Math.floor(Math.random() * 90 + 10))}
+- evalScript: ${output.name = NAME + ' ' + output.run}
+- tapOn: "Create account"
+- extendedWaitUntil:
+    visible: "Let’s get you packed"
+    timeout: 10000
+- tapOn: "Name"
+- inputText: ${output.name}
+- tapOn: "Email"
+- inputText: ${'e2e.' + output.run + '@example.com'}
+- tapOn: "Password"
+- inputText: "Doka-test-2026"
+- hideKeyboard
+- tapOn: "Create account"
+- extendedWaitUntil:
+    visible: "Make it yours"
+    timeout: 30000
+- extendedWaitUntil:
+    visible: ".*is free.*"
+    timeout: 20000
+- tapOn: "Issue my passport"
+- extendedWaitUntil:
+    visible: "No trips planned yet"
+    timeout: 30000

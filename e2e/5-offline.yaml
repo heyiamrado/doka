@@ -1,0 +1,64 @@
+appId: com.tripwithdoka.app
+name: Add an expense with a receipt offline, then sync on reconnect
+---
+- runFlow: common/open.yaml
+- addMedia:
+    - media/receipt.png
+- runFlow:
+    file: common/sign-up.yaml
+    env:
+      NAME: Offline
+- runFlow:
+    file: common/new-trip.yaml
+    env:
+      GUEST: Dara
+      TODAY: "no"
+- tapOn: "Split"
+- setAirplaneMode: enabled
+- extendedWaitUntil:
+    visible: "Offline.*"
+    timeout: 30000
+- tapOn: "Add expense"
+- tapOn: "1"
+- tapOn: "5"
+- tapOn: "0"
+- tapOn: "0"
+- tapOn: "Done"
+- tapOn: "What for\\?"
+- inputText: "Taxi"
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Choose photo"
+- tapOn: "Choose photo"
+- extendedWaitUntil:
+    visible: "Photos|Albums|Recent"
+    timeout: 15000
+- tapOn:
+    point: "17%,30%"
+- runFlow:
+    when:
+      visible: "Done|Add|Select"
+    commands:
+      - tapOn: "Done|Add|Select"
+- scrollUntilVisible:
+    element:
+      text: "Add expense"
+      index: 1
+- tapOn:
+    text: "Add expense"
+    index: 1
+- extendedWaitUntil:
+    visible: "Taxi added"
+    timeout: 15000
+- assertVisible: "Offline · .* to send"
+- setAirplaneMode: disabled
+- extendedWaitUntil:
+    notVisible: "Offline.*|Syncing.*"
+    timeout: 90000
+- tapOn: "Profile"
+- scrollUntilVisible:
+    element: "Sync issues"
+- tapOn: "Sync issues"
+- extendedWaitUntil:
+    visible: "All synced"
+    timeout: 20000

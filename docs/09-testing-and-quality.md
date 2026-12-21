@@ -57,6 +57,16 @@
 4. Start day → (mock location route) → check in → points shown → end day → leg visible.
 5. Airplane mode: add expense + photo → reconnect → synced.
 
+### Running the flows (2026-12-21)
+- Flows live in `e2e/` (`1-plan-trip`, `2-invite`, `3-money`, `4-journey`, `5-offline`); shared steps in `e2e/common/` (open the dev build on Metro, sign up a fresh account, plan a trip to Tokyo, add a stop by pin, sign out). Only top-level files run as tests.
+- Maestro 2.14 and Microsoft OpenJDK 17 are installed on **Windows** (`%USERPROFILE%\maestro`), because WSL can't reach the Windows adb server that owns the USB phone. `npm run e2e` (all) or `npm run e2e 3-money.yaml` (one) runs them from WSL through `scripts/e2e.sh`, which first sets `adb reverse` for 8081 / 4000 / 9100 and turns Maestro's analytics off.
+- Needs: the dev build installed, Metro and the API running, the phone on USB.
+- Each flow starts from a cleared app and signs up a new `e2e.<run>@example.com` account (password `Doka-test-2026`), so runs never depend on each other; these accounts stay in the dev database.
+- The app has no `testID`s; flows target visible text and accessibility labels.
+- Flow 1's reorder is a long-press drag (no buttons), so it is the most timing-sensitive step.
+- Flow 4 plans the trip from today (picks today in the date dialog), checks in through the dev **Teleport to place** screen, then ends the day. A real mock location (Maestro `setLocation`) is refused by design (`mocked_location`), so that CP15 check stays manual.
+- Flow 5 adds `e2e/media/receipt.png` to the gallery, uses airplane mode, and taps the first picker thumbnail by position (the system photo picker has no stable labels).
+
 ## Definition of Done (every checkpoint)
 
 - [ ] Acceptance criteria in the checkpoint file pass.

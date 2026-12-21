@@ -1,0 +1,61 @@
+appId: com.tripwithdoka.app
+name: Start the day, check in for points, end the day
+---
+- runFlow: common/open.yaml
+- runFlow:
+    file: common/sign-up.yaml
+    env:
+      NAME: Walker
+- runFlow:
+    file: common/new-trip.yaml
+    env:
+      GUEST: ""
+      TODAY: "yes"
+- evalScript: ${output.place = 'Doka Cafe ' + output.run}
+- runFlow:
+    file: common/add-stop.yaml
+    env:
+      PLACE: ${output.place}
+- tapOn: "Journey"
+- tapOn: "Start day"
+- runFlow:
+    when:
+      visible: "Allow location"
+    commands:
+      - tapOn: "Allow location"
+- extendedWaitUntil:
+    visible: "Pause"
+    timeout: 20000
+- back
+- tapOn: "Profile"
+- scrollUntilVisible:
+    element: "Teleport to place"
+- tapOn: "Teleport to place"
+- scrollUntilVisible:
+    element: ${'Teleport to ' + output.place}
+    timeout: 60000
+- tapOn: ${'Teleport to ' + output.place}
+- tapOn: "Trips"
+- tapOn: "Trip to Tokyo.*"
+- tapOn: "Journey"
+- tapOn: "Check in"
+- extendedWaitUntil:
+    visible: "Today's plan"
+    timeout: 15000
+- tapOn:
+    text: "Check in"
+    below: "Today's plan"
+- extendedWaitUntil:
+    visible: ${'Checked in at ' + output.place}
+    timeout: 20000
+- assertVisible: "Plus .* points"
+- tapOn: "Done"
+- tapOn: "End day"
+- tapOn:
+    text: "End day"
+    below: "End the day\\?"
+- extendedWaitUntil:
+    visible: "Replay day|Day saved.*"
+    timeout: 20000
+- tapOn: "Points"
+- assertVisible: ".*pts.*"

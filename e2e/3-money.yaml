@@ -1,0 +1,54 @@
+appId: com.tripwithdoka.app
+name: Foreign currency expense split by shares, then settle up
+---
+- runFlow: common/open.yaml
+- runFlow:
+    file: common/sign-up.yaml
+    env:
+      NAME: Payer
+- runFlow:
+    file: common/new-trip.yaml
+    env:
+      GUEST: Dara
+      TODAY: "no"
+- tapOn: "Split"
+- tapOn: "Add expense"
+- tapOn: "Done"
+- tapOn: "Currency JPY"
+- tapOn: "Search"
+- inputText: "EUR"
+- tapOn: "EUR, Euro"
+- tapOn: "How much\\?.*"
+- tapOn: "6"
+- tapOn: "0"
+- tapOn: "Done"
+- tapOn: "What for\\?"
+- inputText: "Dinner"
+- hideKeyboard
+- tapOn: "Shares"
+- tapOn: "Dara Shares"
+- eraseText
+- inputText: "2"
+- hideKeyboard
+- assertVisible: "1 share = .*"
+- scrollUntilVisible:
+    element:
+      text: "Add expense"
+      index: 1
+- tapOn:
+    text: "Add expense"
+    index: 1
+- extendedWaitUntil:
+    visible: "Dinner added"
+    timeout: 15000
+- extendedWaitUntil:
+    visible: "You are owed"
+    timeout: 15000
+- tapOn: "Settle up"
+- extendedWaitUntil:
+    visible: "Mark paid"
+    timeout: 10000
+- tapOn: "Mark paid"
+- extendedWaitUntil:
+    visible: "You.re all square|Everyone is square"
+    timeout: 15000

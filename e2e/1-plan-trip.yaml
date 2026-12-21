@@ -1,0 +1,33 @@
+appId: com.tripwithdoka.app
+name: Sign up, plan a trip, add 3 stops, reorder
+---
+- runFlow: common/open.yaml
+- runFlow:
+    file: common/sign-up.yaml
+    env:
+      NAME: Planner
+- runFlow:
+    file: common/new-trip.yaml
+    env:
+      GUEST: ""
+      TODAY: "no"
+- runFlow:
+    file: common/add-stop.yaml
+    env:
+      PLACE: Morning Cafe
+- runFlow:
+    file: common/add-stop.yaml
+    env:
+      PLACE: Lunch Cafe
+- runFlow:
+    file: common/add-stop.yaml
+    env:
+      PLACE: Night Cafe
+- assertVisible: "1\\. Morning Cafe.*"
+- swipe:
+    from: "1\\. Morning Cafe.*"
+    direction: DOWN
+    duration: 2500
+- extendedWaitUntil:
+    visible: "1\\. Lunch Cafe.*"
+    timeout: 10000

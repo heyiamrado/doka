@@ -1,0 +1,46 @@
+appId: com.tripwithdoka.app
+---
+- tapOn: "Plan a trip"
+- extendedWaitUntil:
+    visible: "Where to?"
+    timeout: 10000
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Tokyo, Japan"
+- tapOn: "Tokyo, Japan"
+- tapOn: "Next"
+- assertVisible: "Starting from?"
+- tapOn: "Next"
+- assertVisible: "When are you going?"
+- runFlow:
+    when:
+      true: ${TODAY == 'yes'}
+    commands:
+      - tapOn: "Start, .*"
+      - runFlow:
+          when:
+            true: ${new Date(Date.now() + 14 * 864e5).getMonth() != new Date().getMonth()}
+          commands:
+            - tapOn: "Previous month"
+      - tapOn: ${String(new Date().getDate())}
+      - tapOn: "OK"
+- tapOn: "Next"
+- assertVisible: "Money matters"
+- hideKeyboard
+- tapOn: "Next"
+- assertVisible: "Who’s coming?"
+- runFlow:
+    when:
+      true: ${GUEST != ''}
+    commands:
+      - tapOn: "Add a friend by name"
+      - inputText: ${GUEST}
+      - hideKeyboard
+      - tapOn: "Add"
+- tapOn: "Next"
+- assertVisible: "Looks good?"
+- hideKeyboard
+- tapOn: "Create trip"
+- extendedWaitUntil:
+    visible: "Day 1 is wide open"
+    timeout: 20000

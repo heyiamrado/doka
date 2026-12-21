@@ -1,0 +1,18 @@
+appId: com.tripwithdoka.app
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+- openLink: tripwithdoka://expo-development-client/?url=http%3A%2F%2Flocalhost%3A8081
+- extendedWaitUntil:
+    visible: "Create account|Continue"
+    timeout: 90000
+- runFlow:
+    when:
+      visible: "Continue"
+    commands:
+      - tapOn: "Continue"
+- extendedWaitUntil:
+    visible: "Create account"
+    timeout: 30000

@@ -1,0 +1,9 @@
+appId: com.tripwithdoka.app
+---
+- tapOn: "Profile"
+- scrollUntilVisible:
+    element: "Sign out"
+- tapOn: "Sign out"
+- extendedWaitUntil:
+    visible: "Create account"
+    timeout: 20000
