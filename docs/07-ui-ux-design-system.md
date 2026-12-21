@@ -410,6 +410,11 @@ Doka versions (owner asked "should look like Doka?"), a symmetric close-up of th
 - **E · Doka sun**: warm yellow with soft white rings.
 - **F · Doka night**: navy with dots and faint gold rings.
 The app icon stays the full-body mascot until the owner picks one.
+
+D-mark versions (owner: likes the D logo but it looked AI-made): flat colours only (no gradients, gloss or shadows), built on a 64 px grid with one corner radius; the bowl is half the letter's height and the D's counter **is** the map pin (negative space), so letter and place are one shape. `d-construction.svg` shows the grid, the safe zone and the geometry; `d-preview.png` shows them:
+- **G · Blue**: white D on brand blue, pin filled yellow with a blue dot.
+- **H · Yellow**: navy D on yellow, the pin cut out so the yellow shows through, navy dot.
+- **I · Navy**: white D on navy, pin cut out, yellow dot.
 ## Mascot — Doka
 
 Doka is a chubby baby dragon and your travel buddy. Wings say adventure, the tail ends in a yellow map pin (every place you plan, check in at and pass through), and the yellow horns tie it to rewards. Big sparkly eyes, pink cheeks and one tiny fang keep it cute rather than scary. In the app Doka is the animated `<Doka pose size />` component (`src/ui/doka`), built from `react-native-svg` layers moved by Reanimated. The SVGs in `assets/mascot/` are the source artwork for the app icon and splash.
