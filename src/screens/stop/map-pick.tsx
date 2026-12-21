@@ -31,21 +31,23 @@ import { usePlaceName } from '@/lib/geocode';
 import { newId } from '@/lib/ids';
 import { formatDistance } from '@/lib/units';
 import {
+  brand,
   Button,
   ChipGroup,
   Icon,
+  LogoMark,
   MapButton,
-  Skeleton,
   PickMap,
-  Text,
-  TextField,
   radius,
   shadow,
+  Skeleton,
   space,
+  Text,
+  TextField,
   toast,
-  useTheme,
   type LatLng,
   type PickSpot,
+  useTheme,
 } from '@/ui';
 
 import { DistanceTag, useDistanceFrom } from './distance-tag';
@@ -399,7 +401,8 @@ export function MapPick({ start, area, name: typed, onClose, onPick }: Props) {
           ring={lookup && !isNew ? { ...lookup, radius } : undefined}
           onMove={setCenter}
           onSelect={select}
-          glyph={<Icon name={{ ios: 'mappin', android: 'location_on' }} size={20} color="#ffffff" />}
+          glyph={<LogoMark size={24} isLight />}
+          tint={brand.blue}
         />
         <View style={[styles.top, { top: insets.top + space.sm }]}>
           <View style={styles.bar}>

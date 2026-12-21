@@ -1,6 +1,6 @@
-import { useId, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
-import Svg, { Defs, Ellipse, LinearGradient, Path, Stop } from 'react-native-svg';
+import Svg, { Path } from 'react-native-svg';
 
 import { gold, useTheme } from '../theme';
 
@@ -11,17 +11,16 @@ export const pinHeight = (isFeatured?: boolean) => Math.round(pinSize(isFeatured
 const drop = (width: number, height: number) => {
   const middle = width / 2;
   const radius = middle - 2;
-  return [
-    `M ${middle} ${height - 1}`,
-    `C ${middle - radius * 0.35} ${height - radius * 0.75} ${2} ${middle + radius * 0.75} ${2} ${middle}`,
-    `A ${radius} ${radius} 0 1 1 ${width - 2} ${middle}`,
-    `C ${width - 2} ${middle + radius * 0.75} ${middle + radius * 0.35} ${height - radius * 0.75} ${middle} ${height - 1}`,
-    'Z',
-  ].join(' ');
+  const tip = height - 1 - middle;
+  const angle = Math.asin(radius / tip);
+  const dx = radius * Math.cos(angle);
+  const dy = radius * Math.sin(angle);
+  return `M${middle} ${height - 1}L${middle - dx} ${middle + dy}A${radius} ${radius} 0 1 1 ${middle + dx} ${middle + dy}Z`;
 };
 
 type Props = {
   glyph: ReactNode;
+  tint?: string;
   isFeatured?: boolean;
   hasShadow?: boolean;
 };
@@ -31,12 +30,11 @@ export function PinShadow({ isFeatured }: { isFeatured?: boolean }) {
   return <View style={[styles.shadow, { width, height: width / 3.2, borderRadius: width }]} />;
 }
 
-export function PlacePin({ glyph, isFeatured, hasShadow = true }: Props) {
+export function PlacePin({ glyph, tint, isFeatured, hasShadow = true }: Props) {
   const { colors } = useTheme();
-  const id = useId();
   const width = pinSize(isFeatured);
   const height = pinHeight(isFeatured);
-  const fill = isFeatured ? gold.base : colors.primary;
+  const fill = tint ?? (isFeatured ? gold.base : colors.primary);
   const shape = drop(width, height);
   return (
     <View style={{ width, height }}>
@@ -46,24 +44,7 @@ export function PlacePin({ glyph, isFeatured, hasShadow = true }: Props) {
         </View>
       ) : null}
       <Svg width={width} height={height}>
-        <Defs>
-          <LinearGradient id={`${id}-sheen`} x1="0" y1="0" x2="0.4" y2="1">
-            <Stop offset="0" stopColor="#ffffff" stopOpacity={0.35} />
-            <Stop offset="0.45" stopColor="#ffffff" stopOpacity={0} />
-            <Stop offset="1" stopColor="#000000" stopOpacity={0.22} />
-          </LinearGradient>
-        </Defs>
-        <Path d={shape} fill={fill} />
-        <Path d={shape} fill={`url(#${id}-sheen)`} stroke="#ffffff" strokeWidth={2.5} />
-        <Ellipse
-          cx={width * 0.36}
-          cy={width * 0.27}
-          rx={width * 0.13}
-          ry={width * 0.07}
-          fill="#ffffff"
-          opacity={0.45}
-          transform={`rotate(-30 ${width * 0.36} ${width * 0.27})`}
-        />
+        <Path d={shape} fill={fill} stroke="#ffffff" strokeWidth={2.5} />
       </Svg>
       <View style={[styles.glyph, { width, height: width }]}>{glyph}</View>
     </View>

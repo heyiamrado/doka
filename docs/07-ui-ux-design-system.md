@@ -97,7 +97,7 @@ Groups `(auth)` and `(app)` have no layout of their own: every route is a screen
 - Shown on: place picker rows (trip places and search results that come with a position: TomTom and traveller places; Google suggestions have none), the picked place's header line on Add stop and Stop detail, and each not-yet-visited stop card in the plan, under its time.
 
 ### Map pin
-- `PlacePin`: one teardrop shape (SVG), brand blue (gold when featured), white 2.5 px outline, top-light-to-bottom-dark sheen, small glossy highlight on the head, white category/map icon in the head, and a soft oval ground shadow under the tip. Sizes 34 × 44 (42 × 55 featured).
+- `PlacePin` (2026-12-21, owner: “like Grab”): flat, sharp teardrop — the same shape as the logo's pin — in the place's **category colour** (`tint`, from the kinds table: orange food, pink stay, green nature…; brand blue when unknown, gold when featured without a kind), white 2.5 px outline, white category icon in the head, soft oval ground shadow. No sheen or gloss. A new place being dropped (pick on map, share a place before a kind is picked) is brand blue with the white **logo mark** (`LogoMark`, `src/ui/logo-mark.tsx`) in the head. Sizes 34 × 44 (42 × 55 featured).
 - Pick on map / trip start (`SpotMap`): while the map moves the pin lifts 14 px and its shadow shrinks; when it stops the pin drops back with a spring bounce and a light haptic.
 
 ### Add stop: adjust the spot
@@ -322,7 +322,7 @@ Groups `(auth)` and `(app)` have no layout of their own: every route is a screen
 - Footer: **Issue my passport** (enabled only when the name is free), "You can change your photo any time on Profile." Pressing it drops a red **ISSUED · 17 DEC 26** ink stamp on the photo (zoom in), saves the username after 0.9 s, and the app opens.
 
 ### Profile settings
-- Sections with a muted label instead of cards: **Home currency** (chips), **Appearance** (segmented **System · Light · Dark**), **More** (one card of rows: Join a trip with a code, Sync issues, dev tools in dev builds), then **Reset demo data** (ghost) and **Sign out** (danger). The appearance choice is saved on the phone (`appearance` store) and switches the whole app at once (screens, headers, status bar, maps: OpenFreeMap `liberty` recoloured to DokaTrip's clean light palette — grey land, white roads, yellow / orange main roads, light blue water, green parks (ADR-0011) — and `dark`).
+- Sections with a muted label instead of cards: **Home currency** (chips), **Appearance** (segmented **System · Light · Dark**), **More** (one card of rows: Join a trip with a code, Sync issues, dev tools in dev builds), then **Reset demo data** (ghost) and **Sign out** (danger). The appearance choice is saved on the phone (`appearance` store) and switches the whole app at once (screens, headers, status bar, maps: OpenFreeMap `liberty` recoloured to a clean, Grab-like light palette — warm near-white land, white side roads, grey main roads and highways, light blue water, green parks, place labels coloured by type (ADR-0011) — and `dark`).
 
 ### Trip summary (`trip/[tripId]/summary`)
 - Hero: "SO FAR" / "TRIP COMPLETE", name, destination and dates, Doka `cheer`, stats Days · Walked · Check-ins · Points.

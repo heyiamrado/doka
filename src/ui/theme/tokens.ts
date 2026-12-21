@@ -38,6 +38,8 @@ const dark: Colors = {
 
 export const palette = { light, dark };
 
+export const brand = { blue: '#2A5CF2', yellow: '#FFC83D', navy: '#0E1A3B' } as const;
+
 export const gold = {
   light: '#FCE7A2',
   base: '#E8B93E',

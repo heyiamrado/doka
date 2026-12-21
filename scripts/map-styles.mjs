@@ -6,19 +6,38 @@ const label = ['coalesce', ['get', 'name_en'], ['get', 'name:latin'], ['get', 'n
 
 const isName = (field) => field !== undefined && JSON.stringify(field).includes('name:nonlatin');
 
-const green = '#CFEBC3';
-const water = '#A8D5F7';
+const green = '#C8E6C0';
+const water = '#AADAF5';
 const white = '#FFFFFF';
-const casing = '#DCDBD7';
+const casing = '#D9DAD6';
 const soft = '#5F6368';
 const halo = { 'text-halo-color': white };
+const poiColor = [
+  'match',
+  ['get', 'class'],
+  ['restaurant', 'fast_food', 'cafe', 'bar', 'beer', 'ice_cream', 'bakery'],
+  '#E8780C',
+  ['hospital', 'doctors', 'pharmacy', 'dentist', 'veterinary'],
+  '#E0474C',
+  ['lodging', 'campsite'],
+  '#D63E7A',
+  ['park', 'garden', 'zoo', 'golf', 'pitch', 'swimming'],
+  '#2E9B4E',
+  ['shop', 'grocery', 'clothing_store', 'department_store', 'jewelry', 'mall'],
+  '#3B6FD4',
+  ['bus', 'railway', 'ferry_terminal', 'harbor', 'fuel', 'parking'],
+  '#1F5FBF',
+  ['place_of_worship', 'monument', 'museum', 'castle', 'attraction', 'art_gallery'],
+  '#8A5CD1',
+  '#6B7280',
+];
 
 const light = [
-  [/^background$/, { 'background-color': '#F3F3F1' }],
+  [/^background$/, { 'background-color': '#F7F6F2' }],
   [/^natural_earth$/, { 'raster-opacity': 0.15 }],
   [/^park$/, { 'fill-color': green, 'fill-outline-color': green }],
   [/^park_outline$/, { 'line-color': green }],
-  [/^landuse_residential$/, { 'fill-color': '#EEEEEB' }],
+  [/^landuse_residential$/, { 'fill-color': '#F3EFE8' }],
   [/^landcover_wood$/, { 'fill-color': '#C4E4B6' }],
   [/^landcover_grass$/, { 'fill-color': green }],
   [/^landcover_sand$/, { 'fill-color': '#F5EED3' }],
@@ -38,18 +57,18 @@ const light = [
     /^(tunnel|road|bridge)_(minor|street|service_track|path_pedestrian|secondary_tertiary|link)$/,
     { 'line-color': white },
   ],
-  [/^(tunnel|road|bridge)_trunk_primary_casing$/, { 'line-color': '#EBC25E' }],
-  [/^(tunnel|road|bridge)_trunk_primary$/, { 'line-color': '#FFE49C' }],
-  [/^(tunnel|road|bridge)_motorway(_link)?_casing$/, { 'line-color': '#EDA53C' }],
-  [/^(tunnel|road|bridge)_motorway(_link)?$/, { 'line-color': '#FFCB66' }],
+  [/^(tunnel|road|bridge)_trunk_primary_casing$/, { 'line-color': '#BFC3BE' }],
+  [/^(tunnel|road|bridge)_trunk_primary$/, { 'line-color': '#D5D8D3' }],
+  [/^(tunnel|road|bridge)_motorway(_link)?_casing$/, { 'line-color': '#A3A8A2' }],
+  [/^(tunnel|road|bridge)_motorway(_link)?$/, { 'line-color': '#BDC2BC' }],
   [/^(tunnel|road|bridge)_(major|transit)_rail(_hatching)?$/, { 'line-color': '#C9CACC' }],
-  [/^building$/, { 'fill-color': '#E6E5E2', 'fill-outline-color': '#D8D6D1' }],
-  [/^building-3d$/, { 'fill-extrusion-color': '#E6E5E2' }],
+  [/^building$/, { 'fill-color': '#EEE9E1', 'fill-outline-color': '#E0DAD0' }],
+  [/^building-3d$/, { 'fill-extrusion-color': '#EEE9E1' }],
   [/^boundary_3$/, { 'line-color': '#B9BCC0' }],
   [/^boundary_(2|disputed)$/, { 'line-color': '#8A8F96' }],
   [/^waterway_line_label$/, { 'text-color': '#4B86C2', ...halo }],
   [/^water_name_(point|line)_label$/, { 'text-color': '#3E77B0', ...halo }],
-  [/^poi_r(20|7|1)$/, { 'text-color': soft, ...halo }],
+  [/^poi_r(20|7|1)$/, { 'text-color': poiColor, ...halo }],
   [/^poi_transit$/, { 'text-color': '#1C6DB5', ...halo }],
   [/^highway-name-path$/, { 'text-color': '#80868B', ...halo }],
   [/^highway-name-(minor|major)$/, { 'text-color': soft, ...halo }],

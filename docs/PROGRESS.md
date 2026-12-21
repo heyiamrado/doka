@@ -31,6 +31,8 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done
 
 ## Log
 
+- 2026-12-21 — Map like the owner's Grab example: grey roads, near-white land, labels coloured by type; flat category-coloured pins in the logo's shape; new-place pins show the logo mark.
+
 - 2026-12-21 — CP15 started. Step 1: check-ins scored on the server (mock locations refused, live leaderboard, offline queue). 157 API tests, 199 app tests.
 
 - 2026-12-21 — Logo: clean DokaTrip logo (blue “D” with a yellow map pin + wordmark), light, white, symbol and app-icon versions in `assets/brand/` (owner request).

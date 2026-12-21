@@ -27,6 +27,7 @@ export { SpotMap } from './map/spot-map';
 export { PickMap, type PickSpot } from './map/pick-map';
 export { NavMap } from './map/nav-map';
 export { Doka, type DokaPose } from './doka';
+export { LogoMark } from './logo-mark';
 export { PointsBurst } from './points-burst';
 export { ProgressBar } from './progress-bar';
 export { Screen } from './screen';

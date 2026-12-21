@@ -32,6 +32,7 @@ import {
 import { FeaturedCard, featuredWidth } from './featured-card';
 import { NearRow } from './near-row';
 import { PlanRow } from './plan-row';
+import { categories } from '@/screens/stop/category';
 
 function Nearby({ trip }: { trip: Trip }) {
   const { isLoading, city, featured, planned, nearby, position } = useCandidates(trip.id);
@@ -85,6 +86,7 @@ function Nearby({ trip }: { trip: Trip }) {
           label: place.name,
           isFeatured: !!place.blurb,
           glyph: <PlaceIcon category={place.category} color="#ffffff" size={place.blurb ? 20 : 16} />,
+          tint: categories[place.category].tint,
         }))}
         onPin={open}
         head={position}

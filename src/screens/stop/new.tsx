@@ -19,6 +19,7 @@ import { StopForm } from './form';
 import { PlaceHeader } from './place-header';
 import { PlaceIcon } from './place-icon';
 import { PlacePicker } from './place-picker';
+import { categories } from './category';
 
 export function NewStop({ tripId, dayId, placeId }: { tripId: string; dayId?: string; placeId?: string }) {
   const trip = useTrip(tripId);
@@ -68,6 +69,7 @@ export function NewStop({ tripId, dayId, placeId }: { tripId: string; dayId?: st
       <PlaceMap
         point={place}
         glyph={<PlaceIcon category={place.category} color="#ffffff" size={18} />}
+        tint={categories[place.category].tint}
         label={`Map of ${place.name}, ${place.city}`}
       />
       <Button

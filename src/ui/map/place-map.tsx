@@ -10,13 +10,14 @@ import type { LatLng } from './types';
 type Props = {
   point: LatLng;
   glyph: ReactNode;
+  tint?: string;
   label: string;
 };
 
 const size = pinSize();
 const height = pinHeight();
 
-export function PlaceMap({ point, glyph, label }: Props) {
+export function PlaceMap({ point, glyph, tint, label }: Props) {
   const { scheme, colors } = useTheme();
   return (
     <View
@@ -40,7 +41,7 @@ export function PlaceMap({ point, glyph, label }: Props) {
         <Camera initialViewState={{ center: lngLat(point), zoom: 15 }} />
       </Map>
       <View pointerEvents="none" style={styles.center}>
-        <PlacePin glyph={glyph} />
+        <PlacePin glyph={glyph} tint={tint} />
       </View>
     </View>
   );

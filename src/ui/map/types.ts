@@ -8,6 +8,7 @@ export type MapPoint = {
   label: string;
   mark?: string;
   glyph?: ReactNode;
+  tint?: string;
   isFeatured?: boolean;
   visit?: 'arrived' | 'skipped';
 };

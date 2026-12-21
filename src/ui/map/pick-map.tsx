@@ -21,6 +21,7 @@ type Props = {
   focus?: LatLng & { zoom?: number };
   ring?: LatLng & { radius: number };
   glyph: ReactNode;
+  tint?: string;
   onMove: (point: LatLng) => void;
   onSelect: (id?: string) => void;
 };
@@ -30,7 +31,7 @@ const height = pinHeight(true);
 const raise = 14;
 const dot = 26;
 
-export function PickMap({ start, spots, selected, focus, ring, glyph, onMove, onSelect }: Props) {
+export function PickMap({ start, spots, selected, focus, ring, glyph, tint, onMove, onSelect }: Props) {
   const { scheme, colors } = useTheme();
   const camera = useRef<CameraRef>(null);
   const lift = useSharedValue(0);
@@ -95,7 +96,7 @@ export function PickMap({ start, spots, selected, focus, ring, glyph, onMove, on
                     {spot.label}
                   </Text>
                 </View>
-                <PlacePin glyph={glyph} isFeatured />
+                <PlacePin glyph={glyph} tint={tint} isFeatured />
               </View>
             </Marker>
           ) : (
@@ -132,7 +133,7 @@ export function PickMap({ start, spots, selected, focus, ring, glyph, onMove, on
             <PinShadow isFeatured />
           </Animated.View>
           <Animated.View style={pin}>
-            <PlacePin glyph={glyph} isFeatured hasShadow={false} />
+            <PlacePin glyph={glyph} tint={tint} isFeatured hasShadow={false} />
           </Animated.View>
         </View>
       )}

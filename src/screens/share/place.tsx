@@ -24,21 +24,24 @@ import { AddressLines, hasAddress } from '@/screens/place/address-lines';
 import { KindPicker } from '@/screens/stop/kind-picker';
 import { SimilarList } from '@/screens/stop/similar-list';
 import {
+  brand,
   Button,
   EmptyState,
   Icon,
   ListRow,
   Loader,
+  LogoMark,
   PlaceMap,
+  radius,
   Screen,
   Section,
+  space,
   Text,
   TextField,
-  radius,
-  space,
   toast,
   useTheme,
 } from '@/ui';
+import { categories } from '@/screens/stop/category';
 
 const steps = ['Opening the map link…', 'Finding the spot…', 'Almost there…'];
 
@@ -70,6 +73,7 @@ function Saved({ place, onDone }: { place: Place; onDone: () => void }) {
       <PlaceMap
         point={place}
         glyph={<PlaceIcon category={place.category} color="#ffffff" size={18} />}
+        tint={categories[place.category].tint}
         label={`Map of ${place.name}`}
       />
       {choices.length > 0 ? (
@@ -193,7 +197,10 @@ export function SharePlace({ text }: { text: string }) {
     <Screen>
       <PlaceMap
         point={spotPoint}
-        glyph={<PlaceIcon category={chosen ?? 'other'} color="#ffffff" size={18} />}
+        glyph={
+          chosen ? <PlaceIcon category={chosen} color="#ffffff" size={18} /> : <LogoMark size={24} isLight />
+        }
+        tint={chosen ? categories[chosen].tint : brand.blue}
         label={`Map of ${placeName || 'the shared place'}`}
       />
       {needsPin ? (

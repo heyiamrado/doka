@@ -14,7 +14,7 @@ export function PinMarker({ pin, onPress }: { pin: MapPoint; onPress: () => void
         onPress={onPress}
         hitSlop={6}
       >
-        <PlacePin glyph={pin.glyph} isFeatured={pin.isFeatured} />
+        <PlacePin glyph={pin.glyph} tint={pin.tint} isFeatured={pin.isFeatured} />
       </Pressable>
     </Marker>
   );
