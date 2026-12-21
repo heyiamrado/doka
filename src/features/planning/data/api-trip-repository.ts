@@ -42,13 +42,13 @@ export const apiTrips: TripRepository = {
   },
 
   async create(_userId, input) {
-    const body = { ...input, id: newId(), status: statusFor(input.startDate) };
+    const body = { ...input, id: newId(), status: statusFor(input) };
     return remember(await request<Trip>('/api/v1/trips', json('POST', body)));
   },
 
   async update(id, changes) {
-    const status = db.getState().trips[id]?.status;
-    const body = { ...changes, ...(status ? redated(status, changes.startDate) : {}) };
+    const current = db.getState().trips[id];
+    const body = { ...changes, ...(current ? redated(current, changes) : {}) };
     return remember(await request<Trip>(path(id), json('PATCH', body)));
   },
 

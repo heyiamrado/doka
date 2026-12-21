@@ -2,12 +2,24 @@ import { toIso } from '@/lib/dates';
 
 import type { Trip, TripStatus } from './types';
 
+type Dates = Pick<Trip, 'startDate' | 'endDate'>;
+
 const today = () => toIso(new Date());
 
-export const statusFor = (startDate: string): TripStatus => (startDate <= today() ? 'active' : 'planning');
+export const statusFor = ({ startDate, endDate }: Dates): TripStatus => {
+  if (endDate < today()) return 'completed';
+  return startDate <= today() ? 'active' : 'planning';
+};
 
-export const fresh = (trip: Trip): Trip =>
-  trip.status === 'planning' && trip.startDate <= today() ? { ...trip, status: 'active' } : trip;
+export const fresh = (trip: Trip): Trip => {
+  if (trip.status !== 'planning' && trip.status !== 'active') return trip;
+  const status = statusFor(trip);
+  return status === 'planning' ? trip : { ...trip, status };
+};
 
-export const redated = (status: TripStatus, startDate?: string) =>
-  startDate && (status === 'planning' || status === 'active') ? { status: statusFor(startDate) } : {};
+const followsDates = new Set<TripStatus>(['planning', 'active', 'completed']);
+
+export const redated = (trip: Trip, changes: Partial<Dates>) =>
+  (changes.startDate || changes.endDate) && followsDates.has(trip.status)
+    ? { status: statusFor({ ...trip, ...changes }) }
+    : {};

@@ -31,6 +31,8 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done
 
 ## Log
 
+- 2026-12-21 — Fix: a trip whose last day has passed now shows as completed (it stayed active).
+
 - 2026-12-21 — CP15 step 2: day recordings and their routes saved on the server (offline-safe, private to the walker). Fixed a test race: the places tests no longer wipe other tests' places. 160 API tests, 201 app tests.
 
 - 2026-12-21 — Map like the owner's Grab example: grey roads, near-white land, labels coloured by type; flat category-coloured pins in the logo's shape; new-place pins show the logo mark.

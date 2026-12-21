@@ -23,11 +23,34 @@ describe('trip status by date', () => {
     expect(fresh({ ...trip, startDate: '2026-12-16', status: 'completed' }).status).toBe('completed');
   });
 
-  it('follows new dates for planned and active trips only', () => {
-    expect(redated('planning', '2026-12-16')).toEqual({ status: 'active' });
-    expect(redated('active', '2027-01-05')).toEqual({ status: 'planning' });
-    expect(redated('completed', '2026-12-16')).toEqual({});
-    expect(redated('planning')).toEqual({});
-    expect(statusFor('2026-12-18')).toBe('planning');
+  it('completes a trip once its last day has passed, and keeps one started early', () => {
+    const past = { ...trip, startDate: '2026-12-12', endDate: '2026-12-16' };
+    expect(fresh({ ...past, status: 'active' }).status).toBe('completed');
+    expect(fresh(past).status).toBe('completed');
+    expect(fresh({ ...trip, endDate: '2026-12-17', startDate: '2026-12-15', status: 'active' }).status).toBe(
+      'active',
+    );
+    expect(fresh({ ...trip, status: 'active' }).status).toBe('active');
+    expect(fresh({ ...past, status: 'archived' }).status).toBe('archived');
+  });
+
+  it('follows new dates unless the trip is archived', () => {
+    expect(redated(trip, { startDate: '2026-12-16' })).toEqual({ status: 'active' });
+    expect(
+      redated({ ...trip, status: 'active' }, { startDate: '2027-01-05', endDate: '2027-01-08' }),
+    ).toEqual({
+      status: 'planning',
+    });
+    expect(redated({ ...trip, status: 'completed' }, { startDate: '2026-12-16' })).toEqual({
+      status: 'active',
+    });
+    expect(
+      redated({ ...trip, status: 'active' }, { endDate: '2026-12-16', startDate: '2026-12-14' }),
+    ).toEqual({
+      status: 'completed',
+    });
+    expect(redated({ ...trip, status: 'archived' }, { startDate: '2026-12-16' })).toEqual({});
+    expect(redated(trip, {})).toEqual({});
+    expect(statusFor({ startDate: '2026-12-18', endDate: '2026-12-20' })).toBe('planning');
   });
 });

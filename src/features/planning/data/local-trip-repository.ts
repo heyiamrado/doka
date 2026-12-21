@@ -78,7 +78,7 @@ export const localTrips: TripRepository = {
     const trip: Trip = {
       ...input,
       id: newId(),
-      status: statusFor(input.startDate),
+      status: statusFor(input),
       inviteCode: newCode(),
       createdBy: userId,
     };
@@ -95,7 +95,7 @@ export const localTrips: TripRepository = {
 
   async update(id, changes) {
     const current = find(id);
-    return keepTrip({ ...current, ...changes, ...redated(current.status, changes.startDate) });
+    return keepTrip({ ...current, ...changes, ...redated(current, changes) });
   },
 
   async setStatus(id, status) {
