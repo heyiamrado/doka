@@ -1,6 +1,6 @@
 # Progress
 
-Current checkpoint: **CP14** — CP13 done 2026-12-20. Previous: **CP13** — trips, members and itinerary on the Express API (ADR-0013). Phase A screens are built; their on-device checks (CP00–CP11) stay open and are done alongside.
+Current checkpoint: **CP15** (next) — CP14 done 2026-12-21, CP13 done 2026-12-20. Previous: **CP14** — trips, members and itinerary on the Express API (ADR-0013). Phase A screens are built; their on-device checks (CP00–CP11) stay open and are done alongside.
 
 Tick a checkpoint only when every acceptance criterion in its file passes and the Definition of Done (doc 09) holds. Add a short note (date, anything surprising, follow-ups).
 
@@ -22,7 +22,7 @@ Order is **frontend first**, and Phase A is **UI/UX only** on demo data. See [AD
 | 11 | [Badges, leaderboard, summary & replay (UI)](./checkpoints/CP11-badges-leaderboard-summary-replay.md) | A | 🟨 | Built; web-previewed (Points, badge celebration, Profile progress, Summary, Replay, Explore featured); phone UX review pending |
 | 12 | [Express API & real auth](./checkpoints/CP12-backend-and-auth.md) | B | ✅ | Done 2026-12-17: API auth, usernames, profile photos; phone-checked |
 | 13 | [Planning sync](./checkpoints/CP13-planning-sync.md) | B | ✅ | Done 2026-12-20 (trips, members, itinerary, live updates, places, OpenStreetMap, budgets) |
-| 14 | [Offline outbox & finance sync](./checkpoints/CP14-offline-outbox-and-finance-sync.md) | B | 🟨 | Steps 1–5 built 2026-12-20 (money on the API, outbox, sync status, live rates, receipts); on-phone checks open |
+| 14 | [Offline outbox & finance sync](./checkpoints/CP14-offline-outbox-and-finance-sync.md) | B | ✅ | Done 2026-12-21 (money on the API, outbox, sync status, live rates, receipts) |
 | 15 | [Journey & gamification sync](./checkpoints/CP15-journey-and-gamification-sync.md) | B | ⬜ | |
 | 16 | [Hardening](./checkpoints/CP16-hardening.md) | C | ⬜ | |
 | 17 | [Dev build, background location & release](./checkpoints/CP17-dev-build-background-and-release.md) | C | ⬜ | |
@@ -30,6 +30,8 @@ Order is **frontend first**, and Phase A is **UI/UX only** on demo data. See [AD
 Legend: ⬜ not started · 🟨 in progress · ✅ done
 
 ## Log
+
+- 2026-12-21 — CP14 done: owner checked on the phone; 3 expenses reached the server once each, no duplicates. Next: CP15 (journey and gamification sync).
 
 - 2026-12-20 — CP14 step 5: receipt photos sync (outbox upload, private bucket, migration `0019`); fixed deleting a trip with expenses (migration `0020`). Code for CP14 done; on-phone checks open. 147 API tests, 190 app tests.
 - 2026-12-20 — CP14 step 4: live exchange rates (ExchangeRate-API free endpoint via `/api/v1/fx`, migration `0018_fx_rates`, last rate kept on the phone for offline). 144 API tests, 188 app tests.
