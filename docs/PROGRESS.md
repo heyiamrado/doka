@@ -31,6 +31,8 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done
 
 ## Log
 
+- 2026-12-21 — App icon and logo: the Doka D (option K, flat blue D with Doka's horns, face and pin tail on sky `#EAF1FF`). New `icon`, Android adaptive foreground / background / monochrome, favicon and splash in `assets/images/`; logo files in `assets/brand/`; `LogoMark` redrawn. Needs a native rebuild to show on the phone (doc 07).
+
 - 2026-12-21 — CP16 step 4, part 2: API security review; fixed viewers seeing the invite code and recording days, removed members still hearing live updates, private places usable as stops, and smaller leaks. 172 API tests.
 
 - 2026-12-21 — CP16 step 4, part 1: screen readers say amounts in full ("500,000 Cambodian riels"); the Split expense list only draws visible rows. 207 app tests.

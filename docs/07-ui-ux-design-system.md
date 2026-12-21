@@ -391,13 +391,15 @@ Files in `assets/brand/` (SVG is the source; PNGs are 1024 / 2400 px exports; le
 | `dokatrip-logo.svg` | main logo on light backgrounds: symbol + “Doka” navy `#0E1A3B` + “Trip” blue `#2A5CF2` |
 | `dokatrip-logo-white.svg` | on blue or photos: white symbol and wordmark, yellow pin |
 | `dokatrip-mark.svg` | symbol alone (avatars, favicon, small spaces) |
-| `dokatrip-icon.svg` | square app-icon artwork: white symbol on blue (the store / launcher rounds the corners) |
+| `dokatrip-icon.svg` | square app-icon artwork: option K, the Doka D on sky `#EAF1FF` (the store / launcher rounds the corners) |
 | `dokatrip-preview.png` | all versions on one sheet |
 
-- Symbol: a bold rounded “D” with a yellow `#FFC83D` map pin inside it (the pin's hole shows the D's colour): DokaTrip + “where you go”.
+- Symbol: the **Doka D** (chosen 2026-12-21, option K): a flat rounded blue “D” that is Doka — short rounded yellow `#FFC83D` horns and soft-blue `#A9C2FF` spikes on top, navy eyes, pink `#FF9DB8` cheeks and a smile inside the bowl, and his tail curling out of the D into a yellow map pin. On blue or photos the D and spikes turn white. In the app it is `<LogoMark size isLight />` (`src/ui/logo-mark.tsx`), drawn from the same paths; `isLight` is the white version used inside map pins.
 - Wordmark: Plus Jakarta Sans ExtraBold (OFL), letter spacing −2 %.
-- Keep clear space of half the symbol's width around the logo; the symbol alone works down to 24 px. Don't recolour the pin, stretch, or add effects.
-- Doka the mascot stays the app's friendly character in screens; the logo is for the brand (store, splash, website). The app icon is still the mascot until the owner picks.
+- Keep clear space of half the symbol's width around the logo; the symbol alone works down to 24 px. Don't recolour the pin or the horns, stretch, or add effects.
+- Doka the mascot stays the app's friendly character in screens; the Doka D is the brand (app icon, splash, store, website).
+
+**App icon (2026-12-21): option K.** Generated from `dokatrip-icon.svg` into `assets/images/`: `icon.png` (1024, sky background), `android-icon-foreground.png` (512, mark at 84 % so it sits in the round safe zone), `android-icon-background.png` (flat `#EAF1FF`, same as `BRAND_SURFACE` in `app.config.ts`), `android-icon-monochrome.png` (432, white silhouette with the eyes and smile cut out, for Android themed icons), `favicon.png` (48) and `splash-icon.png` (400, transparent, on the `#EAF1FF` splash). A new icon shows only after a native rebuild (`npm run android:dev` / `ios:dev`).
 
 
 ### App icon options (2026-12-21)
@@ -409,7 +411,6 @@ Doka versions (owner asked "should look like Doka?"), a symmetric close-up of th
 - **D · Doka sky**: pale blue with a faint dot grid.
 - **E · Doka sun**: warm yellow with soft white rings.
 - **F · Doka night**: navy with dots and faint gold rings.
-The app icon stays the full-body mascot until the owner picks one.
 
 D-mark versions (owner: likes the D logo but it looked AI-made): flat colours only (no gradients, gloss or shadows), built on a 64 px grid with one corner radius; the bowl is half the letter's height and the D's counter **is** the map pin (negative space), so letter and place are one shape. `d-construction.svg` shows the grid, the safe zone and the geometry; `d-preview.png` shows them:
 - **G · Blue**: white D on brand blue, pin filled yellow with a blue dot.
@@ -418,11 +419,11 @@ D-mark versions (owner: likes the D logo but it looked AI-made): flat colours on
 
 Doka D versions (owner: "not too clean? should have our mascot also?"): the D becomes Doka — flat, same grid letter, with Doka's short rounded horns and spikes on top, his eyes, cheeks and smile inside the bowl, and his tail curling out of the D into the map pin, like the mascot. Optically centred (shifted left to balance the tail). `dokad-preview.png`:
 - **J · Doka D on yellow**: blue Doka D, white horns and white pin.
-- **K · Doka D on sky**: pale blue background, yellow horns and pin.
+- **K · Doka D on sky**: pale blue background, yellow horns and pin. **Chosen** — now the app icon and logo.
 - **L · Doka D on navy**: navy background, yellow horns and pin.
 ## Mascot — Doka
 
-Doka is a chubby baby dragon and your travel buddy. Wings say adventure, the tail ends in a yellow map pin (every place you plan, check in at and pass through), and the yellow horns tie it to rewards. Big sparkly eyes, pink cheeks and one tiny fang keep it cute rather than scary. In the app Doka is the animated `<Doka pose size />` component (`src/ui/doka`), built from `react-native-svg` layers moved by Reanimated. The SVGs in `assets/mascot/` are the source artwork for the app icon and splash.
+Doka is a chubby baby dragon and your travel buddy. Wings say adventure, the tail ends in a yellow map pin (every place you plan, check in at and pass through), and the yellow horns tie it to rewards. Big sparkly eyes, pink cheeks and one tiny fang keep it cute rather than scary. In the app Doka is the animated `<Doka pose size />` component (`src/ui/doka`), built from `react-native-svg` layers moved by Reanimated. The SVGs in `assets/mascot/` are the source artwork for the character; the app icon and splash use the Doka D (see Logo).
 
 Motion (plays for about 8 s after Doka appears, then rests, to save battery; off when the system Reduce Motion setting is on):
 
