@@ -1,4 +1,4 @@
-import { currencySymbol, formatMoney, moneyText, parseMoney } from './money';
+import { currencySymbol, formatMoney, moneyText, parseMoney, spokenMoney } from './money';
 
 describe('parseMoney', () => {
   it('reads minor units without floats', () => {
@@ -40,5 +40,16 @@ describe('formatMoney', () => {
   it('finds the symbol', () => {
     expect(currencySymbol('EUR')).toBe('€');
     expect(currencySymbol('KHR')).toBe('៛');
+  });
+});
+
+describe('spokenMoney', () => {
+  it('reads amounts as full phrases for screen readers', () => {
+    expect(spokenMoney(1250, 'USD')).toBe('12.50 US dollars');
+    expect(spokenMoney(1200, 'USD')).toBe('12 US dollars');
+    expect(spokenMoney(500000, 'KHR')).toBe('500,000 Cambodian riels');
+    expect(spokenMoney(-300, 'USD', true)).toBe('minus 3 US dollars');
+    expect(spokenMoney(300, 'USD', true)).toBe('plus 3 US dollars');
+    expect(spokenMoney(0, 'USD', true)).toBe('0 US dollars');
   });
 });

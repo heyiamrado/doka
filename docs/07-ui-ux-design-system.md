@@ -484,7 +484,9 @@ When a screen breaks (since CP16, 2026-12-21): every route exports the shared `E
 
 ## Accessibility checklist
 
-- All money read as full phrase ("twelve dollars fifty, over budget").
+- All money read as full phrase ("twelve dollars fifty, over budget"). Since CP16: every `MoneyText` gives screen readers `spokenMoney` ("12.50 US dollars", "500,000 Cambodian riels", "minus 3 US dollars"; signed amounts say plus / minus) instead of symbols like ៛.
+- Animations follow the phone's Remove animations setting (Reanimated `ReduceMotion.System`, the default).
+- Long lists use `FlashList` (`@shopify/flash-list`): the Split tab's expenses are one row each, drawn only while on screen; each day still looks like one card.
 - Map has a list alternative (legs list, stops list).
 - Colour is never the only state signal (icons + text on budget states).
 - Respect reduced motion: replace springs with fades.

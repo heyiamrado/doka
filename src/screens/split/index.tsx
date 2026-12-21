@@ -1,9 +1,11 @@
+import { FlashList } from '@shopify/flash-list';
 import { router } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { useBalances, useExpenses, useShares, useTransfers } from '@/features/money';
 import { useCanEdit, useMembers, useMyMember, useTrip } from '@/features/planning';
 import { formatMoney } from '@/domain/money';
+import type { Expense } from '@/features/money';
 import { dayTitle } from '@/lib/dates';
 import {
   Avatar,
@@ -31,6 +33,27 @@ function Loading() {
     </View>
   );
 }
+
+type Row =
+  | { kind: 'day'; date: string; total: number }
+  | { kind: 'expense'; expense: Expense; isFirst: boolean; isLast: boolean };
+
+const rowsOf = (expenses: Expense[]) => {
+  const days = new Map<string, Expense[]>();
+  for (const expense of expenses) {
+    const date = expense.spentAt.slice(0, 10);
+    days.set(date, [...(days.get(date) ?? []), expense]);
+  }
+  return [...days].flatMap(([date, list]): Row[] => [
+    { kind: 'day', date, total: list.reduce((sum, expense) => sum + expense.baseAmount, 0) },
+    ...list.map((expense, index) => ({
+      kind: 'expense' as const,
+      expense,
+      isFirst: index === 0,
+      isLast: index === list.length - 1,
+    })),
+  ]);
+};
 
 function AddButton({ onPress }: { onPress: () => void }) {
   const { colors } = useTheme();
@@ -60,6 +83,7 @@ export function Split({ tripId }: { tripId: string }) {
   const balances = useBalances(tripId);
   const transfers = useTransfers(tripId);
   const canEdit = useCanEdit(tripId);
+  const { colors } = useTheme();
   const queries = [members, expenses, shares, balances, transfers];
 
   if (queries.some((query) => query.isError)) {
@@ -80,11 +104,6 @@ export function Split({ tripId }: { tripId: string }) {
   const mine = balances.data.find((item) => item.memberId === me?.id)?.balance ?? 0;
   const total = expenses.data.reduce((sum, expense) => sum + expense.baseAmount, 0);
   const addExpense = () => router.push({ pathname: '/trip/[tripId]/expense/new', params: { tripId } });
-  const days = new Map<string, typeof expenses.data>();
-  for (const expense of expenses.data) {
-    const date = expense.spentAt.slice(0, 10);
-    days.set(date, [...(days.get(date) ?? []), expense]);
-  }
 
   if (expenses.data.length === 0) {
     return (
@@ -107,79 +126,91 @@ export function Split({ tripId }: { tripId: string }) {
 
   return (
     <View style={styles.screen}>
-      <ScrollView contentContainerStyle={styles.content}>
-        <Card style={styles.summary}>
-          <View style={styles.summaryText}>
-            <Text variant="callout" tone="muted">
-              {summary.label}
-            </Text>
-            {mine === 0 ? null : (
-              <MoneyText amount={Math.abs(mine)} currency={currency} variant="display" tone={summary.tone} />
-            )}
-            <Text variant="caption" tone="muted">
-              Group spent {formatMoney(total, currency)} · {expenses.data.length} expenses
-            </Text>
-            {transfers.data.length > 0 ? (
-              <Button
-                title="Settle up"
-                variant="secondary"
-                size="sm"
-                style={styles.settle}
-                onPress={() => router.push({ pathname: '/trip/[tripId]/settle', params: { tripId } })}
-              />
-            ) : null}
-          </View>
-        </Card>
-
-        <Card>
-          <Text variant="headline">Balances</Text>
-          {balances.data.map((item) => {
-            const name = names.get(item.memberId) ?? 'Someone';
-            return (
-              <View key={item.memberId} style={styles.balance}>
-                <Avatar name={name} size={36} />
-                <Text variant="body" style={styles.grow} numberOfLines={1}>
-                  {item.memberId === me?.id ? `${name} (you)` : name}
+      <FlashList
+        data={rowsOf(expenses.data)}
+        keyExtractor={(row) => (row.kind === 'day' ? row.date : row.expense.id)}
+        getItemType={(row) => row.kind}
+        contentContainerStyle={styles.content}
+        ListHeaderComponent={
+          <View style={styles.header}>
+            <Card style={styles.summary}>
+              <View style={styles.summaryText}>
+                <Text variant="callout" tone="muted">
+                  {summary.label}
                 </Text>
-                <MoneyText amount={item.balance} currency={currency} signed variant="headline" />
+                {mine === 0 ? null : (
+                  <MoneyText
+                    amount={Math.abs(mine)}
+                    currency={currency}
+                    variant="display"
+                    tone={summary.tone}
+                  />
+                )}
+                <Text variant="caption" tone="muted">
+                  Group spent {formatMoney(total, currency)} · {expenses.data.length} expenses
+                </Text>
+                {transfers.data.length > 0 ? (
+                  <Button
+                    title="Settle up"
+                    variant="secondary"
+                    size="sm"
+                    style={styles.settle}
+                    onPress={() => router.push({ pathname: '/trip/[tripId]/settle', params: { tripId } })}
+                  />
+                ) : null}
               </View>
-            );
-          })}
-        </Card>
+            </Card>
 
-        {[...days].map(([date, list]) => (
-          <View key={date} style={styles.day}>
-            <View style={styles.dayHeader}>
-              <Text variant="headline" style={styles.grow}>
-                {dayTitle(date)}
-              </Text>
-              <MoneyText
-                amount={list.reduce((sum, expense) => sum + expense.baseAmount, 0)}
-                currency={currency}
-                variant="callout"
-                tone="muted"
-              />
-            </View>
-            <Card style={styles.feed}>
-              {list.map((expense) => (
-                <ExpenseRow
-                  key={expense.id}
-                  expense={expense}
-                  tripCurrency={currency}
-                  payer={expense.paidBy === me?.id ? 'You' : (names.get(expense.paidBy) ?? 'Someone')}
-                  people={people.get(expense.id) ?? 0}
-                  onPress={() =>
-                    router.push({
-                      pathname: '/trip/[tripId]/expense/[expenseId]',
-                      params: { tripId, expenseId: expense.id },
-                    })
-                  }
-                />
-              ))}
+            <Card>
+              <Text variant="headline">Balances</Text>
+              {balances.data.map((item) => {
+                const name = names.get(item.memberId) ?? 'Someone';
+                return (
+                  <View key={item.memberId} style={styles.balance}>
+                    <Avatar name={name} size={36} />
+                    <Text variant="body" style={styles.grow} numberOfLines={1}>
+                      {item.memberId === me?.id ? `${name} (you)` : name}
+                    </Text>
+                    <MoneyText amount={item.balance} currency={currency} signed variant="headline" />
+                  </View>
+                );
+              })}
             </Card>
           </View>
-        ))}
-      </ScrollView>
+        }
+        renderItem={({ item }) =>
+          item.kind === 'day' ? (
+            <View style={styles.dayHeader}>
+              <Text variant="headline" style={styles.grow}>
+                {dayTitle(item.date)}
+              </Text>
+              <MoneyText amount={item.total} currency={currency} variant="callout" tone="muted" />
+            </View>
+          ) : (
+            <View
+              style={[
+                styles.row,
+                { backgroundColor: colors.surface, borderColor: colors.border },
+                item.isFirst && styles.first,
+                item.isLast && styles.last,
+              ]}
+            >
+              <ExpenseRow
+                expense={item.expense}
+                tripCurrency={currency}
+                payer={item.expense.paidBy === me?.id ? 'You' : (names.get(item.expense.paidBy) ?? 'Someone')}
+                people={people.get(item.expense.id) ?? 0}
+                onPress={() =>
+                  router.push({
+                    pathname: '/trip/[tripId]/expense/[expenseId]',
+                    params: { tripId, expenseId: item.expense.id },
+                  })
+                }
+              />
+            </View>
+          )
+        }
+      />
       {canEdit ? <AddButton onPress={addExpense} /> : null}
     </View>
   );
@@ -192,6 +223,8 @@ const styles = StyleSheet.create({
   content: {
     padding: space.lg,
     paddingBottom: 120,
+  },
+  header: {
     gap: space.lg,
   },
   summary: {
@@ -214,17 +247,29 @@ const styles = StyleSheet.create({
   grow: {
     flex: 1,
   },
-  day: {
-    gap: space.sm,
-  },
   dayHeader: {
     flexDirection: 'row',
     alignItems: 'baseline',
     paddingHorizontal: space.xs,
+    paddingTop: space.lg,
+    paddingBottom: space.sm,
   },
-  feed: {
-    padding: space.sm,
-    gap: 0,
+  row: {
+    paddingHorizontal: space.sm,
+    borderLeftWidth: StyleSheet.hairlineWidth,
+    borderRightWidth: StyleSheet.hairlineWidth,
+  },
+  first: {
+    paddingTop: space.sm,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopLeftRadius: radius.lg,
+    borderTopRightRadius: radius.lg,
+  },
+  last: {
+    paddingBottom: space.sm,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomLeftRadius: radius.lg,
+    borderBottomRightRadius: radius.lg,
   },
   fab: {
     position: 'absolute',

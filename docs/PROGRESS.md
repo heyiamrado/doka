@@ -31,6 +31,8 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done
 
 ## Log
 
+- 2026-12-21 — CP16 step 4, part 1: screen readers say amounts in full ("500,000 Cambodian riels"); the Split expense list only draws visible rows. 207 app tests.
+
 - 2026-12-21 — CP16 step 3: nightly database backups with a tested restore; indexes added for the foreign keys that had none. 166 API tests.
 
 - 2026-12-21 — CP16 step 2: error screen on every screen (Try again), crash reports through Sentry when a key is set. 206 app tests.

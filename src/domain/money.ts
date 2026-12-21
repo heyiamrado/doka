@@ -58,3 +58,17 @@ export const moneyText = (minor: number, currency: string) => {
   const fraction = String(minor % 10 ** places).padStart(places, '0');
   return places === 0 ? String(whole) : `${whole}.${fraction}`;
 };
+
+export const spokenMoney = (minor: number, currency: string, signed = false) => {
+  const places = digits(currency);
+  const unit = 10 ** places;
+  const amount = new Intl.NumberFormat('en', {
+    style: 'currency',
+    currency,
+    currencyDisplay: 'name',
+    minimumFractionDigits: minor % unit === 0 ? 0 : places,
+    maximumFractionDigits: places,
+  }).format(Math.abs(minor) / unit);
+  if (minor < 0) return `minus ${amount}`;
+  return signed && minor > 0 ? `plus ${amount}` : amount;
+};
