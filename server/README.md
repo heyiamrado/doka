@@ -44,14 +44,14 @@ Tests run against the `doka_test` database (migrated and emptied before each run
 | DELETE | `/api/v1/trips/:tripId` | owner | 204; permanent, removes members and days with it |
 | POST | `/api/v1/trips/:tripId/invite-code` | owner | replaces the invite code; the old one never works again |
 | GET | `/api/v1/trips/:tripId/sessions` | member | your own day recordings, oldest first |
-| PUT | `/api/v1/trips/:tripId/sessions/:sessionId` | member | `{ dayId, status, startedAt, endedAt? }` → the recording; saving again updates it; 422 `unknown_day`, 409 `id_taken` (someone else's id) |
+| PUT | `/api/v1/trips/:tripId/sessions/:sessionId` | owner, editor | `{ dayId, status, startedAt, endedAt? }` → the recording; saving again updates it; 422 `unknown_day`, 409 `id_taken` (someone else's id) |
 | GET | `/api/v1/trips/:tripId/sessions/:sessionId/points` | member, owner of the recording | the track, oldest first; up to 20 000 points; 404 for others |
-| POST | `/api/v1/trips/:tripId/sessions/:sessionId/points` | member, owner of the recording | `{ points: [{ lat, lng, at, gap? }] }` (1–500) → 204; a point at the same `at` is ignored |
+| POST | `/api/v1/trips/:tripId/sessions/:sessionId/points` | owner / editor who made the recording; 1200 calls an hour per person | `{ points: [{ lat, lng, at, gap? }] }` (1–500) → 204; a point at the same `at` is ignored |
 | GET | `/api/v1/trips/:tripId/photos` | member | the trip's photos with a file, oldest first, `uri` a 1-hour private link; up to 1000 |
 | PUT | `/api/v1/trips/:tripId/photos/:photoId` | member (viewers too); only the person who added it changes it | `{ sessionId?, stopId?, lat, lng, takenAt, width, height, caption? (≤140), isPublic }` → the photo (`uri` null until the file arrives); place filled from the stop; 409 `id_taken` |
 | PUT | `/api/v1/trips/:tripId/photos/:photoId/file` | the person who added it | multipart `photo` (≤8 MB) → stored as WebP ≤2048 px, replaces the old file; 404 before the photo is saved, 415 not an image |
 | DELETE | `/api/v1/trips/:tripId/photos/:photoId` | the person who added it | 204, also when already gone; removes the file |
-| GET | `/api/v1/places/:placeId/photos` | signed in | public photos at the place, newest first, up to 60, with `name` |
+| GET | `/api/v1/places/:placeId/photos` | signed in | public photos at the place, newest first, up to 60, with `name`; no location or user id |
 | GET | `/api/v1/trips/:tripId/check-ins` | member | everyone's check-ins with server points, oldest first; up to 2000 |
 | PUT | `/api/v1/trips/:tripId/check-ins/:checkInId` | member (viewers too) | `{ placeId, stopId?, sessionId?, lat, lng, at, localAt, isMocked }` → the check-in with `points`; scored by the server (`src/points.ts`); marks the matching stop arrived; same id again returns it; 422 `mocked_location` / `too_far` / `duplicate` / `trip_not_active` / `bad_time`, 404 unknown place; announces `points` and `itinerary` |
 | GET | `/api/v1/trips/:tripId/expenses` | member | newest first, each with its `shares`; up to 1000 |
@@ -83,7 +83,7 @@ Trip routes answer 404 to anyone who isn't a member (the trip's existence isn't 
 
 `/api/auth/*` is Better Auth's; its errors use Better Auth's shape `{ code, message }`. Everything under `/api/v1` uses `{ error, code }`.
 
-Sign-in and sign-up are limited to 10 attempts per IP per 15 minutes; all of `/api` to 300 requests per minute. Per account: 30 check-in attempts an hour (also counting refused ones) and 300 image uploads an hour (journey photos, receipts and avatars together); past either the API answers 429 `rate_limited`. Invite codes: 60 tries per IP per 10 minutes and 10 wrong codes per account an hour; places: 150 requests per account per 10 minutes.
+Sign-in and sign-up are limited to 10 attempts per IP per 15 minutes; all of `/api` to 300 requests per minute. Address lookups (`/places/address`, Nominatim) are capped at 60 a minute for everyone together (Nominatim allows 1 a second). Per account: 30 check-in attempts an hour (also counting refused ones) and 300 image uploads an hour (journey photos, receipts and avatars together); past either the API answers 429 `rate_limited`. Invite codes: 60 tries per IP per 10 minutes and 10 wrong codes per account an hour; places: 150 requests per account per 10 minutes.
 
 ## Place details stored
 
@@ -156,6 +156,19 @@ Search and `/nearby` answer from DokaTrip + OpenStreetMap places first (best nam
 ## Schema changes
 
 Edit `src/db/schema.ts`, then `npm run db:generate` and commit the new SQL in `drizzle/`. Never edit a migration that has run anywhere.
+
+## Security review (CP16, 2026-12-21)
+
+An independent review of the API found no high-severity issues. Fixed:
+- The invite code is only returned to owners and editors (viewers could join again as editors with it).
+- Only owners and editors record days (CP08: viewers can't record); route points have a per-person limit.
+- A removed member's live connection leaves the trip room straight away.
+- A stop can only use a traveller place (`doka:`) the person can see (422 `unknown_place`).
+- A viewer's check-in scores but doesn't mark the shared plan's stop arrived.
+- A photo's `sessionId` must be the person's own recording in the trip (422 `unknown_session`); a photo's or expense's `stopId` must be in the trip (422 `unknown_stop`).
+- Public photos on the place page carry no exact location or user id.
+- Unexpected errors are logged with their kind, code, constraint and stack only, never the failed query or its values.
+- A shared cap on address lookups.
 
 ## Deploy (VPS)
 

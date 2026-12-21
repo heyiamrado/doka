@@ -18,7 +18,7 @@ import { AvatarStack, Button, Card, Doka, Screen, Skeleton, Text, TextField, spa
 
 import { Stamp } from './trips/stamp';
 
-function Preview({ invite: { trip, members } }: { invite: Invite }) {
+function Preview({ invite: { trip, members }, code }: { invite: Invite; code: string }) {
   const session = useSession().data;
   const join = useJoinTrip();
   const isMember = members.some((member) => member.userId === session?.userId);
@@ -57,7 +57,7 @@ function Preview({ invite: { trip, members } }: { invite: Invite }) {
           <Button
             title="Join trip"
             loading={join.isPending}
-            onPress={() => join.mutate(trip.inviteCode, { onSuccess: open })}
+            onPress={() => join.mutate(code, { onSuccess: open })}
           />
         )}
       </Card>
@@ -96,7 +96,7 @@ export function Join({ code: initial = '' }: { code?: string }) {
       </View>
       <Button title="Scan QR code" variant="secondary" onPress={() => router.push('/join/scan')} />
       {found.isFetching ? <Skeleton height={160} /> : null}
-      {found.isSuccess && found.data ? <Preview invite={found.data} /> : null}
+      {found.isSuccess && found.data ? <Preview invite={found.data} code={code} /> : null}
       {found.isSuccess && !found.data && !found.isFetching ? (
         <Text tone="danger" style={styles.center}>
           No trip uses this code. Check it with your friend.

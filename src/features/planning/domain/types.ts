@@ -36,7 +36,7 @@ export type Trip = {
   endDate: string;
   currency: string;
   status: TripStatus;
-  inviteCode: string;
+  inviteCode?: string;
   budget?: number;
   origin?: Origin;
   createdBy: string;

@@ -1,5 +1,6 @@
 import type { RequestHandler } from 'express';
 
+import { forget } from '../live.js';
 import * as members from '../services/members.js';
 
 type Params = { tripId: string; memberId: string };
@@ -23,6 +24,7 @@ export const update: RequestHandler = async (_req, res) => {
 
 export const destroy: RequestHandler = async (_req, res) => {
   const { tripId, memberId } = paramsOf(res.locals.input.params);
-  await members.remove(tripId, memberId);
+  const userId = await members.remove(tripId, memberId);
+  if (userId) await forget(tripId, userId);
   res.status(204).end();
 };

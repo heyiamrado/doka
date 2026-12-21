@@ -7,12 +7,12 @@ import QRCode from 'react-native-qrcode-svg';
 import { showCode, useNewInviteCode, type Trip } from '@/features/planning';
 import { Button, Card, Text, radius, space, useTheme } from '@/ui';
 
-export function Invite({ trip, isOwner }: { trip: Trip; isOwner: boolean }) {
+export function Invite({ trip, inviteCode, isOwner }: { trip: Trip; inviteCode: string; isOwner: boolean }) {
   const { colors } = useTheme();
   const [isCopied, setCopied] = useState(false);
   const renew = useNewInviteCode(trip.id);
-  const code = showCode(trip.inviteCode);
-  const link = `tripwithdoka://join/${trip.inviteCode}`;
+  const code = showCode(inviteCode);
+  const link = `tripwithdoka://join/${inviteCode}`;
 
   const copy = async () => {
     await Clipboard.setStringAsync(code);
@@ -36,7 +36,7 @@ export function Invite({ trip, isOwner }: { trip: Trip; isOwner: boolean }) {
           variant="display"
           tone="primary"
           style={styles.letters}
-          accessibilityLabel={trip.inviteCode.split('').join(' ')}
+          accessibilityLabel={inviteCode.split('').join(' ')}
           adjustsFontSizeToFit
           numberOfLines={1}
         >

@@ -89,5 +89,9 @@ export async function remove(tripId: string, memberId: string) {
   if (await hasMoney(memberId)) {
     throw new AppError(409, 'member_has_money', 'This traveler has expenses or payments in the trip');
   }
-  await db.delete(tripMember).where(eq(tripMember.id, memberId));
+  const [gone] = await db
+    .delete(tripMember)
+    .where(eq(tripMember.id, memberId))
+    .returning({ userId: tripMember.userId });
+  return gone?.userId;
 }

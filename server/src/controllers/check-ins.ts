@@ -14,5 +14,7 @@ export const index: RequestHandler = async (_req, res) => {
 export const create: RequestHandler = async (_req, res) => {
   const { tripId, checkInId } = paramsOf(res.locals.input.params);
   const body = res.locals.input.body as NewCheckIn;
-  res.json(await checkIns.create(tripId, res.locals.userId as string, checkInId, body));
+  res.json(
+    await checkIns.create(tripId, res.locals.userId as string, checkInId, body, res.locals.role !== 'viewer'),
+  );
 };

@@ -27,6 +27,15 @@ export const errors: ErrorRequestHandler = (error, req, res, _next) => {
     res.status(413).json({ error: 'Body is too large', code: 'too_large' });
     return;
   }
-  req.log.error({ err: error }, 'unhandled error');
+  const cause = error?.cause ?? error;
+  req.log.error(
+    {
+      kind: error?.name,
+      code: cause?.code,
+      constraint: cause?.constraint,
+      stack: error?.stack?.split('\n').slice(1).join('\n'),
+    },
+    'unhandled error',
+  );
   res.status(500).json({ error: 'Something went wrong', code: 'internal' });
 };

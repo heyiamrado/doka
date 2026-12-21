@@ -69,3 +69,21 @@ export const uploadLimits = rateLimit({
   keyGenerator: (_req, res) => res.locals.userId,
   handler: tooMany('Too many photos, try again in an hour'),
 });
+
+export const trackLimits = rateLimit({
+  windowMs: 60 * 60_000,
+  limit: 1200,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  keyGenerator: (_req, res) => res.locals.userId,
+  handler: tooMany('Too many route points, try again later'),
+});
+
+export const addressLimits = rateLimit({
+  windowMs: 60_000,
+  limit: 60,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  keyGenerator: () => 'everyone',
+  handler: tooMany('Address lookups are busy, try again in a minute'),
+});

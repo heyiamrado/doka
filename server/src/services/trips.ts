@@ -21,7 +21,7 @@ export const codeLength = 10;
 
 const newCode = () => Array.from({ length: codeLength }, () => alphabet[randomInt(alphabet.length)]).join('');
 
-export const present = (row: Row) => ({
+export const present = (row: Row, role?: string) => ({
   id: row.id,
   name: row.name,
   destination: row.destination,
@@ -29,7 +29,7 @@ export const present = (row: Row) => ({
   endDate: row.endDate,
   currency: row.currency,
   status: row.status,
-  inviteCode: row.inviteCode,
+  ...(role === 'viewer' ? {} : { inviteCode: row.inviteCode }),
   createdBy: row.createdBy,
   ...(row.budget === null ? {} : { budget: row.budget }),
   ...(row.origin && row.originName
@@ -67,17 +67,17 @@ async function load(tx: Tx | typeof db, id: string) {
 
 export async function list(userId: string) {
   const rows = await db
-    .select({ trip })
+    .select({ trip, role: tripMember.role })
     .from(trip)
     .innerJoin(tripMember, eq(tripMember.tripId, trip.id))
     .where(eq(tripMember.userId, userId))
     .orderBy(asc(trip.startDate), asc(trip.id))
     .limit(200);
-  return rows.map((row) => present(row.trip));
+  return rows.map((row) => present(row.trip, row.role));
 }
 
-export async function find(id: string) {
-  return present(await load(db, id));
+export async function find(id: string, role?: string) {
+  return present(await load(db, id), role);
 }
 
 async function claimCode(tx: Tx) {

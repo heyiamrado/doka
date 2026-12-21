@@ -14,7 +14,7 @@ export const create: RequestHandler = async (_req, res) => {
 };
 
 export const show: RequestHandler = async (_req, res) => {
-  res.json(await trips.find(tripIdOf(res.locals.input.params)));
+  res.json(await trips.find(tripIdOf(res.locals.input.params), res.locals.role as string));
 };
 
 export const update: RequestHandler = async (_req, res) => {

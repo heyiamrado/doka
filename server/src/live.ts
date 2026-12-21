@@ -45,6 +45,11 @@ export function attachLive(server: HttpServer) {
   return io;
 }
 
+export async function forget(id: string, userId: string) {
+  const sockets = (await io?.in(room(id)).fetchSockets()) ?? [];
+  sockets.filter((socket) => socket.data.userId === userId).forEach((socket) => socket.leave(room(id)));
+}
+
 export const announce = (id: string, topic: Topic) => {
   io?.to(room(id)).emit('changed', { tripId: id, topic });
 };

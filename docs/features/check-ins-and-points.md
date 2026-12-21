@@ -90,7 +90,7 @@ Profile shows lifetime points (Σ ledger), level = floor(sqrt(points / 50)) + 1,
 
 ## Anti-cheat summary
 
-As built (CP15 step 1, 2026-12-21): `PUT /api/v1/trips/:tripId/check-ins/:id` scores on the server (`server/src/points.ts`); both sides run the shared `docs/features/points-cases.json`. The server refuses Android mock locations (`mocked_location`), times in the future or a local time more than 14 h from the real one (`bad_time`), a local date outside the trip (`trip_not_active`), distance beyond the place radius (`too_far`), and a check-in within 6 hours of another at the same place, before or after (`duplicate`). At most 30 check-in attempts per person an hour (CP16, 429 `rate_limited`, shown in Sync issues). Not built yet: accuracy thresholds and track-point corroboration.
+As built (CP15 step 1, 2026-12-21): `PUT /api/v1/trips/:tripId/check-ins/:id` scores on the server (`server/src/points.ts`); both sides run the shared `docs/features/points-cases.json`. The server refuses Android mock locations (`mocked_location`), times in the future or a local time more than 14 h from the real one (`bad_time`), a local date outside the trip (`trip_not_active`), distance beyond the place radius (`too_far`), and a check-in within 6 hours of another at the same place, before or after (`duplicate`). A viewer's check-in scores points but doesn't mark the shared stop arrived. At most 30 check-in attempts per person an hour (CP16, 429 `rate_limited`, shown in Sync issues). Not built yet: accuracy thresholds and track-point corroboration.
 
 
 - Server is the only writer of `points_ledger` and `user_badges`.

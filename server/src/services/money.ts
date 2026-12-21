@@ -1,7 +1,7 @@
 import { and, desc, eq, inArray, lt, or } from 'drizzle-orm';
 
 import { db } from '../db/client.js';
-import { expense, settlement, share, tripMember } from '../db/schema.js';
+import { expense, settlement, share, stop, tripMember } from '../db/schema.js';
 import { AppError, notFound } from '../errors.js';
 import { link, remove, save } from '../storage.js';
 import { receiptKey, toReceipt } from './avatars.js';
@@ -68,6 +68,13 @@ export async function saveExpense(tripId: string, id: string, userId: string, in
   const total = shares.reduce((sum, item) => sum + item.amount, 0);
   if (total !== fields.baseAmount) {
     throw new AppError(422, 'shares_do_not_sum', 'The shares must add up to the amount');
+  }
+  if (fields.stopId) {
+    const [inTrip] = await db
+      .select({ id: stop.id })
+      .from(stop)
+      .where(and(eq(stop.id, fields.stopId), eq(stop.tripId, tripId)));
+    if (!inTrip) throw new AppError(422, 'unknown_stop', 'This stop isn’t part of the trip');
   }
   return db.transaction(async (tx) => {
     await checkMembers(tx, tripId, [fields.paidBy, ...shares.map((item) => item.memberId)]);

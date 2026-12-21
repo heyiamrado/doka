@@ -338,6 +338,15 @@ export async function report(
   });
 }
 
+export async function usable(userId: string, placeId: string) {
+  if (!placeId.startsWith(travellerPrefix)) return;
+  const [found] = await db
+    .select({ id: place.id })
+    .from(place)
+    .where(and(eq(place.id, placeId), visibleTo(userId)));
+  if (!found) throw new AppError(422, 'unknown_place', 'This place isn’t available');
+}
+
 export async function noteUse(placeId: string) {
   if (!isTraveller(placeId)) return;
   const [trips] = await db

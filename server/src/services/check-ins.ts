@@ -39,7 +39,7 @@ function checkTime(input: NewCheckIn) {
   if (Math.abs(local - at) > 14 * hour) throw refused('bad_time', 'The local time doesn’t match');
 }
 
-export async function create(tripId: string, userId: string, id: string, input: NewCheckIn) {
+export async function create(tripId: string, userId: string, id: string, input: NewCheckIn, canPlan = true) {
   const [existing] = await db.select().from(checkIn).where(eq(checkIn.id, id));
   if (existing) {
     if (existing.tripId !== tripId || existing.userId !== userId) {
@@ -91,7 +91,7 @@ export async function create(tripId: string, userId: string, id: string, input: 
       .insert(checkIn)
       .values({ id, tripId, userId, ...input, stopId: planned?.id, at, points })
       .returning();
-    if (planned) await tx.update(stop).set({ visit: 'arrived' }).where(eq(stop.id, planned.id));
+    if (planned && canPlan) await tx.update(stop).set({ visit: 'arrived' }).where(eq(stop.id, planned.id));
     if (!row) throw new AppError(500, 'internal', 'Could not save the check-in');
     return present(row);
   });

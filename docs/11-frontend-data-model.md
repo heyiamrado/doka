@@ -288,6 +288,8 @@ Legs are not stored: the app splits a session's track at its check-ins (`splitLe
 
 ## Change log
 
+- 2026-12-21 — CP16 security: `Trip.inviteCode` is optional (viewers don't receive it); `Moment` keeps only `id, placeId, takenAt, width, height, caption, isPublic, uri, name`. No schema change.
+
 - 2026-12-21 — CP16: migration `0024_foreign_key_indexes` (indexes only, no field changes).
 
 - 2026-12-21 — CP15 step 3, no version bump: journey photos on the server (migration `0023_photos`, files in S3 as WebP), `Moment` no longer carries `tripId` / `sessionId` / `stopId`. Outbox commands `photo.save`, `photo.file`, `photo.delete`.

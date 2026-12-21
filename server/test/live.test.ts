@@ -4,7 +4,7 @@ import { io as connect, type Socket } from 'socket.io-client';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { startServer } from '../src/server.js';
-import { api, createTrip, joinTrip, signUp } from './helpers.js';
+import { api, createTrip, joinTrip, memberIdOf, signUp, userIdOf } from './helpers.js';
 
 let url = '';
 let stop: () => Promise<void>;
@@ -115,6 +115,33 @@ describe('live trip updates', () => {
     await joinTrip((await signUp()).cookie, trip.inviteCode);
     expect((await heard).topic).toBe('members');
     await api().patch(`/api/v1/trips/${trip.id}`).set('Cookie', owner.cookie).send({ name: 'Renamed' });
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    expect(leaked).toBe(false);
+  });
+
+  it('stops telling a member once they are removed', async () => {
+    const owner = await signUp();
+    const trip = await createTrip(owner.cookie);
+    const friend = await signUp();
+    await joinTrip(friend.cookie, trip.inviteCode);
+    const watcher = open(owner.cookie);
+    await watch(watcher, trip.id);
+    const former = open(friend.cookie);
+    expect(await watch(former, trip.id)).toBe(true);
+    const memberId = await memberIdOf(owner.cookie, trip.id, await userIdOf(friend.cookie));
+    const left = next(watcher);
+    const removed = await api()
+      .delete(`/api/v1/trips/${trip.id}/members/${memberId}`)
+      .set('Cookie', owner.cookie);
+    expect(removed.status).toBe(204);
+    expect((await left).topic).toBe('members');
+    let leaked = false;
+    former.on('changed', () => {
+      leaked = true;
+    });
+    const heard = next(watcher);
+    await api().patch(`/api/v1/trips/${trip.id}`).set('Cookie', owner.cookie).send({ name: 'Just us' });
+    expect((await heard).topic).toBe('trip');
     await new Promise((resolve) => setTimeout(resolve, 200));
     expect(leaked).toBe(false);
   });

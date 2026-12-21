@@ -1,7 +1,7 @@
 import { and, desc, eq, isNotNull } from 'drizzle-orm';
 
 import { db } from '../db/client.js';
-import { photo, stop, user } from '../db/schema.js';
+import { daySession, photo, stop, user } from '../db/schema.js';
 import { AppError, notFound } from '../errors.js';
 import type { SavedPhoto } from '../schemas/photos.js';
 import { link, remove as removeFile, save as saveFile } from '../storage.js';
@@ -47,10 +47,21 @@ async function placeOf(tripId: string, stopId?: string) {
     .select({ placeId: stop.placeId })
     .from(stop)
     .where(and(eq(stop.id, stopId), eq(stop.tripId, tripId)));
-  return found?.placeId ?? null;
+  if (!found) throw new AppError(422, 'unknown_stop', 'This stop isn’t part of the trip');
+  return found.placeId;
+}
+
+async function sessionIn(tripId: string, userId: string, sessionId?: string) {
+  if (!sessionId) return;
+  const [found] = await db
+    .select({ id: daySession.id })
+    .from(daySession)
+    .where(and(eq(daySession.id, sessionId), eq(daySession.tripId, tripId), eq(daySession.userId, userId)));
+  if (!found) throw new AppError(422, 'unknown_session', 'This day recording isn’t yours in this trip');
 }
 
 export async function save(tripId: string, userId: string, id: string, input: SavedPhoto) {
+  await sessionIn(tripId, userId, input.sessionId);
   const values = {
     ...input,
     sessionId: input.sessionId ?? null,
@@ -122,9 +133,8 @@ export async function moments(placeId: string) {
     .limit(60);
   return Promise.all(
     rows.map(async ({ row, name }) => {
-      const { id, userId, placeId, lat, lng, takenAt, width, height, caption, isPublic, uri } =
-        await present(row);
-      return { id, userId, placeId, lat, lng, takenAt, width, height, caption, isPublic, uri, name };
+      const { id, placeId, takenAt, width, height, caption, isPublic, uri } = await present(row);
+      return { id, placeId, takenAt, width, height, caption, isPublic, uri, name };
     }),
   );
 }

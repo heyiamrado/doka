@@ -12,7 +12,7 @@ import * as trips from '../controllers/trips.js';
 import { member } from '../middleware/access.js';
 import { announces } from '../middleware/announce.js';
 import { signedIn } from '../middleware/session.js';
-import { checkInLimits, uploadLimits } from '../middleware/limits.js';
+import { checkInLimits, trackLimits, uploadLimits } from '../middleware/limits.js';
 import { image } from '../middleware/upload.js';
 import { validate } from '../middleware/validate.js';
 import { checkInParams, newCheckIn } from '../schemas/check-ins.js';
@@ -85,7 +85,7 @@ const editors = member('owner', 'editor');
 tripRoutes.get('/:tripId/sessions', member(), validate({ params: tripParams }), sessions.index);
 tripRoutes.put(
   '/:tripId/sessions/:sessionId',
-  member(),
+  editors,
   validate({ params: sessionParams, body: savedSession }),
   sessions.save,
 );
@@ -97,7 +97,8 @@ tripRoutes.get(
 );
 tripRoutes.post(
   '/:tripId/sessions/:sessionId/points',
-  member(),
+  editors,
+  trackLimits,
   validate({ params: sessionParams, body: newPoints }),
   sessions.append,
 );

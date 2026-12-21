@@ -96,6 +96,8 @@ describe('journey photos', () => {
       expect.objectContaining({ id: shown, caption: 'Night market', isPublic: true }),
     ]);
     expect(moments[0]).not.toHaveProperty('tripId');
+    expect(moments[0]).not.toHaveProperty('lat');
+    expect(moments[0]).not.toHaveProperty('userId');
     expect(typeof moments[0]?.name).toBe('string');
     expect((await api().get(path)).status).toBe(401);
   });

@@ -17,5 +17,6 @@ export const member =
     if (roles.length > 0 && !roles.includes(role)) {
       throw new AppError(403, 'forbidden', 'Your role in this trip can’t do this');
     }
+    res.locals.role = role;
     next();
   };
